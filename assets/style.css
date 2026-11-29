@@ -3375,3 +3375,45 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .jn-grille td.sabbat { color: var(--gris); }
 /* la Todolist est une application personnelle : pas de pied de page du site (ni sa note sur les pages comptées) */
 .mode-todo .pied { display: none; }
+/* applications reliées (compte du site SI) : connexion, état, bilan du soir, Strava */
+.compte-form { max-width: 28rem; margin-top: 0.75rem; gap: 0.45rem; }
+.compte-form label { font-weight: 700; color: var(--lagon); }
+.compte-form .doc { justify-self: start; margin-top: 0.35rem; }
+.compte-erreur { margin: 0.2rem 0 0; color: #B42318; font-size: var(--t-petit); font-weight: 700; }
+.jn-relier { padding: 1rem 1.1rem 1.1rem; border-radius: 14px; background: var(--recif-pale); }
+.jn-relier > p { margin: 0.35rem 0 0; color: var(--encre); line-height: 1.5; }
+.jn-relier .compte-form input { background: var(--blanc); }
+.jn-compte { display: flex; align-items: flex-start; gap: 0.45rem; margin: 1.6rem 0 0; color: var(--gris); font-size: var(--t-petit); line-height: 1.5; }
+.jn-compte svg, .jp-relie svg { flex: 0 0 auto; width: 1rem; height: 1rem; margin-top: 0.2rem; fill: none; stroke: var(--feuille); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.jn-compte .grp-lien, .jp-relie .grp-lien { min-height: 0; padding: 0; font-size: var(--t-petit); }
+.jn-bilan { padding: 1rem 1.1rem; border-left: 4px solid var(--pua); border-radius: 12px; background: var(--blanc); box-shadow: 0 1px 0 var(--ligne); }
+.jn-bilan-texte p { margin: 0.45rem 0 0; color: var(--encre); line-height: 1.55; }
+.jn-bilan-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin: 0.7rem 0 0; }
+.jn-bilan-pied .jn-info { margin: 0; }
+.jn-bilan-etat { color: var(--lagon); font-weight: 700; animation: jn-respire 1.6s ease-in-out infinite; }
+@keyframes jn-respire { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .jn-bilan-etat { animation: none; } }
+.jn-bilan-erreur { margin: 0.5rem 0 0; color: #B42318; font-size: var(--t-petit); font-weight: 700; }
+.jn-sorties { margin: 0.35rem 0 0; padding: 0; list-style: none; color: var(--encre); font-size: var(--t-petit); line-height: 1.45; }
+.jn-sorties li + li { margin-top: 0.15rem; }
+.jn-strava-relie { font-weight: 400; color: var(--gris); }
+.jn-strava-relie .grp-lien { min-height: 0; padding: 0; font-size: var(--t-petit); }
+.jn-strava { margin-top: 0.6rem; }
+.jn-strava > summary { min-height: 40px; display: flex; align-items: center; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; cursor: pointer; }
+.jn-etapes { margin: 0.3rem 0 0.6rem; padding-left: 1.2rem; color: var(--encre); font-size: var(--t-petit); line-height: 1.5; }
+.jn-etapes li + li { margin-top: 0.4rem; }
+.jn-etapes a { color: var(--feuille); font-weight: 700; }
+.jn-champs { display: grid; gap: 0.2rem; margin: 0.4rem 0 0; }
+.jn-champs > div { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: 0.5rem; }
+.jn-champs dt { color: var(--gris); }
+.jn-champs dd { margin: 0; overflow-wrap: anywhere; }
+.jn-champs code { padding: 0.05rem 0.3rem; border-radius: 6px; background: var(--ecume); font-size: 0.85em; }
+.jn-champs .grp-lien { min-height: 0; padding: 0 0.2rem; font-size: var(--t-petit); }
+.jn-strava-form { max-width: 26rem; gap: 0.45rem; }
+.jn-strava-form label { font-weight: 700; color: var(--lagon); font-size: var(--t-petit); }
+.jn-strava-form .doc { justify-self: start; }
+.jn-strava-aller { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.8rem 0 0; color: var(--encre); font-size: var(--t-petit); line-height: 1.5; }
+.jp-compte { margin-top: 0.9rem; }
+.jp-relie { display: flex; align-items: flex-start; gap: 0.45rem; margin: 0; }
+.jp-relier { margin-top: 0.4rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--recif-pale); }
+.jp-relier .compte-form input { background: var(--blanc); }

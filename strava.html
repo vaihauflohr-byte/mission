@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Strava — Todolist</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f7f6; color: #1d3a36;
+    font: 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 26rem; margin: 1.5rem; padding: 1.75rem 1.5rem; background: #fff; border-radius: 1rem; box-shadow: 0 0.25rem 1.5rem rgb(29 58 54 / 0.1); text-align: center; }
+  .rond { width: 3.5rem; height: 3.5rem; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.75rem; color: #fff; background: #2f6f62; }
+  .rond.non { background: #b0413e; }
+  h1 { margin: 0 0 0.5rem; font-size: 1.35rem; }
+  p { margin: 0 0 1rem; }
+  a { display: inline-block; margin-top: 0.25rem; padding: 0.7rem 1.2rem; border-radius: 0.6rem; background: #2f6f62; color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <div class="rond" id="rond">✓</div>
+  <h1 id="titre">Strava est relié</h1>
+  <p id="texte">Tes courses arriveront toutes seules dans ta Todolist. Tu peux fermer cette page et revenir dans la Todolist.</p>
+  <a href="./?todo#/journee">Ouvrir la Todolist</a>
+</main>
+<script>
+  (function () {
+    var r = (location.search.match(/[?&]r=([a-z]+)/) || [])[1] || "ok";
+    var textes = {
+      refus: ["Rien n’a été relié", "Tu as refusé l’accès dans Strava. Tu peux recommencer depuis la Todolist quand tu veux."],
+      droits: ["Il manque l’accès à tes activités", "Recommence depuis la Todolist et laisse cochées les cases qui donnent accès à tes activités : sans elles, la Todolist ne voit pas tes courses."],
+      expire: ["Le lien a expiré", "Ce lien ne sert qu’une fois et pendant 20 minutes. Recommence depuis la Todolist."],
+      erreur: ["Strava n’a pas pu être relié", "Vérifie l’ID client et le secret client de ton application Strava, puis recommence depuis la Todolist."]
+    };
+    if (textes[r]) {
+      document.getElementById("rond").textContent = "!";
+      document.getElementById("rond").className = "rond non";
+      document.getElementById("titre").textContent = textes[r][0];
+      document.getElementById("texte").textContent = textes[r][1];
+    }
+  })();
+</script>
+</body>
+</html>

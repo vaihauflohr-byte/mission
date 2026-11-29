@@ -1722,6 +1722,7 @@
     };
     memoire.ecrire("mission.derniere", f);
     memoire.ecrire("mission.lu", aujourdhui()); // pour « Ma journée » : une étude lue aujourd’hui
+    noterLecture(f, titre, s && s.titre);
     signal.addEventListener("abort", () => {
       clearTimeout(minuteur);
       if (pret) memoire.ecrire(`mission.pos.${f}`, position().toFixed(4));
@@ -4389,6 +4390,7 @@
             <button type="button" class="doc" data-jp="sauver">${icone.telecharger}Sauvegarder</button>
             <label class="doc jp-restaurer">Restaurer une sauvegarde<input type="file" accept=".txt,text/plain" class="cache" data-jp-fichier></label>
           </div>
+          <div class="jp-compte" data-compte-journal>${blocCompteJournal()}</div>
         </section>
       </div>`;
     const page = app.querySelector(".page-priere");
@@ -4521,6 +4523,7 @@
       }
     });
     page.addEventListener("submit", async (e) => {
+      if (e.target.closest("[data-compte-form]")) return; // la connexion au compte a son propre traitement
       e.preventDefault();
       const f = e.target;
       const sorte = f.dataset.jpForm;
@@ -4560,6 +4563,23 @@
       e.target.value = "";
       dessiner();
     });
+    // relier à la Todolist : caché aux membres de l’église ; cinq touchers rapides sur le titre le font paraître
+    let touches = 0;
+    let dernierToucher = 0;
+    page.querySelector("h1").addEventListener("click", () => {
+      const t = Date.now();
+      touches = t - dernierToucher < 1500 ? touches + 1 : 1;
+      dernierToucher = t;
+      if (touches < 5) return;
+      touches = 0;
+      const r = page.querySelector(".jp-relier");
+      if (r) { r.hidden = false; r.querySelector("input").focus(); }
+    });
+    redessiner = () => {
+      dessiner();
+      const c = page.querySelector("[data-compte-journal]");
+      if (c && !c.contains(document.activeElement)) c.innerHTML = blocCompteJournal();
+    };
     dessiner();
     return true;
   }
@@ -4689,12 +4709,452 @@
     return true;
   }
 
+  // ---------- relier ses applications : le compte du site SI (Supabase), pour la Todolist d’Olivier ----------
+  // Une fois connecté avec le compte professeur du site SI, le journal de prière, les versets, les études lues et la
+  // Todolist suivent d’un appareil (et d’une application installée) à l’autre ; la Todolist lit aussi ce qu’écrivent
+  // l’entraînement à l’agrégation (si.ka-ilei.com/agreg) et la fonction « journee » (courses Strava, bilans du soir).
+  // Table perso et fonction perso_fusionner : supabase/journee.sql ; fonction : supabase/functions/journee/index.ts.
+  // Sans connexion à ce compte, rien ne part : les membres de l’église n’ont rien de tout cela.
+  const SUPA = { url: "https://zhxbjarkimttlmfvvcyb.supabase.co", cle: "sb_publishable_5z3o1duIU-0bJpGTyiLyaw_vZsXXF7U" };
+  const FONCTION_JOURNEE = `${SUPA.url}/functions/v1/journee`;
+  const estObjet = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const effacer = (...cles) => { try { cles.forEach((c) => localStorage.removeItem(c)); } catch (e) { /* stockage interdit */ } };
+  const compte = {
+    lire: () => lireJson("mission.compte", null, (v) => estObjet(v) && typeof v.refresh_token === "string" && typeof v.access_token === "string"),
+    ecrire(s) { memoire.ecrire("mission.compte", JSON.stringify(s)); },
+  };
+  class ErreurCompte extends Error { constructor(m, statut) { super(m); this.statut = statut; } }
+  async function appelAuth(chemin, corps) {
+    let r;
+    try {
+      r = await fetch(`${SUPA.url}/auth/v1/${chemin}`, { method: "POST", headers: { apikey: SUPA.cle, "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+    } catch (e) { throw new ErreurCompte("RESEAU", 0); }
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d || typeof d.access_token !== "string") throw new ErreurCompte((d && (d.error_code || d.error)) || "AUTH", r.status);
+    return { access_token: d.access_token, refresh_token: d.refresh_token, expire: Date.now() + (Number(d.expires_in) || 3600) * 1000,
+      email: (d.user && d.user.email) || "", id: (d.user && d.user.id) || "" };
+  }
+  let rafraichir = null;
+  function jetonCompte() {
+    const s = compte.lire();
+    if (!s) return Promise.resolve(null);
+    if (s.expire > Date.now() + 60000) return Promise.resolve(s.access_token);
+    if (!rafraichir) {
+      rafraichir = appelAuth("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
+        .then((n) => { compte.ecrire({ ...s, ...n, email: n.email || s.email }); return n.access_token; })
+        .catch((e) => { if (e.statut >= 400 && e.statut < 500 && e.statut !== 429) sortirDuCompte(); return null; })
+        .finally(() => { rafraichir = null; });
+    }
+    return rafraichir;
+  }
+  async function appelCompte(url, corps, methode = "POST") {
+    const j = await jetonCompte();
+    if (!j) throw compte.lire() ? new ErreurCompte("RESEAU", 0) : new ErreurCompte("NON_CONNECTE", 401);
+    let r;
+    try {
+      r = await fetch(url, { method: methode, headers: { apikey: SUPA.cle, Authorization: `Bearer ${j}`, "Content-Type": "application/json" },
+        body: corps === undefined ? undefined : JSON.stringify(corps) });
+    } catch (e) { throw new ErreurCompte("RESEAU", 0); }
+    const d = await r.json().catch(() => null);
+    if (!r.ok) throw new ErreurCompte((d && (d.erreur || d.message)) || `HTTP ${r.status}`, r.status);
+    return d;
+  }
+  const rpcCompte = (nom, corps) => appelCompte(`${SUPA.url}/rest/v1/rpc/${nom}`, corps);
+  const fonctionJournee = (corps) => appelCompte(FONCTION_JOURNEE, corps);
+
+  // les documents qui suivent d’un appareil à l’autre : chacun mis à plat en entrées (identifiant → valeur)
+  const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]`
+    : estObjet(v) ? `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`
+    : JSON.stringify(v === undefined ? null : v);
+  const empreinte = (v) => {
+    const s = stable(v);
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return `${(h >>> 0).toString(36)}.${s.length.toString(36)}`;
+  };
+  const DOCS = {
+    priere: {
+      cle: "mission.priere",
+      aplatir(o) {
+        const e = {};
+        (Array.isArray(o.requetes) ? o.requetes : []).forEach((r) => {
+          if (!estObjet(r) || typeof r.id !== "string" || typeof r.texte !== "string") return;
+          const { prieres, notes, ...base } = r;
+          e[`r|${r.id}`] = base;
+          (Array.isArray(prieres) ? prieres : []).forEach((d) => { if (typeof d === "string" && d) e[`p|${r.id}|${d}`] = 1; });
+          (Array.isArray(notes) ? notes : []).forEach((n) => { if (estObjet(n) && typeof n.t === "string" && n.t) e[`n|${r.id}|${n.d || ""}|${empreinte(n.t)}`] = n; });
+        });
+        if (typeof o.signet === "string" && o.signet) e.s = o.signet;
+        return e;
+      },
+      reconstruire(e) {
+        const req = new Map();
+        for (const [k, v] of Object.entries(e)) if (k.startsWith("r|") && estObjet(v) && typeof v.texte === "string") req.set(k.slice(2), { ...v, prieres: [], notes: [] });
+        for (const [k, v] of Object.entries(e)) {
+          const [t, id, d] = k.split("|");
+          const r = req.get(id);
+          if (!r) continue;
+          if (t === "p" && d) r.prieres.push(d);
+          else if (t === "n" && estObjet(v)) r.notes.push(v);
+        }
+        const requetes = [...req.values()].sort((a, b) => (`${a.date || ""}${a.id}` < `${b.date || ""}${b.id}` ? -1 : 1));
+        requetes.forEach((r) => { r.prieres.sort(); r.notes.sort((a, b) => (String(a.d) < String(b.d) ? -1 : String(a.d) > String(b.d) ? 1 : 0)); });
+        return { requetes, signet: typeof e.s === "string" ? e.s : "" };
+      },
+    },
+    versets: {
+      cle: "mission.versets",
+      aplatir(o) {
+        const e = {};
+        for (const [r, v] of Object.entries(estObjet(o.appris) ? o.appris : {})) if (estObjet(v)) e[`v|${r}`] = v;
+        return e;
+      },
+      reconstruire(e) {
+        const appris = {};
+        for (const [k, v] of Object.entries(e)) if (k.startsWith("v|") && estObjet(v)) appris[k.slice(2)] = v;
+        return { appris };
+      },
+    },
+    lectures: {
+      cle: "mission.lectures",
+      aplatir(o) {
+        const e = {};
+        for (const [k, v] of Object.entries(o)) if (estObjet(v) && /^\d{4}-\d{2}-\d{2}\|/.test(k)) e[`l|${k}`] = v;
+        return e;
+      },
+      reconstruire(e) {
+        const o = {};
+        for (const [k, v] of Object.entries(e)) if (k.startsWith("l|") && estObjet(v)) o[k.slice(2)] = v;
+        return o;
+      },
+    },
+    todo: {
+      cle: "mission.todo",
+      todoSeulement: true,
+      aplatir(o) {
+        const e = {};
+        for (const [iso, j] of Object.entries(estObjet(o.jours) ? o.jours : {})) {
+          if (!estObjet(j)) continue;
+          for (const [id, v] of Object.entries(estObjet(j.faits) ? j.faits : {})) if (v) e[`f|${iso}|${id}`] = v;
+          for (const [id, v] of Object.entries(estObjet(j.notes) ? j.notes : {})) if (typeof v === "string" && v) e[`o|${iso}|${id}`] = v;
+          if (Number(j.km) > 0) e[`k|${iso}`] = Number(j.km);
+        }
+        (Array.isArray(o.taches) ? o.taches : []).forEach((t) => { if (estObjet(t) && typeof t.id === "string" && typeof t.texte === "string") e[`t|${t.id}`] = t; });
+        return e;
+      },
+      reconstruire(e) {
+        const jours = {};
+        const taches = [];
+        const jour = (iso) => (jours[iso] = jours[iso] || {});
+        for (const [k, v] of Object.entries(e)) {
+          const [t, a, b] = k.split("|");
+          if (t === "f" && b) { const j = jour(a); j.faits = { ...(j.faits || {}), [b]: v }; }
+          else if (t === "o" && b && typeof v === "string") { const j = jour(a); j.notes = { ...(j.notes || {}), [b]: v }; }
+          else if (t === "k") jour(a).km = Number(v) || 0;
+          else if (t === "t" && estObjet(v) && typeof v.texte === "string") taches.push(v);
+        }
+        taches.sort((x, y) => (`${x.cree || ""}${x.id}` < `${y.cree || ""}${y.id}` ? -1 : 1));
+        return { jours, taches };
+      },
+    },
+  };
+  const DOC_DE_CLE = new Map(Object.entries(DOCS).map(([nom, d]) => [d.cle, nom]));
+  const docsActifs = () => Object.keys(DOCS).filter((n) => MODE_TODO || !DOCS[n].todoSeulement);
+  const etatSynchro = { encours: false, encore: false, derniere: 0, erreur: "", minuterie: 0 };
+  let redessiner = null; // la page ouverte se redessine quand la synchronisation apporte du neuf
+  // toute écriture d’un document suivi part (une seconde et demie plus tard) ; celles de la synchronisation, non
+  const ecrireSansSynchro = memoire.ecrire.bind(memoire);
+  memoire.ecrire = (cle, v) => {
+    ecrireSansSynchro(cle, v);
+    if (DOC_DE_CLE.has(cle) && compte.lire()) planifierSynchro(1500);
+  };
+  function planifierSynchro(ms) {
+    clearTimeout(etatSynchro.minuterie);
+    etatSynchro.minuterie = setTimeout(() => { synchroniser(); }, ms);
+  }
+  // un document : ce qui a changé ici depuis la dernière fois part (et ce qui a été effacé), le document réuni revient
+  async function synchroDoc(nom) {
+    const d = DOCS[nom];
+    const brut = memoire.lire(d.cle, "");
+    let o = {};
+    try { o = brut ? JSON.parse(brut) : {}; } catch (e) { o = {}; }
+    const local = d.aplatir(estObjet(o) ? o : {});
+    const ombres = lireJson("mission.sync.ombre", {}, estObjet);
+    const ombre = estObjet(ombres[nom]) ? ombres[nom] : {};
+    const m = Date.now();
+    const e = {};
+    const x = {};
+    for (const [id, v] of Object.entries(local)) if (ombre[id] !== empreinte(v)) e[id] = { v, m };
+    for (const id of Object.keys(ombre)) if (!(id in local)) x[id] = m;
+    const doc = await rpcCompte("perso_fusionner", { p_cle: nom, p_donnees: { e, x } });
+    if (memoire.lire(d.cle, "") !== brut) return "rejouer"; // modifié pendant l’envoi : on recommence juste après
+    const entrees = {};
+    const nouvelle = {};
+    for (const [id, w] of Object.entries(estObjet(doc && doc.e) ? doc.e : {})) {
+      if (!estObjet(w) || !("v" in w)) continue;
+      entrees[id] = w.v;
+      nouvelle[id] = empreinte(w.v);
+    }
+    const change = Object.keys(entrees).length !== Object.keys(local).length
+      || Object.keys(entrees).some((id) => !(id in local) || empreinte(local[id]) !== nouvelle[id]);
+    if (change) ecrireSansSynchro(d.cle, JSON.stringify(d.reconstruire(entrees)));
+    const toutes = lireJson("mission.sync.ombre", {}, estObjet);
+    toutes[nom] = nouvelle;
+    ecrireSansSynchro("mission.sync.ombre", JSON.stringify(toutes));
+    return change;
+  }
+  // ce que les autres applications écrivent : l’agrégation, les courses (Strava), les bilans du soir
+  const DISTANTS = ["agreg", "course", "bilans"];
+  async function lireDistants() {
+    const d = await appelCompte(`${SUPA.url}/rest/v1/perso?select=cle,donnees&cle=in.(${DISTANTS.join(",")})`, undefined, "GET");
+    const o = {};
+    (Array.isArray(d) ? d : []).forEach((l) => { if (l && DISTANTS.includes(l.cle) && estObjet(l.donnees)) o[l.cle] = estObjet(l.donnees.e) ? l.donnees.e : {}; });
+    const s = JSON.stringify(o);
+    if (s === memoire.lire("mission.distant", "")) return false;
+    ecrireSansSynchro("mission.distant", s);
+    return true;
+  }
+  async function synchroniser() {
+    if (!compte.lire()) return false;
+    if (etatSynchro.encours) { etatSynchro.encore = true; return false; }
+    if (navigator.onLine === false) { etatSynchro.erreur = "reseau"; majEtatCompte(); return false; }
+    etatSynchro.encours = true;
+    majEtatCompte();
+    let change = false;
+    try {
+      for (const nom of docsActifs()) {
+        const r = await synchroDoc(nom);
+        if (r === "rejouer") etatSynchro.encore = true;
+        else if (r) change = true;
+      }
+      if (MODE_TODO && await lireDistants()) change = true;
+      etatSynchro.derniere = Date.now();
+      etatSynchro.erreur = "";
+    } catch (e) {
+      etatSynchro.erreur = e.statut === 401 && !compte.lire() ? "session" : "reseau";
+    } finally {
+      etatSynchro.encours = false;
+      majEtatCompte();
+      if (etatSynchro.encore) { etatSynchro.encore = false; planifierSynchro(600); }
+    }
+    if (change) apresSynchro();
+    return change;
+  }
+  let dessinEnAttente = false;
+  function apresSynchro() {
+    if (!redessiner) return;
+    const a = document.activeElement;
+    if (a && app.contains(a) && a.matches && a.matches("input, textarea, select")) { dessinEnAttente = true; return; }
+    redessiner();
+  }
+  app.addEventListener("focusout", () => {
+    if (!dessinEnAttente) return;
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (a && app.contains(a) && a.matches && a.matches("input, textarea, select")) return;
+      dessinEnAttente = false;
+      if (redessiner) redessiner();
+    }, 60);
+  });
+
+  // se connecter, se déconnecter
+  async function seConnecter(email, mdp) {
+    const s = await appelAuth("token?grant_type=password", { email: String(email).trim(), password: mdp });
+    compte.ecrire(s);
+    let prof = false;
+    try { prof = (await rpcCompte("is_prof", {})) === true; } catch (e) { effacer("mission.compte"); throw e; }
+    if (!prof) { effacer("mission.compte"); throw new ErreurCompte("PAS_PROF", 403); }
+    effacer("mission.sync.ombre"); // première fois sur cet appareil : tout ce qu’il a part
+    await synchroniser();
+    if (MODE_TODO) { await etatStrava(); if (strava.lire().relie) { await synchroStrava(true); } }
+  }
+  function sortirDuCompte() {
+    effacer("mission.compte", "mission.sync.ombre", "mission.distant", "mission.strava");
+    majEtatCompte();
+    if (redessiner) redessiner();
+  }
+  function seDeconnecter() {
+    const s = compte.lire();
+    if (s) fetch(`${SUPA.url}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPA.cle, Authorization: `Bearer ${s.access_token}` } }).catch(() => {});
+    sortirDuCompte();
+  }
+  const heureDe = (ms) => { const d = new Date(ms); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`; };
+  function texteEtatCompte() {
+    if (etatSynchro.encours) return "synchronisation…";
+    if (etatSynchro.erreur === "reseau") return "pas de réseau : ce sera envoyé plus tard";
+    if (etatSynchro.derniere) return `synchronisé à ${heureDe(etatSynchro.derniere)}`;
+    return "pas encore synchronisé";
+  }
+  function majEtatCompte() { document.querySelectorAll("[data-etat-compte]").forEach((el) => { el.textContent = texteEtatCompte(); }); }
+  const formulaireCompte = (p) => `<form class="grp-form compte-form" data-compte-form>
+      <label for="${p}-email">E-mail</label>
+      <input id="${p}-email" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <label for="${p}-mdp">Mot de passe</label>
+      <input id="${p}-mdp" name="mdp" type="password" autocomplete="current-password" required>
+      <button type="submit" class="doc principal">Se connecter</button>
+      <p class="compte-erreur" role="alert" hidden></p>
+    </form>`;
+  document.addEventListener("submit", async (e) => {
+    const f = e.target.closest && e.target.closest("[data-compte-form]");
+    if (!f) return;
+    e.preventDefault();
+    const err = f.querySelector(".compte-erreur");
+    const b = f.querySelector("[type=submit]");
+    err.hidden = true;
+    b.disabled = true;
+    b.textContent = "Connexion…";
+    try {
+      await seConnecter(f.email.value, f.mdp.value);
+      bulle("Connecté : tes applications sont reliées");
+      if (redessiner) redessiner();
+    } catch (x) {
+      err.textContent = x.message === "PAS_PROF" ? "Ce compte n’est pas le compte professeur du site SI."
+        : x.statut === 0 ? "Pas de réseau : réessaie quand tu seras connecté à internet."
+        : x.statut === 400 ? "E-mail ou mot de passe incorrect."
+        : "La connexion n’a pas marché. Réessaie dans un moment.";
+      err.hidden = false;
+    } finally {
+      if (f.isConnected) { b.disabled = false; b.textContent = "Se connecter"; f.mdp.value = ""; }
+    }
+  });
+  document.addEventListener("click", (e) => {
+    const s = e.target.closest && e.target.closest("[data-compte-sortir]");
+    if (!s) return;
+    if (!s.dataset.confirmer) {
+      s.dataset.confirmer = "1";
+      s.textContent = "Toucher encore pour se déconnecter";
+      setTimeout(() => { if (s.isConnected) { delete s.dataset.confirmer; s.textContent = "Se déconnecter"; } }, 4000);
+      return;
+    }
+    seDeconnecter();
+    bulle("Déconnecté : tout reste aussi sur cet appareil");
+  });
+
+  // les études lues, jour par jour (pour « Méditation » et le bilan du soir) ; 45 jours gardés
+  function noterLecture(f, titre, serieTitre) {
+    const iso = aujourdhui();
+    const o = lireJson("mission.lectures", {}, estObjet);
+    const limite = ajouterJours(iso, -45);
+    for (const k of Object.keys(o)) if (k.slice(0, 10) < limite) delete o[k];
+    const v = { t: String(titre || "").slice(0, 160), s: String(serieTitre || "").slice(0, 160) };
+    const k = `${iso}|${f}`;
+    if (estObjet(o[k]) && o[k].t === v.t && o[k].s === v.s) return;
+    o[k] = v;
+    memoire.ecrire("mission.lectures", JSON.stringify(o));
+  }
+  // lus une fois par rendu : ces documents peuvent être longs
+  const cacheJson = new Map();
+  function lireCache(cle) {
+    const brut = memoire.lire(cle, "");
+    const c = cacheJson.get(cle);
+    if (c && c.brut === brut) return c.o;
+    let o = {};
+    try { o = brut ? JSON.parse(brut) : {}; } catch (e) { o = {}; }
+    if (!estObjet(o)) o = {};
+    cacheJson.set(cle, { brut, o, parJour: new Map() });
+    return o;
+  }
+  const distant = (nom) => { const o = lireCache("mission.distant"); return estObjet(o[nom]) ? o[nom] : {}; };
+  const valeurDe = (w) => (estObjet(w) && "v" in w ? w.v : null);
+  const lecturesDu = (iso) => Object.entries(lireCache("mission.lectures")).filter(([k, v]) => k.startsWith(`${iso}|`) && estObjet(v)).map(([, v]) => v);
+  function agregDu(iso) {
+    lireCache("mission.distant");
+    const parJour = cacheJson.get("mission.distant").parJour;
+    if (parJour.has(iso)) return parJour.get(iso);
+    let min = 0;
+    let q = 0;
+    let ok = 0;
+    const p = {};
+    for (const [k, w] of Object.entries(distant("agreg"))) {
+      const v = valeurDe(w);
+      if (!k.startsWith(`a|${iso}|`) || !estObjet(v)) continue;
+      min += Number(v.min) || 0;
+      q += Number(v.q) || 0;
+      ok += Number(v.ok) || 0;
+      if (estObjet(v.p)) for (const [n, x] of Object.entries(v.p)) p[n] = (p[n] || 0) + (Number(x) || 0);
+    }
+    const a = { min: Math.round(min), q, ok, parts: Object.entries(p).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([n]) => n) };
+    parJour.set(iso, a);
+    return a;
+  }
+  const agregFaite = (a) => a.min >= 15 || a.q >= 10;
+  const texteAgreg = (a) => [a.min ? `${a.min} min d’entraînement` : "",
+    a.q ? `${pluriel(a.q, "question", "questions")}${a.ok ? `, ${a.ok} ${a.ok > 1 ? "justes" : "juste"} du premier coup` : ""}` : "",
+    a.parts.join(", ")].filter(Boolean).join(" · ");
+  function courseDu(iso) {
+    const v = valeurDe(distant("course")[`c|${iso}`]);
+    return estObjet(v) ? { km: Number(v.km) || 0, sorties: Array.isArray(v.sorties) ? v.sorties.filter(estObjet) : [] } : { km: 0, sorties: [] };
+  }
+  const bilanDu = (iso) => { const v = valeurDe(distant("bilans")[`b|${iso}`]); return estObjet(v) && typeof v.t === "string" && v.t ? v : null; };
+  const km1 = (x) => String(Math.round((Number(x) || 0) * 10) / 10).replace(".", ",");
+
+  // Strava (Todolist) : l’état du lien et les sorties, par la fonction journee
+  const strava = { lire: () => lireJson("mission.strava", {}, estObjet), ecrire: (o) => ecrireSansSynchro("mission.strava", JSON.stringify(o)) };
+  async function etatStrava() {
+    try {
+      const r = await fonctionJournee({ action: "strava-etat" });
+      const avant = strava.lire();
+      strava.ecrire({ ...avant, relie: !!r.relie, appli: !!r.appli, athlete: r.athlete || "", verifie: Date.now() });
+      if (r.relie) stravaUrl = "";
+      return !!r.relie !== !!avant.relie;
+    } catch (e) { return false; }
+  }
+  let dernierStrava = 0;
+  async function synchroStrava(forcer) {
+    if (!MODE_TODO || !compte.lire() || navigator.onLine === false || !strava.lire().relie) return false;
+    if (!forcer && Date.now() - dernierStrava < 5 * 60000) return false;
+    dernierStrava = Date.now();
+    try {
+      const r = await fonctionJournee({ action: "strava-synchro", aujourdhui: aujourdhui(), forcer: !!forcer });
+      strava.ecrire({ ...strava.lire(), relie: !!r.relie, statut: r.statut || "", quand: Date.now() });
+      if (r.course && estObjet(r.course.e)) {
+        const o = lireJson("mission.distant", {}, estObjet);
+        const s = JSON.stringify(r.course.e);
+        if (JSON.stringify(o.course || {}) !== s) { o.course = r.course.e; ecrireSansSynchro("mission.distant", JSON.stringify(o)); return true; }
+      }
+      return !r.relie;
+    } catch (e) { return false; }
+  }
+  // à l’ouverture, au retour dans l’application, quand le réseau revient ; toutes les 3 minutes dans la Todolist
+  async function rafraichirTout(forcerStrava) {
+    if (!compte.lire()) return;
+    let c = await synchroniser();
+    if (MODE_TODO) {
+      const s = strava.lire();
+      if (!s.relie || !s.verifie || Date.now() - s.verifie > 6 * 3600000) c = (await etatStrava()) || c;
+      c = (await synchroStrava(forcerStrava)) || c;
+    }
+    if (c) apresSynchro();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && compte.lire() && Date.now() - etatSynchro.derniere > 15000) rafraichirTout(false);
+  });
+  window.addEventListener("online", () => { if (compte.lire()) rafraichirTout(false); });
+  setInterval(() => { if (MODE_TODO && document.visibilityState === "visible" && compte.lire()) rafraichirTout(false); }, 180000);
+  setTimeout(() => { if (compte.lire()) rafraichirTout(false); }, 700);
+
+  // dans le journal de prière : l’état du lien, ou (caché) la connexion
+  function blocCompteJournal() {
+    const s = compte.lire();
+    if (s) {
+      return `<p class="grp-note jp-relie">${icone.coche}<span>Relié à ta Todolist (${esc(s.email || "compte du site SI")}) : le journal suit sur tes appareils
+        · <span data-etat-compte>${texteEtatCompte()}</span> · <button type="button" class="grp-lien" data-compte-sortir>Se déconnecter</button></span></p>`;
+    }
+    return `<div class="jp-relier" hidden>
+        <h3 class="grp-titre">Relier à ma Todolist</h3>
+        <p class="grp-note">Avec le compte professeur du site SI : le journal et les versets suivront sur tes appareils, et la Todolist verra tes prières.</p>
+        ${formulaireCompte("jp")}
+      </div>`;
+  }
+
   // ---------- Ma journée (#/journee) : la todolist d’Olivier, ouverte avec mission.ka-ilei.com/?todo ----------
   // Une application à part (todo.webmanifest : son nom, son icône, elle s’ouvre sur la journée), mais sur le même site :
   // elle voit donc ce qui est fait dans Mission sur ce téléphone — la prière (journal), les versets révisés, l’étude lue —
   // et coche d’elle-même. S’y ajoutent l’agrégation (entraînement de si.ka-ilei.com), la course (10 km) et le travail
   // (corrections, préparation des cours). Le samedi, jour du sabbat, ni travail, ni entraînement, ni course.
-  // Tout reste sur l’appareil (mission.todo) ; rien n’est envoyé, pas même les pages vues.
+  // Tout reste sur l’appareil (mission.todo), sans aucune page vue comptée ; une fois connecté au compte du site SI
+  // (voir plus haut), la journée suit sur ses appareils et la Todolist voit aussi ce que font Mission (application
+  // installée à part), l’entraînement à l’agrégation et Strava ; le soir, Claude écrit le bilan de la journée.
   const AGREG = "https://si.ka-ilei.com/agreg/";
   const OBJECTIF_KM = 10;
   const HABITUDES = [
@@ -4732,13 +5192,20 @@
     if (priees) s.priere = `${pluriel(priees, "requête priée", "requêtes priées")} dans le journal`;
     const revus = Object.values(versets.lire().appris).filter((x) => x && x.v === iso).length;
     if (revus) s.verset = `${pluriel(revus, "verset révisé", "versets révisés")}`;
-    if (memoire.lire("mission.lu", "") === iso) s.meditation = "Une étude lue dans Mission";
+    const lus = lecturesDu(iso);
+    if (lus.length === 1) s.meditation = lus[0].t ? `Étude « ${lus[0].t} » lue` : "Une étude lue";
+    else if (lus.length > 1) s.meditation = `${lus.length} études lues`;
+    else if (memoire.lire("mission.lu", "") === iso) s.meditation = "Une étude lue dans Mission";
+    const a = agregDu(iso);
+    if (agregFaite(a)) s.agregation = texteAgreg(a);
     return s;
   }
+  const kmDu = (o, iso) => (Number(jourTodo(o, iso).km) || 0) + courseDu(iso).km;
   function faitLe(o, iso, h, prieres) {
     const j = jourTodo(o, iso);
-    if (h.id === "course") return (Number(j.km) || 0) >= OBJECTIF_KM;
+    if (h.id === "course") return kmDu(o, iso) >= OBJECTIF_KM;
     if (j.faits && j.faits[h.id]) return true;
+    if (h.id === "agregation" && agregFaite(agregDu(iso))) return true;
     return h.id === "priere" && prieres.has(iso);
   }
   const joursDePriere = () => new Set(journal.lire().requetes.flatMap((r) => prieesDe(r)));
@@ -4755,7 +5222,7 @@
     }
     return n;
   }
-  function ligneHabitude(h, o, iso, sig) {
+  function ligneHabitude(h, o, iso, sig, aide) {
     const j = jourTodo(o, iso);
     const auto = sig[h.id];
     const fait = !!(auto || (j.faits && j.faits[h.id]));
@@ -4765,7 +5232,7 @@
         aria-label="${h.nom} : ${fait ? "fait" : "à faire"}">${icone.coche}</button>
       <div class="jn-corps">
         <p class="jn-nom">${h.nom}</p>
-        <p class="jn-info">${fr(auto ? `${auto} : c’est fait.` : h.aide)}</p>
+        <p class="jn-info">${fr(auto ? `${auto} : c’est fait.` : aide || h.aide)}</p>
         ${h.note ? `<label class="cache" for="jn-note-${h.id}">${h.nom} : note</label>
           <textarea id="jn-note-${h.id}" class="jn-note" rows="1" maxlength="400" data-jn-note="${h.id}" placeholder="${h.note}">${esc(note)}</textarea>` : ""}
         ${h.id === "agregation" ? `<p class="jn-liens"><a href="${AGREG}#semaine" target="_blank" rel="noopener">Défis de la semaine</a>
@@ -4775,18 +5242,29 @@
     </li>`;
   }
   function ligneCourse(o, iso) {
-    const km = Number(jourTodo(o, iso).km) || 0;
+    const manuel = Number(jourTodo(o, iso).km) || 0;
+    const c = courseDu(iso);
+    const km = manuel + c.km;
     const fait = km >= OBJECTIF_KM;
     let semaine = 0;
-    for (let k = 0; k < 7; k++) semaine += Number(jourTodo(o, ajouterJours(iso, -k)).km) || 0;
+    for (let k = 0; k < 7; k++) semaine += kmDu(o, ajouterJours(iso, -k));
+    const relieCompte = MODE_TODO && !!compte.lire();
+    const st = relieCompte ? strava.lire() : {};
+    const relie = !!st.relie;
+    const heure = (h) => (/^\d{2}:\d{2}$/.test(h || "") ? ` · ${Number(h.slice(0, 2))} h ${h.slice(3)}` : "");
     return `<li class="jn-hab jn-course${fait ? " fait" : ""}" data-hab="course">
       <span class="jn-case" aria-hidden="true">${icone.coche}</span>
       <div class="jn-corps">
         <p class="jn-nom">Course <span class="jn-objectif">objectif ${OBJECTIF_KM} km</span></p>
-        <label class="jn-km">Aujourd’hui <input type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-jn-km
-          value="${km ? String(Math.round(km * 10) / 10).replace(".", ",") : ""}" placeholder="0"> km</label>
-        <div class="jn-barre" role="img" aria-label="${String(Math.round(km * 10) / 10).replace(".", ",")} km sur ${OBJECTIF_KM}"><span style="width:${Math.min(100, Math.round((km / OBJECTIF_KM) * 100))}%"></span></div>
-        <p class="jn-info">Sur 7 jours : ${String(Math.round(semaine * 10) / 10).replace(".", ",")} km</p>
+        ${relie ? (c.sorties.length ? `<ul class="jn-sorties">${c.sorties.map((x) => `<li><strong>${fr(x.n || "Course")}</strong> · ${km1(x.km)} km${x.min ? ` · ${x.min} min` : ""}${heure(x.h)}</li>`).join("")}</ul>`
+          : '<p class="jn-info">Strava : pas encore de course aujourd’hui.</p>') : ""}
+        <label class="jn-km">${relie ? "Sans la montre" : "Aujourd’hui"} <input type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-jn-km
+          value="${manuel ? km1(manuel) : ""}" placeholder="0"> km</label>
+        <div class="jn-barre" role="img" aria-label="${km1(km)} km sur ${OBJECTIF_KM}"><span style="width:${Math.min(100, Math.round((km / OBJECTIF_KM) * 100))}%"></span></div>
+        <p class="jn-info">${relie && c.km ? `Aujourd’hui : ${km1(km)} km · ` : ""}Sur 7 jours : ${km1(semaine)} km</p>
+        ${relieCompte ? (relie ? `<p class="jn-liens jn-strava-relie">Strava relié${st.athlete ? ` (${esc(st.athlete)})` : ""}
+            · <button type="button" class="grp-lien" data-jn-strava="actualiser">Actualiser</button>
+            · <button type="button" class="grp-lien" data-jn-strava="delier">Délier</button></p>` : blocStrava(st)) : ""}
       </div>
     </li>`;
   }
@@ -4830,7 +5308,7 @@
     let faites = 0;
     o.taches.forEach((t) => { if (t.fait && t.fait >= jours[0]) faites++; });
     let km = 0;
-    jours.forEach((d) => { km += Number(jourTodo(o, d).km) || 0; });
+    jours.forEach((d) => { km += kmDu(o, d); });
     return `<section class="jn-bloc jn-semaine" aria-labelledby="jn-semaine-titre">
         <h2 class="jn-titre" id="jn-semaine-titre">Ma semaine</h2>
         <div class="jn-grille-cadre"><table class="jn-grille">
@@ -4846,6 +5324,169 @@
         </table></div>
         <p class="jn-info">Course : ${String(Math.round(km * 10) / 10).replace(".", ",")} km en 7 jours · ${pluriel(faites, "tâche faite", "tâches faites")}</p>
       </section>`;
+  }
+
+  // ---------- Ma journée reliée : connexion, bilan du soir, Strava ----------
+  function blocRelier() {
+    return `<section class="jn-bloc jn-relier" aria-labelledby="jn-relier-titre">
+        <h2 class="jn-titre" id="jn-relier-titre">Relier tes applications</h2>
+        <p>Connecte-toi une fois avec ton compte professeur du site SI, le même que pour l’agrégation. Ensuite, la prière, les versets et les études de Mission, ton entraînement à l’agrégation et tes courses Strava se cochent tout seuls ici, sur tous tes appareils, et Claude te fait le bilan du soir.</p>
+        ${formulaireCompte("jn")}
+      </section>`;
+  }
+  function ligneCompte() {
+    const s = compte.lire();
+    if (!s) return "";
+    return `<p class="jn-compte">${icone.coche}<span>Relié à ${esc(s.email || "ton compte du site SI")} · <span data-etat-compte>${texteEtatCompte()}</span>
+      · <button type="button" class="grp-lien" data-compte-sortir>Se déconnecter</button></span></p>`;
+  }
+  // le bilan du soir : à demander dès 18 h (le vendredi dès 15 h, avant le sabbat), fait tout seul à partir de 20 h
+  function momentDuSoir(iso) {
+    const d = new Date();
+    const h = d.getHours() + d.getMinutes() / 60;
+    const j = jourDe(iso).getDay();
+    return { sabbat: j === 6, soir: j === 5 ? h >= 15 : h >= 18, auto: j === 5 ? h >= 16.5 : h >= 20 };
+  }
+  let bilanEnCours = "";
+  let bilanErreur = "";
+  const bilansTentes = new Set();
+  function blocBilan(iso) {
+    const b = bilanDu(iso);
+    const m = momentDuSoir(iso);
+    const enCours = bilanEnCours === iso;
+    if (m.sabbat || (!b && !m.soir && !enCours)) return "";
+    return `<section class="jn-bloc jn-bilan" aria-labelledby="jn-bilan-titre">
+        <h2 class="jn-titre" id="jn-bilan-titre">Bilan du soir</h2>
+        ${b ? `<div class="jn-bilan-texte">${b.t.split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${fr(x.trim())}</p>`).join("")}</div>`
+          : '<p class="jn-info">Claude fait le point sur ta journée : ce qui est fait, ce qui reste, la priorité de demain.</p>'}
+        <p class="jn-bilan-pied">${enCours ? '<span class="jn-bilan-etat" role="status">Claude écrit ton bilan…</span>'
+          : `${b && b.c ? `<span class="jn-info">Écrit par Claude à ${heureDe(b.c)}</span>` : ""}
+            <button type="button" class="${b ? "grp-lien" : "doc principal"}" data-jn-bilan>${b ? "Refaire le bilan" : "Faire le bilan de ma journée"}</button>`}</p>
+        ${bilanErreur && !enCours ? `<p class="jn-bilan-erreur" role="alert">${bilanErreur}</p>` : ""}
+      </section>`;
+  }
+  // ce que Claude reçoit pour le bilan : les chiffres et les notes de la journée (jamais le texte des requêtes de prière)
+  function resumeJournee(iso) {
+    const o = todo.lire();
+    const sig = signaux(iso);
+    const j = jourTodo(o, iso);
+    const prieres = joursDePriere();
+    const notes = estObjet(j.notes) ? j.notes : {};
+    const L = [];
+    const demain = ajouterJours(iso, 1);
+    L.push(`Jour : ${dateLongue(iso)}${estSabbat(demain) ? " ; demain, c’est le sabbat (ni travail, ni entraînement, ni course)" : ""}.`);
+    for (const h of HABITUDES) {
+      if (h.id === "course") continue;
+      let detail = sig[h.id] || "";
+      if (h.id === "agregation") { const a = agregDu(iso); if (a.min || a.q) detail = texteAgreg(a); }
+      const note = h.note && typeof notes[h.id] === "string" && notes[h.id].trim() ? ` ; sa note : « ${notes[h.id].trim().slice(0, 400)} »` : "";
+      L.push(`${h.nom} : ${sig[h.id] || faitLe(o, iso, h, prieres) ? "fait" : "pas fait"}${detail ? ` (${detail})` : ""}${note}.`);
+    }
+    const c = courseDu(iso);
+    const manuel = Number(j.km) || 0;
+    L.push(`Course : ${km1(c.km + manuel)} km pour un objectif de ${OBJECTIF_KM} km${c.sorties.length ? ` (Strava : ${c.sorties.map((x) => `${x.n}, ${km1(x.km)} km en ${x.min} min`).join(" ; ")})` : ""}${manuel ? ` (dont ${km1(manuel)} km notés à la main)` : ""}.`);
+    const liste = (l) => l.slice(0, 8).map((t) => `« ${t.texte} » (${nomCategorie(t.cat).toLowerCase()}${t.echeance && !t.fait ? `, pour le ${dateCourte(t.echeance)}` : ""})`).join(", ");
+    const faites = o.taches.filter((t) => t.fait === iso);
+    const retard = o.taches.filter((t) => !t.fait && t.echeance && t.echeance < iso);
+    const pourDemain = o.taches.filter((t) => !t.fait && (t.echeance === iso || t.echeance === demain));
+    const autres = o.taches.filter((t) => !t.fait && !retard.includes(t) && !pourDemain.includes(t));
+    L.push(`Tâches faites aujourd’hui : ${faites.length ? liste(faites) : "aucune"}.`);
+    if (retard.length) L.push(`Tâches en retard : ${liste(retard)}.`);
+    if (pourDemain.length) L.push(`Tâches pour aujourd’hui ou demain, pas encore faites : ${liste(pourDemain)}.`);
+    if (autres.length) L.push(`Autres tâches à faire : ${liste(autres)}.`);
+    const series = HABITUDES.map((h) => [h.nom.toLowerCase(), serieDe(o, h, prieres)]).filter(([, n]) => n > 1);
+    if (series.length) L.push(`Jours d’affilée : ${series.map(([n, k]) => `${n} ${k} jours`).join(", ")}.`);
+    const v = Object.values(versets.lire().appris).filter((x) => estObjet(x) && x.t && x.r).sort((a, b) => ((a.v || "") < (b.v || "") ? 1 : -1))[0];
+    if (v) L.push(`Un verset qu’il apprend par cœur (à citer mot pour mot s’il convient) : « ${v.t} » (${v.r}).`);
+    return L.join("\n");
+  }
+  async function faireBilan(iso) {
+    if (bilanEnCours) return;
+    bilanEnCours = iso;
+    bilanErreur = "";
+    if (redessiner) redessiner();
+    try {
+      await synchroniser();
+      await synchroStrava(true);
+      const r = await fonctionJournee({ action: "bilan", jour: iso, resume: resumeJournee(iso) });
+      if (r && r.bilans && estObjet(r.bilans.e)) {
+        const o = lireJson("mission.distant", {}, estObjet);
+        o.bilans = r.bilans.e;
+        ecrireSansSynchro("mission.distant", JSON.stringify(o));
+      }
+    } catch (e) {
+      bilanErreur = e.statut === 0 ? "Pas de réseau : le bilan se fera quand tu seras connecté."
+        : e.statut === 401 ? "Reconnecte-toi pour avoir ton bilan."
+        : "Le bilan n’a pas pu être écrit. Réessaie dans un moment.";
+    } finally {
+      bilanEnCours = "";
+      apresSynchro();
+    }
+  }
+  // Strava : l’application d’Olivier (ses clés collées par lui), puis « Autoriser » chez Strava
+  const DOMAINE_RAPPEL = SUPA.url.replace(/^https?:\/\//, "");
+  let stravaUrl = "";
+  function blocStrava(st) {
+    return `<details class="jn-strava"${stravaUrl ? " open" : ""}>
+        <summary>Relier Strava : tes courses arriveront toutes seules</summary>
+        <ol class="jn-etapes">
+          <li>Ouvre <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a>, connecté à Strava, et crée ton application :
+            <dl class="jn-champs">
+              <div><dt>Nom</dt><dd>Todolist</dd></div>
+              <div><dt>Catégorie</dt><dd>Autre</dd></div>
+              <div><dt>Site web</dt><dd><code>https://mission.ka-ilei.com</code></dd></div>
+              <div><dt>Domaine de rappel</dt><dd><code>${DOMAINE_RAPPEL}</code> <button type="button" class="grp-lien" data-copier="${DOMAINE_RAPPEL}">Copier</button></dd></div>
+              <div><dt>Icône</dt><dd><a href="assets/icones/todo-512.png" download="todolist.png">celle de la Todolist</a></dd></div>
+            </dl></li>
+          <li>Recopie ici l’ID client et le secret client que Strava affiche.</li>
+        </ol>
+        <form class="grp-form jn-strava-form" data-jn-strava-form>
+          <label for="jn-strava-client">ID client</label>
+          <input id="jn-strava-client" name="client" inputmode="numeric" autocomplete="off" required pattern="[0-9]{1,12}">
+          <label for="jn-strava-secret">Secret client</label>
+          <input id="jn-strava-secret" name="secret" autocomplete="off" autocapitalize="off" spellcheck="false" required minlength="20">
+          <button type="submit" class="doc principal">Enregistrer</button>
+          <p class="compte-erreur" role="alert" hidden></p>
+        </form>
+        ${stravaUrl ? `<p class="jn-strava-aller"><strong>Dernière étape :</strong> <a class="doc principal" href="${esc(stravaUrl)}" target="_blank" rel="noopener">Autoriser dans Strava</a>
+            Laisse cochées les cases qui donnent accès à tes activités, puis reviens ici.</p>`
+          : st.appli ? '<p class="jn-info">Ton application Strava est déjà enregistrée : <button type="button" class="grp-lien" data-jn-strava="autoriser">l’autoriser à nouveau</button>.</p>' : ""}
+      </details>`;
+  }
+  async function enregistrerStrava(f) {
+    const err = f.querySelector(".compte-erreur");
+    const b = f.querySelector("[type=submit]");
+    err.hidden = true;
+    b.disabled = true;
+    try {
+      const r = await fonctionJournee({ action: "strava-cles", client_id: f.client.value.trim(), client_secret: f.secret.value.trim() });
+      strava.ecrire({ ...strava.lire(), appli: true });
+      stravaUrl = (r && r.url) || "";
+      if (redessiner) redessiner();
+    } catch (x) {
+      err.textContent = x.message === "CLES" ? "L’ID client est un nombre, et le secret client une suite de 40 lettres et chiffres : vérifie-les."
+        : x.statut === 0 ? "Pas de réseau : réessaie quand tu seras connecté."
+        : "Strava n’a pas pu être enregistré. Réessaie dans un moment.";
+      err.hidden = false;
+      b.disabled = false;
+    }
+  }
+  async function actionStrava(quoi, b) {
+    if (quoi === "delier" && !b.dataset.confirmer) {
+      b.dataset.confirmer = "1";
+      b.textContent = "Toucher encore pour délier";
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.confirmer; b.textContent = "Délier"; } }, 4000);
+      return;
+    }
+    b.disabled = true;
+    try {
+      if (quoi === "actualiser") bulle((await synchroStrava(true)) ? "Courses mises à jour" : "Rien de nouveau sur Strava");
+      else if (quoi === "autoriser") stravaUrl = (await fonctionJournee({ action: "strava-autoriser" })).url || "";
+      else if (quoi === "delier") { await fonctionJournee({ action: "strava-delier" }); strava.ecrire({}); stravaUrl = ""; bulle("Strava délié"); }
+    } catch (e) {
+      bulle(e.statut === 0 ? "Pas de réseau" : "Strava ne répond pas : réessaie dans un moment");
+    }
+    if (redessiner) redessiner();
   }
 
   function journeePage() {
@@ -4876,6 +5517,7 @@
             <span><strong>${n}</strong>/${habs.length}</span>
           </div>
         </header>
+        ${MODE_TODO ? (compte.lire() ? blocBilan(iso) : blocRelier()) : ""}
         <section class="jn-bloc" aria-labelledby="jn-mission">
           <h2 class="jn-titre" id="jn-mission">Mission</h2>
           <ul class="jn-liste">${HABITUDES.filter((h) => h.groupe === "mission").map((h) => ligneHabitude(h, o, iso, sig)).join("")}</ul>
@@ -4884,7 +5526,7 @@
             <p>Un jour de repos et de communion avec Dieu : ni travail, ni entraînement, ni course aujourd’hui.</p></section>`
           : `<section class="jn-bloc" aria-labelledby="jn-agreg">
             <h2 class="jn-titre" id="jn-agreg">Agrégation</h2>
-            <ul class="jn-liste">${ligneHabitude(HABITUDES.find((h) => h.id === "agregation"), o, iso, sig)}</ul>
+            <ul class="jn-liste">${ligneHabitude(HABITUDES.find((h) => h.id === "agregation"), o, iso, sig, aideAgreg(iso))}</ul>
             ${listeTaches(o, ["agregation"])}
           </section>
           <section class="jn-bloc" aria-labelledby="jn-course">
@@ -4896,9 +5538,11 @@
             ${listeTaches(o, ["correction", "preparation", "autre"])}
             ${formulaireTache("correction", "Corriger des copies, préparer un cours…")}
           </section>`}
-        ${grilleSemaine(o, iso, prieres)}`;
+        ${grilleSemaine(o, iso, prieres)}
+        ${MODE_TODO ? ligneCompte() : ""}`;
       page.querySelectorAll(".jn-note").forEach(ajusterNote);
     };
+    redessiner = dessiner;
     // une note s’agrandit avec son texte
     function ajusterNote(t) { t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight + 2, 240)}px`; }
     const cocher = (id, valeur) => todo.maj((o) => {
@@ -4908,6 +5552,11 @@
     });
     const garderFocus = (sel) => { const el = page.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
     page.addEventListener("click", (e) => {
+      if (e.target.closest("[data-jn-bilan]")) { faireBilan(iso); return; }
+      const sv = e.target.closest("[data-jn-strava]");
+      if (sv) { actionStrava(sv.dataset.jnStrava, sv); return; }
+      const cp = e.target.closest("[data-copier]");
+      if (cp) { copierTexte(cp.dataset.copier); bulle("Copié"); return; }
       const c = e.target.closest("[data-jn-cocher]");
       if (c) {
         cocher(c.dataset.jnCocher, c.getAttribute("aria-pressed") !== "true");
@@ -4971,6 +5620,8 @@
       dessiner();
     });
     page.addEventListener("submit", (e) => {
+      const sf = e.target.closest("[data-jn-strava-form]");
+      if (sf) { e.preventDefault(); enregistrerStrava(sf); return; }
       const f = e.target.closest("[data-jn-ajout]");
       if (!f) return;
       e.preventDefault();
@@ -4984,7 +5635,18 @@
       garderFocus("[data-jn-ajout] [name=texte]");
     });
     dessiner();
+    // le soir, le bilan se fait tout seul à l’ouverture (une fois), avec les données du jour à jour
+    if (MODE_TODO && compte.lire() && momentDuSoir(iso).auto && !bilanDu(iso) && !bilansTentes.has(iso) && navigator.onLine !== false) {
+      bilansTentes.add(iso);
+      setTimeout(() => { if (redessiner === dessiner) faireBilan(iso); }, 1500);
+    }
     return true;
+  }
+  // l’agrégation commencée mais pas encore une séance : où on en est
+  function aideAgreg(iso) {
+    const a = agregDu(iso);
+    if (agregFaite(a) || !(a.min || a.q)) return "";
+    return `Aujourd’hui : ${texteAgreg(a)}. Une séance compte à partir de 15 minutes ou de 10 questions.`;
   }
   // la Todolist : son accueil est la journée, ses onglets Ma journée, Prière, Études, Chercher
   if (MODE_TODO) {
@@ -5628,6 +6290,7 @@
   let premiere = true;
   let precedente = "";
   function route() {
+    redessiner = null;
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const [page, ...reste] = h.split("/");
     const arg = reste.join("/");
