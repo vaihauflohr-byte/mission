@@ -3417,3 +3417,22 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .jp-relie { display: flex; align-items: flex-start; gap: 0.45rem; margin: 0; }
 .jp-relier { margin-top: 0.4rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--recif-pale); }
 .jp-relier .compte-form input { background: var(--blanc); }
+/* Todolist : objectif d'agrégation, travail du site SI, bilan de la semaine, notifications */
+.jn-agreg-objectif { margin: 0.5rem 0 0.2rem; padding: 0.85rem 1rem; border-radius: 12px; background: var(--ecume); }
+.jn-ecrits { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; color: var(--encre); font-size: var(--t-petit); }
+.jn-ecrits strong { color: var(--lagon); font-size: 1rem; }
+.jn-revisions { margin: 0.45rem 0 0; color: var(--encre); font-size: var(--t-petit); }
+.jn-revisions strong { color: var(--lagon); }
+.jn-revisions a { color: var(--feuille); font-weight: 700; }
+.jn-agreg-objectif .jn-barre { margin-top: 0.6rem; }
+.jn-agreg-objectif select { min-height: 36px; margin: 0 0.15rem; padding: 0.1rem 0.3rem; border: 1.5px solid var(--brume); border-radius: 8px; background: var(--blanc); color: var(--encre); font: inherit; }
+.jn-si { margin: 0.5rem 0 0.4rem; padding: 0.75rem 1rem; border-left: 4px solid var(--recif); border-radius: 10px; background: var(--ecume); }
+.jn-si-titre { margin: 0; color: var(--lagon); font-size: var(--t-petit); font-weight: 700; }
+.jn-si-liste { margin: 0.3rem 0 0; padding: 0; list-style: none; }
+.jn-si-liste li { margin-top: 0.2rem; }
+.jn-si-liste a { color: var(--encre); font-weight: 700; }
+.jn-si .jn-info { margin-top: 0.25rem; }
+.jn-bilan-semaine { border-left-color: var(--feuille); }
+.jn-notifications .doc { margin-top: 0.6rem; }
+.jn-notifications .jn-info svg { width: 1rem; height: 1rem; vertical-align: -0.15rem; fill: none; stroke: var(--feuille); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.jn-notifications .grp-lien { min-height: 36px; }

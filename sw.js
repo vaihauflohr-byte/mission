@@ -3,13 +3,13 @@
    (requêtes partielles) et le bouton Télécharger permet de les garder sur l’appareil.
    Le mode lecture (lecture/*.html et ses images) est gardé en cache après une première lecture ;
    une série entière peut être gardée d’avance (cache « mission-hors-ligne », rempli par la page de la série). */
-const CACHE = "mission-v47";
+const CACHE = "mission-v48";
 const COQUILLE = [
   "./",
   "index.html",
-  "assets/style.css?v=27",
+  "assets/style.css?v=28",
   "assets/bible.js?v=5",
-  "assets/app.js?v=36",
+  "assets/app.js?v=37",
   "assets/qr.js?v=1",
   "donnees/shorts.json?v=4",
   "donnees/bibliotheque.js?v=23",
@@ -44,15 +44,21 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== location.origin) return;
   // documents et requêtes partielles : réseau seulement
   if (url.pathname.includes("/documents/") || req.headers.has("range")) return;
-  // pages : réseau d'abord (pour recevoir les mises à jour), cache si hors ligne
+  // pages : réseau d'abord (pour recevoir les mises à jour), cache si hors ligne. Seule la page de l'application
+  // (index.html, aussi avec ?todo) est gardée comme « index.html » ; les autres pages (todo.html, strava.html…) gardent leur nom.
   if (req.mode === "navigate") {
+    const coquille = url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
     e.respondWith(
       fetch(req)
         .then((rep) => {
-          if (rep.ok) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put("index.html", copie)); }
+          if (rep.ok && rep.status === 200) {
+            const copie = rep.clone();
+            caches.open(CACHE).then((c) => c.put(coquille ? "index.html" : url.pathname.split("/").pop(), copie));
+          }
           return rep;
         })
-        .catch(() => caches.match("index.html"))
+        .catch(() => (coquille ? caches.match("index.html")
+          : caches.match(url.pathname.split("/").pop()).then((r) => r || caches.match("index.html"))))
     );
     return;
   }
@@ -69,4 +75,29 @@ self.addEventListener("fetch", (e) => {
       return enCache || reseau;
     })
   );
+});
+
+// notifications de la Todolist (fonction journee) : rappel du soir, bilan du soir, bilan de la semaine
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { corps: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.titre || "Todolist", {
+    body: d.corps || "",
+    tag: d.tag || "journee",
+    icon: "assets/icones/todo-192.png",
+    badge: "assets/icones/todo-192.png",
+    data: { url: d.url || "./?todo#/journee" },
+  }));
+});
+// toucher la notification : la Todolist déjà ouverte va à la bonne page, sinon elle s'ouvre
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const cible = new URL((e.notification.data && e.notification.data.url) || "./?todo#/journee", self.registration.scope);
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((fenetres) => {
+    const f = fenetres.find((w) => {
+      try { const u = new URL(w.url); return /[?&]todo\b/.test(u.search) || u.pathname.endsWith("/todo.html"); } catch (x) { return false; }
+    });
+    if (f) { f.postMessage({ sorte: "aller", hash: cible.hash || "#/journee" }); return f.focus(); }
+    return self.clients.openWindow(cible.href);
+  }));
 });

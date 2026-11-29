@@ -4840,11 +4840,13 @@
           if (Number(j.km) > 0) e[`k|${iso}`] = Number(j.km);
         }
         (Array.isArray(o.taches) ? o.taches : []).forEach((t) => { if (estObjet(t) && typeof t.id === "string" && typeof t.texte === "string") e[`t|${t.id}`] = t; });
+        for (const [k, v] of Object.entries(estObjet(o.reglages) ? o.reglages : {})) if (v !== undefined && v !== null && v !== "") e[`g|${k}`] = v;
         return e;
       },
       reconstruire(e) {
         const jours = {};
         const taches = [];
+        const reglages = {};
         const jour = (iso) => (jours[iso] = jours[iso] || {});
         for (const [k, v] of Object.entries(e)) {
           const [t, a, b] = k.split("|");
@@ -4852,9 +4854,10 @@
           else if (t === "o" && b && typeof v === "string") { const j = jour(a); j.notes = { ...(j.notes || {}), [b]: v }; }
           else if (t === "k") jour(a).km = Number(v) || 0;
           else if (t === "t" && estObjet(v) && typeof v.texte === "string") taches.push(v);
+          else if (t === "g" && a) reglages[a] = v;
         }
         taches.sort((x, y) => (`${x.cree || ""}${x.id}` < `${y.cree || ""}${y.id}` ? -1 : 1));
-        return { jours, taches };
+        return { jours, taches, reglages };
       },
     },
   };
@@ -5086,6 +5089,15 @@
     return estObjet(v) ? { km: Number(v.km) || 0, sorties: Array.isArray(v.sorties) ? v.sorties.filter(estObjet) : [] } : { km: 0, sorties: [] };
   }
   const bilanDu = (iso) => { const v = valeurDe(distant("bilans")[`b|${iso}`]); return estObjet(v) && typeof v.t === "string" && v.t ? v : null; };
+  const bilanSemaineDu = (dimanche) => { const v = valeurDe(distant("bilans")[`s|${dimanche}`]); return estObjet(v) && typeof v.t === "string" && v.t ? v : null; };
+  // les questions de l'entraînement à réviser aujourd'hui (l'agrégation envoie le nombre de révisions par jour)
+  function revisionsDues(iso) {
+    const v = valeurDe(distant("agreg")["v|revisions"]);
+    if (!estObjet(v) || !estObjet(v.jours)) return null;
+    let n = 0;
+    for (const [j, k] of Object.entries(v.jours)) if (j <= iso) n += Number(k) || 0;
+    return n;
+  }
   const km1 = (x) => String(Math.round((Number(x) || 0) * 10) / 10).replace(".", ",");
 
   // Strava (Todolist) : l’état du lien et les sorties, par la fonction journee
@@ -5116,6 +5128,17 @@
     } catch (e) { return false; }
   }
   // à l’ouverture, au retour dans l’application, quand le réseau revient ; toutes les 3 minutes dans la Todolist
+  // ce qui attend Olivier sur le site SI (erreurs signalées, schémas envoyés, documents de projet déposés)
+  const travailSi = () => { const o = lireJson("mission.travail", {}, estObjet); return estObjet(o.d) ? o : { d: null, quand: 0 }; };
+  async function lireTravailSi(forcer) {
+    if (!MODE_TODO || !compte.lire() || (!forcer && Date.now() - travailSi().quand < 5 * 60000)) return false;
+    try {
+      const d = await rpcCompte("journee_travail_si", {});
+      const avant = JSON.stringify(travailSi().d);
+      ecrireSansSynchro("mission.travail", JSON.stringify({ d: estObjet(d) ? d : {}, quand: Date.now() }));
+      return avant !== JSON.stringify(estObjet(d) ? d : {});
+    } catch (e) { return false; }
+  }
   async function rafraichirTout(forcerStrava) {
     if (!compte.lire()) return;
     let c = await synchroniser();
@@ -5123,6 +5146,10 @@
       const s = strava.lire();
       if (!s.relie || !s.verifie || Date.now() - s.verifie > 6 * 3600000) c = (await etatStrava()) || c;
       c = (await synchroStrava(forcerStrava)) || c;
+      c = (await lireTravailSi(false)) || c;
+      if (!memoire.lire("mission.push.cle", "")) {
+        try { const r = await fonctionJournee({ action: "push-cle" }); if (r && r.cle) ecrireSansSynchro("mission.push.cle", r.cle); } catch (e) { /* plus tard */ }
+      }
     }
     if (c) apresSynchro();
   }
@@ -5176,6 +5203,7 @@
       return {
         jours: o.jours && typeof o.jours === "object" && !Array.isArray(o.jours) ? o.jours : {},
         taches: Array.isArray(o.taches) ? o.taches.filter((t) => t && typeof t.id === "string" && typeof t.texte === "string" && t.texte) : [],
+        reglages: o.reglages && typeof o.reglages === "object" && !Array.isArray(o.reglages) ? o.reglages : {},
       };
     },
     maj(f) { const o = this.lire(); f(o); memoire.ecrire("mission.todo", JSON.stringify(o)); return o; },
@@ -5365,41 +5393,6 @@
         ${bilanErreur && !enCours ? `<p class="jn-bilan-erreur" role="alert">${bilanErreur}</p>` : ""}
       </section>`;
   }
-  // ce que Claude reçoit pour le bilan : les chiffres et les notes de la journée (jamais le texte des requêtes de prière)
-  function resumeJournee(iso) {
-    const o = todo.lire();
-    const sig = signaux(iso);
-    const j = jourTodo(o, iso);
-    const prieres = joursDePriere();
-    const notes = estObjet(j.notes) ? j.notes : {};
-    const L = [];
-    const demain = ajouterJours(iso, 1);
-    L.push(`Jour : ${dateLongue(iso)}${estSabbat(demain) ? " ; demain, c’est le sabbat (ni travail, ni entraînement, ni course)" : ""}.`);
-    for (const h of HABITUDES) {
-      if (h.id === "course") continue;
-      let detail = sig[h.id] || "";
-      if (h.id === "agregation") { const a = agregDu(iso); if (a.min || a.q) detail = texteAgreg(a); }
-      const note = h.note && typeof notes[h.id] === "string" && notes[h.id].trim() ? ` ; sa note : « ${notes[h.id].trim().slice(0, 400)} »` : "";
-      L.push(`${h.nom} : ${sig[h.id] || faitLe(o, iso, h, prieres) ? "fait" : "pas fait"}${detail ? ` (${detail})` : ""}${note}.`);
-    }
-    const c = courseDu(iso);
-    const manuel = Number(j.km) || 0;
-    L.push(`Course : ${km1(c.km + manuel)} km pour un objectif de ${OBJECTIF_KM} km${c.sorties.length ? ` (Strava : ${c.sorties.map((x) => `${x.n}, ${km1(x.km)} km en ${x.min} min`).join(" ; ")})` : ""}${manuel ? ` (dont ${km1(manuel)} km notés à la main)` : ""}.`);
-    const liste = (l) => l.slice(0, 8).map((t) => `« ${t.texte} » (${nomCategorie(t.cat).toLowerCase()}${t.echeance && !t.fait ? `, pour le ${dateCourte(t.echeance)}` : ""})`).join(", ");
-    const faites = o.taches.filter((t) => t.fait === iso);
-    const retard = o.taches.filter((t) => !t.fait && t.echeance && t.echeance < iso);
-    const pourDemain = o.taches.filter((t) => !t.fait && (t.echeance === iso || t.echeance === demain));
-    const autres = o.taches.filter((t) => !t.fait && !retard.includes(t) && !pourDemain.includes(t));
-    L.push(`Tâches faites aujourd’hui : ${faites.length ? liste(faites) : "aucune"}.`);
-    if (retard.length) L.push(`Tâches en retard : ${liste(retard)}.`);
-    if (pourDemain.length) L.push(`Tâches pour aujourd’hui ou demain, pas encore faites : ${liste(pourDemain)}.`);
-    if (autres.length) L.push(`Autres tâches à faire : ${liste(autres)}.`);
-    const series = HABITUDES.map((h) => [h.nom.toLowerCase(), serieDe(o, h, prieres)]).filter(([, n]) => n > 1);
-    if (series.length) L.push(`Jours d’affilée : ${series.map(([n, k]) => `${n} ${k} jours`).join(", ")}.`);
-    const v = Object.values(versets.lire().appris).filter((x) => estObjet(x) && x.t && x.r).sort((a, b) => ((a.v || "") < (b.v || "") ? 1 : -1))[0];
-    if (v) L.push(`Un verset qu’il apprend par cœur (à citer mot pour mot s’il convient) : « ${v.t} » (${v.r}).`);
-    return L.join("\n");
-  }
   async function faireBilan(iso) {
     if (bilanEnCours) return;
     bilanEnCours = iso;
@@ -5408,7 +5401,7 @@
     try {
       await synchroniser();
       await synchroStrava(true);
-      const r = await fonctionJournee({ action: "bilan", jour: iso, resume: resumeJournee(iso) });
+      const r = await fonctionJournee({ action: "bilan", jour: iso });
       if (r && r.bilans && estObjet(r.bilans.e)) {
         const o = lireJson("mission.distant", {}, estObjet);
         o.bilans = r.bilans.e;
@@ -5423,6 +5416,151 @@
       apresSynchro();
     }
   }
+  // le bilan de la semaine : le dimanche soir (et le lundi, pour garder les priorités sous les yeux)
+  const dimancheDe = (iso) => ajouterJours(iso, -jourDe(iso).getDay());
+  let semaineEnCours = "";
+  let semaineErreur = "";
+  function blocSemaine(iso, demande) {
+    const dim = dimancheDe(iso);
+    const b = bilanSemaineDu(dim);
+    const j = jourDe(iso).getDay();
+    const soirDuDimanche = j === 0 && new Date().getHours() >= 18;
+    const enCours = semaineEnCours === dim;
+    if (!demande && !enCours && !(b && (j === 0 || j === 1)) && !soirDuDimanche) return "";
+    return `<section class="jn-bloc jn-bilan jn-bilan-semaine" id="jn-bilan-semaine" aria-labelledby="jn-semaine-bilan-titre">
+        <h2 class="jn-titre" id="jn-semaine-bilan-titre">Bilan de la semaine</h2>
+        ${b ? `<div class="jn-bilan-texte">${b.t.split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${fr(x.trim())}</p>`).join("")}</div>`
+          : '<p class="jn-info">Claude fait le point sur ta semaine et te propose les priorités de la semaine qui commence.</p>'}
+        <p class="jn-bilan-pied">${enCours ? '<span class="jn-bilan-etat" role="status">Claude écrit le bilan de ta semaine…</span>'
+          : `${b && b.c ? `<span class="jn-info">Écrit par Claude le ${dateCourte(dim)} à ${heureDe(b.c)}</span>` : ""}
+            ${j === 0 || !b ? `<button type="button" class="${b ? "grp-lien" : "doc principal"}" data-jn-semaine>${b ? "Refaire le bilan de la semaine" : "Faire le bilan de la semaine"}</button>` : ""}`}</p>
+        ${semaineErreur && !enCours ? `<p class="jn-bilan-erreur" role="alert">${semaineErreur}</p>` : ""}
+      </section>`;
+  }
+  async function faireBilanSemaine(iso) {
+    const dim = dimancheDe(iso);
+    if (semaineEnCours) return;
+    semaineEnCours = dim;
+    semaineErreur = "";
+    if (redessiner) redessiner();
+    try {
+      await synchroniser();
+      const r = await fonctionJournee({ action: "bilan-semaine", jour: dim });
+      if (r && r.bilans && estObjet(r.bilans.e)) {
+        const o = lireJson("mission.distant", {}, estObjet);
+        o.bilans = r.bilans.e;
+        ecrireSansSynchro("mission.distant", JSON.stringify(o));
+      }
+    } catch (e) {
+      semaineErreur = e.statut === 0 ? "Pas de réseau : réessaie quand tu seras connecté." : "Le bilan de la semaine n’a pas pu être écrit. Réessaie dans un moment.";
+    } finally {
+      semaineEnCours = "";
+      apresSynchro();
+    }
+  }
+  // l'agrégation : les écrits qui approchent, les révisions du jour, le temps sur l'objectif
+  const ECRITS = [["l’interne", "2027-01-25"], ["l’externe", "2027-02-17"]];
+  const OBJECTIFS_AGREG = [30, 45, 60, 90, 120, 150, 180];
+  const objectifAgreg = (o) => { const n = Number((o.reglages || {}).agregMin); return n >= 10 && n <= 600 ? n : 60; };
+  function blocAgregObjectif(o, iso) {
+    if (!MODE_TODO || !compte.lire()) return "";
+    const a = agregDu(iso);
+    const obj = objectifAgreg(o);
+    const dues = revisionsDues(iso);
+    const ecrits = ECRITS.map(([n, d]) => [n, d, joursEntre(iso, d)]).filter(([, , j]) => j >= 0);
+    return `<div class="jn-agreg-objectif">
+        ${ecrits.length ? `<p class="jn-ecrits">${ecrits.map(([n, d, j]) => `<span><strong>${j === 0 ? "Aujourd’hui" : `J−${j}`}</strong> écrits de ${n} (${dateCourte(d)})</span>`).join("")}</p>` : ""}
+        ${dues !== null ? `<p class="jn-revisions">${dues ? `<strong>${pluriel(dues, "question", "questions")}</strong> à réviser aujourd’hui` : "Aucune révision en retard"} ·
+          <a href="${AGREG}#seance" target="_blank" rel="noopener">Séance du jour</a></p>` : ""}
+        <div class="jn-barre" role="img" aria-label="${a.min} minutes sur ${obj}"><span style="width:${Math.min(100, Math.round((a.min / obj) * 100))}%"></span></div>
+        <p class="jn-info">Aujourd’hui : ${a.min} min sur ${obj} ·
+          <label>objectif <select data-jn-objectif aria-label="Objectif d’entraînement par jour">${OBJECTIFS_AGREG.map((n) => `<option value="${n}"${n === obj ? " selected" : ""}>${n}</option>`).join("")}</select> min par jour</label></p>
+      </div>`;
+  }
+  // le travail qui attend sur le site SI
+  const SUPERVISION = "https://si.ka-ilei.com/prof.html";
+  function blocTravailSi() {
+    if (!MODE_TODO || !compte.lire()) return "";
+    const t = travailSi().d;
+    if (!estObjet(t)) return "";
+    const l = [["signalements", "erreur signalée par les élèves", "erreurs signalées par les élèves"],
+      ["schemas", "schéma envoyé par un élève", "schémas envoyés par les élèves"],
+      ["depots", "document de projet déposé", "documents de projet déposés"]]
+      .filter(([k]) => estObjet(t[k]) && Number(t[k].n) > 0)
+      .map(([k, s1, s2]) => `<li><a href="${SUPERVISION}" target="_blank" rel="noopener">${pluriel(Number(t[k].n), s1, s2)}</a>${t[k].niveaux ? ` <span class="jn-info">${esc(t[k].niveaux)}</span>` : ""}</li>`);
+    return `<div class="jn-si"><p class="jn-si-titre">Sur le site SI</p>
+        ${l.length ? `<ul class="jn-si-liste">${l.join("")}</ul>` : '<p class="jn-info">Rien ne t’attend sur le site SI.</p>'}</div>`;
+  }
+  // les notifications de cet appareil : rappel 19 h, bilan 20 h, bilan de la semaine dimanche 20 h 30
+  const pushPossible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const enApplication = () => !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
+  const pushLocal = () => lireJson("mission.push", {}, estObjet);
+  let pushMessage = "";
+  function blocNotifications() {
+    if (!MODE_TODO || !compte.lire()) return "";
+    const horaires = "Rappel à 19 h s’il manque la prière, le verset ou la course ; bilan du soir à 20 h ; bilan de la semaine le dimanche à 20 h 30. Le vendredi, 15 h 30 et 16 h 30 ; rien pendant le sabbat.";
+    let corps;
+    if (!pushPossible()) {
+      corps = `<p class="jn-info">${fr(horaires)}</p><p class="jn-info">Pour les recevoir sur l’iPhone, ouvre la Todolist depuis son icône de l’écran d’accueil (installée depuis <a href="todo.html">mission.ka-ilei.com/todo.html</a>), puis reviens ici.</p>`;
+    } else if (Notification.permission === "denied") {
+      corps = `<p class="jn-info">${fr(`Les notifications sont bloquées pour la Todolist : ${enApplication() ? "Réglages de l’iPhone → Notifications → Todolist" : "autorise-les dans les réglages du navigateur"}.`)}</p>`;
+    } else if (pushLocal().endpoint && Notification.permission === "granted") {
+      corps = `<p class="jn-info">${icone.coche} Activées sur cet appareil. ${fr(horaires)}</p>
+        <p class="jn-liens"><button type="button" class="grp-lien" data-jn-push="essayer">Essayer</button>
+          <button type="button" class="grp-lien" data-jn-push="couper">Couper</button></p>`;
+    } else {
+      corps = `<p class="jn-info">${fr(horaires)}</p><button type="button" class="doc principal" data-jn-push="activer">Activer les notifications</button>`;
+    }
+    return `<section class="jn-bloc jn-notifications" aria-labelledby="jn-notif-titre">
+        <h2 class="jn-titre" id="jn-notif-titre">Notifications</h2>${corps}
+        ${pushMessage ? `<p class="jn-bilan-erreur" role="status">${pushMessage}</p>` : ""}
+      </section>`;
+  }
+  const versOctets = (b64) => { const t = b64.replace(/-/g, "+").replace(/_/g, "/"); const s = atob(t + "===".slice((t.length + 3) % 4)); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
+  const avecDelai = (p, ms) => Promise.race([p, new Promise((ok, non) => setTimeout(() => non(new Error("DELAI")), ms))]);
+  async function actionNotifications(quoi, b) {
+    pushMessage = "";
+    b.disabled = true;
+    try {
+      if (quoi === "activer") {
+        // la demande d'autorisation d'abord, dans le geste (l'iPhone l'exige)
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") { if (redessiner) redessiner(); return; }
+        const reg = await avecDelai(navigator.serviceWorker.ready, 10000);
+        let cle = memoire.lire("mission.push.cle", "");
+        if (!cle) { cle = (await fonctionJournee({ action: "push-cle" })).cle; ecrireSansSynchro("mission.push.cle", cle); }
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: versOctets(cle) });
+        await fonctionJournee({ action: "push-abonner", abonnement: sub.toJSON(), appareil: `${enApplication() ? "application" : "navigateur"} · ${navigator.platform || ""}`.slice(0, 120) });
+        ecrireSansSynchro("mission.push", JSON.stringify({ endpoint: sub.endpoint, quand: Date.now() }));
+        bulle("Notifications activées");
+      } else if (quoi === "essayer") {
+        const r = await fonctionJournee({ action: "push-essai" });
+        bulle(r && r.envoyes ? "Notification envoyée" : "Aucun appareil n’a reçu la notification");
+      } else if (quoi === "couper") {
+        const reg = await avecDelai(navigator.serviceWorker.ready, 10000);
+        const sub = await reg.pushManager.getSubscription();
+        const ep = (sub && sub.endpoint) || pushLocal().endpoint;
+        if (ep) await fonctionJournee({ action: "push-desabonner", endpoint: ep });
+        if (sub) await sub.unsubscribe();
+        effacer("mission.push");
+        bulle("Notifications coupées sur cet appareil");
+      }
+    } catch (e) {
+      pushMessage = e && e.statut === 0 ? "Pas de réseau : réessaie quand tu seras connecté."
+        : e && e.message === "DELAI" ? "La Todolist doit être ouverte depuis son icône, en ligne, pour activer les notifications."
+        : "Les notifications n’ont pas pu être réglées. Réessaie dans un moment.";
+    }
+    if (redessiner) redessiner();
+  }
+  // un toucher sur une notification : la page dite (le service worker l'envoie à la fenêtre déjà ouverte)
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      const d = e.data || {};
+      if (d && d.sorte === "aller" && typeof d.hash === "string" && /^#\/[a-z/-]*$/.test(d.hash)) location.hash = d.hash;
+    });
+  }
+
   // Strava : l’application d’Olivier (ses clés collées par lui), puis « Autoriser » chez Strava
   const DOMAINE_RAPPEL = SUPA.url.replace(/^https?:\/\//, "");
   let stravaUrl = "";
@@ -5489,7 +5627,7 @@
     if (redessiner) redessiner();
   }
 
-  function journeePage() {
+  function journeePage(arg) {
     document.title = MODE_TODO ? "Ma journée — Todolist" : "Ma journée — Mission";
     const iso = aujourdhui();
     app.innerHTML = '<div class="page page-journee"></div>';
@@ -5517,7 +5655,7 @@
             <span><strong>${n}</strong>/${habs.length}</span>
           </div>
         </header>
-        ${MODE_TODO ? (compte.lire() ? blocBilan(iso) : blocRelier()) : ""}
+        ${MODE_TODO ? (compte.lire() ? blocSemaine(iso, arg === "semaine") + blocBilan(iso) : blocRelier()) : ""}
         <section class="jn-bloc" aria-labelledby="jn-mission">
           <h2 class="jn-titre" id="jn-mission">Mission</h2>
           <ul class="jn-liste">${HABITUDES.filter((h) => h.groupe === "mission").map((h) => ligneHabitude(h, o, iso, sig)).join("")}</ul>
@@ -5526,6 +5664,7 @@
             <p>Un jour de repos et de communion avec Dieu : ni travail, ni entraînement, ni course aujourd’hui.</p></section>`
           : `<section class="jn-bloc" aria-labelledby="jn-agreg">
             <h2 class="jn-titre" id="jn-agreg">Agrégation</h2>
+            ${blocAgregObjectif(o, iso)}
             <ul class="jn-liste">${ligneHabitude(HABITUDES.find((h) => h.id === "agregation"), o, iso, sig, aideAgreg(iso))}</ul>
             ${listeTaches(o, ["agregation"])}
           </section>
@@ -5535,10 +5674,12 @@
           </section>
           <section class="jn-bloc" aria-labelledby="jn-travail">
             <h2 class="jn-titre" id="jn-travail">Travail</h2>
+            ${blocTravailSi()}
             ${listeTaches(o, ["correction", "preparation", "autre"])}
             ${formulaireTache("correction", "Corriger des copies, préparer un cours…")}
           </section>`}
         ${grilleSemaine(o, iso, prieres)}
+        ${blocNotifications()}
         ${MODE_TODO ? ligneCompte() : ""}`;
       page.querySelectorAll(".jn-note").forEach(ajusterNote);
     };
@@ -5553,6 +5694,9 @@
     const garderFocus = (sel) => { const el = page.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
     page.addEventListener("click", (e) => {
       if (e.target.closest("[data-jn-bilan]")) { faireBilan(iso); return; }
+      if (e.target.closest("[data-jn-semaine]")) { faireBilanSemaine(iso); return; }
+      const pu = e.target.closest("[data-jn-push]");
+      if (pu) { actionNotifications(pu.dataset.jnPush, pu); return; }
       const sv = e.target.closest("[data-jn-strava]");
       if (sv) { actionStrava(sv.dataset.jnStrava, sv); return; }
       const cp = e.target.closest("[data-copier]");
@@ -5612,6 +5756,14 @@
       }, 500);
     });
     page.addEventListener("change", (e) => {
+      const ob = e.target.closest("[data-jn-objectif]");
+      if (ob) {
+        const n = Number(ob.value);
+        if (OBJECTIFS_AGREG.includes(n)) todo.maj((o) => { o.reglages = { ...(o.reglages || {}), agregMin: n }; });
+        dessiner();
+        garderFocus("[data-jn-objectif]");
+        return;
+      }
       const k = e.target.closest("[data-jn-km]");
       if (!k) return;
       const v = Math.max(0, Math.min(100, Number(String(k.value).replace(",", ".")) || 0));
@@ -5635,10 +5787,17 @@
       garderFocus("[data-jn-ajout] [name=texte]");
     });
     dessiner();
+    if (arg === "semaine") { const b = page.querySelector("#jn-bilan-semaine"); if (b) b.scrollIntoView({ block: "start" }); }
     // le soir, le bilan se fait tout seul à l’ouverture (une fois), avec les données du jour à jour
     if (MODE_TODO && compte.lire() && momentDuSoir(iso).auto && !bilanDu(iso) && !bilansTentes.has(iso) && navigator.onLine !== false) {
       bilansTentes.add(iso);
       setTimeout(() => { if (redessiner === dessiner) faireBilan(iso); }, 1500);
+    }
+    // le dimanche soir (à partir de 20 h 30), le bilan de la semaine aussi
+    const h = new Date().getHours() + new Date().getMinutes() / 60;
+    if (MODE_TODO && compte.lire() && jourDe(iso).getDay() === 0 && h >= 20.5 && !bilanSemaineDu(iso) && !bilansTentes.has(`s|${iso}`) && navigator.onLine !== false) {
+      bilansTentes.add(`s|${iso}`);
+      setTimeout(() => { if (redessiner === dessiner) faireBilanSemaine(iso); }, 5000);
     }
     return true;
   }
@@ -6311,7 +6470,7 @@
     let champ = null;
     if (!page) { if (MODE_TODO) journeePage(); else accueil(); }
     else if (page === "etudes") accueil();
-    else if (page === "journee") journeePage();
+    else if (page === "journee") journeePage(arg);
     else if (page === "niveau") niveau(arg);
     else if (page === "serie") serie(arg);
     else if (page === "chercher") champ = chercher(arg);
