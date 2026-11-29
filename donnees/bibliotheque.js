@@ -47,6 +47,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Fiabilité de la Bible",
+     "resume": "Manuscrits de la mer Morte, archéologie, prophéties : la Bible est digne de confiance.",
      "docs": [
       {
        "format": "PDF",
@@ -72,6 +73,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Une nouvelle relation avec Jésus",
+     "resume": "Naître à une vie nouvelle : la vie éternelle, un don gratuit reçu en Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -87,6 +89,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "La tentation",
+     "resume": "Même né de nouveau, on est tenté : d’où vient la tentation et comment la vaincre.",
      "docs": [
       {
        "format": "PDF",
@@ -102,6 +105,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "L’étude de la Bible",
+     "resume": "Se nourrir de la Parole de Dieu pour grandir : comment étudier la Bible.",
      "docs": [
       {
        "format": "PDF",
@@ -117,6 +121,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "La prière",
+     "resume": "Apprendre à parler à Dieu : de quoi, quand et où prier, et les prières sans réponse.",
      "docs": [
       {
        "format": "PDF",
@@ -132,6 +137,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "L’obéissance",
+     "resume": "Porter du fruit : l’obéissance par la foi, avec Jésus pour modèle et Dieu pour aide.",
      "docs": [
       {
        "format": "PDF",
@@ -147,6 +153,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Les fruits de la vie chrétienne",
+     "resume": "Parler de Jésus autour de soi : par où commencer, que dire, et si l’on est repoussé.",
      "docs": [
       {
        "format": "PDF",
@@ -162,6 +169,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "La communion fraternelle",
+     "resume": "On a besoin des autres pour grandir : s’aimer les uns les autres dans l’Église.",
      "docs": [
       {
        "format": "PDF",
@@ -188,6 +196,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Vers Jésus : fiches d’étude",
+     "resume": "L’amour de Dieu, le besoin du Christ, la repentance, la confession, la consécration.",
      "docs": [
       {
        "format": "PDF",
@@ -213,6 +222,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Comment comprendre la Bible",
+     "resume": "Dieu parle par des hommes inspirés : la Bible est fiable et éclaire notre chemin.",
      "docs": [
       {
        "format": "PDF",
@@ -228,6 +238,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Notre époque et la prophétie biblique",
+     "resume": "Daniel 2 : Dieu révèle l’avenir, des royaumes de l’histoire jusqu’au sien.",
      "docs": [
       {
        "format": "PDF",
@@ -243,6 +254,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Un monde dans la tourmente",
+     "resume": "Les signes du retour de Jésus dans la religion, la nature et la société.",
      "docs": [
       {
        "format": "PDF",
@@ -258,6 +270,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Comment le Christ reviendra",
+     "resume": "Le retour de Jésus sera visible et audible de tous : une espérance certaine.",
      "docs": [
       {
        "format": "PDF",
@@ -273,6 +286,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Comment trouver la paix intérieure",
+     "resume": "Croire, se repentir, confesser, recevoir : quatre pas vers la paix avec Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -288,6 +302,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Le secret d’une vie nouvelle",
+     "resume": "Personne ne se change seul : naître de nouveau, comme Jésus l’a dit à Nicodème.",
      "docs": [
       {
        "format": "PDF",
@@ -303,6 +318,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Dieu bon, monde mauvais : pourquoi ?",
+     "resume": "Dieu n’est pas l’auteur du mal : d’où vient la souffrance, et comment elle finira.",
      "docs": [
       {
        "format": "PDF",
@@ -318,6 +334,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Le message palpitant de l’Apocalypse",
+     "resume": "Apocalypse 14 : le dernier appel de Dieu au monde avant le retour de Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -333,6 +350,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "La plus longue et la plus étonnante prophétie",
+     "resume": "Daniel 8:14 et les 2 300 jours : le jugement céleste qui commence en 1844.",
      "docs": [
       {
        "format": "PDF",
@@ -348,6 +366,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "Rendez-vous avec le destin : le jugement",
+     "resume": "Le jugement de Dieu concerne chacun, et Jésus y est notre défenseur.",
      "docs": [
       {
        "format": "PDF",
@@ -363,6 +382,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Crime, violence, immoralité : pourquoi ?",
+     "resume": "Notre cœur n’est pas un juge fiable : la loi de Dieu, règle de vie pour aujourd’hui.",
      "docs": [
       {
        "format": "PDF",
@@ -378,6 +398,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "Le signe particulier du Christ",
+     "resume": "Adorer le Créateur : le sabbat, signe du Christ qui a tout créé.",
      "docs": [
       {
        "format": "PDF",
@@ -393,6 +414,7 @@ window.BIBLIO = {
     {
      "num": "13",
      "titre": "Atteinte à la constitution du ciel",
+     "resume": "Daniel 7 : la puissance qui a prétendu changer la loi de Dieu et le sabbat.",
      "docs": [
       {
        "format": "PDF",
@@ -408,6 +430,7 @@ window.BIBLIO = {
     {
      "num": "14",
      "titre": "Cinq signes pour reconnaître une secte",
+     "resume": "Cinq signes pour ne pas se laisser séduire par de faux chefs religieux.",
      "docs": [
       {
        "format": "PDF",
@@ -423,6 +446,7 @@ window.BIBLIO = {
     {
      "num": "15",
      "titre": "Notre plus grand besoin : un mode de vie nouveau",
+     "resume": "Glorifier Dieu dans son corps : la santé, une part de l’appel d’Apocalypse 14.",
      "docs": [
       {
        "format": "PDF",
@@ -438,6 +462,7 @@ window.BIBLIO = {
     {
      "num": "16",
      "titre": "La vérité sur la mort",
+     "resume": "L’âme n’est pas immortelle : la mort est un sommeil jusqu’à la résurrection.",
      "docs": [
       {
        "format": "PDF",
@@ -453,6 +478,7 @@ window.BIBLIO = {
     {
      "num": "17",
      "titre": "L’amour de Dieu et le feu de l’enfer",
+     "resume": "L’enfer selon la Bible : un feu qui détruit le mal, et non une torture sans fin.",
      "docs": [
       {
        "format": "PDF",
@@ -468,6 +494,7 @@ window.BIBLIO = {
     {
      "num": "18",
      "titre": "Comment enterrer vraiment le passé",
+     "resume": "Le baptême par immersion : mourir au passé et naître à une vie nouvelle.",
      "docs": [
       {
        "format": "PDF",
@@ -483,6 +510,7 @@ window.BIBLIO = {
     {
      "num": "19",
      "titre": "Un secret financier",
+     "resume": "Tout appartient à Dieu : la dîme, une marque de confiance qui bénit.",
      "docs": [
       {
        "format": "PDF",
@@ -498,6 +526,7 @@ window.BIBLIO = {
     {
      "num": "20",
      "titre": "Grandir comme chrétien",
+     "resume": "Dieu change nos cœurs : grandir dans la foi par la Parole mise en pratique.",
      "docs": [
       {
        "format": "PDF",
@@ -513,6 +542,7 @@ window.BIBLIO = {
     {
      "num": "21",
      "titre": "Comment reconnaître l’Église de Dieu",
+     "resume": "Les marques de la vraie Église selon Apocalypse 12:17 et 14:12.",
      "docs": [
       {
        "format": "PDF",
@@ -528,6 +558,7 @@ window.BIBLIO = {
     {
      "num": "22",
      "titre": "Prophètes et prophétie, visions et songes",
+     "resume": "Le don de prophétie dans l’Église, et les critères bibliques pour le reconnaître.",
      "docs": [
       {
        "format": "PDF",
@@ -543,6 +574,7 @@ window.BIBLIO = {
     {
      "num": "23",
      "titre": "Le mystère de la Babylone spirituelle",
+     "resume": "La femme pure et la femme infidèle de l’Apocalypse : l’appel à sortir de Babylone.",
      "docs": [
       {
        "format": "PDF",
@@ -558,6 +590,7 @@ window.BIBLIO = {
     {
      "num": "24",
      "titre": "Le Saint-Esprit et le péché impardonnable",
+     "resume": "Qui est le Saint-Esprit, et pourquoi résister à sa voix devient impardonnable.",
      "docs": [
       {
        "format": "PDF",
@@ -573,6 +606,7 @@ window.BIBLIO = {
     {
      "num": "25",
      "titre": "De la déception au triomphe",
+     "resume": "La grande déception de 1844 et la naissance du mouvement adventiste.",
      "docs": [
       {
        "format": "PDF",
@@ -588,6 +622,7 @@ window.BIBLIO = {
     {
      "num": "26",
      "titre": "La marque de la bête et le mystère du nombre 666",
+     "resume": "Apocalypse 13 et 14 : qui est la bête, et quelle est sa marque.",
      "docs": [
       {
        "format": "PDF",
@@ -603,6 +638,7 @@ window.BIBLIO = {
     {
      "num": "27",
      "titre": "Les États-Unis dans la prophétie",
+     "resume": "La bête semblable à un agneau d’Apocalypse 13 : les signes qui l’identifient.",
      "docs": [
       {
        "format": "PDF",
@@ -618,6 +654,7 @@ window.BIBLIO = {
     {
      "num": "28",
      "titre": "Armageddon et les sept derniers fléaux",
+     "resume": "La dernière crise, les sept fléaux et Armageddon : veiller pour être prêt.",
      "docs": [
       {
        "format": "PDF",
@@ -633,6 +670,7 @@ window.BIBLIO = {
     {
      "num": "29",
      "titre": "L’Apocalypse annonce mille ans de ténèbres",
+     "resume": "Le millénium : les justes au ciel, la terre désolée, puis le nouveau départ.",
      "docs": [
       {
        "format": "PDF",
@@ -648,6 +686,7 @@ window.BIBLIO = {
     {
      "num": "30",
      "titre": "L’apothéose de l’Apocalypse",
+     "resume": "La nouvelle terre où Jésus régnera, avec la nouvelle Jérusalem pour capitale.",
      "docs": [
       {
        "format": "PDF",
@@ -663,6 +702,7 @@ window.BIBLIO = {
     {
      "num": "A",
      "titre": "Qui est Jésus ?",
+     "resume": "Mythe, menteur ou Seigneur ? Jésus, vraiment homme et vraiment Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -679,6 +719,7 @@ window.BIBLIO = {
     {
      "num": "B",
      "titre": "Qu’est-ce que la foi ?",
+     "resume": "La foi n’est pas aveugle : faire confiance à Dieu et à sa Parole.",
      "docs": [
       {
        "format": "PDF",
@@ -695,6 +736,7 @@ window.BIBLIO = {
     {
      "num": "C",
      "titre": "Comment prier",
+     "resume": "Parler avec Jésus : son exemple, le Notre Père, prier sans cesse.",
      "docs": [
       {
        "format": "PDF",
@@ -711,6 +753,7 @@ window.BIBLIO = {
     {
      "num": "D",
      "titre": "Pourquoi sommes-nous ici ?",
+     "resume": "Créés par Dieu et pour sa gloire : le sens de notre vie.",
      "docs": [
       {
        "format": "PDF",
@@ -727,6 +770,7 @@ window.BIBLIO = {
     {
      "num": "F",
      "titre": "Pourquoi tant d’Églises ?",
+     "resume": "Choisir une Église pour sa vérité : l’histoire du peuple de Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -743,6 +787,7 @@ window.BIBLIO = {
     {
      "num": "G",
      "titre": "Sept ingrédients pour le bonheur",
+     "resume": "La recette du bonheur dans la Genèse : les sept ingrédients donnés par le Créateur.",
      "docs": [
       {
        "format": "PDF",
@@ -770,6 +815,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "La Bible : la Parole de Dieu",
+     "resume": "Ce que la Bible dit d’elle-même : inspirée par Dieu, elle conduit à Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -785,6 +831,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Nous pouvons croire en Dieu",
+     "resume": "Le Créateur se voit dans le monde, dans l’être humain et dans sa Parole.",
      "docs": [
       {
        "format": "PDF",
@@ -800,6 +847,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Qui est Jésus ?",
+     "resume": "Jésus, Dieu venu parmi nous pour sauver les êtres humains du péché.",
      "docs": [
       {
        "format": "PDF",
@@ -815,6 +863,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Parler avec Jésus",
+     "resume": "La prière à l’exemple de Jésus : pourquoi et quand parler avec lui.",
      "docs": [
       {
        "format": "PDF",
@@ -830,6 +879,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "La création",
+     "resume": "Dieu a tout créé par sa parole, jusqu’à l’homme et la femme.",
      "docs": [
       {
        "format": "PDF",
@@ -845,6 +895,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Le projet de Jésus pour une famille heureuse",
+     "resume": "Le mariage voulu par Dieu dès le début, et l’amour qui fait une famille heureuse.",
      "docs": [
       {
        "format": "PDF",
@@ -860,6 +911,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "L’origine du péché",
+     "resume": "Lucifer, un ange parfait qui s’est révolté : d’où vient le mal.",
      "docs": [
       {
        "format": "PDF",
@@ -875,6 +927,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Le plan de Dieu pour nous sauver",
+     "resume": "Tous sont pris dans le combat entre Dieu et Satan ; Jésus nous ramène à Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -890,6 +943,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Le vrai trésor : la convoitise",
+     "resume": "La parabole du riche insensé : se garder de la convoitise, chercher le vrai trésor.",
      "docs": [
       {
        "format": "PDF",
@@ -905,6 +959,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "Le retour de Jésus",
+     "resume": "Jésus reviendra, visible de tous, pour prendre les siens avec lui.",
      "docs": [
       {
        "format": "PDF",
@@ -920,6 +975,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Le ciel",
+     "resume": "La nouvelle terre que Jésus prépare : sans larmes, sans mort, sans douleur.",
      "docs": [
       {
        "format": "PDF",
@@ -935,6 +991,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "La loi",
+     "resume": "Garder les commandements, une réponse d’amour à Jésus qui nous a sauvés.",
      "docs": [
       {
        "format": "PDF",
@@ -950,6 +1007,7 @@ window.BIBLIO = {
     {
      "num": "13",
      "titre": "L’obéissance",
+     "resume": "Dieu me voit personnellement : obéir à sa Parole pour mon bien, avec son aide.",
      "docs": [
       {
        "format": "PDF",
@@ -965,6 +1023,7 @@ window.BIBLIO = {
     {
      "num": "14",
      "titre": "Les deux serviteurs : le pardon",
+     "resume": "La parabole des deux serviteurs : pardonné de tout, je pardonne à mon tour.",
      "docs": [
       {
        "format": "PDF",
@@ -980,6 +1039,7 @@ window.BIBLIO = {
     {
      "num": "15",
      "titre": "Le Saint-Esprit",
+     "resume": "Le Saint-Esprit promis par Jésus : qui il est et ce qu’il fait en nous.",
      "docs": [
       {
        "format": "PDF",
@@ -995,6 +1055,7 @@ window.BIBLIO = {
     {
      "num": "16",
      "titre": "Le baptême",
+     "resume": "Le baptême : ce qu’il signifie, pourquoi Jésus l’a demandé, et comment le vivre.",
      "docs": [
       {
        "format": "PDF",
@@ -1010,6 +1071,7 @@ window.BIBLIO = {
     {
      "num": "17",
      "titre": "La foi en Jésus",
+     "resume": "La parabole du semeur : la Parole de Dieu fait naître la foi dans un cœur ouvert.",
      "docs": [
       {
        "format": "PDF",
@@ -1025,6 +1087,7 @@ window.BIBLIO = {
     {
      "num": "18",
      "titre": "La foi et les œuvres",
+     "resume": "Le riche et Lazare : une foi vivante change nos priorités et se voit à nos actes.",
      "docs": [
       {
        "format": "PDF",
@@ -1066,6 +1129,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Il revient",
+     "resume": "Jésus a promis de revenir : les signes qui annoncent son retour.",
      "docs": [
       {
        "format": "PDF",
@@ -1081,6 +1145,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Quand il reviendra",
+     "resume": "Comment Jésus reviendra, et ce qui arrivera aux vivants et aux morts à son retour.",
      "docs": [
       {
        "format": "PDF",
@@ -1096,6 +1161,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Vos mille premières années avec Jésus",
+     "resume": "Apocalypse 20 : le début, le déroulement et la fin des mille ans.",
      "docs": [
       {
        "format": "PDF",
@@ -1111,6 +1177,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "La nouvelle terre que Dieu vous prépare",
+     "resume": "Une nouvelle terre, un corps nouveau, une vie nouvelle : ce que Dieu prépare.",
      "docs": [
       {
        "format": "PDF",
@@ -1126,6 +1193,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Où êtes-vous après la mort ?",
+     "resume": "Ce qu’est la mort selon la Bible, et l’espérance de la résurrection.",
      "docs": [
       {
        "format": "PDF",
@@ -1141,6 +1209,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "La destruction des méchants",
+     "resume": "Dieu ne veut la mort de personne : le sort final de ceux qui refusent le salut.",
      "docs": [
       {
        "format": "PDF",
@@ -1156,6 +1225,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Un seul chemin vers le ciel",
+     "resume": "Reconnaître son besoin de Jésus, croire en lui : les étapes vers le ciel.",
      "docs": [
       {
        "format": "PDF",
@@ -1171,6 +1241,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Le baptême est-il nécessaire ?",
+     "resume": "Le baptême : un commencement, ses conditions, sa forme et son sens.",
      "docs": [
       {
        "format": "PDF",
@@ -1186,6 +1257,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Le Seigneur sera votre avocat",
+     "resume": "Jésus intercède pour nous au ciel, où le jugement a commencé.",
      "docs": [
       {
        "format": "PDF",
@@ -1201,6 +1273,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "Des instructions pour bien vivre",
+     "resume": "Les quatre sortes de lois de la Bible, et la loi morale qui guide notre vie.",
      "docs": [
       {
        "format": "PDF",
@@ -1216,6 +1289,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Le Seigneur de votre temps",
+     "resume": "Le sabbat, repos créé par Dieu : un rendez-vous avec le Créateur et Sauveur.",
      "docs": [
       {
        "format": "PDF",
@@ -1231,6 +1305,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "Pourquoi tant de chrétiens célèbrent-ils le dimanche ?",
+     "resume": "Les textes sur le premier jour et l’histoire : d’où vient le culte du dimanche.",
      "docs": [
       {
        "format": "PDF",
@@ -1246,6 +1321,7 @@ window.BIBLIO = {
     {
      "num": "13",
      "titre": "Le Seigneur de vos biens",
+     "resume": "Donner par amour, comme Marie : la dîme et les offrandes.",
      "docs": [
       {
        "format": "PDF",
@@ -1261,6 +1337,7 @@ window.BIBLIO = {
     {
      "num": "14",
      "titre": "Le Seigneur de votre corps",
+     "resume": "Notre corps, temple du Saint-Esprit : alimentation, boissons, habillement, activités.",
      "docs": [
       {
        "format": "PDF",
@@ -1276,6 +1353,7 @@ window.BIBLIO = {
     {
      "num": "15",
      "titre": "Il vous conduira vers son Église",
+     "resume": "L’Église du Seigneur : ses origines, ses marques, et comment y entrer.",
      "docs": [
       {
        "format": "PDF",
@@ -1302,6 +1380,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Le lépreux",
+     "resume": "Venir à Jésus tel que l’on est : il veut et peut nous purifier.",
      "docs": [
       {
        "format": "Word",
@@ -1325,6 +1404,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Le diable",
+     "resume": "La tentation au désert : Jésus résiste par la Parole, là où Adam est tombé.",
      "docs": [
       {
        "format": "Word",
@@ -1348,6 +1428,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Les premiers disciples",
+     "resume": "La pêche miraculeuse : Jésus appelle Simon et ses amis à devenir pêcheurs d’hommes.",
      "docs": [
       {
        "format": "Word",
@@ -1371,6 +1452,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Les noces de Cana",
+     "resume": "Le premier miracle de Jésus : lui confier ce qui manque et faire ce qu’il dit.",
      "docs": [
       {
        "format": "Word",
@@ -1394,6 +1476,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Nicodème",
+     "resume": "Un chef religieux vient de nuit : Jésus lui parle de naître de nouveau.",
      "docs": [
       {
        "format": "Word",
@@ -1417,6 +1500,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "La femme au puits",
+     "resume": "Jésus brise les barrières pour offrir l’eau vive à une Samaritaine.",
      "docs": [
       {
        "format": "Word",
@@ -1440,6 +1524,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "L’officier royal",
+     "resume": "Un père vient pour son fils malade : croire à la parole de Jésus sans voir de signe.",
      "docs": [
       {
        "format": "Word",
@@ -1463,6 +1548,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Le centurion",
+     "resume": "Un officier romain humble : une foi qui étonne Jésus lui-même.",
      "docs": [
       {
        "format": "Word",
@@ -1486,6 +1572,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "L’aveugle de Bethsaïda",
+     "resume": "Une guérison en deux temps : Jésus ouvre nos yeux peu à peu.",
      "docs": [
       {
        "format": "Word",
@@ -1509,6 +1596,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "L’homme à la piscine de Béthesda",
+     "resume": "Malade depuis 38 ans : « Veux-tu être guéri ? », la question que Jésus nous pose.",
      "docs": [
       {
        "format": "Word",
@@ -1532,6 +1620,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Le paralytique",
+     "resume": "Des amis le descendent par le toit : Jésus pardonne et guérit.",
      "docs": [
       {
        "format": "Word",
@@ -1555,6 +1644,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "Le démoniaque aveugle et muet",
+     "resume": "Jésus délivre, et chacun doit choisir : être avec lui ou contre lui.",
      "docs": [
       {
        "format": "Word",
@@ -1578,6 +1668,7 @@ window.BIBLIO = {
     {
      "num": "13",
      "titre": "Les disciples dans la tempête",
+     "resume": "Jésus dort dans la barque : apprendre à lui faire confiance au cœur de la tempête.",
      "docs": [
       {
        "format": "Word",
@@ -1601,6 +1692,7 @@ window.BIBLIO = {
     {
      "num": "14",
      "titre": "Les démoniaques du pays des Gadaréniens",
+     "resume": "Délivré de Légion, il devient le premier témoin de Jésus dans son pays.",
      "docs": [
       {
        "format": "Word",
@@ -1624,6 +1716,7 @@ window.BIBLIO = {
     {
      "num": "15",
      "titre": "La femme atteinte d’une perte de sang",
+     "resume": "Douze ans de souffrance : toucher Jésus avec foi, et être guérie.",
      "docs": [
       {
        "format": "Word",
@@ -1647,6 +1740,7 @@ window.BIBLIO = {
     {
      "num": "16",
      "titre": "Jean-Baptiste",
+     "resume": "En prison, Jean doute : Jésus répond à ses questions avec patience.",
      "docs": [
       {
        "format": "Word",
@@ -1670,6 +1764,7 @@ window.BIBLIO = {
     {
      "num": "17",
      "titre": "Les cinq mille",
+     "resume": "Jésus a compassion de la foule : de cinq pains, il nourrit cinq mille hommes.",
      "docs": [
       {
        "format": "Word",
@@ -1693,6 +1788,7 @@ window.BIBLIO = {
     {
      "num": "18",
      "titre": "La femme surprise en adultère",
+     "resume": "Accusée par les pharisiens, elle reçoit de Jésus le pardon et une vie nouvelle.",
      "docs": [
       {
        "format": "Word",
@@ -1716,6 +1812,7 @@ window.BIBLIO = {
     {
      "num": "19",
      "titre": "L’aveugle de naissance",
+     "resume": "Ni lui ni ses parents n’ont péché : Jésus, lumière du monde, lui ouvre les yeux.",
      "docs": [
       {
        "format": "Word",
@@ -1739,6 +1836,7 @@ window.BIBLIO = {
     {
      "num": "20",
      "titre": "Marie et Marthe",
+     "resume": "Marthe s’agite, Marie écoute : choisir la bonne part, aux pieds de Jésus.",
      "docs": [
       {
        "format": "Word",
@@ -1762,6 +1860,7 @@ window.BIBLIO = {
     {
      "num": "21",
      "titre": "Les dix lépreux",
+     "resume": "Dix sont guéris, un seul revient dire merci : la reconnaissance.",
      "docs": [
       {
        "format": "Word",
@@ -1785,6 +1884,7 @@ window.BIBLIO = {
     {
      "num": "22",
      "titre": "Le jeune homme riche",
+     "resume": "Il obéit à la loi, mais ses biens le retiennent de suivre Jésus.",
      "docs": [
       {
        "format": "Word",
@@ -1808,6 +1908,7 @@ window.BIBLIO = {
     {
      "num": "23",
      "titre": "Bartimée",
+     "resume": "Un aveugle crie vers Jésus malgré la foule : sa foi le guérit, et il le suit.",
      "docs": [
       {
        "format": "Word",
@@ -1831,6 +1932,7 @@ window.BIBLIO = {
     {
      "num": "24",
      "titre": "Zachée",
+     "resume": "Un publicain monte dans un arbre pour voir Jésus : le salut entre dans sa maison.",
      "docs": [
       {
        "format": "Word",
@@ -1854,6 +1956,7 @@ window.BIBLIO = {
     {
      "num": "25",
      "titre": "Le repas chez Simon",
+     "resume": "Marie répand son parfum sur Jésus : l’amour de celui à qui l’on a beaucoup pardonné.",
      "docs": [
       {
        "format": "Word",
@@ -1877,6 +1980,7 @@ window.BIBLIO = {
     {
      "num": "26",
      "titre": "Le reniement de Pierre",
+     "resume": "Trop sûr de lui, Pierre renie Jésus, puis pleure : le regard qui relève.",
      "docs": [
       {
        "format": "Word",
@@ -1900,6 +2004,7 @@ window.BIBLIO = {
     {
      "num": "27",
      "titre": "Pilate",
+     "resume": "Pilate sait Jésus innocent, mais cède à la foule : le choix de ne pas choisir.",
      "docs": [
       {
        "format": "Word",
@@ -1923,6 +2028,7 @@ window.BIBLIO = {
     {
      "num": "28",
      "titre": "La croix",
+     "resume": "Au Calvaire, Jésus pardonne et sauve : les réactions de ceux qui l’entourent.",
      "docs": [
       {
        "format": "Word",
@@ -1946,6 +2052,7 @@ window.BIBLIO = {
     {
      "num": "29",
      "titre": "Le chemin d’Emmaüs",
+     "resume": "Jésus ressuscité marche avec deux disciples découragés et leur ouvre les Écritures.",
      "docs": [
       {
        "format": "Word",
@@ -1969,6 +2076,7 @@ window.BIBLIO = {
     {
      "num": "30",
      "titre": "Pierre au bord de la mer de Tibériade",
+     "resume": "Jésus ressuscité relève Pierre : « M’aimes-tu ? Pais mes brebis. »",
      "docs": [
       {
        "format": "Word",
@@ -2003,6 +2111,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Demeurer en Christ et dépendre de lui",
+     "resume": "Les dernières paroles de Jésus avant la croix : dépendre de lui en tout.",
      "docs": [
       {
        "format": "PDF",
@@ -2026,6 +2135,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Demeurer en Christ et porter du fruit",
+     "resume": "Comment demeurer en Jésus, et ce que cela apporte : le fruit vient de lui.",
      "docs": [
       {
        "format": "PDF",
@@ -2049,6 +2159,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Demeurer en Christ et découvrir le but de la vie",
+     "resume": "Le sarment n’a qu’un but : porter du fruit pour la gloire du Père.",
      "docs": [
       {
        "format": "PDF",
@@ -2072,6 +2183,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Demeurer en Christ et être émondé",
+     "resume": "Pourquoi le vigneron taille le sarment : les épreuves qui font porter plus de fruit.",
      "docs": [
       {
        "format": "PDF",
@@ -2095,6 +2207,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Demeurer en Christ au quotidien",
+     "resume": "Demeurer en Jésus chaque jour : lui en nous, et nous en lui.",
      "docs": [
       {
        "format": "PDF",
@@ -2118,6 +2231,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Demeurer en Christ et les autres sarments",
+     "resume": "Ce qui arrive au sarment séparé du cep, et la promesse faite à ceux qui demeurent.",
      "docs": [
       {
        "format": "PDF",
@@ -2141,6 +2255,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Demeurer en Christ, comme Jésus en son Père",
+     "resume": "Demeurer dans l’amour de Jésus, comme lui demeure dans celui de son Père.",
      "docs": [
       {
        "format": "PDF",
@@ -2164,6 +2279,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Demeurer en Christ et connaître une joie parfaite",
+     "resume": "La joie parfaite : l’amitié de Jésus, qui a donné sa vie pour ses amis.",
      "docs": [
       {
        "format": "PDF",
@@ -2187,6 +2303,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Demeurer en Christ et refléter son amour",
+     "resume": "Ambassadeurs du Christ : refléter son amour auprès des autres.",
      "docs": [
       {
        "format": "PDF",
@@ -2210,6 +2327,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "Demeurer en Christ et la moisson",
+     "resume": "La moisson de la fin des temps : le fruit mûr que le Seigneur viendra récolter.",
      "docs": [
       {
        "format": "PDF",
@@ -2252,6 +2370,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 1",
+     "resume": "Pourquoi étudier Daniel, et des jeunes fidèles à Dieu au cœur de Babylone.",
      "docs": [
       {
        "format": "Word",
@@ -2267,6 +2386,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 2 (1re partie)",
+     "resume": "Le rêve oublié du roi : les sages échouent, Daniel prie avec ses amis.",
      "docs": [
       {
        "format": "Word",
@@ -2282,6 +2402,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 2 (2e partie)",
+     "resume": "La statue aux quatre métaux : Dieu révèle les royaumes jusqu’à son règne éternel.",
      "docs": [
       {
        "format": "Word",
@@ -2297,6 +2418,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 3",
+     "resume": "La statue d’or et la fournaise : trois Hébreux refusent de se prosterner.",
      "docs": [
       {
        "format": "Word",
@@ -2312,6 +2434,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 4",
+     "resume": "De l’orgueil à l’humilité : le témoignage de Nabuchodonosor lui-même.",
      "docs": [
       {
        "format": "Word",
@@ -2327,6 +2450,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 5",
+     "resume": "Le festin de Belschatsar et l’écriture sur le mur : la chute de Babylone.",
      "docs": [
       {
        "format": "Word",
@@ -2342,6 +2466,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 6",
+     "resume": "Daniel dans la fosse aux lions : fidèle dans la prière, malgré la loi des hommes.",
      "docs": [
       {
        "format": "Word",
@@ -2357,6 +2482,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 7 (1re partie)",
+     "resume": "Les quatre bêtes et la petite corne : l’Antéchrist révélé.",
      "docs": [
       {
        "format": "Word",
@@ -2372,6 +2498,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 7 (2e partie)",
+     "resume": "Le temps de la petite corne, puis le jugement qui donne le royaume aux saints.",
      "docs": [
       {
        "format": "Word",
@@ -2387,6 +2514,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 8",
+     "resume": "Le bélier, le bouc et la petite corne : l’attaque et la purification du sanctuaire.",
      "docs": [
       {
        "format": "Word",
@@ -2402,6 +2530,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 9",
+     "resume": "La prière de Daniel et les 70 semaines qui annoncent le Messie.",
      "docs": [
       {
        "format": "Word",
@@ -2417,6 +2546,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 10",
+     "resume": "La bataille invisible derrière chaque bataille : Daniel prie, le ciel répond.",
      "docs": [
       {
        "format": "Word",
@@ -2432,6 +2562,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 11",
+     "resume": "Une prophétie dans le détail, des rois de Perse jusqu’au temps de la fin.",
      "docs": [
       {
        "format": "Word",
@@ -2447,6 +2578,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 12",
+     "resume": "Michel se lève, le temps de la fin, et le livre scellé qui sera compris.",
      "docs": [
       {
        "format": "Word",
@@ -2473,6 +2605,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Vue d’ensemble du sanctuaire",
+     "resume": "Le plan du sanctuaire révèle Jésus, le chemin vers Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -2496,6 +2629,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "L’autel des holocaustes",
+     "resume": "L’autel des sacrifices : l’Agneau de Dieu qui donne sa vie pour nous.",
      "docs": [
       {
        "format": "PDF",
@@ -2519,6 +2653,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Le prêtre et la cuve",
+     "resume": "Les vêtements du prêtre et la cuve d’airain : être purifié pour servir Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -2542,6 +2677,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Le lieu saint (1re partie)",
+     "resume": "La tente du sanctuaire : ses planches, ses tentures et ce qu’elles enseignent.",
      "docs": [
       {
        "format": "PDF",
@@ -2565,6 +2701,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Le lieu saint (2e partie)",
+     "resume": "La table des pains, le chandelier et l’autel des parfums : Jésus, pain et lumière.",
      "docs": [
       {
        "format": "PDF",
@@ -2588,6 +2725,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Le lieu très saint",
+     "resume": "L’arche de l’alliance et la loi de Dieu, sous le propitiatoire.",
      "docs": [
       {
        "format": "PDF",
@@ -2611,6 +2749,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Le service quotidien du sanctuaire",
+     "resume": "Le sacrifice de chaque jour : le pécheur pardonné grâce à l’Agneau.",
      "docs": [
       {
        "format": "PDF",
@@ -2634,6 +2773,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Le service annuel du sanctuaire",
+     "resume": "Le jour des Expiations : la purification annuelle du sanctuaire.",
      "docs": [
       {
        "format": "PDF",
@@ -2657,6 +2797,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Le jour des Expiations : le remède au péché",
+     "resume": "Hébreux 9 : la purification du sanctuaire céleste, remède définitif au péché.",
      "docs": [
       {
        "format": "PDF",
@@ -2680,6 +2821,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "La prophétie des 2300 jours",
+     "resume": "Daniel 8 : les 2 300 jours et la purification du sanctuaire céleste.",
      "docs": [
       {
        "format": "PDF",
@@ -2703,6 +2845,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Les fêtes et le ministère de Jésus",
+     "resume": "Les sept fêtes d’Israël, accomplies dans le ministère de Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -2726,6 +2869,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "Jésus, notre souverain sacrificateur",
+     "resume": "Hébreux : Jésus, notre grand prêtre, intercède pour nous auprès du Père.",
      "docs": [
       {
        "format": "PDF",
@@ -2786,6 +2930,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Les secrets de la prophétie",
+     "resume": "Les prédictions humaines échouent ; la prophétie biblique, elle, s’accomplit.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2805,6 +2950,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Qui dominera le monde ?",
+     "resume": "Daniel 2 face aux rêves de domination mondiale : seul le royaume de Dieu durera.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2824,6 +2970,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Les signes des temps",
+     "resume": "Astrologie ou Bible ? Les signes que Jésus a donnés pour annoncer son retour.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2855,6 +3002,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Comment le monde finira-t-il ?",
+     "resume": "Guerre, astéroïde, maladie ? L’espérance que la Bible donne pour l’avenir.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2874,6 +3022,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "La zone de guerre",
+     "resume": "Le mal n’est pas voulu par Dieu : le grand conflit entre le Christ et Satan.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2893,6 +3042,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Dieu se soucie-t-il de nous ?",
+     "resume": "Comment un Dieu d’amour peut-il permettre la souffrance ? Qui est vraiment Dieu.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2912,6 +3062,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Les étapes vers la liberté spirituelle",
+     "resume": "Libéré de la culpabilité et des dépendances : la vraie liberté vient de Jésus.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2931,6 +3082,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "L’homme mystérieux de la prophétie",
+     "resume": "Où est le Messie ? Daniel 9 désigne Jésus et le moment de sa venue.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2950,6 +3102,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Reconstruire le temple",
+     "resume": "Faut-il rebâtir le temple ? Le sanctuaire du ciel, où Jésus intercède.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2969,6 +3122,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "À l’intérieur de l’arche perdue",
+     "resume": "L’arche de l’alliance et les dix commandements, toujours valables.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -2988,6 +3142,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Du repos pour l’âme",
+     "resume": "Le stress du monde moderne, et le repos que Dieu offre : le sabbat.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3007,6 +3162,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "Le symbole du soleil",
+     "resume": "Sabbat ou dimanche : le culte du soleil et le changement du jour de repos.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3026,6 +3182,7 @@ window.BIBLIO = {
     {
      "num": "13",
      "titre": "Qui est l’Antichrist ? (1re partie)",
+     "resume": "Au-delà des films : l’Antichrist selon Daniel 7.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3045,6 +3202,7 @@ window.BIBLIO = {
     {
      "num": "14",
      "titre": "Qui est l’Antichrist ? (2e partie)",
+     "resume": "La Réforme protestante : l’autorité de la Bible face à celle de l’Église.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3064,6 +3222,7 @@ window.BIBLIO = {
     {
      "num": "15",
      "titre": "La dernière superpuissance",
+     "resume": "Apocalypse 13 et les États-Unis : la dernière superpuissance de la prophétie.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3083,6 +3242,7 @@ window.BIBLIO = {
     {
      "num": "16",
      "titre": "La marque de la bête",
+     "resume": "Le dernier avertissement de la Bible : la marque de la bête et le sceau de Dieu.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3102,6 +3262,7 @@ window.BIBLIO = {
     {
      "num": "17",
      "titre": "La vie après la mort",
+     "resume": "Que se passe-t-il à la mort ? Ce que la Bible enseigne, face aux croyances du monde.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3121,6 +3282,7 @@ window.BIBLIO = {
     {
      "num": "18",
      "titre": "Où se trouve l’enfer ?",
+     "resume": "L’enfer selon la Bible : notre image de Dieu en dépend.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3140,6 +3302,7 @@ window.BIBLIO = {
     {
      "num": "19",
      "titre": "Mille ans de paix",
+     "resume": "Quel espoir pour la paix ? Les mille ans d’Apocalypse 20.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3159,6 +3322,7 @@ window.BIBLIO = {
     {
      "num": "20",
      "titre": "Ensevelis dans l’eau",
+     "resume": "Le baptême de Jésus et le nôtre : pourquoi et comment être baptisé.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3178,6 +3342,7 @@ window.BIBLIO = {
     {
      "num": "21",
      "titre": "Le jugement",
+     "resume": "Le 22 octobre 1844 et le jugement : une bonne nouvelle pour ceux qui sont en Christ.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3197,6 +3362,7 @@ window.BIBLIO = {
     {
      "num": "23",
      "titre": "Vivre pleinement",
+     "resume": "Vivre longtemps et en bonne santé : les principes de vie de la Bible.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3216,6 +3382,7 @@ window.BIBLIO = {
     {
      "num": "24",
      "titre": "Le secret de la réussite",
+     "resume": "Être chrétien, c’est avoir le Fils : le secret d’une vie chrétienne heureuse.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -3246,6 +3413,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Les secrets de l’espérance : les sept Églises",
+     "resume": "Apocalypse 1 à 3 : la lettre d’amour de Jésus à son peuple, à travers les sept Églises.",
      "docs": [
       {
        "format": "PDF",
@@ -3282,6 +3450,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Daniel 2 : la statue et les empires du monde",
+     "resume": "Le rêve de la statue : les empires du monde, puis le royaume éternel de Dieu.",
      "image": "historacles-1"
     },
     {
@@ -3298,6 +3467,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "La Bible et comment l’étudier",
+     "resume": "Les disciples d’Emmaüs : toute l’Écriture parle de Jésus ; comment l’étudier.",
      "image": "historacles-2"
     },
     {
@@ -3314,6 +3484,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le retour de Jésus",
+     "resume": "Le jeune roi Joas, caché puis couronné : Jésus, notre Roi, va bientôt revenir.",
      "image": "historacles-3"
     },
     {
@@ -3330,6 +3501,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Satan et l’origine du mal",
+     "resume": "Absalom se révolte contre son père : Lucifer et l’origine du mal.",
      "image": "historacles-4"
     },
     {
@@ -3346,6 +3518,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le salut et la nouvelle naissance",
+     "resume": "Abraham et Isaac au mont Morija : Jésus meurt à notre place pour nous sauver.",
      "image": "historacles-5"
     },
     {
@@ -3362,6 +3535,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "La loi de Dieu, la grâce et les deux alliances",
+     "resume": "Daniel et la loi qui ne change pas : la loi de Dieu, la grâce et les deux alliances.",
      "image": "historacles-6"
     },
     {
@@ -3378,6 +3552,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le sabbat, septième jour de la semaine",
+     "resume": "Pharaon refuse le repos aux Hébreux : le sabbat, donné par Dieu à tous.",
      "image": "historacles-7"
     },
     {
@@ -3394,6 +3569,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le ciel et la nouvelle terre",
+     "resume": "La gloire du royaume de Salomon, image du ciel et de la nouvelle terre.",
      "image": "historacles-8"
     },
     {
@@ -3410,6 +3586,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "L’état des morts et le spiritisme",
+     "resume": "Saül consulte une sorcière : ce que la Bible dit des morts et du spiritisme.",
      "image": "historacles-9"
     },
     {
@@ -3426,6 +3603,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "L’enfer et la fin des méchants",
+     "resume": "Sodome et Gomorrhe : l’enfer selon la Bible et la fin des méchants.",
      "image": "historacles-10"
     },
     {
@@ -3442,6 +3620,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le baptême par immersion",
+     "resume": "Naaman plongé sept fois dans le Jourdain : le baptême par immersion.",
      "image": "historacles-11"
     },
     {
@@ -3458,6 +3637,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Les mille ans (le millénium)",
+     "resume": "Le pays laissé en repos pendant l’exil : les mille ans d’Apocalypse 20.",
      "image": "historacles-12"
     },
     {
@@ -3474,6 +3654,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "La bête d’Apocalypse 13 et le nombre 666",
+     "resume": "La statue d’or de Daniel 3 : la bête d’Apocalypse 13 et le nombre 666.",
      "image": "historacles-13"
     },
     {
@@ -3490,6 +3671,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le sceau de Dieu, la marque de la bête et le sabbat",
+     "resume": "La marque de Caïn : le sceau de Dieu, la marque de la bête et le sabbat.",
      "image": "historacles-14"
     },
     {
@@ -3506,6 +3688,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le sanctuaire et le jour des expiations",
+     "resume": "Le modèle montré à Moïse : le sanctuaire et le jour des Expiations.",
      "image": "historacles-15"
     },
     {
@@ -3522,6 +3705,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Les 2300 jours et le jugement (Daniel 8 et 9)",
+     "resume": "Jésus purifie le temple : les 2 300 jours et le jugement de Daniel 8 et 9.",
      "image": "historacles-16"
     },
     {
@@ -3538,6 +3722,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "La vraie Église de la fin des temps (Apocalypse 12)",
+     "resume": "Salomon et les deux mères : la vraie Église d’Apocalypse 12.",
      "image": "historacles-17"
     },
     {
@@ -3554,6 +3739,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "La dîme et les offrandes",
+     "resume": "Jacob promet la dîme à Béthel : la dîme, les offrandes et les bénédictions de Dieu.",
      "image": "historacles-18"
     },
     {
@@ -3570,6 +3756,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Babylone (Apocalypse 17) et les États-Unis dans la prophétie",
+     "resume": "Hérodiade et sa fille : Babylone d’Apocalypse 17 et les États-Unis dans la prophétie.",
      "image": "historacles-19"
     },
     {
@@ -3586,6 +3773,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "La santé : aliments purs et impurs, alcool",
+     "resume": "Daniel refuse les mets du roi : la santé, aliments purs et impurs, l’alcool.",
      "image": "historacles-20"
     },
     {
@@ -3602,6 +3790,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le mode de vie chrétien : tenue, bijoux, musique, loisirs",
+     "resume": "Jean-Baptiste, rempli de l’Esprit : la tenue, la musique et les loisirs du chrétien.",
      "image": "historacles-21"
     },
     {
@@ -3618,6 +3807,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le don de prophétie et comment éprouver un prophète",
+     "resume": "Michée face aux faux prophètes d’Achab : comment éprouver un prophète.",
      "image": "historacles-22"
     },
     {
@@ -3634,6 +3824,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Le Saint-Esprit, ses dons et le parler en langues",
+     "resume": "L’huile de la veuve qui ne tarit pas : le Saint-Esprit et ses dons.",
      "image": "historacles-23"
     },
     {
@@ -3650,6 +3841,7 @@ window.BIBLIO = {
       }
      ],
      "sujet": "Obéir à Dieu plutôt qu’à la foule",
+     "resume": "Pierre renie Jésus pour suivre la foule : obéir à Dieu plutôt qu’aux hommes.",
      "image": "historacles-24"
     },
     {
@@ -3667,6 +3859,7 @@ window.BIBLIO = {
      ],
      "groupe": "Étude complémentaire du pasteur Jérémie Allamelou",
      "sujet": "Apocalypse 15 et 16, fléau par fléau",
+     "resume": "Apocalypse 15 et 16, fléau par fléau : la porte du salut se ferme, puis Armageddon.",
      "image": "historacles-A"
     }
    ],
@@ -3684,6 +3877,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Le besoin d’excellence",
+     "resume": "Dieu est excellent, et il nous appelle à viser plus haut avec lui.",
      "docs": [
       {
        "format": "PDF",
@@ -3707,6 +3901,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "La clé de l’excellence",
+     "resume": "Paul oublie ce qui est en arrière : l’excellence est un chemin, jamais une arrivée.",
      "docs": [
       {
        "format": "PDF",
@@ -3730,6 +3925,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Les objectifs de l’excellence",
+     "resume": "L’importance d’un but dans la vie : savoir où l’on va, avec Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -3753,6 +3949,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Les étapes vers l’excellence",
+     "resume": "Philippiens 3, pas à pas : les étapes pour courir vers le but.",
      "docs": [
       {
        "format": "PDF",
@@ -3776,6 +3973,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Le chemin de l’excellence",
+     "resume": "Passer à l’action : gérer son temps au lieu de subir les circonstances.",
      "docs": [
       {
        "format": "PDF",
@@ -3799,6 +3997,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "L’urgence de l’excellence",
+     "resume": "La paresse coûte cher : ne pas remettre à demain ce que Dieu demande aujourd’hui.",
      "docs": [
       {
        "format": "PDF",
@@ -3822,6 +4021,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "L’excellence dans les relations",
+     "resume": "Nos paroles révèlent notre cœur : traiter les autres comme on voudrait être traité.",
      "docs": [
       {
        "format": "PDF",
@@ -3879,6 +4079,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Trouver l’âme sœur",
+     "resume": "Célibataire ou marié : ce que Dieu dit de la solitude et du choix d’un conjoint.",
      "docs": [
       {
        "format": "PDF",
@@ -3910,6 +4111,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Que rechercher chez un conjoint",
+     "resume": "Dieu regarde au cœur : ce qu’il faut rechercher chez un conjoint, comme pour Rébecca.",
      "docs": [
       {
        "format": "PDF",
@@ -3941,6 +4143,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Épouser la bonne personne",
+     "resume": "Achab et Jézabel : les conséquences d’un mauvais mariage, et comment bien choisir.",
      "docs": [
       {
        "format": "PDF",
@@ -3972,6 +4175,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Pourquoi les relations se dégradent",
+     "resume": "Quand on néglige son premier amour : comment le couple s’abîme, et le remède.",
      "docs": [
       {
        "format": "PDF",
@@ -4003,6 +4207,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Où tu iras, j’irai",
+     "resume": "Se soumettre à Dieu d’abord, pour savoir s’engager l’un envers l’autre.",
      "docs": [
       {
        "format": "PDF",
@@ -4034,6 +4239,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Le jeu de l’amour",
+     "resume": "Reconnaître la manipulation dans les relations : Joseph face à la femme de Potiphar.",
      "docs": [
       {
        "format": "PDF",
@@ -4065,6 +4271,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Passion et pureté",
+     "resume": "Comme aux jours de Lot : garder la pureté dans un monde sans limites.",
      "docs": [
       {
        "format": "PDF",
@@ -4096,6 +4303,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "La pureté sexuelle chez la femme",
+     "resume": "La Samaritaine au puits : Jésus offre à la femme une eau qui comble vraiment.",
      "docs": [
       {
        "format": "PDF",
@@ -4127,6 +4335,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "L’intégrité sexuelle chez l’homme",
+     "resume": "La chute de David : comment l’homme garde son intégrité, du regard au cœur.",
      "docs": [
       {
        "format": "PDF",
@@ -4195,6 +4404,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Nos enfants appartiennent à Dieu",
+     "resume": "Les enfants, un dépôt précieux que Dieu confie aux parents.",
      "docs": [
       {
        "format": "Word",
@@ -4210,6 +4420,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "La mission divine confiée aux parents",
+     "resume": "Créés à l’image de Dieu : la mission des parents, à l’exemple d’Hénoc.",
      "docs": [
       {
        "format": "Word",
@@ -4233,6 +4444,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Les premiers pas : amour et confiance",
+     "resume": "Aimer et tenir parole : bâtir la confiance de l’enfant dès les premiers pas.",
      "docs": [
       {
        "format": "Word",
@@ -4256,6 +4468,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Les étapes suivantes : obéissance et discipline",
+     "resume": "Instruire l’enfant dans la voie : l’obéissance et une discipline faite avec amour.",
      "docs": [
       {
        "format": "Word",
@@ -4279,6 +4492,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "La spiritualité dans la petite enfance",
+     "resume": "Dès le plus jeune âge, l’enfant peut grandir avec Dieu : comment l’y aider.",
      "docs": [
       {
        "format": "Word",
@@ -4302,6 +4516,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Encourager une attitude positive envers les Écritures",
+     "resume": "Donner à l’enfant le goût de la Bible : les clés pour l’apprendre avec joie.",
      "docs": [
       {
        "format": "Word",
@@ -4325,6 +4540,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Le culte de famille et la prière",
+     "resume": "Le culte de famille et la prière : des moments vivants pour transmettre la foi.",
      "docs": [
       {
        "format": "Word",
@@ -4356,6 +4572,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Le sabbat : un jour de délices",
+     "resume": "Faire du sabbat un jour de joie pour toute la famille.",
      "docs": [
       {
        "format": "Word",
@@ -4379,6 +4596,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "L’Église et l’enfant",
+     "resume": "Aider l’enfant à aimer l’Église et le culte, en commençant à la maison.",
      "docs": [
       {
        "format": "Word",
@@ -4402,6 +4620,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "Face au monde (1re partie)",
+     "resume": "Préparer l’enfant à la pression des autres : dans le monde, sans être du monde.",
      "docs": [
       {
        "format": "Word",
@@ -4425,6 +4644,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Face au monde (2e partie)",
+     "resume": "Tout ce qui est vrai et pur : aider l’enfant à choisir des loisirs qui le font grandir.",
      "docs": [
       {
        "format": "Word",
@@ -4448,6 +4668,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "L’éducation de l’enfant",
+     "resume": "La crainte de l’Éternel, commencement de la sagesse : ce qu’est une vraie éducation.",
      "docs": [
       {
        "format": "Word",
@@ -4497,6 +4718,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Le but du mariage",
+     "resume": "Pourquoi Dieu a créé le mariage : un homme et une femme pieux, une famille pour Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -4512,6 +4734,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Définir l’homme de Dieu",
+     "resume": "Veiller, tenir ferme, agir avec amour : le portrait de l’homme de Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -4527,6 +4750,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Responsabilité et autorité",
+     "resume": "Qui a établi l’autorité dans la famille, et comment l’exercer selon Dieu.",
      "docs": [
       {
        "format": "PDF",
@@ -4542,6 +4766,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Établir les règles : causes et conséquences",
+     "resume": "Fixer des règles à la maison : expliquer les causes et assumer les conséquences.",
      "docs": [
       {
        "format": "PDF",
@@ -4557,6 +4782,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Le prêtre du foyer",
+     "resume": "Comme Abraham, le père conduit sa famille vers Dieu : le prêtre du foyer.",
      "docs": [
       {
        "format": "PDF",
@@ -4583,6 +4809,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Résoudre le grand problème : quelle est votre valeur ?",
+     "resume": "Créés pour réjouir Dieu : notre vraie valeur à ses yeux.",
      "docs": [
       {
        "format": "PDF",
@@ -4606,6 +4833,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "L’Agneau meurt et le Prêtre vit",
+     "resume": "Jésus, l’Agneau mort pour nous, vit aujourd’hui comme notre prêtre.",
      "docs": [
       {
        "format": "PDF",
@@ -4629,6 +4857,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Le jour des Expiations : le remède au péché",
+     "resume": "Hébreux 9 et Lévitique 16 : la purification du sanctuaire, remède au péché.",
      "docs": [
       {
        "format": "PDF",
@@ -4652,6 +4881,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Si je tombe : quand le sanctuaire pourra-t-il fermer ?",
+     "resume": "Chaque chute blesse Jésus : la vraie repentance, et le jour où le péché finira.",
      "docs": [
       {
        "format": "PDF",
@@ -4675,6 +4905,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Le péché sexuel et les conseils de l’Esprit de prophétie",
+     "resume": "Le prix payé à la croix, et les conseils d’Ellen White sur le péché sexuel.",
      "docs": [
       {
        "format": "PDF",
@@ -4698,6 +4929,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "La maîtrise de soi : fruit de l’Esprit",
+     "resume": "La maîtrise de soi, un fruit de l’Esprit : ce qu’elle est et où elle se joue.",
      "docs": [
       {
        "format": "PDF",
@@ -4721,6 +4953,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Les recherches scientifiques",
+     "resume": "Ce que la science dit des dangers de la pornographie, et le combat de la pensée.",
      "docs": [
       {
        "format": "PDF",
@@ -4755,6 +4988,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Étude sur le Saint-Esprit au sein de la Divinité",
+     "resume": "Le Saint-Esprit, une personne divine : il conduit, intercède, enseigne et convainc.",
      "docs": [
       {
        "format": "Word",
@@ -4770,6 +5004,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Tableau de l’égalité parfaite des membres de la Divinité",
+     "resume": "Un tableau des titres et attributs communs au Père, au Fils et au Saint-Esprit.",
      "docs": [
       {
        "format": "Word",
@@ -4785,6 +5020,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Esprit de prophétie : le Christ et la Divinité",
+     "resume": "Ce qu’écrit Ellen White sur la divinité et l’éternité du Christ, et les trois Personnes.",
      "docs": [
       {
        "format": "Word",
@@ -4800,6 +5036,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Réflexion sur la doctrine de la Trinité (Raoul Dederen)",
+     "resume": "Un article de Raoul Dederen : la doctrine biblique de Dieu, Père, Fils et Esprit.",
      "docs": [
       {
        "format": "PDF",
@@ -4815,6 +5052,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Étude biblique sur le Saint-Esprit",
+     "resume": "Une étude pour petit groupe : qui est le Saint-Esprit, et quel est son rôle.",
      "docs": [
       {
        "format": "Word",
@@ -4830,6 +5068,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Le Saint-Esprit : rôle, dons et langues",
+     "resume": "Le rôle du Saint-Esprit, les dons qu’il accorde et le vrai don des langues.",
      "docs": [
       {
        "format": "Word",
@@ -4845,6 +5084,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Étude biblique sur la Divinité",
+     "resume": "Un seul Dieu en trois Personnes : ce que la Bible dit de la Divinité.",
      "docs": [
       {
        "format": "Word",
@@ -4860,6 +5100,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Esprit de prophétie : le Saint-Esprit et son œuvre (Torres)",
+     "resume": "Ellen White sur l’identité et l’œuvre du Saint-Esprit, le Consolateur.",
      "docs": [
       {
        "format": "Word",
@@ -4875,6 +5116,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Étude biblique : la pluie de l’arrière-saison",
+     "resume": "La pluie de l’arrière-saison : l’Esprit donné pour la dernière moisson.",
      "docs": [
       {
        "format": "Word",
@@ -4890,6 +5132,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "Étude biblique : le péché impardonnable",
+     "resume": "Le péché que Dieu ne peut pardonner : refuser l’Esprit qui conduit à la repentance.",
      "docs": [
       {
        "format": "Word",
@@ -4905,6 +5148,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "Étude biblique : le parler en langues",
+     "resume": "Les langues d’Actes 2 : de vraies langues pour annoncer l’Évangile.",
      "docs": [
       {
        "format": "Word",
@@ -4920,6 +5164,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "Le parler en langues (Amazing Facts)",
+     "resume": "La lueur humaine ou la flamme de Dieu : discerner le vrai don des langues.",
      "docs": [
       {
        "format": "PDF",
@@ -4935,6 +5180,7 @@ window.BIBLIO = {
     {
      "num": "13",
      "titre": "Les pionniers adventistes et la doctrine de la Trinité (Gerhard Pfandl)",
+     "resume": "Un article de Gerhard Pfandl : comment les adventistes en sont venus à la Trinité.",
      "docs": [
       {
        "format": "PDF",
@@ -4950,6 +5196,7 @@ window.BIBLIO = {
     {
      "num": "14",
      "titre": "Les pionniers adventistes et la Trinité (présentation)",
+     "resume": "Une présentation sur les pionniers adventistes et la Divinité.",
      "docs": [
       {
        "format": "PowerPoint",
@@ -4969,6 +5216,7 @@ window.BIBLIO = {
     {
      "num": "15",
      "titre": "Jésus, le premier-né",
+     "resume": "Fils unique et premier-né : ce que ces titres disent de Jésus.",
      "docs": [
       {
        "format": "Word",
@@ -4984,6 +5232,7 @@ window.BIBLIO = {
     {
      "num": "16",
      "titre": "Défendre la Divinité (Vance Ferrell)",
+     "resume": "Un livre de Vance Ferrell : les faits bibliques sur la Divinité, face aux erreurs.",
      "docs": [
       {
        "format": "PDF",
@@ -5010,6 +5259,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Grâce sublime",
+     "resume": "Dieu nous aime d’un amour éternel : le salut par grâce, et la Parole à mémoriser.",
      "docs": [
       {
        "format": "PDF",
@@ -5025,6 +5275,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Regarder à Jésus",
+     "resume": "Naître de nouveau et grandir en regardant à Jésus, la source de la force.",
      "docs": [
       {
        "format": "PDF",
@@ -5040,6 +5291,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Tacler la tentation",
+     "resume": "Tous sont tentés : comment Dieu donne la victoire et le pardon.",
      "docs": [
       {
        "format": "PDF",
@@ -5055,6 +5307,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Connaître la volonté de Dieu",
+     "resume": "Se confier en Dieu pour être guidé : comment connaître sa volonté.",
      "docs": [
       {
        "format": "PDF",
@@ -5070,6 +5323,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Communion fraternelle",
+     "resume": "S’encourager les uns les autres : pourquoi on a besoin des autres croyants.",
      "docs": [
       {
        "format": "PDF",
@@ -5111,6 +5365,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "L’appel à l’engagement",
+     "resume": "Jésus, pain et lumière de vie : l’appel à le suivre de tout son cœur.",
      "docs": [
       {
        "format": "PDF",
@@ -5126,6 +5381,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "La veille du matin",
+     "resume": "Commencer la journée avec Dieu : un plan simple d’étude quotidienne.",
      "docs": [
       {
        "format": "PDF",
@@ -5141,6 +5397,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Les promesses de Dieu",
+     "resume": "Prier à l’exemple de Jésus, sur ses promesses, et tenir un journal de prière.",
      "docs": [
       {
        "format": "PDF",
@@ -5156,6 +5413,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Le nerf de la guerre",
+     "resume": "Obéir à Jésus, et bien gérer son temps pour le servir.",
      "docs": [
       {
        "format": "PDF",
@@ -5171,6 +5429,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "L’épée de l’Esprit",
+     "resume": "La Parole de Dieu, épée de l’Esprit : la mémoriser et la réviser chaque jour.",
      "docs": [
       {
        "format": "PDF",
@@ -5186,6 +5445,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Le témoignage personnel",
+     "resume": "Partager ce que Jésus a fait pour soi, auprès de ceux qu’on connaît.",
      "docs": [
       {
        "format": "PDF",
@@ -5201,6 +5461,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Des équipes de croyants",
+     "resume": "Servir en équipe, comme les premiers chrétiens dans les maisons.",
      "docs": [
       {
        "format": "PDF",
@@ -5216,6 +5477,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Le mystère de la multiplication",
+     "resume": "Former des disciples qui en forment d’autres : ainsi l’Évangile ira partout.",
      "docs": [
       {
        "format": "PDF",
@@ -5231,6 +5493,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Une vie qui compte",
+     "resume": "Persévérer dans la mission : une vie qui porte du fruit pour l’éternité.",
      "docs": [
       {
        "format": "PDF",
@@ -5272,6 +5535,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Un urgent besoin",
+     "resume": "Comme les lépreux de Samarie, ne pas garder pour soi la bonne nouvelle.",
      "docs": [
       {
        "format": "PDF",
@@ -5287,6 +5551,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Une stratégie gagnante",
+     "resume": "L’Église dans les maisons : les groupes de soutien, la stratégie des premiers chrétiens.",
      "docs": [
       {
        "format": "PDF",
@@ -5302,6 +5567,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Des matériaux de construction",
+     "resume": "Ce qui bâtit un groupe : l’enseignement, la communion, le pain et la prière.",
      "docs": [
       {
        "format": "PDF",
@@ -5317,6 +5583,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Le moteur de l’évangélisation",
+     "resume": "L’amour du Christ nous presse : apprendre à prendre soin des autres.",
      "docs": [
       {
        "format": "PDF",
@@ -5332,6 +5599,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "La Parole de vie",
+     "resume": "Ouvrir les Écritures aux autres : la Parole qui fait naître la vie.",
      "docs": [
       {
        "format": "PDF",
@@ -5347,6 +5615,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Œuvrer pour les âmes perdues",
+     "resume": "Travailler pour les âmes et les conduire, pas à pas, jusqu’à la décision.",
      "docs": [
       {
        "format": "PDF",
@@ -5362,6 +5631,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Le lancement",
+     "resume": "Les champs sont blancs : par où commencer pour lancer le groupe.",
      "docs": [
       {
        "format": "PDF",
@@ -5377,6 +5647,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "L’appel au leadership",
+     "resume": "Soldat, athlète, laboureur : l’appel à conduire un groupe, puis à le multiplier.",
      "docs": [
       {
        "format": "PDF",
@@ -5392,6 +5663,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Vision du monde",
+     "resume": "Envoyés comme Jésus a été envoyé : accomplir la mission jusqu’au bout du monde.",
      "docs": [
       {
        "format": "PDF",
@@ -5433,6 +5705,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Embrasement spirituel",
+     "resume": "Réveille-toi ! Les conditions du réveil promis avant le retour de Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -5448,6 +5721,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Un brasier intérieur",
+     "resume": "Jésus, pain de vie : le réveil commence en se nourrissant de sa Parole.",
      "docs": [
       {
        "format": "PDF",
@@ -5463,6 +5737,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "La chandelle du Seigneur",
+     "resume": "La prière, et la prière ensemble : le feu du réveil, comme avant la Pentecôte.",
      "docs": [
       {
        "format": "PDF",
@@ -5478,6 +5753,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Attiser les flammes",
+     "resume": "S’exhorter chaque jour : l’encouragement qui garde le feu vivant.",
      "docs": [
       {
        "format": "PDF",
@@ -5493,6 +5769,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "Explosion",
+     "resume": "Un cœur pour le ministère : quand les disciples se lancent à la pêche aux hommes.",
      "docs": [
       {
        "format": "PDF",
@@ -5508,6 +5785,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "Répandre les étincelles",
+     "resume": "Les ossements desséchés reprennent vie : demander l’Esprit, et répandre le réveil.",
      "docs": [
       {
        "format": "PDF",
@@ -5523,6 +5801,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Machines à embraser l’âme",
+     "resume": "La puissance des équipes : avancer ensemble, avec foi et courage.",
      "docs": [
       {
        "format": "PDF",
@@ -5538,6 +5817,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Dynamite vivante",
+     "resume": "Envoyés comme les douze : devenir des agents de réveil autour de soi.",
      "docs": [
       {
        "format": "PDF",
@@ -5553,6 +5833,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Dans une course enflammée",
+     "resume": "La pluie de l’arrière-saison et la terre éclairée de sa gloire : finir la course.",
      "docs": [
       {
        "format": "PDF",
@@ -5579,6 +5860,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Manuel du leader",
+     "resume": "Le parcours FAST, ses éléments de base et les clés pour diriger un groupe.",
      "docs": [
       {
        "format": "PDF",
@@ -5594,6 +5876,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "La formule explosive",
+     "resume": "Le secret de Paul à Éphèse : former des disciples qui en forment d’autres.",
      "docs": [
       {
        "format": "PDF",
@@ -5620,6 +5903,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "La commission divine",
+     "resume": "« Allez, faites de toutes les nations des disciples » : le dernier ordre de Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -5769,6 +6053,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "La méthode du Christ, seule efficace",
+     "resume": "Se mêler aux gens, répondre à leurs besoins, puis les inviter : la méthode de Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -5918,6 +6203,7 @@ window.BIBLIO = {
     {
      "num": "3",
      "titre": "Notre plus grand besoin",
+     "resume": "Connaître Dieu, s’abandonner à lui, prier : notre plus grand besoin pour servir.",
      "docs": [
       {
        "format": "PDF",
@@ -6067,6 +6353,7 @@ window.BIBLIO = {
     {
      "num": "4",
      "titre": "Le cycle de l’évangélisation",
+     "resume": "Avant la moisson, il faut semer et prier : les phases de l’évangélisation.",
      "docs": [
       {
        "format": "PDF",
@@ -6216,6 +6503,7 @@ window.BIBLIO = {
     {
      "num": "5",
      "titre": "L’évangélisation par l’amitié (1re partie)",
+     "resume": "Gagner la confiance comme Jésus avec la Samaritaine : l’amitié qui ouvre les cœurs.",
      "docs": [
       {
        "format": "PDF",
@@ -6365,6 +6653,7 @@ window.BIBLIO = {
     {
      "num": "6",
      "titre": "L’évangélisation par l’amitié (2e partie)",
+     "resume": "Raconter ce que Dieu a fait pour nous : la force du témoignage personnel.",
      "docs": [
       {
        "format": "PDF",
@@ -6514,6 +6803,7 @@ window.BIBLIO = {
     {
      "num": "7",
      "titre": "Donner des études bibliques (1re partie)",
+     "resume": "Comme sur le chemin d’Emmaüs : trouver des personnes et leur ouvrir les Écritures.",
      "docs": [
       {
        "format": "PDF",
@@ -6663,6 +6953,7 @@ window.BIBLIO = {
     {
      "num": "8",
      "titre": "Donner des études bibliques (2e partie)",
+     "resume": "Préparer et donner une étude biblique, deux par deux, avec l’aide de l’Esprit.",
      "docs": [
       {
        "format": "PDF",
@@ -6812,6 +7103,7 @@ window.BIBLIO = {
     {
      "num": "9",
      "titre": "Répondre aux objections",
+     "resume": "Répondre aux objections avec douceur, en touchant le cœur plutôt qu’en débattant.",
      "docs": [
       {
        "format": "PDF",
@@ -6948,6 +7240,7 @@ window.BIBLIO = {
     {
      "num": "10",
      "titre": "Gagner des décisions pour Christ",
+     "resume": "Captiver, convaincre, inviter : aider quelqu’un à choisir Jésus.",
      "docs": [
       {
        "format": "PDF",
@@ -7097,6 +7390,7 @@ window.BIBLIO = {
     {
      "num": "11",
      "titre": "La présentation de l’Évangile",
+     "resume": "Présenter l’Évangile simplement : la nouvelle naissance et l’assurance du salut.",
      "docs": [
       {
        "format": "PDF",
@@ -7246,6 +7540,7 @@ window.BIBLIO = {
     {
      "num": "12",
      "titre": "Nourrir les nouveaux croyants",
+     "resume": "Prendre soin des nouveaux croyants pour qu’ils grandissent, comme Jésus avec Zachée.",
      "docs": [
       {
        "format": "PDF",
@@ -7395,6 +7690,7 @@ window.BIBLIO = {
     {
      "num": "13",
      "titre": "Ramener les membres égarés",
+     "resume": "Le berger cherche la brebis perdue : aller vers ceux qui ont quitté l’Église.",
      "docs": [
       {
        "format": "PDF",

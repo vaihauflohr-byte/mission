@@ -44,6 +44,7 @@
     affichage: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8.5 5h1L15 19M5 14.5h8M15.5 19l3-8h.5l3 8M16.4 16.6h5.2"/></svg>',
     original: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></svg>',
     lecture: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19.5"/></svg>',
+    priere: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-1.6 1.1-2.7 3.4-3.2 5.9l-.9 4.2c-.3 1.4-1 2.6-2 3.6L4 19.1l2.9 1.4 2.4-2.2c1.7-1.6 2.7-3.8 2.7-6.1"/><path d="M12 3.5c1.6 1.1 2.7 3.4 3.2 5.9l.9 4.2c.3 1.4 1 2.6 2 3.6l1.9 1.9-2.9 1.4-2.4-2.2c-1.7-1.6-2.7-3.8-2.7-6.1"/><path d="M12 3.5v8.6"/></svg>',
     coeur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.5C1.5 7.3 3.8 4.2 7.1 4.2c2.1 0 3.7 1.1 4.9 2.9 1.2-1.8 2.8-2.9 4.9-2.9 3.3 0 5.6 3.1 4.4 6.6-1.7 4.9-9.3 9.5-9.3 9.5z"/></svg>',
     shorts: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="3.5"/><path d="M10.3 8.9v6.2l5-3.1z"/></svg>',
     maison: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4.2l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>',
@@ -141,6 +142,9 @@
     return `<a class="doc${principal ? " principal" : ""}" ${cible(d)}${aria ? ` aria-label="${esc(aria)}"` : ""}>${fr(libelle)}</a>`;
   }
 
+  // sous le titre d’une étude : son résumé d’une ligne (sinon son sujet, pour les titres tirés d’une histoire)
+  const sousTitre = (l) => (l.resume ? `<span class="cache"> — </span><span class="etude-resume">${fr(l.resume)}</span>`
+    : l.sujet ? `<span class="cache"> — sujet : </span><span class="etude-sujet">${fr(l.sujet)}</span>` : "");
   // une étude : un bouton par document (« Ouvrir » s’il n’y en a qu’un)
   function etude(l, s) {
     const nomComplet = (l.num ? `Étude ${l.num} : ` : "") + l.titre;
@@ -174,7 +178,7 @@
       : `<span class="etude-vignette sans-image">${picto(s.niveau, "fond-picto")}${num}${coche}</span>`;
     return `<li class="etude${jours ? " avec-jours" : ""}${fait ? " faite" : ""}">
       ${vignette}
-      <p class="etude-titre">${fr(l.titre)}${l.sujet ? `<span class="cache"> — sujet : </span><span class="etude-sujet">${fr(l.sujet)}</span>` : ""}</p>
+      <p class="etude-titre">${fr(l.titre)}${sousTitre(l)}</p>
       <div class="etude-docs">${boutons}</div>
       ${jours}
     </li>`;
@@ -341,7 +345,7 @@
         </div>
         <section class="dedans du-jour" data-du-jour aria-labelledby="du-jour-titre" hidden></section>
         ${etagereShorts()}
-        <div class="dedans accueil-groupe">${carteCarnet()}${carteInviter()}${carteGroupe("care")}${carteGroupe("fast")}</div>
+        <div class="dedans accueil-groupe">${carteJournal()}${carteCarnet()}${carteInviter()}${carteGroupe("care")}${carteGroupe("fast")}</div>
         <p class="dedans accueil-appli" data-installer><a class="lien-appli" href="#/application" data-action-installer>${icone.appli}Installer l’application ${
           appareil === "ordinateur" ? "sur cet ordinateur" : "sur ce téléphone"}</a></p>
       </section>
@@ -723,7 +727,7 @@
     B.series.forEach((s) => {
       index.push({ type: "serie", s, cle: norm(s.titre + " " + s.texte) });
       s.lecons.forEach((l) => {
-        index.push({ type: "etude", s, l, cle: norm(l.titre + " " + (l.sujet || "") + " " + s.titre) });
+        index.push({ type: "etude", s, l, cle: norm(l.titre + " " + (l.sujet || "") + " " + (l.resume || "") + " " + s.titre) });
         // leçons du jour : retrouvées par leur titre seul (le nom de la série ramènerait toutes les leçons)
         (l.jours || []).forEach((j) => j.titre && index.push({ type: "jour", s, l, j, cle: norm(j.titre) }));
       });
@@ -800,7 +804,7 @@
       const boutons = l.docs.length === 1
         ? bouton(l.docs[0], estPresentation(l.docs[0]) ? "Voir" : "Ouvrir", true, `${estPresentation(l.docs[0]) ? "Voir" : "Ouvrir"} : ${nomComplet}`)
         : l.docs.map((d, i) => bouton(d, COURTS[d.libelle] || d.libelle, i === 0 && d.role !== "animateur", `${d.libelle} : ${nomComplet}`)).join("");
-      return `<li class="resultat"><p class="resultat-titre">${fr(l.titre)}${l.sujet ? `<span class="cache"> — sujet : </span><span class="etude-sujet">${fr(l.sujet)}</span>` : ""}</p>
+      return `<li class="resultat"><p class="resultat-titre">${fr(l.titre)}${sousTitre(l)}</p>
         <span class="resultat-ou">${l.num ? `Étude ${esc(l.num)} de ` : ""}<a href="#/serie/${e.s.id}">${fr(e.s.titre)}</a>, étape ${esc(n.verbe)}</span>
         <div class="etude-docs">${boutons}</div></li>`;
     });
@@ -2934,7 +2938,7 @@
 
   // barre d’onglets, en bas sur téléphone
   function majOnglets(page) {
-    const actif = !page ? "accueil" : page === "shorts" ? "shorts" : page === "chercher" ? "chercher" : "";
+    const actif = !page ? "accueil" : ["shorts", "chercher", "priere"].includes(page) ? page : "";
     document.querySelectorAll(".onglets a").forEach((a) => {
       if (a.dataset.onglet === actif) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -3509,6 +3513,7 @@
         ${care ? "" : '<label class="grp-ligne"><span>Ont récité leur verset</span><input type="number" name="versets" min="0" max="99" inputmode="numeric" placeholder="nombre"></label>'}
         <label class="grp-champ"><span>Le partage <small>facultatif</small></span><textarea name="partage" rows="3" maxlength="800" placeholder="${care ? "Ce qui a touché le groupe, une question d’un invité…" : "Ce qui a touché le groupe, une victoire, une question…"}"></textarea></label>
         <label class="grp-champ"><span>Prière et besoins <small>facultatif, à partager avec discrétion</small></span><textarea name="priere" rows="3" maxlength="800" placeholder="Sujets de prière, une personne à visiter ou à aider…"></textarea></label>
+        <p class="bilan-journal"><button type="button" class="doc jp-discret" data-vers-journal>${icone.priere}Ajouter à mon journal de prière</button></p>
       </form>
       <div class="bilan-apercu">
         <p class="grp-sous-titre">Le message</p>
@@ -3567,6 +3572,8 @@
     };
     if (coche) coche.addEventListener("change", () => memoire.ecrire("mission.groupe.tableau", coche.checked ? "1" : "0"), { signal });
     zone.addEventListener("click", (ev) => {
+      const j = ev.target.closest("[data-vers-journal]");
+      if (j) { versJournal(zone.querySelector('[name="priere"]').value, g.nom || P.nom); return; }
       const b = ev.target.closest("[data-envoi], [data-ancien]");
       if (!b) return;
       if (b.dataset.ancien) { const a = bilans.lire()[Number(b.dataset.ancien)]; if (a) copierTexte(a.texte); return; }
@@ -4117,6 +4124,505 @@
     return true;
   }
 
+  // ---------- journal de prière (#/priere) : les requêtes, les promesses de Dieu et ses réponses ----------
+  // Sur le modèle de la formation FAST (« Commencer un journal de prière ») : une fiche par requête, avec sa date,
+  // une promesse de la Bible, les jours où l’on a prié et ce que Dieu fait, noté au fur et à mesure ; un signet pour
+  // reprendre la prière là où on l’a laissée ; les requêtes urgentes, chaque jour ; les prières exaucées gardées à part.
+  // Tout reste sur l’appareil (mission.priere) et marche sans connexion : rien n’est envoyé.
+  const PROMESSES = [ // texte de la Bible du site (Segond 1910), gardé ici pour être lisible hors ligne
+    ["Inquiétude", "Philippiens 4:6-7", "Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces. Et la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées en Jésus-Christ."],
+    ["Demander", "Matthieu 7:7", "Demandez, et l’on vous donnera; cherchez, et vous trouverez; frappez, et l’on vous ouvrira."],
+    ["Détresse", "Psaume 50:15", "Et invoque-moi au jour de la détresse; Je te délivrerai, et tu me glorifieras."],
+    ["Réponse", "Jérémie 33:3", "Invoque-moi, et je te répondrai; Je t’annoncerai de grandes choses, des choses cachées, Que tu ne connais pas."],
+    ["Soucis", "1 Pierre 5:7", "et déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous."],
+    ["Peur", "Ésaïe 41:10", "Ne crains rien, car je suis avec toi; Ne promène pas des regards inquiets, car je suis ton Dieu; Je te fortifie, je viens à ton secours, Je te soutiens de ma droite triomphante."],
+    ["Confiance", "Psaume 37:5", "Recommande ton sort à l’Éternel, Mets en lui ta confiance, et il agira."],
+    ["Besoins", "Philippiens 4:19", "Et mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ."],
+    ["Sagesse", "Jacques 1:5", "Si quelqu’un d’entre vous manque de sagesse, qu’il la demande à Dieu, qui donne à tous simplement et sans reproche, et elle lui sera donnée."],
+    ["Pardon", "1 Jean 1:9", "Si nous confessons nos péchés, il est fidèle et juste pour nous les pardonner, et pour nous purifier de toute iniquité."],
+    ["Volonté de Dieu", "1 Jean 5:14", "Nous avons auprès de lui cette assurance, que si nous demandons quelque chose selon sa volonté, il nous écoute."],
+    ["Foi", "Marc 11:24", "C’est pourquoi je vous dis: Tout ce que vous demanderez en priant, croyez que vous l’avez reçu, et vous le verrez s’accomplir."],
+  ];
+  const journal = {
+    lire() {
+      const o = lireJson("mission.priere", {}, (v) => typeof v === "object" && !Array.isArray(v));
+      return {
+        requetes: Array.isArray(o.requetes) ? o.requetes.filter((r) => r && typeof r.id === "string" && typeof r.texte === "string" && r.texte) : [],
+        signet: typeof o.signet === "string" ? o.signet : "",
+      };
+    },
+    maj(f) { const o = this.lire(); f(o); memoire.ecrire("mission.priere", JSON.stringify(o)); return o; },
+  };
+  const requeteDe = (o, id) => o.requetes.find((r) => r.id === id);
+  const enPriere = (o) => o.requetes.filter((r) => !r.exaucee);
+  const exaucees = (o) => o.requetes.filter((r) => r.exaucee).sort((a, b) => (a.exaucee < b.exaucee ? 1 : a.exaucee > b.exaucee ? -1 : 0));
+  const prieesDe = (r) => (Array.isArray(r.prieres) ? r.prieres.filter((d) => typeof d === "string") : []);
+  const notesDe = (r) => (Array.isArray(r.notes) ? r.notes.filter((n) => n && typeof n.t === "string" && n.t) : []);
+  const prieeAujourdhui = (r) => prieesDe(r).includes(aujourdhui());
+  const jourDe = (iso) => { const [a, m, j] = String(iso).split("-").map(Number); return new Date(a, m - 1, j); };
+  const joursEntre = (a, b) => Math.round((jourDe(b) - jourDe(a)) / 86400000);
+  const dateCourte = (iso) => {
+    const d = jourDe(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("fr-FR", d.getFullYear() === new Date().getFullYear()
+      ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
+  };
+  const ilYa = (iso) => {
+    const n = joursEntre(iso, aujourdhui());
+    return n <= 0 ? "aujourd’hui" : n === 1 ? "hier" : n < 7 ? `il y a ${n} jours` : `le ${dateCourte(iso)}`;
+  };
+  const nouvelleRequete = (v) => ({
+    id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: aujourdhui(), texte: v.texte, pour: v.pour || "",
+    promesse: v.promesse || "", promesseTexte: v.promesseTexte || "", urgente: !!v.urgente, prieres: [], notes: [], exaucee: "", reponse: "",
+  });
+  // la promesse du jour, en tête du journal
+  const promesseDuJour = () => {
+    const d = new Date();
+    return PROMESSES[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) % PROMESSES.length];
+  };
+  // une référence tapée : son texte, pris dans la liste ou dans la Bible du site (en ligne, ou déjà gardée)
+  async function textePromesse(ref) {
+    const net = String(ref || "").trim();
+    if (!net) return { promesse: "", promesseTexte: "" };
+    const connue = PROMESSES.find((p) => norm(p[1]).replace(/\s/g, "") === norm(net).replace(/\s/g, ""));
+    if (connue) return { promesse: connue[1], promesseTexte: connue[2] };
+    const brut = window.Bible && Bible.lireReference(net);
+    if (!brut) return { promesse: net, promesseTexte: "" };
+    try {
+      const x = await Promise.race([Bible.texte(brut), new Promise((ok, non) => setTimeout(() => non(new Error("lent")), 4000))]);
+      return { promesse: x.titre, promesseTexte: x.versets > 12 ? "" : x.texte };
+    } catch (e) {
+      return { promesse: net, promesseTexte: "" };
+    }
+  }
+  // une promesse notée sans connexion (sa référence seulement) : son texte est ajouté dès que la Bible répond
+  const promessesEssayees = new Set();
+  function completerPromesses(page) {
+    if (!navigator.onLine) return;
+    journal.lire().requetes.filter((r) => r.promesse && !r.promesseTexte && !promessesEssayees.has(r.id)).forEach((r) => {
+      promessesEssayees.add(r.id);
+      textePromesse(r.promesse).then((v) => {
+        if (!v.promesseTexte) return;
+        journal.maj((o) => { const x = requeteDe(o, r.id); if (x && !x.promesseTexte) Object.assign(x, v); });
+        const p = page.querySelector(`.jp-fiche[data-id="${CSS.escape(r.id)}"] .jp-verset`);
+        if (p && p.isConnected) p.outerHTML = versetRequete({ ...r, ...v });
+      });
+    });
+  }
+  const versetRequete = (r) => (r.promesse ? `<p class="jp-verset"><span class="jp-ref">${fr(r.promesse)}</span> ${r.promesseTexte
+    ? fr(r.promesseTexte) : `<a href="#/chercher/${encodeURIComponent(r.promesse)}">Lire le verset</a>`}</p>` : "");
+  function ficheRequete(r) {
+    const p = prieesDe(r);
+    const notes = notesDe(r);
+    const fait = prieeAujourdhui(r);
+    const duree = r.exaucee ? joursEntre(r.date, r.exaucee) : 0;
+    const infos = [
+      r.pour ? `Pour ${esc(r.pour)}` : "",
+      r.exaucee ? `demandée le ${dateCourte(r.date)}, exaucée le ${dateCourte(r.exaucee)}${duree > 0 ? ` (${pluriel(duree, "jour", "jours")} après)` : ""}`
+        : `depuis le ${dateCourte(r.date)}`,
+      !r.exaucee && p.length ? `priée ${p.length === 1 ? "une fois" : `${p.length} fois`}, dernière fois ${ilYa(p[p.length - 1])}` : "",
+    ].filter(Boolean).join(" · ");
+    return `<li class="jp-fiche${r.urgente && !r.exaucee ? " urgente" : ""}${r.exaucee ? " exaucee" : ""}" data-id="${esc(r.id)}">
+      ${r.urgente && !r.exaucee ? '<span class="jp-badge">Chaque jour</span>' : ""}
+      <p class="jp-texte">${fr(r.texte)}</p>
+      <p class="jp-infos">${infos}</p>
+      ${versetRequete(r)}
+      ${r.exaucee && r.reponse ? `<p class="jp-reponse"><strong>La réponse de Dieu :</strong> ${fr(r.reponse)}</p>` : ""}
+      ${notes.length ? `<details class="jp-notes"><summary>${notes.length === 1 ? "Ce que Dieu a fait : 1 note" : `Ce que Dieu a fait : ${notes.length} notes`}</summary>
+        <ul>${notes.map((n) => `<li><span class="jp-date">${dateCourte(n.d)}</span> ${fr(n.t)}</li>`).join("")}</ul></details>` : ""}
+      <div class="jp-actions">${r.exaucee
+        ? `<button type="button" class="doc" data-jp="reprendre">Remettre en prière</button>
+           <button type="button" class="doc jp-discret" data-jp="retirer">Retirer</button>`
+        : `<button type="button" class="doc jp-priee${fait ? " fait" : ""}" data-jp="priee" aria-pressed="${fait}">${icone.coche}${fait ? "Priée aujourd’hui" : "J’ai prié"}</button>
+           <button type="button" class="doc" data-jp="noter">Noter</button>
+           <button type="button" class="doc" data-jp="exaucee">Exaucée</button>
+           <button type="button" class="doc jp-discret" data-jp="modifier">Modifier</button>`}</div>
+      <div class="jp-tiroir" hidden></div>
+    </li>`;
+  }
+  const formulaireRequete = (r) => `<form class="jp-form grp-form" data-jp-form="${r.id ? "modifier" : "ajouter"}">
+      <label class="grp-champ"><span>${r.id ? "La requête" : "Ma requête"}</span>
+        <textarea name="texte" rows="3" maxlength="600" required placeholder="Que voulez-vous exactement que Dieu fasse ?">${esc(r.texte || "")}</textarea></label>
+      <label class="grp-champ"><span>Pour qui ? <small>facultatif</small></span>
+        <input name="pour" maxlength="60" autocomplete="off" placeholder="Moi, ma famille, un ami…" value="${esc(r.pour || "")}"></label>
+      <label class="grp-champ"><span>Une promesse de la Bible <small>facultatif</small></span>
+        <input name="promesse" maxlength="60" autocomplete="off" placeholder="Par exemple : Philippiens 4:19" value="${esc(r.promesse || "")}"></label>
+      <div class="jp-idees" role="group" aria-label="Une promesse selon le besoin">${PROMESSES.map((p, k) =>
+        `<button type="button" class="jp-idee" data-jp-idee="${k}" aria-label="${esc(`${p[0]} : ${p[1]}`)}">${p[0]}</button>`).join("")}</div>
+      <p class="jp-apercu"${r.promesseTexte ? "" : " hidden"}>${r.promesseTexte ? fr(r.promesseTexte) : ""}</p>
+      <label class="jp-case"><input type="checkbox" name="urgente"${r.urgente ? " checked" : ""}><span>Urgente : prier pour elle chaque jour</span></label>
+      <div class="grp-boutons">
+        <button type="submit" class="doc principal">${r.id ? "Enregistrer" : "Ajouter au journal"}</button>
+        ${r.id ? `<button type="button" class="doc" data-jp="fermer">Annuler</button>
+          <button type="button" class="doc jp-discret" data-jp="retirer">Retirer du journal</button>` : ""}
+      </div>
+    </form>`;
+  const tiroirs = {
+    noter: () => `<form class="jp-form grp-form" data-jp-form="noter">
+        <label class="grp-champ"><span>Ce que Dieu fait <small>daté d’aujourd’hui</small></span>
+          <textarea name="t" rows="2" maxlength="500" required placeholder="Une réponse, même petite, un signe de son action…"></textarea></label>
+        <div class="grp-boutons"><button type="submit" class="doc principal">Noter</button><button type="button" class="doc" data-jp="fermer">Annuler</button></div>
+      </form>`,
+    exaucee: () => `<form class="jp-form grp-form" data-jp-form="exaucee">
+        <label class="grp-champ"><span>Comment Dieu a-t-il répondu ? <small>facultatif</small></span>
+          <textarea name="t" rows="2" maxlength="500"></textarea></label>
+        <div class="grp-boutons"><button type="submit" class="doc principal">C’est exaucé</button><button type="button" class="doc" data-jp="fermer">Annuler</button></div>
+      </form>`,
+  };
+  // sauvegarde : un fichier texte lisible, avec à la fin les données pour « Restaurer » (sur ce téléphone ou un autre)
+  const MARQUE_SAUVEGARDE = "----- sauvegarde du journal (à garder telle quelle) -----";
+  function texteJournal(o) {
+    const lignes = [`Journal de prière — ${dateLongue(aujourdhui())}`, ""];
+    const fiche = (r) => {
+      lignes.push(`• ${r.urgente && !r.exaucee ? "[Chaque jour] " : ""}${r.texte}`);
+      const n = prieesDe(r).length;
+      lignes.push(`  ${r.pour ? `Pour ${r.pour} · ` : ""}demandée le ${dateCourte(r.date)}${r.exaucee ? ` · exaucée le ${dateCourte(r.exaucee)}` : ""}${n ? ` · priée ${n} fois` : ""}`);
+      if (r.promesse) lignes.push(`  Promesse : ${r.promesse}${r.promesseTexte ? ` — « ${r.promesseTexte} »` : ""}`);
+      notesDe(r).forEach((x) => lignes.push(`  ${dateCourte(x.d)} : ${x.t}`));
+      if (r.reponse) lignes.push(`  La réponse de Dieu : ${r.reponse}`);
+      lignes.push("");
+    };
+    const actives = enPriere(o);
+    if (actives.length) { lignes.push("EN PRIÈRE", ""); actives.forEach(fiche); }
+    const faites = exaucees(o);
+    if (faites.length) { lignes.push("PRIÈRES EXAUCÉES", ""); faites.forEach(fiche); }
+    lignes.push(MARQUE_SAUVEGARDE, JSON.stringify({ v: 1, requetes: o.requetes, signet: o.signet }));
+    return lignes.join("\n");
+  }
+  async function sauverJournal() {
+    const o = journal.lire();
+    if (!o.requetes.length) { bulle("Le journal est vide : rien à sauvegarder."); return; }
+    const nom = `journal-de-priere-${aujourdhui()}.txt`;
+    const fichier = new File([texteJournal(o)], nom, { type: "text/plain" });
+    if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+      try { await navigator.share({ files: [fichier], title: "Journal de prière" }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(fichier);
+    a.download = nom;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    bulle("Sauvegarde enregistrée dans vos téléchargements");
+  }
+  async function restaurerJournal(fichier) {
+    const t = await fichier.text().catch(() => "");
+    const k = t.indexOf(MARQUE_SAUVEGARDE);
+    let d = null;
+    try { d = JSON.parse(t.slice(k + MARQUE_SAUVEGARDE.length).trim()); } catch (e) { d = null; }
+    if (k < 0 || !d || !Array.isArray(d.requetes)) { bulle("Ce fichier n’est pas une sauvegarde du journal de prière."); return; }
+    let n = 0;
+    journal.maj((o) => {
+      d.requetes.filter((r) => r && typeof r.id === "string" && typeof r.texte === "string" && r.texte).forEach((r) => {
+        if (!requeteDe(o, r.id)) { o.requetes.push(r); n++; }
+      });
+      if (!o.signet && typeof d.signet === "string") o.signet = d.signet;
+    });
+    bulle(n ? `${pluriel(n, "requête retrouvée", "requêtes retrouvées")}` : "Rien de nouveau : tout est déjà dans le journal.");
+  }
+
+  function prierePage(arg) {
+    if (arg === "prier") return tempsDePriere();
+    const onglet = arg === "exaucees" ? "exaucees" : "requetes";
+    const p = promesseDuJour();
+    document.title = "Journal de prière — Mission";
+    app.innerHTML = `
+      <div class="page page-priere">
+        ${fil([["Accueil", "#/"], ["Journal de prière"]])}
+        <h1 class="titre-page" tabindex="-1">Journal de prière</h1>
+        <p class="chapeau jp-chapeau">Vos requêtes, les promesses de Dieu et ses réponses. Tout reste sur ce téléphone et marche sans connexion.</p>
+        <figure class="jp-promesse"><blockquote>${fr(p[2])}</blockquote><figcaption>${fr(p[1])}</figcaption></figure>
+        <a class="doc principal grp-grand jp-prier" href="#/priere/prier" hidden>${icone.priere}Prier maintenant</a>
+        <nav class="grp-onglets" aria-label="Journal de prière">
+          <a href="#/priere"${onglet === "requetes" ? ' aria-current="page"' : ""}>En prière <span class="grp-compte" data-compte="requetes"></span></a>
+          <a href="#/priere/exaucees"${onglet === "exaucees" ? ' aria-current="page"' : ""}>Exaucées <span class="grp-compte" data-compte="exaucees"></span></a>
+        </nav>
+        <section class="jp-zone" aria-label="${onglet === "exaucees" ? "Prières exaucées" : "Requêtes en prière"}"></section>
+        <section class="jp-garder" aria-labelledby="jp-garder-titre">
+          <h2 class="grp-titre" id="jp-garder-titre">Garder son journal</h2>
+          <p class="grp-note">Il reste sur ce téléphone. Pour ne pas le perdre (nouveau téléphone, données effacées), sauvegardez-le de temps en temps et gardez le fichier dans vos notes, vos e-mails ou votre Drive.</p>
+          <div class="grp-boutons">
+            <button type="button" class="doc" data-jp="sauver">${icone.telecharger}Sauvegarder</button>
+            <label class="doc jp-restaurer">Restaurer une sauvegarde<input type="file" accept=".txt,text/plain" class="cache" data-jp-fichier></label>
+          </div>
+        </section>
+      </div>`;
+    const page = app.querySelector(".page-priere");
+    const zone = page.querySelector(".jp-zone");
+    const dessiner = () => {
+      const o = journal.lire();
+      const actives = enPriere(o);
+      const faites = exaucees(o);
+      page.querySelector('[data-compte="requetes"]').textContent = actives.length;
+      page.querySelector('[data-compte="exaucees"]').textContent = faites.length;
+      page.querySelector(".jp-prier").hidden = !actives.length;
+      if (onglet === "exaucees") {
+        zone.innerHTML = faites.length
+          ? `<p class="grp-note">Gardez la trace des réponses de Dieu : elles fortifient la foi.</p><ul class="jp-liste">${faites.map(ficheRequete).join("")}</ul>`
+          : '<p class="jp-vide">Quand Dieu répond à une requête, touchez « Exaucée » : elle vient ici, avec sa réponse.</p>';
+        return;
+      }
+      const urgentes = actives.filter((r) => r.urgente);
+      const autres = actives.filter((r) => !r.urgente);
+      zone.innerHTML = `
+        <details class="jp-ajout"${actives.length ? "" : " open"}>
+          <summary class="doc principal">${icone.plus}Nouvelle requête</summary>
+          ${formulaireRequete({})}
+        </details>
+        ${actives.length ? "" : '<p class="jp-vide">Notez votre première requête : que voulez-vous exactement que Dieu fasse ? Ajoutez si possible une promesse de la Bible.</p>'}
+        ${urgentes.length ? `<h2 class="grp-titre">Chaque jour <span class="grp-compte">${urgentes.length}</span></h2>
+          <ul class="jp-liste">${urgentes.map(ficheRequete).join("")}</ul>` : ""}
+        ${autres.length ? `<h2 class="grp-titre">${urgentes.length ? "Les autres requêtes" : "Mes requêtes"} <span class="grp-compte">${autres.length}</span></h2>
+          <ul class="jp-liste">${autres.map(ficheRequete).join("")}</ul>` : ""}`;
+      completerPromesses(page);
+    };
+    const ficheDe = (el) => el.closest(".jp-fiche");
+    const ouvrirTiroir = (li, html) => {
+      page.querySelectorAll(".jp-tiroir:not([hidden])").forEach((t) => { if (t !== li.querySelector(".jp-tiroir")) { t.hidden = true; t.innerHTML = ""; } });
+      const t = li.querySelector(".jp-tiroir");
+      t.innerHTML = html;
+      t.hidden = false;
+      const champ = t.querySelector("textarea, input");
+      if (champ) champ.focus();
+    };
+    const apresChangement = (id, quoi) => {
+      dessiner();
+      const b = id && page.querySelector(`.jp-fiche[data-id="${CSS.escape(id)}"] [data-jp="${quoi}"]`);
+      (b || page.querySelector("h1")).focus({ preventScroll: !!b });
+    };
+    // le choix d’une promesse : sa référence dans le champ, son texte en aperçu
+    const majApercu = (f) => {
+      const ap = f.querySelector(".jp-apercu");
+      const v = norm(f.promesse.value).replace(/\s/g, "");
+      const connue = PROMESSES.find((x) => norm(x[1]).replace(/\s/g, "") === v);
+      ap.hidden = !connue;
+      ap.textContent = connue ? connue[2] : "";
+    };
+    page.addEventListener("input", (e) => { if (e.target.name === "promesse") majApercu(e.target.form); });
+    page.addEventListener("click", async (e) => {
+      const idee = e.target.closest("[data-jp-idee]");
+      if (idee) {
+        const f = idee.closest("form");
+        f.promesse.value = PROMESSES[Number(idee.dataset.jpIdee)][1];
+        majApercu(f);
+        return;
+      }
+      const b = e.target.closest("[data-jp]");
+      if (!b) return;
+      const action = b.dataset.jp;
+      if (action === "sauver") { sauverJournal(); return; }
+      const li = ficheDe(b);
+      const id = li && li.dataset.id;
+      if (action === "fermer") {
+        const t = li.querySelector(".jp-tiroir");
+        t.hidden = true;
+        t.innerHTML = "";
+        const retour = li.querySelector('.jp-actions [data-jp="modifier"]') || li.querySelector(".jp-actions button");
+        if (retour) retour.focus();
+        return;
+      }
+      if (action === "noter" || action === "exaucee") { ouvrirTiroir(li, tiroirs[action]()); return; }
+      if (action === "modifier") { ouvrirTiroir(li, formulaireRequete(requeteDe(journal.lire(), id) || {})); return; }
+      if (action === "priee") {
+        const fait = b.getAttribute("aria-pressed") === "true";
+        journal.maj((o) => {
+          const r = requeteDe(o, id);
+          if (!r) return;
+          const p = prieesDe(r).filter((d) => d !== aujourdhui());
+          if (!fait) p.push(aujourdhui());
+          r.prieres = p.slice(-500);
+        });
+        apresChangement(id, "priee");
+        return;
+      }
+      if (action === "reprendre") {
+        journal.maj((o) => { const r = requeteDe(o, id); if (r) { r.exaucee = ""; r.reponse = ""; } });
+        bulle("Remise en prière");
+        apresChangement(null);
+        return;
+      }
+      if (action === "retirer") {
+        // deux touchers, pour ne pas retirer une requête par erreur
+        if (!b.dataset.confirmer) {
+          b.dataset.confirmer = "1";
+          b.dataset.texte = b.textContent;
+          b.textContent = "Toucher encore pour retirer";
+          setTimeout(() => { if (b.isConnected) { delete b.dataset.confirmer; b.textContent = b.dataset.texte; } }, 4000);
+          return;
+        }
+        journal.maj((o) => { o.requetes = o.requetes.filter((r) => r.id !== id); if (o.signet === id) o.signet = ""; });
+        bulle("Requête retirée du journal");
+        apresChangement(null);
+      }
+    });
+    page.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const sorte = f.dataset.jpForm;
+      const li = ficheDe(f);
+      const id = li && li.dataset.id;
+      if (sorte === "noter" || sorte === "exaucee") {
+        const t = f.t.value.trim();
+        if (sorte === "noter" && !t) return;
+        journal.maj((o) => {
+          const r = requeteDe(o, id);
+          if (!r) return;
+          if (sorte === "noter") r.notes = [...notesDe(r), { d: aujourdhui(), t }].slice(-100);
+          else { r.exaucee = aujourdhui(); r.reponse = t; }
+        });
+        bulle(sorte === "noter" ? "Noté dans le journal" : "Gloire à Dieu ! La requête est dans « Exaucées ».");
+        apresChangement(sorte === "noter" ? id : null, "noter");
+        return;
+      }
+      const texte = f.texte.value.trim();
+      if (!texte) return;
+      const bouton = f.querySelector('[type="submit"]');
+      bouton.disabled = true;
+      const v = { texte, pour: f.pour.value.trim(), urgente: f.urgente.checked, ...(await textePromesse(f.promesse.value)) };
+      if (sorte === "ajouter") {
+        journal.maj((o) => { o.requetes.push(nouvelleRequete(v)); });
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        bulle("Requête ajoutée au journal");
+      } else {
+        journal.maj((o) => { const r = requeteDe(o, id); if (r) Object.assign(r, v); });
+        bulle("Requête modifiée");
+      }
+      apresChangement(sorte === "modifier" ? id : null, "modifier");
+    });
+    page.addEventListener("change", async (e) => {
+      if (!e.target.matches("[data-jp-fichier]") || !e.target.files[0]) return;
+      await restaurerJournal(e.target.files[0]);
+      e.target.value = "";
+      dessiner();
+    });
+    dessiner();
+    return true;
+  }
+
+  // prier maintenant : les requêtes une à une — les urgentes, puis les autres à partir du signet ; « Arrêter ici »
+  // garde le signet sur la requête, pour reprendre le lendemain (une fois au bout, on recommence au début)
+  function tempsDePriere() {
+    document.title = "Prier — Journal de prière — Mission";
+    const o = journal.lire();
+    const actives = enPriere(o);
+    const urgentes = actives.filter((r) => r.urgente);
+    const autres = actives.filter((r) => !r.urgente);
+    const k0 = Math.max(0, autres.findIndex((r) => r.id === o.signet));
+    const suite = [...urgentes, ...autres.slice(k0), ...autres.slice(0, k0)].map((r) => r.id);
+    const merci = exaucees(o).slice(0, 3);
+    let i = merci.length && suite.length ? -1 : 0;
+    let priees = 0;
+    let arrete = false;
+    app.innerHTML = `
+      <div class="page page-priere jp-temps">
+        ${fil([["Accueil", "#/"], ["Journal de prière", "#/priere"], ["Prier"]])}
+        <h1 class="titre-page" tabindex="-1">Prier</h1>
+        <div class="jp-carte"></div>
+      </div>`;
+    const page = app.querySelector(".jp-temps");
+    const carte = page.querySelector(".jp-carte");
+    if (!suite.length) {
+      carte.innerHTML = '<p class="jp-vide">Aucune requête en prière pour l’instant. <a href="#/priere">Notez-en une dans le journal</a>.</p>';
+      return true;
+    }
+    const signetApres = (id) => {
+      const k = autres.findIndex((r) => r.id === id);
+      if (k >= 0) journal.maj((x) => { x.signet = autres[(k + 1) % autres.length].id; });
+    };
+    const dessiner = (focus) => {
+      if (i === -1) {
+        carte.innerHTML = `<p class="jp-etape">Pour commencer</p>
+          <h2 class="jp-grand" tabindex="-1">Louez Dieu et remerciez-le pour ses réponses</h2>
+          <ul class="jp-merci">${merci.map((r) => `<li>${fr(r.texte)}${r.reponse ? `<span>${fr(r.reponse)}</span>` : ""}</li>`).join("")}</ul>
+          <div class="grp-boutons"><button type="button" class="doc principal grp-grand" data-t="suite">Commencer ›</button></div>`;
+      } else if (i >= suite.length) {
+        carte.innerHTML = `<h2 class="jp-grand" tabindex="-1">Amen</h2>
+          <p>${priees ? `Vous avez prié pour ${pluriel(priees, "requête", "requêtes")}.` : "Vous pourrez reprendre à tout moment."}${
+            arrete ? " La prochaine fois, la prière reprendra là où vous vous êtes arrêté." : ""}</p>
+          <div class="grp-boutons"><a class="doc principal grp-grand" href="#/priere">Retour au journal</a></div>`;
+      } else {
+        const r = requeteDe(journal.lire(), suite[i]);
+        if (!r) { i++; dessiner(focus); return; }
+        const derniere = notesDe(r).slice(-1)[0];
+        carte.innerHTML = `<p class="jp-etape">Requête ${i + 1} sur ${suite.length}${r.urgente ? ' <span class="jp-badge">Chaque jour</span>' : ""}</p>
+          <div class="jp-barre" aria-hidden="true"><span style="width:${Math.round((i / suite.length) * 100)}%"></span></div>
+          <h2 class="jp-grand" tabindex="-1">${fr(r.texte)}</h2>
+          ${r.pour ? `<p class="jp-infos">Pour ${esc(r.pour)}</p>` : ""}
+          ${versetRequete(r)}
+          ${derniere ? `<p class="jp-infos">Dernière note, le ${dateCourte(derniere.d)} : ${fr(derniere.t)}</p>` : ""}
+          <div class="grp-boutons">
+            <button type="button" class="doc principal grp-grand" data-t="amen">Amen, suivante ›</button>
+            <button type="button" class="doc" data-t="passer">Passer</button>
+            <button type="button" class="doc" data-t="noter">Noter ce que Dieu fait</button>
+          </div>
+          <form class="jp-form grp-form jp-note-rapide" hidden>
+            <label class="grp-champ"><span>Ce que Dieu fait <small>daté d’aujourd’hui</small></span>
+              <textarea name="t" rows="2" maxlength="500" required></textarea></label>
+            <div class="grp-boutons"><button type="submit" class="doc principal">Noter</button></div>
+          </form>
+          <p class="jp-arret"><button type="button" class="doc jp-discret" data-t="arreter">Arrêter ici et reprendre plus tard</button></p>`;
+      }
+      if (focus !== false) carte.querySelector("h2").focus();
+    };
+    page.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-t]");
+      if (!b) return;
+      const t = b.dataset.t;
+      const id = suite[i];
+      if (t === "suite") i = 0;
+      else if (t === "amen") {
+        journal.maj((x) => { const r = requeteDe(x, id); if (r && !prieesDe(r).includes(aujourdhui())) r.prieres = [...prieesDe(r), aujourdhui()].slice(-500); });
+        signetApres(id);
+        priees++;
+        i++;
+      } else if (t === "passer") { signetApres(id); i++; }
+      else if (t === "noter") {
+        const f = carte.querySelector(".jp-note-rapide");
+        f.hidden = false;
+        f.t.focus();
+        return;
+      } else if (t === "arreter") {
+        if (autres.some((r) => r.id === id)) journal.maj((x) => { x.signet = id; });
+        arrete = true;
+        i = suite.length;
+      }
+      dessiner();
+    });
+    page.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = e.target.t.value.trim();
+      if (!t) return;
+      const id = suite[i];
+      journal.maj((x) => { const r = requeteDe(x, id); if (r) r.notes = [...notesDe(r), { d: aujourdhui(), t }].slice(-100); });
+      bulle("Noté dans le journal");
+      dessiner();
+    });
+    dessiner(false);
+    return true;
+  }
+  // une carte vers le journal (accueil) : ce qu’il contient, s’il y a déjà des requêtes
+  const carteJournal = () => {
+    const o = journal.lire();
+    const n = enPriere(o).length;
+    const x = o.requetes.length - n;
+    return `<a class="carte-groupe carte-priere" href="#/priere">
+      <span class="carte-groupe-icone">${icone.priere}</span>
+      <span class="carte-groupe-texte"><span class="carte-groupe-titre">Journal de prière</span>
+        <span>${n || x ? `${pluriel(n, "requête", "requêtes")} en prière${x ? `, ${pluriel(x, "exaucée", "exaucées")}` : ""}. Prier maintenant, même sans connexion.`
+          : "Vos requêtes, les promesses de Dieu et ses réponses ; même sans connexion."}</span></span>
+      ${chevronDroit}
+    </a>`;
+  };
+  // un sujet de prière du bilan d’un petit groupe, gardé dans le journal du leader
+  function versJournal(texte, pour) {
+    const t = String(texte || "").trim();
+    if (!t) { bulle("Écrivez d’abord les sujets de prière."); return false; }
+    journal.maj((o) => { o.requetes.push(nouvelleRequete({ texte: t.slice(0, 600), pour })); });
+    bulle("Ajouté à votre journal de prière");
+    return true;
+  }
+
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
   const VERSION_VERSETS = "1";
   let indexVersets = null;
@@ -4557,7 +5063,7 @@
   // gardés sur l’appareil puis envoyés par paquets. Le bas de page permet de refuser.
   const statsRefusees = () => memoire.lire("mission.stats.non", "") === "1" || navigator.globalPrivacyControl === true;
   const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", application: "L’application",
-    commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami" };
+    commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami", priere: "Journal de prière" };
   function compterPage(page, arg) {
     if (!SCRIPT_MISSION || statsRefusees()) return;
     const p = ["niveau", "serie", "lire", "original"].includes(page) && arg ? `${page === "original" ? "lire" : page}/${arg}`
@@ -4765,6 +5271,7 @@
     else if (page === "commencer") commencerPage();
     else if (page === "carnet") carnetPage();
     else if (page === "versets") versetsPage();
+    else if (page === "priere") prierePage(arg);
     else if (page === "lire") { fermerLecteur(); fermerTexte(); if (aTexte(arg)) lireTexte(arg); else lire(arg); }
     else if (page === "original") { fermerLecteur(); fermerTexte(); lire(arg); }
     else introuvable();

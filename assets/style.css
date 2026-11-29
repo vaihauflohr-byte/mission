@@ -655,7 +655,8 @@ a { color: var(--feuille); text-underline-offset: 0.18em; }
   line-height: 1.35;
   color: var(--lagon);
 }
-.etude-sujet {
+.etude-sujet,
+.etude-resume {
   display: block;
   margin-top: 0.15rem;
   font-weight: 400;
@@ -1770,14 +1771,15 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
 body.en-lecture { padding-bottom: 0; }
 body.en-lecture .onglets { display: none; }
-.entete-shorts { display: none; }
+.entete-shorts, .entete-priere { display: none; }
 @media (max-width: 51.99rem) {
   .entete-chercher { display: none; }
 }
 @media (min-width: 52rem) {
   .onglets { display: none; }
   body { padding-bottom: 0; }
-  .entete-shorts {
+  .entete-shorts,
+  .entete-priere {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -1789,8 +1791,9 @@ body.en-lecture .onglets { display: none; }
     font-weight: 700;
     text-decoration: none;
   }
-  .entete-shorts:hover { background: var(--lagon-clair); }
-  .entete-shorts svg {
+  .entete-shorts:hover, .entete-priere:hover { background: var(--lagon-clair); }
+  .entete-shorts svg,
+  .entete-priere svg {
     width: 1.2rem;
     height: 1.2rem;
     fill: none;
@@ -2385,7 +2388,8 @@ body.en-shorts .onglets a[aria-current] { color: var(--blanc); }
   top: env(safe-area-inset-top, 0px);
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr); /* autant de colonnes que d’onglets (4 pour FAST, 3 pour le Care group, 2 pour le journal) */
   gap: 0.25rem;
   margin: 1.25rem 0 1.25rem;
   padding: 0.3rem;
@@ -3212,3 +3216,79 @@ body.en-projection { overflow: hidden; }
 .rv-etude { margin: 0.25rem 0 1.25rem; }
 .rv-etude .grp-note { margin: 0 0 0.55rem; }
 p.rv-etude { display: grid; justify-items: start; gap: 0.45rem; }
+
+/* ---------- Journal de prière (#/priere) ---------- */
+.page-priere { max-width: 44rem; }
+.page-priere .grp-onglets a { display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.jp-chapeau { font-size: var(--t-1); color: var(--gris); }
+.jp-promesse { margin: 1rem 0 1.25rem; padding: 1rem 1.15rem; border-left: 4px solid var(--recif); border-radius: 0 12px 12px 0; background: var(--recif-pale); }
+.jp-promesse blockquote { margin: 0; font-family: var(--serif); font-size: var(--t-1); line-height: 1.5; color: var(--encre); }
+.jp-promesse figcaption { margin-top: 0.4rem; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; }
+.jp-prier { width: 100%; }
+.jp-prier[hidden] { display: none; }
+.jp-prier svg,
+.jp-ajout > summary svg,
+.bilan-journal .doc svg { flex: none; width: 1.3rem; height: 1.3rem; margin-right: 0.5rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.jp-ajout { margin: 0 0 0.5rem; }
+.jp-ajout > summary { list-style: none; cursor: pointer; }
+.jp-ajout > summary::-webkit-details-marker { display: none; }
+.jp-ajout[open] > summary { background: var(--blanc); color: var(--lagon); }
+.jp-form { display: grid; gap: 0.85rem; margin-top: 0.9rem; padding: 1rem; border: 1px solid var(--ligne); border-radius: 14px; background: var(--blanc); }
+.jp-form .grp-boutons { margin-top: 0.2rem; }
+.jp-idees { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: -0.4rem; }
+.jp-idee { min-height: 36px; padding: 0.25rem 0.75rem; border: 1px solid var(--ligne); border-radius: 999px; background: var(--blanc); color: var(--lagon); font: inherit; font-size: var(--t-petit); font-weight: 700; cursor: pointer; }
+.jp-idee:hover { background: var(--recif-pale); }
+.jp-apercu { margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px; background: var(--recif-pale); color: var(--encre); font-family: var(--serif); line-height: 1.5; }
+.jp-apercu[hidden],
+.jp-tiroir[hidden],
+.jp-note-rapide[hidden] { display: none; }
+.jp-case { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--lagon); font-weight: 700; }
+.jp-case input { flex: none; width: 1.3rem; height: 1.3rem; accent-color: var(--feuille); }
+.jp-vide { margin: 1rem 0; padding: 1rem 1.1rem; border-radius: 12px; background: var(--recif-pale); color: var(--lagon); }
+.jp-liste { display: grid; gap: 0.8rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
+.jp-fiche { padding: 1rem 1.05rem; border: 1px solid var(--ligne); border-radius: 14px; background: var(--blanc); }
+.jp-fiche.urgente { border-left: 4px solid #B7791F; }
+.jp-fiche.exaucee { border-color: #CFE7DC; background: #F4FAF7; }
+.jp-badge { display: inline-block; margin-bottom: 0.35rem; padding: 0.05rem 0.6rem; border-radius: 999px; background: #FBEFD2; color: #7A4E00; font-size: var(--t-petit); font-weight: 700; }
+.jp-texte { margin: 0; color: var(--encre); font-size: var(--t-1); font-weight: 700; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.jp-infos { margin: 0.3rem 0 0; color: var(--gris); font-size: var(--t-petit); }
+.jp-verset { margin: 0.6rem 0 0; color: var(--encre); font-family: var(--serif); line-height: 1.5; }
+.jp-ref { margin-right: 0.2rem; color: var(--feuille); font-family: var(--sans); font-size: var(--t-petit); font-weight: 700; }
+.jp-reponse { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border-radius: 10px; background: #E3F3EA; color: var(--encre); white-space: pre-line; }
+.jp-notes { margin-top: 0.5rem; }
+.jp-notes summary { display: flex; align-items: center; min-height: 36px; color: var(--lagon); font-size: var(--t-petit); font-weight: 700; cursor: pointer; }
+.jp-notes ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.jp-notes li { margin: 0.25rem 0; white-space: pre-line; }
+.jp-date { margin-right: 0.25rem; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; }
+.jp-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.85rem; }
+.jp-actions .doc { min-height: 42px; padding: 0.35rem 0.85rem; }
+.jp-priee svg { width: 1.1rem; height: 1.1rem; margin-right: 0.35rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.jp-priee.fait { background: var(--feuille); border-color: var(--feuille); color: var(--blanc); }
+.doc.jp-discret { border-color: transparent; color: var(--gris); }
+.doc.jp-discret:hover { background: var(--recif-pale); }
+.doc.jp-discret[data-confirmer] { border-color: #B42318; color: #B42318; }
+.jp-garder { margin-top: 2.75rem; border-top: 1px solid var(--ligne); }
+.jp-garder .doc svg { width: 1.2rem; height: 1.2rem; margin-right: 0.45rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jp-restaurer { cursor: pointer; }
+.jp-restaurer:focus-within { outline: 3px solid var(--recif); outline-offset: 2px; }
+.bilan-journal { margin: 0.4rem 0 0; }
+/* prier maintenant : une requête à la fois */
+.jp-carte { margin-top: 1rem; padding: 1.4rem 1.25rem; border: 1px solid var(--ligne); border-radius: 18px; background: var(--blanc); box-shadow: 0 6px 24px rgba(6, 20, 18, 0.08); }
+.jp-etape { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; color: var(--gris); font-size: var(--t-petit); font-weight: 700; }
+.jp-etape .jp-badge { margin: 0; }
+.jp-barre { height: 6px; margin: 0.6rem 0 1rem; border-radius: 99px; background: var(--recif-pale); overflow: hidden; }
+.jp-barre span { display: block; height: 100%; border-radius: inherit; background: var(--feuille); }
+.jp-grand { margin: 0.4rem 0 0.6rem; color: var(--lagon); font-family: var(--serif); font-size: clamp(1.45rem, 1.2rem + 1.2vw, 2rem); font-weight: 600; line-height: 1.3; white-space: pre-line; overflow-wrap: anywhere; outline: none; }
+.jp-merci { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.jp-merci li { margin: 0.45rem 0; color: var(--encre); font-weight: 700; }
+.jp-merci li span { display: block; color: var(--gris); font-weight: 400; }
+.jp-arret { margin: 1rem 0 0; }
+/* la carte du journal tient toute la largeur de l’accueil sur grand écran */
+@media (min-width: 52rem) { .accueil-groupe .carte-priere { grid-column: 1 / -1; } }
+/* en-tête sur un écran moyen : « Shorts » et « Prière » en icônes seules (leur nom reste lu, aria-label), pour que tout tienne */
+@media (min-width: 52rem) and (max-width: 67.99rem) {
+  .entete-shorts span,
+  .entete-priere span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .entete-shorts,
+  .entete-priere { padding: 0 0.75rem; }
+}

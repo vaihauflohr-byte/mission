@@ -171,6 +171,10 @@ NOTES = {
     "excellence": "surtout pour les jeunes adultes",
 }
 
+# Résumé d’une ligne de chaque étude, montré sous son titre dans la page de la série
+# (écrit d’après le texte de l’étude). Clé : identifiant de la série, puis titre de l’étude.
+RESUMES_ETUDES = json.loads((Path(__file__).resolve().parent / "resumes_etudes.json").read_text(encoding="utf-8"))
+
 # Résumé d’une ligne de chaque série, montré sur sa carte à l’accueil.
 RESUMES = {
     "fiabilite-bible": "Pourquoi faire confiance à la Bible ? Une étude pour commencer.",
@@ -531,6 +535,8 @@ def main(chemin, seulement=None):
                 le["groupe"] = GROUPES_COMPLEMENTAIRES[slug]
             if le["num"] in SUJETS.get(slug, {}):
                 le["sujet"] = SUJETS[slug][le["num"]]
+            if le["titre"] in RESUMES_ETUDES.get(slug, {}):
+                le["resume"] = RESUMES_ETUDES[slug][le["titre"]]
             if jours.get(le["num"]):
                 le["jours"] = sorted(jours.pop(le["num"]), key=lambda j: j["_ordre"])
                 for j in le["jours"]:

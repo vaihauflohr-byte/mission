@@ -24,7 +24,7 @@
   <link rel="resource" type="application/l10n" href="lecteur/locale/locale.json">
   <link rel="preload" href="assets/fonts/alegreya-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=23">
+  <link rel="stylesheet" href="assets/style.css?v=24">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -48,6 +48,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="3.5"/><path d="M10.3 8.9v6.2l5-3.1z"/></svg>
         <span>Shorts</span>
       </a>
+      <a class="entete-priere" href="#/priere" aria-label="Journal de prière">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-1.6 1.1-2.7 3.4-3.2 5.9l-.9 4.2c-.3 1.4-1 2.6-2 3.6L4 19.1l2.9 1.4 2.4-2.2c1.7-1.6 2.7-3.8 2.7-6.1"/><path d="M12 3.5c1.6 1.1 2.7 3.4 3.2 5.9l.9 4.2c.3 1.4 1 2.6 2 3.6l1.9 1.9-2.9 1.4-2.4-2.2c-1.7-1.6-2.7-3.8-2.7-6.1"/><path d="M12 3.5v8.6"/></svg>
+        <span>Prière</span>
+      </a>
       <a class="entete-chercher" href="#/chercher" aria-label="Chercher une étude">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         <span>Chercher</span>
@@ -64,6 +68,7 @@
     <a href="#/" data-onglet="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4.2l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>Accueil</a>
     <a href="#/shorts" data-onglet="shorts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="3.5"/><path d="M10.3 8.9v6.2l5-3.1z"/></svg>Shorts</a>
     <a href="#/chercher" data-onglet="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Chercher</a>
+    <a href="#/priere" data-onglet="priere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-1.6 1.1-2.7 3.4-3.2 5.9l-.9 4.2c-.3 1.4-1 2.6-2 3.6L4 19.1l2.9 1.4 2.4-2.2c1.7-1.6 2.7-3.8 2.7-6.1"/><path d="M12 3.5c1.6 1.1 2.7 3.4 3.2 5.9l.9 4.2c.3 1.4 1 2.6 2 3.6l1.9 1.9-2.9 1.4-2.4-2.2c-1.7-1.6-2.7-3.8-2.7-6.1"/><path d="M12 3.5v8.6"/></svg>Prière</a>
     <a href="#/" data-onglet="lecture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19.5"/></svg>Ma lecture</a>
   </nav>
 
@@ -83,6 +88,7 @@
         <a href="#/inviter">Inviter un ami</a>
         <a href="#/commencer">Par où commencer ?</a>
         <a href="#/carnet">Mon carnet</a>
+        <a href="#/priere">Journal de prière</a>
         <a href="#/versets">Mémoriser les versets</a>
         <a href="#/chercher">Chercher une étude</a>
         <a href="#/application">L’application</a>
@@ -134,9 +140,9 @@
     </symbol>
   </svg>
 
-  <script src="donnees/bibliotheque.js?v=22"></script>
+  <script src="donnees/bibliotheque.js?v=23"></script>
   <script src="donnees/lecture.js?v=6"></script>
   <script src="assets/bible.js?v=5"></script>
-  <script src="assets/app.js?v=31"></script>
+  <script src="assets/app.js?v=32"></script>
 </body>
 </html>
