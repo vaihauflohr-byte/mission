@@ -3252,6 +3252,20 @@ p.rv-etude { display: grid; justify-items: start; gap: 0.45rem; }
 .jp-badge { display: inline-block; margin-bottom: 0.35rem; padding: 0.05rem 0.6rem; border-radius: 999px; background: #FBEFD2; color: #7A4E00; font-size: var(--t-petit); font-weight: 700; }
 .jp-texte { margin: 0; color: var(--encre); font-size: var(--t-1); font-weight: 700; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
 .jp-infos { margin: 0.3rem 0 0; color: var(--gris); font-size: var(--t-petit); }
+.jp-jours { display: flex; align-items: flex-start; gap: 0.4rem; margin: 0.5rem 0 0; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; }
+.jp-jours svg { flex: none; width: 1.05rem; height: 1.05rem; margin-top: 0.1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+details.jp-jours { display: block; }
+details.jp-jours > summary { display: flex; align-items: flex-start; gap: 0.4rem; min-height: 32px; cursor: pointer; }
+details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-weight: 400; }
+.jp-jours-vide { color: var(--gris); font-weight: 400; }
+.jp-dates { margin: 0.2rem 0 0; }
+.jp-dates-liste { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.45rem 0 0; padding: 0; list-style: none; }
+.jp-dates-liste li { display: inline-flex; align-items: center; gap: 0.1rem; padding: 0 0.1rem 0 0.75rem; border-radius: 999px; background: var(--recif-pale); color: var(--lagon); font-size: var(--t-petit); font-weight: 700; }
+.jp-date-x { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: transparent; color: var(--gris); cursor: pointer; }
+.jp-date-x svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; }
+.jp-date-x:hover { background: var(--blanc); color: #B42318; }
+.jp-date-ajout { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+.grp-form .jp-date-ajout input[type="date"] { flex: 1 1 10rem; width: auto; }
 .jp-verset { margin: 0.6rem 0 0; color: var(--encre); font-family: var(--serif); line-height: 1.5; }
 .jp-ref { margin-right: 0.2rem; color: var(--feuille); font-family: var(--sans); font-size: var(--t-petit); font-weight: 700; }
 .jp-reponse { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border-radius: 10px; background: #E3F3EA; color: var(--encre); white-space: pre-line; }

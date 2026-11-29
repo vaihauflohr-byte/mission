@@ -4165,12 +4165,51 @@
     const d = jourDe(iso);
     if (Number.isNaN(d.getTime())) return "";
     return d.toLocaleDateString("fr-FR", d.getFullYear() === new Date().getFullYear()
-      ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
+      ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ");
   };
   const ilYa = (iso) => {
     const n = joursEntre(iso, aujourdhui());
     return n <= 0 ? "aujourd’hui" : n === 1 ? "hier" : n < 7 ? `il y a ${n} jours` : `le ${dateCourte(iso)}`;
   };
+  // les jours où l’on a prié, en une phrase : « le 25, 27 et 28 novembre, le 2 décembre »
+  function phraseJours(dates) {
+    const groupes = [];
+    [...new Set(dates)].sort().forEach((iso) => {
+      const d = jourDe(iso);
+      const cle = `${d.getFullYear()}-${d.getMonth()}`;
+      let g = groupes[groupes.length - 1];
+      if (!g || g.cle !== cle) { g = { cle, d, jours: [] }; groupes.push(g); }
+      g.jours.push(d.getDate() === 1 ? "1er" : String(d.getDate()));
+    });
+    return groupes.map((g) => {
+      const mois = g.d.toLocaleDateString("fr-FR", g.d.getFullYear() === new Date().getFullYear() ? { month: "long" } : { month: "long", year: "numeric" });
+      const j = g.jours.length > 1 ? `${g.jours.slice(0, -1).join(", ")} et ${g.jours[g.jours.length - 1]}` : g.jours[0];
+      return `le ${j} ${mois}`;
+    }).join(", ");
+  }
+  // sur la fiche : chaque jour de prière s’inscrit (« J’ai prié », ou « Amen » dans Prier maintenant)
+  const blocJours = (r) => {
+    const j = prieesDe(r);
+    if (!j.length) return r.exaucee ? "" : '<p class="jp-jours jp-jours-vide">Touchez « J’ai prié » : la date s’inscrit ici, chaque jour où vous priez.</p>';
+    return j.length <= 12
+      ? `<p class="jp-jours">${icone.coche}<span>Priée ${phraseJours(j)}</span></p>`
+      : `<details class="jp-jours"><summary>${icone.coche}<span>Priée ${j.length} fois, du ${dateCourte(j[0])} au ${dateCourte(j[j.length - 1])}</span></summary>
+          <p>${phraseJours(j)}</p></details>`;
+  };
+  // dans « Modifier » : les jours notés, un à retirer, une date oubliée à ajouter
+  const listeJours = (r) => {
+    const j = prieesDe(r);
+    return j.length
+      ? `<ul class="jp-dates-liste">${[...j].reverse().map((d) => `<li><span>${dateCourte(d)}</span><button type="button" class="jp-date-x" data-jp-date-x="${d}"
+          aria-label="Retirer le ${dateCourte(d)}">${icone.fermer}</button></li>`).join("")}</ul>`
+      : '<p class="grp-note">Aucun jour noté pour l’instant.</p>';
+  };
+  const editeurJours = (r) => `<fieldset class="grp-champ jp-dates" data-jp-dates>
+      <legend>Les jours où j’ai prié <small>une date oubliée s’ajoute ici</small></legend>
+      ${listeJours(r)}
+      <div class="jp-date-ajout"><input type="date" name="jour" max="${aujourdhui()}" value="${aujourdhui()}" aria-label="Jour de prière à ajouter">
+        <button type="button" class="doc" data-jp="ajouter-jour">Ajouter ce jour</button></div>
+    </fieldset>`;
   const nouvelleRequete = (v) => ({
     id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: aujourdhui(), texte: v.texte, pour: v.pour || "",
     promesse: v.promesse || "", promesseTexte: v.promesseTexte || "", urgente: !!v.urgente, prieres: [], notes: [], exaucee: "", reponse: "",
@@ -4212,7 +4251,6 @@
   const versetRequete = (r) => (r.promesse ? `<p class="jp-verset"><span class="jp-ref">${fr(r.promesse)}</span> ${r.promesseTexte
     ? fr(r.promesseTexte) : `<a href="#/chercher/${encodeURIComponent(r.promesse)}">Lire le verset</a>`}</p>` : "");
   function ficheRequete(r) {
-    const p = prieesDe(r);
     const notes = notesDe(r);
     const fait = prieeAujourdhui(r);
     const duree = r.exaucee ? joursEntre(r.date, r.exaucee) : 0;
@@ -4220,12 +4258,12 @@
       r.pour ? `Pour ${esc(r.pour)}` : "",
       r.exaucee ? `demandée le ${dateCourte(r.date)}, exaucée le ${dateCourte(r.exaucee)}${duree > 0 ? ` (${pluriel(duree, "jour", "jours")} après)` : ""}`
         : `depuis le ${dateCourte(r.date)}`,
-      !r.exaucee && p.length ? `priée ${p.length === 1 ? "une fois" : `${p.length} fois`}, dernière fois ${ilYa(p[p.length - 1])}` : "",
     ].filter(Boolean).join(" · ");
     return `<li class="jp-fiche${r.urgente && !r.exaucee ? " urgente" : ""}${r.exaucee ? " exaucee" : ""}" data-id="${esc(r.id)}">
       ${r.urgente && !r.exaucee ? '<span class="jp-badge">Chaque jour</span>' : ""}
       <p class="jp-texte">${fr(r.texte)}</p>
       <p class="jp-infos">${infos}</p>
+      ${blocJours(r)}
       ${versetRequete(r)}
       ${r.exaucee && r.reponse ? `<p class="jp-reponse"><strong>La réponse de Dieu :</strong> ${fr(r.reponse)}</p>` : ""}
       ${notes.length ? `<details class="jp-notes"><summary>${notes.length === 1 ? "Ce que Dieu a fait : 1 note" : `Ce que Dieu a fait : ${notes.length} notes`}</summary>
@@ -4243,14 +4281,15 @@
   const formulaireRequete = (r) => `<form class="jp-form grp-form" data-jp-form="${r.id ? "modifier" : "ajouter"}">
       <label class="grp-champ"><span>${r.id ? "La requête" : "Ma requête"}</span>
         <textarea name="texte" rows="3" maxlength="600" required placeholder="Que voulez-vous exactement que Dieu fasse ?">${esc(r.texte || "")}</textarea></label>
-      <label class="grp-champ"><span>Pour qui ? <small>facultatif</small></span>
-        <input name="pour" maxlength="60" autocomplete="off" placeholder="Moi, ma famille, un ami…" value="${esc(r.pour || "")}"></label>
+      <label class="grp-champ"><span>Pour qui ou pour quoi ? <small>une personne, un projet ; facultatif</small></span>
+        <input name="pour" maxlength="60" autocomplete="off" placeholder="Une personne, un projet…" value="${esc(r.pour || "")}"></label>
       <label class="grp-champ"><span>Une promesse de la Bible <small>facultatif</small></span>
         <input name="promesse" maxlength="60" autocomplete="off" placeholder="Par exemple : Philippiens 4:19" value="${esc(r.promesse || "")}"></label>
       <div class="jp-idees" role="group" aria-label="Une promesse selon le besoin">${PROMESSES.map((p, k) =>
         `<button type="button" class="jp-idee" data-jp-idee="${k}" aria-label="${esc(`${p[0]} : ${p[1]}`)}">${p[0]}</button>`).join("")}</div>
       <p class="jp-apercu"${r.promesseTexte ? "" : " hidden"}>${r.promesseTexte ? fr(r.promesseTexte) : ""}</p>
       <label class="jp-case"><input type="checkbox" name="urgente"${r.urgente ? " checked" : ""}><span>Urgente : prier pour elle chaque jour</span></label>
+      ${r.id ? editeurJours(r) : ""}
       <div class="grp-boutons">
         <button type="submit" class="doc principal">${r.id ? "Enregistrer" : "Ajouter au journal"}</button>
         ${r.id ? `<button type="button" class="doc" data-jp="fermer">Annuler</button>
@@ -4275,8 +4314,8 @@
     const lignes = [`Journal de prière — ${dateLongue(aujourdhui())}`, ""];
     const fiche = (r) => {
       lignes.push(`• ${r.urgente && !r.exaucee ? "[Chaque jour] " : ""}${r.texte}`);
-      const n = prieesDe(r).length;
-      lignes.push(`  ${r.pour ? `Pour ${r.pour} · ` : ""}demandée le ${dateCourte(r.date)}${r.exaucee ? ` · exaucée le ${dateCourte(r.exaucee)}` : ""}${n ? ` · priée ${n} fois` : ""}`);
+      lignes.push(`  ${r.pour ? `Pour ${r.pour} · ` : ""}demandée le ${dateCourte(r.date)}${r.exaucee ? ` · exaucée le ${dateCourte(r.exaucee)}` : ""}`);
+      if (prieesDe(r).length) lignes.push(`  Priée ${phraseJours(prieesDe(r))}`);
       if (r.promesse) lignes.push(`  Promesse : ${r.promesse}${r.promesseTexte ? ` — « ${r.promesseTexte} »` : ""}`);
       notesDe(r).forEach((x) => lignes.push(`  ${dateCourte(x.d)} : ${x.t}`));
       if (r.reponse) lignes.push(`  La réponse de Dieu : ${r.reponse}`);
@@ -4378,6 +4417,17 @@
       completerPromesses(page);
     };
     const ficheDe = (el) => el.closest(".jp-fiche");
+    // un jour de prière ajouté ou retiré (dans « Modifier ») : enregistré tout de suite, la fiche suit
+    const majJours = (li, f) => {
+      let r = null;
+      journal.maj((o) => { r = requeteDe(o, li.dataset.id); if (r) r.prieres = [...new Set(f(prieesDe(r)))].sort().slice(-500); });
+      if (!r) return;
+      li.dataset.change = "1";
+      const liste = li.querySelector("[data-jp-dates] .jp-dates-liste, [data-jp-dates] .grp-note");
+      if (liste) liste.outerHTML = listeJours(r);
+      const ligne = li.querySelector(":scope > .jp-jours");
+      if (ligne) ligne.outerHTML = blocJours(r);
+    };
     const ouvrirTiroir = (li, html) => {
       page.querySelectorAll(".jp-tiroir:not([hidden])").forEach((t) => { if (t !== li.querySelector(".jp-tiroir")) { t.hidden = true; t.innerHTML = ""; } });
       const t = li.querySelector(".jp-tiroir");
@@ -4408,12 +4458,22 @@
         majApercu(f);
         return;
       }
+      const x = e.target.closest("[data-jp-date-x]");
+      if (x) { majJours(ficheDe(x), (j) => j.filter((d) => d !== x.dataset.jpDateX)); return; }
       const b = e.target.closest("[data-jp]");
       if (!b) return;
       const action = b.dataset.jp;
       if (action === "sauver") { sauverJournal(); return; }
       const li = ficheDe(b);
       const id = li && li.dataset.id;
+      if (action === "ajouter-jour") {
+        const d = (li.querySelector('[name="jour"]') || {}).value || "";
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > aujourdhui()) { bulle("Choisissez aujourd’hui ou un jour passé."); return; }
+        majJours(li, (j) => [...j, d]);
+        bulle(`Jour de prière ajouté : ${dateCourte(d)}`);
+        return;
+      }
+      if (action === "fermer" && li.dataset.change) { apresChangement(id, "modifier"); return; }
       if (action === "fermer") {
         const t = li.querySelector(".jp-tiroir");
         t.hidden = true;
@@ -4549,6 +4609,8 @@
           <div class="jp-barre" aria-hidden="true"><span style="width:${Math.round((i / suite.length) * 100)}%"></span></div>
           <h2 class="jp-grand" tabindex="-1">${fr(r.texte)}</h2>
           ${r.pour ? `<p class="jp-infos">Pour ${esc(r.pour)}</p>` : ""}
+          ${prieesDe(r).length ? `<p class="jp-infos">Déjà priée ${prieesDe(r).length <= 12 ? phraseJours(prieesDe(r))
+            : `${prieesDe(r).length} fois, dernière fois ${ilYa(prieesDe(r).slice(-1)[0])}`}</p>` : ""}
           ${versetRequete(r)}
           ${derniere ? `<p class="jp-infos">Dernière note, le ${dateCourte(derniere.d)} : ${fr(derniere.t)}</p>` : ""}
           <div class="grp-boutons">
