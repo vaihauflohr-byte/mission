@@ -203,25 +203,22 @@ a { color: var(--feuille); text-underline-offset: 0.18em; }
 .accueil {
   background: var(--lagon);
   color: var(--ecume);
-  padding: 1.75rem 0 3rem;
+  padding: 1.25rem 0 3rem;
 }
-.accueil-tete { padding-bottom: 2.75rem; }
+/* en haut : le titre « Les études », la recherche et « Par où commencer ? », puis les études tout de suite */
+.accueil-haut { display: grid; gap: 0.8rem; padding-bottom: 1.4rem; }
 .accueil-titre {
-  max-width: 18ch;
-  margin: 0 0 1rem;
+  margin: 0;
   font-family: var(--serif);
   font-weight: 600;
-  font-size: clamp(2.1rem, 1.45rem + 2.9vw, 3.5rem);
-  line-height: 1.08;
+  font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.3rem);
+  line-height: 1.05;
   color: var(--blanc);
   outline: none;
 }
-.accueil-chapeau {
-  max-width: 38rem;
-  margin: 0 0 1.75rem;
-  font-size: 1.125rem;
-  color: var(--brume);
-}
+.accueil-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; }
+.accueil-outils .recherche { flex: 1 1 18rem; max-width: 34rem; }
+.accueil-outils .champ { min-height: 3.1rem; }
 .recherche label {
   display: block;
   margin-bottom: 0.5rem;
@@ -270,8 +267,7 @@ a { color: var(--feuille); text-underline-offset: 0.18em; }
 }
 .champ button:hover { background: var(--lagon); }
 .recherche-aide { margin: 0.5rem 0 0; color: var(--gris); font-size: var(--t-petit); }
-.exemples { margin: 0.7rem 0 0; color: var(--brume); font-size: var(--t-petit); }
-.accueil-appli { margin: 0 0 1.75rem; }
+.accueil-appli { margin-top: 1.75rem; margin-bottom: 0; }
 .accueil-appli[hidden] { display: none; }
 .lien-appli {
   display: inline-flex;
@@ -300,17 +296,8 @@ a { color: var(--feuille); text-underline-offset: 0.18em; }
   stroke-linejoin: round;
 }
 .doc svg { margin-right: 0.45rem; }
-.exemples a { color: var(--blanc); font-weight: 700; text-decoration-color: rgba(143, 201, 182, 0.7); }
-.exemples a:hover { text-decoration-color: var(--blanc); }
 
 /* les trois étapes, reliées par le cep */
-.cep-titre {
-  margin: 0 0 1.5rem;
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: var(--t-3);
-  color: var(--blanc);
-}
 .cep-liste { list-style: none; margin: 0; padding: 0; display: grid; }
 .cep-niveau { position: relative; }
 .cep-niveau:not(:last-child)::before {
@@ -804,7 +791,7 @@ a.resultat-titre:hover { text-decoration-thickness: 2px; }
 }
 
 /* accueil : reprendre sa lecture */
-.reprise { margin-top: -1.25rem; margin-bottom: 2rem; }
+.reprise { margin-bottom: 1.75rem; }
 .reprise-lien {
   position: relative;
   display: grid;
@@ -1688,8 +1675,9 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 
 @media (min-width: 52rem) {
   .entete-nav { display: flex; gap: 0.15rem; margin-right: 0.5rem; }
-  .accueil { padding-top: 3rem; padding-bottom: 4rem; }
-  .accueil-tete { padding-bottom: 3.5rem; }
+  .accueil { padding-top: 2.25rem; padding-bottom: 4rem; }
+  .accueil-haut { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 2.5rem; padding-bottom: 2rem; }
+  .accueil-outils { justify-content: flex-end; }
   .cep-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
   .cep-lien { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
   .cep-picto { grid-row: auto; width: 3.25rem; height: 3.25rem; margin-bottom: 1rem; }
@@ -1728,15 +1716,6 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 
 @media (min-width: 64rem) {
   .entete-nav a[data-niveau="disciple"] { display: inline-flex; }
-  .accueil-tete {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-    gap: 4rem;
-    align-items: end;
-  }
-  .accueil-chapeau { margin-bottom: 0; }
-  .accueil-appli { margin: 1.25rem 0 0; }
-  .accueil .recherche { padding: 1.4rem 1.5rem 1.3rem; background: var(--lagon-clair); border-radius: 16px; }
   .serie-mise { grid-template-columns: 21rem minmax(0, 1fr); gap: 3.5rem; align-items: start; }
   .serie-couverture { aspect-ratio: 4 / 3; }
   .serie-etudes .section-titre { margin-top: 0.4rem; }
@@ -2887,7 +2866,6 @@ body.en-shorts .onglets a[aria-current] { color: var(--blanc); }
 }
 
 /* ---------- Par où commencer ? ---------- */
-.accueil-commencer { margin: 0 0 0.9rem; }
 .lien-commencer {
   display: inline-flex;
   align-items: center;
@@ -2973,7 +2951,7 @@ body.en-shorts .onglets a[aria-current] { color: var(--blanc); }
 .carnet-vide { display: grid; justify-items: start; gap: 0.8rem; max-width: 34rem; margin-top: 1.5rem; padding: 1.2rem; border: 1px dashed var(--brume); border-radius: 16px; color: var(--gris); }
 .carnet-vide > svg { width: 2.4rem; height: 2.4rem; fill: none; stroke: var(--feuille); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .carnet-vide p { margin: 0; }
-@media (min-width: 52rem) { .accueil-groupe { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); max-width: 72rem; } }
+@media (min-width: 52rem) { .accueil-groupe { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 62rem; } }
 @media print {
   .page-carnet .carnet-outils, .page-carnet .fil { display: none !important; }
   .carnet-doc { break-inside: avoid-page; border: 0; }
@@ -3178,28 +3156,7 @@ body.en-projection { overflow: hidden; }
 }
 
 /* ---------- Les études, mises en avant sur l’accueil ---------- */
-.accueil-commencer { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-.lien-etudes {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 56px;
-  padding: 0.55rem 1.3rem 0.55rem 0.9rem;
-  border-radius: 16px;
-  background: var(--blanc);
-  color: var(--lagon);
-  font-weight: 700;
-  font-size: var(--t-1);
-  line-height: 1.2;
-  text-decoration: none;
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
-}
-.lien-etudes:hover { background: var(--ecume); }
-.lien-etudes small { display: block; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; }
-.lien-etudes svg { flex: none; width: 1.7rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cep { scroll-margin-top: 1rem; outline: none; padding-top: 0.5rem; }
-.cep-titre { margin: 0; font-size: clamp(2.1rem, 1.6rem + 2vw, 3rem); font-weight: 600; line-height: 1.05; }
-.cep-sous { margin: 0.5rem 0 1.75rem; max-width: 40rem; color: var(--brume); font-size: var(--t-1); }
+.cep { scroll-margin-top: 1rem; }
 .cep-series { margin-top: 1rem; border-top: 0; display: grid; gap: 0.6rem; }
 .cep-series li { border-bottom: 0; }
 .cep-series a.cep-serie {
@@ -3221,15 +3178,37 @@ body.en-projection { overflow: hidden; }
 .cep-serie-corps { display: grid; gap: 0.2rem; min-width: 0; }
 .cep-series .cep-serie-titre { font-size: 1.08rem; line-height: 1.25; }
 .cep-series .cep-serie-compte { white-space: normal; }
+.cep-serie-resume {
+  color: var(--brume);
+  font-size: var(--t-petit);
+  line-height: 1.35;
+}
 .cep-serie .progression-barre { height: 5px; max-width: 9rem; margin-top: 0.15rem; background: rgba(255, 255, 255, 0.18); }
 .cep-serie .progression-barre span { background: var(--recif); }
 .cep-serie > .chevron { width: 1.1rem; height: 1.1rem; color: var(--recif); }
 .cep-series a.cep-serie:hover .cep-serie-titre { text-decoration: underline 1.5px var(--recif); text-underline-offset: 0.2em; }
 @media (max-width: 30rem) {
-  .lien-etudes, .lien-commencer { width: 100%; }
   .cep-series a.cep-serie { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.7rem; padding-right: 0.7rem; }
   .cep-serie > .chevron { display: none; }
 }
 @media (min-width: 52rem) {
   .cep-series a.cep-serie { grid-template-columns: 4.75rem minmax(0, 1fr) auto; }
 }
+
+/* ---------- Accueil : « Par où commencer ? » en petit, à côté de la recherche ---------- */
+.lien-commencer-court { min-height: 44px; padding: 0.35rem 1rem 0.35rem 0.75rem; border-radius: 999px; font-size: var(--t-0); box-shadow: none; }
+.lien-commencer-court svg { width: 1.35rem; height: 1.35rem; }
+
+/* ---------- Care group et groupe FAST : deux groupes distincts ---------- */
+.grp-choix { display: grid; gap: 0.9rem; max-width: 40rem; margin-top: 1.25rem; }
+.grp-choix .carte-groupe { max-width: none; border: 1px solid var(--ligne); box-shadow: none; }
+.carte-care .carte-groupe-icone { background: #FBEFD2; color: #8A5A00; }
+.carte-groupe-etat { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.25rem; color: var(--feuille); font-weight: 700; }
+.carte-groupe-etat svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.membre-genre.invite { background: #FBEFD2; color: #7A4E00; }
+.present.invite span { border-style: dashed; }
+.present.invite input:checked + span { border-style: solid; border-color: #B7791F; background: #FBEFD2; color: #5C3B00; }
+.present-invite { color: #7A4E00; font-size: 0.75rem; font-weight: 700; }
+.rv-etude { margin: 0.25rem 0 1.25rem; }
+.rv-etude .grp-note { margin: 0 0 0.55rem; }
+p.rv-etude { display: grid; justify-items: start; gap: 0.45rem; }

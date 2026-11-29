@@ -171,6 +171,36 @@ NOTES = {
     "excellence": "surtout pour les jeunes adultes",
 }
 
+# Résumé d’une ligne de chaque série, montré sur sa carte à l’accueil.
+RESUMES = {
+    "fiabilite-bible": "Pourquoi faire confiance à la Bible ? Une étude pour commencer.",
+    "prendre-vie": "Les premiers pas avec Jésus : la prière, la Bible, la tentation, l’obéissance.",
+    "vers-jesus": "Le livre Vers Jésus, à lire avec des fiches d’étude.",
+    "quete-certitude": "Les grandes questions : la Bible, l’avenir, la mort, le jugement, l’Église.",
+    "explorateur": "Les bases de la foi, de la Bible jusqu’au baptême.",
+    "vivre-avec-jesus": "Le retour de Jésus, la mort, le baptême, le sabbat, une vie confiée au Seigneur.",
+    "rencontre-avec-jesus": "Ceux que Jésus a rencontrés dans les Évangiles, de Nicodème à Zachée.",
+    "cep-sarment": "Jean 15 : demeurer en Christ et porter du fruit.",
+    "daniel": "Le livre de Daniel, chapitre après chapitre.",
+    "sanctuaire": "Le sanctuaire, de l’autel à Jésus, notre souverain sacrificateur.",
+    "decouvrir": "Pour l’animateur : le message des trois anges d’Apocalypse 14.",
+    "secrets-prophetie": "Les prophéties de Daniel et de l’Apocalypse, en présentations à projeter.",
+    "sept-eglises": "Les lettres aux sept Églises, Apocalypse 2 et 3.",
+    "historacles": "Une histoire de la Bible ouvre chaque vérité, de Daniel 2 au retour de Jésus.",
+    "excellence": "Viser l’excellence avec Dieu, jusque dans ses relations.",
+    "frequentations": "Bien choisir son conjoint et rester pur : pour les jeunes et les couples.",
+    "enfants": "Pour les parents : amour, discipline, culte de famille, sabbat.",
+    "homme-de-dieu": "Pour les hommes : le mariage, l’autorité, le prêtre du foyer.",
+    "convoitise": "Vaincre la convoitise : le sanctuaire et la maîtrise de soi.",
+    "trinite": "Le Père, le Fils et le Saint-Esprit : études bibliques et articles.",
+    "fast-kit-de-survie": "Bien commencer : la grâce, la tentation, la volonté de Dieu.",
+    "fast-formation-de-base": "Vivre en disciple : la veille du matin, la Parole, le témoignage.",
+    "fast-tactiques-d-equipe": "Lancer un groupe qui forme des disciples et gagne des âmes.",
+    "fast-cles-de-reveil": "Le réveil, de l’embrasement spirituel à une course enflammée.",
+    "fast-leaders": "Le manuel pour diriger les cours FAST et former les membres.",
+    "disciple-incroyable": "Gagner des âmes et former des disciples avec la méthode du Christ.",
+}
+
 # Fichiers laissés hors du site (doublons, documents propres à un autre pays, livres publiés).
 EXCLURE = [
     "Source chinoise",
@@ -519,6 +549,8 @@ def main(chemin, seulement=None):
                 d["titre"] += f" ({v[0].lower() + v[1:]})"
         ressources.sort(key=lambda d: d["titre"])
         serie = {"id": slug, "niveau": niveau, "titre": titre, "texte": texte}
+        if slug in RESUMES:
+            serie["resume"] = RESUMES[slug]
         if slug in NOTES:
             serie["note"] = NOTES[slug]
         serie.update({"lecons": liste, "ressources": ressources})

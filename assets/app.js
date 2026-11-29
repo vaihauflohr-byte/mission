@@ -312,6 +312,7 @@
               ${image(s.image, "cep-serie-image", rang === 0 && k < 2)}
               <span class="cep-serie-corps">
                 <span class="cep-serie-titre">${fr(s.titre)}${s.note ? ` <span class="cep-serie-note">(${fr(s.note)})</span>` : ""}</span>
+                ${s.resume ? `<span class="cep-serie-resume">${fr(s.resume)}</span>` : ""}
                 <span class="cep-serie-compte">${compteSerie(s)}${fait ? ` · ${fait === total ? "terminée" : `${fait} faite${fait > 1 ? "s" : ""}`}` : ""}</span>
                 ${fait && fait < total ? `<span class="progression-barre" aria-hidden="true"><span style="width:${Math.round((fait / total) * 100)}%"></span></span>` : ""}
               </span>
@@ -323,34 +324,26 @@
       .join("");
     app.innerHTML = `
       <section class="accueil" aria-labelledby="accueil-titre">
-        <div class="dedans accueil-tete">
-          <div class="accueil-texte">
-            <h1 id="accueil-titre" class="accueil-titre" tabindex="-1">Des études bibliques prêtes pour votre petit groupe</h1>
-            <p class="accueil-chapeau">${total} études en français, rangées en trois étapes. Chaque étude a sa fiche du participant, souvent un guide pour l’animateur, et tout se lit ici, sur téléphone comme sur ordinateur.</p>
-            <p class="accueil-commencer">
-              <a class="lien-etudes" href="#etudes" data-aller-etudes>${icone.lecture}<span>Voir les ${total} études<small>${pluriel(B.series.length, "série", "séries")}, en trois étapes</small></span></a>
-              <a class="lien-commencer" href="#/commencer">${icone.boussole}<span>Par où commencer ?<small>Trois questions pour trouver votre série</small></span></a>
-            </p>
-            <p class="accueil-appli" data-installer><a class="lien-appli" href="#/application" data-action-installer>${icone.appli}Installer l’application ${
-              appareil === "ordinateur" ? "sur cet ordinateur" : "sur ce téléphone"}</a></p>
+        <div class="dedans accueil-haut">
+          <h1 id="accueil-titre" class="accueil-titre" tabindex="-1">Les études</h1>
+          <div class="accueil-outils">
+            <form class="recherche" role="search" action="#/chercher">
+              <label class="cache" for="q-accueil">Chercher une étude par sujet, titre ou personnage</label>
+              <div class="champ">${loupe}<input id="q-accueil" name="q" type="search" autocomplete="off"
+                placeholder="prière, sabbat, Daniel…" enterkeyhint="search"><button type="submit">Chercher</button></div>
+            </form>
+            <a class="lien-commencer lien-commencer-court" href="#/commencer">${icone.boussole}<span>Par où commencer ?</span></a>
           </div>
-          <form class="recherche" role="search" action="#/chercher">
-            <label for="q-accueil">Chercher une étude par sujet, titre ou personnage</label>
-            <div class="champ">${loupe}<input id="q-accueil" name="q" type="search" autocomplete="off"
-              placeholder="baptême, prière, sabbat, Daniel…" enterkeyhint="search"><button type="submit">Chercher</button></div>
-            <p class="exemples">Par exemple : ${["prière", "baptême", "sabbat", "Daniel", "Saint-Esprit", "mort"]
-              .map((m) => `<a href="#/chercher/${encodeURIComponent(m)}">${esc(m)}</a>`).join(", ")}.</p>
-          </form>
         </div>
         ${reprise()}
-        <section class="dedans cep" id="etudes" tabindex="-1" aria-labelledby="etudes-titre">
-          <h2 class="cep-titre" id="etudes-titre">Les études</h2>
-          <p class="cep-sous">${total} études en ${pluriel(B.series.length, "série", "séries")}, rangées en trois étapes : de la rencontre à la maturité.</p>
-          <ol class="cep-liste">${etapes}</ol>
-        </section>
+        <div class="dedans cep" id="etudes">
+          <ol class="cep-liste" aria-label="Les ${total} études, en trois étapes">${etapes}</ol>
+        </div>
         <section class="dedans du-jour" data-du-jour aria-labelledby="du-jour-titre" hidden></section>
         ${etagereShorts()}
-        <div class="dedans accueil-groupe">${carteCarnet()}${carteGroupe()}${carteInviter()}</div>
+        <div class="dedans accueil-groupe">${carteCarnet()}${carteInviter()}${carteGroupe("care")}${carteGroupe("fast")}</div>
+        <p class="dedans accueil-appli" data-installer><a class="lien-appli" href="#/application" data-action-installer>${icone.appli}Installer l’application ${
+          appareil === "ordinateur" ? "sur cet ordinateur" : "sur ce téléphone"}</a></p>
       </section>
       <section class="mode" aria-labelledby="mode-titre">
         <div class="dedans mode-dedans">
@@ -374,13 +367,6 @@
     app.querySelector(".recherche").addEventListener("submit", (e) => {
       e.preventDefault();
       location.hash = "#/chercher/" + encodeURIComponent(e.target.q.value.trim());
-    });
-    // « Voir les études » descend jusqu’aux études (sans changer d’adresse : l’adresse #etudes n’est pas une page)
-    app.querySelector("[data-aller-etudes]").addEventListener("click", (e) => {
-      e.preventDefault();
-      const zone = app.querySelector("#etudes");
-      zone.scrollIntoView({ behavior: mouvementReduit() ? "auto" : "smooth", block: "start" });
-      zone.focus({ preventScroll: true });
     });
     remplirEtagere();
     majInstallation();
@@ -466,13 +452,17 @@
       ${n === total ? "Série terminée" : `${n} sur ${total} terminées`}</span>`;
   }
 
-  // lien vers la page du petit groupe (accueil, étape « Devenir disciple »)
-  const carteGroupe = () => `<a class="carte-groupe" href="#/groupe">
-      <span class="carte-groupe-icone">${icone.groupe}</span>
-      <span class="carte-groupe-texte"><span class="carte-groupe-titre">Vous animez un petit groupe ?</span>
-        <span>Le déroulé de la rencontre avec un minuteur, les binômes de la semaine et le bilan en une minute.</span></span>
+  // liens vers les deux sortes de petits groupes (accueil, étapes, « Par où commencer ? », #/groupe)
+  const carteGroupe = (sorte, etat) => {
+    const p = PROFILS[sorte];
+    const r = etat && rencontre.lire(p);
+    return `<a class="carte-groupe carte-${p.id}" href="#/groupe/${p.id}">
+      <span class="carte-groupe-icone">${p.icone}</span>
+      <span class="carte-groupe-texte"><span class="carte-groupe-titre">${fr(p.question)}</span>
+        <span>${fr(p.carte)}</span>${r && !r.fin ? `<span class="carte-groupe-etat">${icone.horloge}Rencontre en cours</span>` : ""}</span>
       ${chevronDroit}
     </a>`;
+  };
 
   const carteInviter = () => `<a class="carte-groupe" href="#/inviter">
       <span class="carte-groupe-icone">${icone.inviter}</span>
@@ -507,7 +497,7 @@
           </div>
           ${image(n.image, "niveau-image", true)}
         </header>
-        ${id === "disciple" ? `<div class="niveau-groupe">${carteGroupe()}</div>` : ""}
+        ${id === "disciple" || id === "connaitre" ? `<div class="niveau-groupe">${carteGroupe(id === "disciple" ? "fast" : "care")}</div>` : ""}
         <h2 class="section-titre">Les séries</h2>
         <ul class="series-grille">
           ${ss
@@ -2962,9 +2952,10 @@
     ? `<a class="lecteur-retour" href="#/shorts/${esc(f)}" aria-label="Retour aux shorts">${chevron}<span>Shorts</span></a>`
     : `<a class="lecteur-retour" href="#/serie/${s.id}" aria-label="Retour à la série ${esc(s.titre)}">${chevron}<span>${fr(s.titre)}</span></a>`);
 
-  // ---------- petit groupe : déroulé de la rencontre, binômes, bilan (#/groupe) ----------
-  // tout reste sur l’appareil du leader (mission.groupe…) : rien ne part tant qu’il ne partage pas
-  const ETAPES_RENCONTRE = [
+  // ---------- petits groupes : le Care group et le groupe FAST (#/groupe/care, #/groupe/fast) ----------
+  // deux sortes de groupes à ne pas confondre : chacune a son déroulé, ses membres et ses bilans, gardés à part
+  // sur l’appareil du leader (mission.care…, et mission.groupe… pour FAST) : rien ne part tant qu’il ne partage pas
+  const ETAPES_FAST = [
     { id: "accueil", nom: "Accueil", min: 5, aide: "On s’installe et on prend des nouvelles les uns des autres." },
     { id: "priere", nom: "Prière", min: 3, aide: "Une prière pour ouvrir la rencontre." },
     { id: "versets", nom: "Vérification des versets par binômes", min: 7,
@@ -2978,33 +2969,73 @@
       aide: "Toujours un frère avec un frère, une sœur avec une sœur. Ils s’appellent dans la semaine pour prendre des nouvelles et prier ; le leader appelle aussi chacun." },
     { id: "separation", nom: "Prière de séparation", min: 3, aide: "On se quitte dans la prière." },
   ];
-  const ONGLETS_GROUPE = [["rencontre", "Rencontre"], ["binomes", "Binômes"], ["bilan", "Bilan"], ["membres", "Le groupe"]];
+  const ETAPES_CARE = [
+    { id: "accueil", nom: "Accueil et collation", min: 10,
+      aide: "On accueille chacun, surtout les invités, autour d’une collation. On prend le temps de faire connaissance." },
+    { id: "chants", nom: "Chants", min: 10, aide: "Quelques chants simples, que les invités peuvent suivre." },
+    { id: "priere", nom: "Prière", min: 5, aide: "Une courte prière pour ouvrir la rencontre." },
+    { id: "etude", nom: "L’étude biblique ensemble", min: 30,
+      aide: "On lit l’étude ensemble et on cherche les versets. Chacun peut lire et répondre, sans jamais être mis en difficulté." },
+    { id: "partage", nom: "Questions et partage", min: 10, aide: "Chacun pose ses questions et dit ce qu’il retient. On écoute, sans débat." },
+    { id: "priere-besoins", nom: "Prière pour les besoins", min: 5, aide: "On prie pour les besoins confiés par chacun, avec discrétion." },
+    { id: "invitation", nom: "L’invitation", min: 5,
+      aide: "On donne rendez-vous pour la prochaine rencontre et l’étude suivante ; chacun peut venir avec un ami." },
+  ];
+  const PROFILS = {
+    care: {
+      id: "care", nom: "Care group", du: "du Care group", cle: "mission.care", icone: icone.coeur,
+      question: "Vous animez un Care group ?",
+      carte: "Le groupe d’évangélisation, avec des invités : le déroulé avec un minuteur, les invités présents et le bilan en une minute.",
+      chapeau: "Le groupe d’évangélisation, avec des invités : le déroulé de la rencontre avec un minuteur, les présents et les invités, le bilan à envoyer en une minute.",
+      intro: "Une rencontre ouverte aux invités : on chante, on prie et on étudie la Bible ensemble. Réglez les durées si besoin, puis lancez le minuteur au début de la rencontre : l’écran reste allumé.",
+      etapes: ETAPES_CARE,
+      onglets: [["rencontre", "Rencontre"], ["bilan", "Bilan"], ["membres", "Le groupe"]],
+      statuts: [["m", "Membre"], ["i", "Invité"]],
+      niveaux: ["connaitre", "grandir", "murir"], // les séries proposées au bilan
+    },
+    fast: {
+      id: "fast", nom: "Groupe FAST", du: "du groupe FAST", cle: "mission.groupe", icone: icone.groupe,
+      question: "Vous animez un groupe FAST ?",
+      carte: "Pour se former et s’encourager à devenir disciples : le déroulé avec un minuteur, les binômes de la semaine et le bilan en une minute.",
+      chapeau: "Pour se former et s’encourager à devenir disciples : le déroulé de la rencontre avec un minuteur, les binômes de la semaine et le bilan à envoyer en une minute.",
+      intro: "Le cadre : **45 min à 1 h**, un simple retour sur la semaine avec le fascicule. Réglez les durées si besoin, puis lancez le minuteur au début de la rencontre : l’écran reste allumé.",
+      cadre: [45, 60],
+      etapes: ETAPES_FAST,
+      onglets: [["rencontre", "Rencontre"], ["binomes", "Binômes"], ["bilan", "Bilan"], ["membres", "Le groupe"]],
+      statuts: [["f", "Frère"], ["s", "Sœur"]],
+      niveaux: ["disciple", "connaitre", "grandir", "murir"],
+    },
+  };
+  let P = PROFILS.fast; // le groupe affiché
+  const lienGroupe = (onglet) => `#/groupe/${P.id}${onglet ? `/${onglet}` : ""}`;
+  const CLASSE_STATUT = { f: "frere", s: "soeur", m: "eglise", i: "invite" }; // pas « membre » : c’est déjà la classe de la ligne
+  const nomStatut = (s) => (P.statuts.find(([k]) => k === s) || [s, ""])[1];
   const lireJson = (cle, defaut, ok) => {
     try { const v = JSON.parse(memoire.lire(cle, "null")); return v !== null && ok(v) ? v : defaut; } catch (e) { return defaut; }
   };
   const groupe = {
-    lire: () => lireJson("mission.groupe", {}, (g) => typeof g === "object" && !Array.isArray(g)),
-    maj(f) { const g = this.lire(); f(g); memoire.ecrire("mission.groupe", JSON.stringify(g)); return g; },
+    lire: () => lireJson(P.cle, {}, (g) => typeof g === "object" && !Array.isArray(g)),
+    maj(f) { const g = this.lire(); f(g); memoire.ecrire(P.cle, JSON.stringify(g)); return g; },
   };
-  const membresDe = (g) => (Array.isArray(g.membres) ? g.membres.filter((m) => m && m.nom && (m.s === "f" || m.s === "s")) : []);
-  const dureesDe = (g) => ETAPES_RENCONTRE.map((e) => {
+  const membresDe = (g) => (Array.isArray(g.membres) ? g.membres.filter((m) => m && m.nom && P.statuts.some(([k]) => k === m.s)) : []);
+  const dureesDe = (g) => P.etapes.map((e) => {
     const v = g.durees && Number(g.durees[e.id]);
     return v >= 1 && v <= 90 ? Math.round(v) : e.min;
   });
   // la rencontre en cours : { debut, etape, ecoule: [ms par étape], depuis: ms|null (null = en pause), fin }
   const rencontre = {
     // une rencontre restée ouverte plus de 12 h (minuteur oublié) est laissée de côté
-    lire: () => lireJson("mission.groupe.rencontre", null, (r) => Array.isArray(r.ecoule) && r.ecoule.length === ETAPES_RENCONTRE.length
+    lire: (p = P) => lireJson(`${p.cle}.rencontre`, null, (r) => Array.isArray(r.ecoule) && r.ecoule.length === p.etapes.length
       && (r.fin || Date.now() - r.debut < 12 * 3600000)),
-    ecrire: (r) => memoire.ecrire("mission.groupe.rencontre", JSON.stringify(r)),
+    ecrire: (r) => memoire.ecrire(`${P.cle}.rencontre`, JSON.stringify(r)),
   };
   const ecouleEtape = (r, i, t) => r.ecoule[i] + (r.depuis && r.etape === i ? t - r.depuis : 0);
   const ecouleTotal = (r, t) => r.ecoule.reduce((a, b) => a + b, 0) + (r.depuis ? t - r.depuis : 0);
   const bilans = {
-    lire: () => lireJson("mission.groupe.bilans", [], (b) => Array.isArray(b)),
+    lire: () => lireJson(`${P.cle}.bilans`, [], (b) => Array.isArray(b)),
     ajouter(b) {
       const liste = this.lire().filter((x) => x.date !== b.date);
-      memoire.ecrire("mission.groupe.bilans", JSON.stringify([b, ...liste].slice(0, 40)));
+      memoire.ecrire(`${P.cle}.bilans`, JSON.stringify([b, ...liste].slice(0, 40)));
     },
   };
   const dateIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -3095,7 +3126,7 @@
     const membres = membresDe(g);
     if (membres.length < 2) {
       return `<p class="grp-vide">Ajoutez d’abord les membres du groupe, frère ou sœur : les binômes se font tout seuls.
-        <a href="#/groupe/membres">Ajouter les membres ›</a></p>`;
+        <a href="${lienGroupe("membres")}">Ajouter les membres ›</a></p>`;
     }
     const tour = tourDe(g);
     const liste = binomesDe(membres, tour);
@@ -3120,6 +3151,26 @@
     return true;
   }
 
+  // Care group : l’étude se fait ensemble pendant la rencontre ; on l’ouvre d’ici (celle qui suit le dernier bilan)
+  function blocEtude() {
+    const c = etudeProposee();
+    const s = series[c.s];
+    const l = s && s.lecons[c.i];
+    const d = l && (l.docs.find((x) => x.role !== "animateur") || l.docs[0]);
+    if (!d) {
+      return `<p class="rv-etude"><a class="doc" href="#/niveau/connaitre">${icone.lecture}Choisir l’étude</a>
+        <span class="grp-note">Après le premier bilan, l’étude suivante s’ouvre d’ici.</span></p>`;
+    }
+    const guide = l.docs.find((x) => x.role === "animateur");
+    return `<div class="rv-etude">
+      <p class="grp-note">${fr(serieEtEtude(s, l, c.i))}</p>
+      <div class="grp-boutons">
+        <a class="doc principal" ${cible(d)}>${icone.lecture}Ouvrir l’étude</a>
+        ${guide ? `<a class="doc" ${cible(guide)}>Le guide de l’animateur</a>` : ""}
+      </div>
+    </div>`;
+  }
+
   // garder l’écran allumé pendant la rencontre
   let verrouEcran = null;
   async function garderEcran(oui) {
@@ -3139,14 +3190,14 @@
     const t = Date.now();
     let r = rencontre.lire();
     const arreter = () => { if (r.depuis) { r.ecoule[r.etape] += t - r.depuis; r.depuis = null; } };
-    if (quoi === "commencer") r = { debut: t, etape: 0, ecoule: ETAPES_RENCONTRE.map(() => 0), depuis: t, fin: null };
+    if (quoi === "commencer") r = { debut: t, etape: 0, ecoule: P.etapes.map(() => 0), depuis: t, fin: null };
     else if (!r) return;
     else if (quoi === "pause") arreter();
     else if (quoi === "reprendre") { if (!r.fin && !r.depuis) r.depuis = t; }
     else if (quoi === "suivante" || quoi === "precedente") {
       const enMarche = !!r.depuis;
       arreter();
-      r.etape = Math.max(0, Math.min(ETAPES_RENCONTRE.length - 1, r.etape + (quoi === "suivante" ? 1 : -1)));
+      r.etape = Math.max(0, Math.min(P.etapes.length - 1, r.etape + (quoi === "suivante" ? 1 : -1)));
       if (enMarche) r.depuis = t;
     } else if (quoi === "terminer") { arreter(); r.fin = t; }
     else if (quoi === "effacer") r = null;
@@ -3163,8 +3214,8 @@
       const prevu = durees.reduce((a, b) => a + b, 0);
       if (!r) {
         zone.innerHTML = `
-          <p class="grp-intro">Le cadre : <strong>45 min à 1 h</strong>, un simple retour sur la semaine avec le fascicule. Réglez les durées si besoin, puis lancez le minuteur au début de la rencontre : l’écran reste allumé.</p>
-          <ol class="rv-etapes">${ETAPES_RENCONTRE.map((e, i) => `
+          <p class="grp-intro">${fr(P.intro).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</p>
+          <ol class="rv-etapes">${P.etapes.map((e, i) => `
             <li class="rv-etape">
               <span class="rv-num" aria-hidden="true">${i + 1}</span>
               <span class="rv-nom">${fr(e.nom)}</span>
@@ -3174,8 +3225,8 @@
                 <button type="button" data-duree="${i}" data-pas="1" aria-label="Une minute de plus"${durees[i] >= 90 ? " disabled" : ""}>${icone.plus}</button>
               </span>
             </li>`).join("")}</ol>
-          <p class="rv-prevu${prevu > 60 || prevu < 45 ? " hors-cadre" : ""}">Durée prévue : <strong>${prevu} min</strong>${
-            prevu > 60 ? " : plus d’une heure" : prevu < 45 ? " : moins de 45 min" : ""}</p>
+          <p class="rv-prevu${P.cadre && (prevu > P.cadre[1] || prevu < P.cadre[0]) ? " hors-cadre" : ""}">Durée prévue : <strong>${prevu} min</strong>${
+            !P.cadre ? "" : prevu > P.cadre[1] ? " : plus d’une heure" : prevu < P.cadre[0] ? ` : moins de ${P.cadre[0]} min` : ""}</p>
           <div class="grp-boutons">
             <button type="button" class="doc principal grp-grand" data-rv="commencer">${icone.jouer}Commencer la rencontre</button>
             ${g.durees ? '<button type="button" class="grp-lien" data-rv="defaut">Remettre les durées de départ</button>' : ""}
@@ -3188,24 +3239,24 @@
           <div class="rv-finie">
             <p class="rv-finie-titre">${icone.coche}Rencontre terminée</p>
             <p class="rv-finie-texte"><strong>${total} min</strong> pour ${prevu} min prévues${r.debut ? `, de ${heureFr(r.debut)} à ${heureFr(r.fin)}` : ""}.</p>
-            <ol class="rv-bilan-etapes">${ETAPES_RENCONTRE.map((e, i) => {
+            <ol class="rv-bilan-etapes">${P.etapes.map((e, i) => {
               const m = Math.round(r.ecoule[i] / 60000);
               return `<li><span>${fr(e.nom)}</span><span class="${m > durees[i] ? "en-plus" : ""}">${m} min</span></li>`;
             }).join("")}</ol>
             <div class="grp-boutons">
-              <a class="doc principal grp-grand" href="#/groupe/bilan">${icone.envoyer}Faire le bilan</a>
+              <a class="doc principal grp-grand" href="${lienGroupe("bilan")}">${icone.envoyer}Faire le bilan</a>
               <button type="button" class="doc" data-rv="effacer">Nouvelle rencontre</button>
             </div>
           </div>`;
         return;
       }
       const i = r.etape;
-      const e = ETAPES_RENCONTRE[i];
-      const dernier = i === ETAPES_RENCONTRE.length - 1;
+      const e = P.etapes[i];
+      const dernier = i === P.etapes.length - 1;
       const pause = !r.depuis;
       zone.innerHTML = `
         <div class="rv-encours${pause ? " en-pause" : ""}">
-          <p class="rv-haut"><span>Étape ${i + 1} sur ${ETAPES_RENCONTRE.length}</span><span class="rv-fin-prevue"></span></p>
+          <p class="rv-haut"><span>Étape ${i + 1} sur ${P.etapes.length}</span><span class="rv-fin-prevue"></span></p>
           <div class="rv-cadran">
             <svg class="rv-anneau" viewBox="0 0 120 120" aria-hidden="true">
               <circle class="rv-anneau-fond" cx="60" cy="60" r="52"/>
@@ -3216,12 +3267,13 @@
           <h2 class="rv-titre">${fr(e.nom)}</h2>
           <p class="rv-aide">${fr(e.aide)}</p>
           ${e.id === "binomes" ? blocBinomes(g, true) : ""}
+          ${e.id === "etude" ? blocEtude() : ""}
           <div class="rv-commandes">
             <button type="button" class="rv-rond" data-rv="precedente" aria-label="Étape précédente"${i === 0 ? " disabled" : ""}>${chevron}</button>
             <button type="button" class="rv-rond" data-rv="${pause ? "reprendre" : "pause"}" aria-label="${pause ? "Reprendre" : "Pause"}">${pause ? icone.jouer : icone.pause}</button>
             <button type="button" class="doc principal rv-suivante" data-rv="${dernier ? "terminer" : "suivante"}">${dernier ? "Terminer la rencontre" : "Étape suivante"}${chevronDroit}</button>
           </div>
-          <ol class="rv-fil" aria-label="Les étapes">${ETAPES_RENCONTRE.map((x, k) => `<li class="${k < i ? "passee" : k === i ? "courante" : ""}"${k === i ? ' aria-current="step"' : ""}>
+          <ol class="rv-fil" aria-label="Les étapes">${P.etapes.map((x, k) => `<li class="${k < i ? "passee" : k === i ? "courante" : ""}"${k === i ? ' aria-current="step"' : ""}>
               <span class="rv-fil-nom">${fr(x.nom)}</span><span class="rv-fil-min">${k < i ? `${Math.round(r.ecoule[k] / 60000)} min` : `${durees[k]} min`}</span></li>`).join("")}</ol>
           <p class="rv-total"></p>
           ${dernier ? "" : '<button type="button" class="grp-lien rv-arreter" data-rv="arreter">Terminer la rencontre maintenant</button>'}
@@ -3237,7 +3289,7 @@
         const i = Number(b.dataset.duree);
         groupe.maj((g) => {
           const d = dureesDe(g);
-          g.durees = Object.fromEntries(ETAPES_RENCONTRE.map((x, k) => [x.id, k === i ? Math.max(1, Math.min(90, d[k] + Number(b.dataset.pas))) : d[k]]));
+          g.durees = Object.fromEntries(P.etapes.map((x, k) => [x.id, k === i ? Math.max(1, Math.min(90, d[k] + Number(b.dataset.pas))) : d[k]]));
         });
         dessiner();
         return;
@@ -3304,6 +3356,7 @@
   }
 
   function ongletMembres(zone, signal) {
+    const care = P.id === "care";
     const dessiner = () => {
       const g = groupe.lire();
       const membres = membresDe(g);
@@ -3314,18 +3367,18 @@
           <label class="grp-champ"><span>WhatsApp du responsable <small>pour envoyer le bilan, facultatif</small></span>
             <input name="tel" type="tel" inputmode="tel" value="${esc(g.tel || "")}" maxlength="22" placeholder="+689 87 12 34 56"></label>
         </form>
-        <h2 class="grp-titre">Les membres <span class="grp-compte">${membres.length}</span></h2>
-        <p class="grp-note">Ajoutez-vous aussi si vous faites partie des binômes. Les noms restent sur ce téléphone.</p>
+        <h2 class="grp-titre">${care ? "Les participants" : "Les membres"} <span class="grp-compte">${membres.length}</span></h2>
+        <p class="grp-note">${care ? "Notez les membres de l’église et les invités : le bilan compte les invités présents."
+          : "Ajoutez-vous aussi si vous faites partie des binômes."} Les noms restent sur ce téléphone.</p>
         ${membres.length ? `<ul class="membres">${membres.map((m, k) => `<li class="membre">
-            <span class="membre-nom">${esc(m.nom)}</span><span class="membre-genre ${m.s === "f" ? "frere" : "soeur"}">${m.s === "f" ? "Frère" : "Sœur"}</span>
+            <span class="membre-nom">${esc(m.nom)}</span><span class="membre-genre ${CLASSE_STATUT[m.s]}">${nomStatut(m.s)}</span>
             <button type="button" class="membre-retirer" data-retirer="${k}" aria-label="Retirer ${esc(m.nom)} du groupe">${icone.moins}</button>
           </li>`).join("")}</ul>` : ""}
         <form class="membre-ajout" data-ajout autocomplete="off">
-          <label class="cache" for="membre-nom">Prénom du nouveau membre</label>
+          <label class="cache" for="membre-nom">${care ? "Prénom du participant" : "Prénom du nouveau membre"}</label>
           <input id="membre-nom" name="nom" maxlength="40" placeholder="Prénom" required autocomplete="off">
-          <fieldset class="membre-choix"><legend class="cache">Frère ou sœur</legend>
-            <label><input type="radio" name="s" value="f" required><span>Frère</span></label>
-            <label><input type="radio" name="s" value="s"><span>Sœur</span></label>
+          <fieldset class="membre-choix"><legend class="cache">${care ? "Membre ou invité" : "Frère ou sœur"}</legend>
+            ${P.statuts.map(([k, nom], n) => `<label><input type="radio" name="s" value="${k}"${n ? "" : " required"}><span>${nom}</span></label>`).join("")}
           </fieldset>
           <button type="submit" class="doc principal">${icone.plus}Ajouter</button>
         </form>`;
@@ -3336,7 +3389,7 @@
       if (!f || !f.hasAttribute("data-reglages")) return;
       groupe.maj((g) => { g.nom = f.nom.value.trim(); g.leader = f.leader.value.trim(); g.tel = f.tel.value.trim(); });
       const h1 = app.querySelector(".page-groupe h1");
-      if (h1) h1.textContent = f.nom.value.trim() || "Petit groupe";
+      if (h1) h1.textContent = f.nom.value.trim() || P.nom;
     }, { signal });
     zone.addEventListener("submit", (ev) => {
       const f = ev.target;
@@ -3347,7 +3400,7 @@
       if (!nom || !s) return;
       groupe.maj((g) => { g.membres = [...membresDe(g), { nom, s }]; });
       dessiner();
-      bulle(`${nom} ajouté${s === "s" ? "e" : ""} au groupe`);
+      bulle(care ? `Dans la liste : ${nom}` : `${nom} ajouté${s === "s" ? "e" : ""} au groupe`);
       const champ = zone.querySelector("#membre-nom");
       if (champ) champ.focus();
     }, { signal });
@@ -3356,9 +3409,10 @@
       if (!b) return;
       const k = Number(b.dataset.retirer);
       let nom = "";
-      groupe.maj((g) => { const l = membresDe(g); nom = (l[k] || {}).nom || ""; l.splice(k, 1); g.membres = l; });
+      let s = "";
+      groupe.maj((g) => { const l = membresDe(g); ({ nom = "", s = "" } = l[k] || {}); l.splice(k, 1); g.membres = l; });
       dessiner();
-      if (nom) bulle(`${nom} retiré du groupe`);
+      if (nom) bulle(care ? `${nom} n’est plus dans la liste` : `${nom} retiré${s === "s" ? "e" : ""} du groupe`);
     }, { signal });
   }
 
@@ -3372,6 +3426,8 @@
     return { s: "", i: 0 };
   }
   const nomEtude = (l, k) => (l.num ? `Étude ${l.num} · ` : `${k + 1}. `) + l.titre;
+  // « Série — Étude 3 · titre », sans répéter le titre d’une série d’une seule étude
+  const serieEtEtude = (s, l, k) => (s.lecons.length < 2 && l.titre === s.titre ? s.titre : `${s.titre} — ${nomEtude(l, k)}`);
   function optionsEtudes(sid, i) {
     const s = series[sid];
     return s ? s.lecons.map((l, k) => `<option value="${k}"${k === i ? " selected" : ""}>${esc(nomEtude(l, k))}</option>`).join("") : "";
@@ -3379,6 +3435,7 @@
   function valeursBilan(f, membres) {
     const presents = [...f.querySelectorAll('input[name="present"]:checked')].map((x) => Number(x.value));
     return {
+      invites: membres.filter((m, k) => presents.includes(k) && m.s === "i").map((m) => m.nom),
       date: f.date.value || dateIso(new Date()),
       duree: f.duree.value.trim(),
       s: f.serie.value,
@@ -3387,7 +3444,7 @@
       absents: membres.filter((m, k) => !presents.includes(k)).map((m) => m.nom),
       nombre: f.nombre ? Math.max(0, Number(f.nombre.value) || 0) : null,
       visiteurs: Math.max(0, Number(f.visiteurs.value) || 0),
-      versets: f.versets.value === "" ? null : Math.max(0, Number(f.versets.value) || 0),
+      versets: !f.versets || f.versets.value === "" ? null : Math.max(0, Number(f.versets.value) || 0),
       partage: f.partage.value.trim(),
       priere: f.priere.value.trim(),
     };
@@ -3395,16 +3452,24 @@
   function texteBilan(g, v) {
     const s = series[v.s];
     const l = s && s.lecons[v.i];
-    const lignes = [`*Bilan${g.nom ? ` — ${g.nom}` : " du petit groupe"}*`, `${dateLongue(v.date)}${v.duree ? ` · ${v.duree}` : ""}`];
+    const lignes = [`*Bilan ${P.du}${g.nom ? ` — ${g.nom}` : ""}*`, `${dateLongue(v.date)}${v.duree ? ` · ${v.duree}` : ""}`];
     if (g.leader) lignes.push(`Leader : ${g.leader}`);
-    if (l) lignes.push(`Étude : ${s.titre} — ${l.num ? `étude ${l.num}, ` : ""}${l.titre}`);
+    if (l) lignes.push(`Étude : ${s.lecons.length < 2 && l.titre === s.titre ? s.titre : `${s.titre} — ${l.num ? `étude ${l.num}, ` : ""}${l.titre}`}`);
     const nbPresents = v.nombre !== null ? v.nombre : v.presents.length;
-    if (v.nombre === null) {
+    if (P.id === "care") {
+      // Care group : les invités comptent, ceux de la liste et les nouveaux venus
+      if (v.nombre === null) {
+        const invites = v.invites.length + v.visiteurs;
+        lignes.push(`Présents : ${v.presents.length + v.visiteurs}${invites ? `, dont ${pluriel(invites, "invité", "invités")}` : ""}`);
+        if (invites) lignes.push(`Invités : ${listeNoms([...v.invites, ...(v.visiteurs ? [pluriel(v.visiteurs, "nouveau", "nouveaux")] : [])])}`);
+        if (v.absents.length) lignes.push(`Absents : ${v.absents.join(", ")}`);
+      } else lignes.push(`Présents : ${v.nombre}${v.visiteurs ? `, dont ${pluriel(v.visiteurs, "invité", "invités")}` : ""}`);
+    } else if (v.nombre === null) {
       const total = v.presents.length + v.absents.length;
       lignes.push(`Présents : ${v.presents.length} sur ${total}${v.presents.length ? ` (${v.presents.join(", ")})` : ""}`);
       if (v.absents.length) lignes.push(`Absents : ${v.absents.join(", ")}`);
     } else lignes.push(`Présents : ${v.nombre}`);
-    if (v.visiteurs) lignes.push(`Visiteurs : ${v.visiteurs}`);
+    if (P.id !== "care" && v.visiteurs) lignes.push(`Visiteurs : ${v.visiteurs}`);
     if (v.versets !== null) lignes.push(`Versets récités : ${v.versets}${nbPresents ? ` sur ${nbPresents}` : ""}`);
     if (v.partage) lignes.push("", `Partage : ${v.partage}`);
     if (v.priere) lignes.push("", `Prière et besoins : ${v.priere}`);
@@ -3419,7 +3484,8 @@
     const duree = minutes ? `${minutes} min` : "";
     const choix = etudeProposee();
     const anciens = bilans.lire();
-    const optionsSeries = B.niveaux.map((n) => {
+    const care = P.id === "care";
+    const optionsSeries = P.niveaux.map((id) => B.niveaux.find((n) => n.id === id)).filter(Boolean).map((n) => {
       const ss = seriesDe(n.id).filter((s) => s.lecons.length);
       return ss.length ? `<optgroup label="${esc(`${n.num}. ${n.verbe}`)}">${ss.map((s) =>
         `<option value="${s.id}"${s.id === choix.s ? " selected" : ""}>${esc(s.titre)}</option>`).join("")}</optgroup>` : "";
@@ -3434,13 +3500,14 @@
         <label class="grp-champ"><span>Étude de la semaine</span><select name="etude"${choix.s ? "" : " disabled"}>${optionsEtudes(choix.s, choix.i)}</select></label>
         <fieldset class="grp-champ bilan-presents"><legend>Présents</legend>
           ${membres.length
-            ? `<div class="presents">${membres.map((m, k) => `<label class="present"><input type="checkbox" name="present" value="${k}" checked><span>${esc(m.nom)}</span></label>`).join("")}</div>`
+            ? `<div class="presents">${membres.map((m, k) => `<label class="present${m.s === "i" ? " invite" : ""}"><input type="checkbox" name="present" value="${k}" checked><span>${esc(m.nom)}${
+                m.s === "i" ? '<small class="present-invite">invité</small>' : ""}</span></label>`).join("")}</div>`
             : `<label class="grp-ligne"><span>Nombre de présents</span><input type="number" name="nombre" min="0" max="99" inputmode="numeric" value=""></label>
-               <p class="grp-note">Pour cocher les présents par leur nom, ajoutez les membres dans <a href="#/groupe/membres">Le groupe</a>.</p>`}
-          <label class="grp-ligne"><span>Visiteurs</span><input type="number" name="visiteurs" min="0" max="99" inputmode="numeric" value="0"></label>
+               <p class="grp-note">Pour cocher les présents par leur nom, ajoutez ${care ? "les participants" : "les membres"} dans <a href="${lienGroupe("membres")}">Le groupe</a>.</p>`}
+          <label class="grp-ligne"><span>${!care ? "Visiteurs" : membres.length ? "Nouveaux invités <small>pas dans la liste</small>" : "Dont invités"}</span><input type="number" name="visiteurs" min="0" max="99" inputmode="numeric" value="0"></label>
         </fieldset>
-        <label class="grp-ligne"><span>Ont récité leur verset</span><input type="number" name="versets" min="0" max="99" inputmode="numeric" placeholder="nombre"></label>
-        <label class="grp-champ"><span>Le partage <small>facultatif</small></span><textarea name="partage" rows="3" maxlength="800" placeholder="Ce qui a touché le groupe, une victoire, une question…"></textarea></label>
+        ${care ? "" : '<label class="grp-ligne"><span>Ont récité leur verset</span><input type="number" name="versets" min="0" max="99" inputmode="numeric" placeholder="nombre"></label>'}
+        <label class="grp-champ"><span>Le partage <small>facultatif</small></span><textarea name="partage" rows="3" maxlength="800" placeholder="${care ? "Ce qui a touché le groupe, une question d’un invité…" : "Ce qui a touché le groupe, une victoire, une question…"}"></textarea></label>
         <label class="grp-champ"><span>Prière et besoins <small>facultatif, à partager avec discrétion</small></span><textarea name="priere" rows="3" maxlength="800" placeholder="Sujets de prière, une personne à visiter ou à aider…"></textarea></label>
       </form>
       <div class="bilan-apercu">
@@ -3457,7 +3524,7 @@
       </div>
       ${anciens.length ? `<details class="bilans-anciens"><summary>Bilans déjà faits (${anciens.length})</summary>
         <ul>${anciens.map((b, k) => `<li><span class="bilan-date">${esc(dateLongue(b.date))}</span>
-          <span class="bilan-etude">${esc(series[b.s] && series[b.s].lecons[b.i] ? `${series[b.s].titre} — ${nomEtude(series[b.s].lecons[b.i], b.i)}` : "")}</span>
+          <span class="bilan-etude">${esc(series[b.s] && series[b.s].lecons[b.i] ? serieEtEtude(series[b.s], series[b.s].lecons[b.i], b.i) : "")}</span>
           <button type="button" class="grp-lien" data-ancien="${k}">Copier</button></li>`).join("")}</ul></details>` : ""}`;
     const f = zone.querySelector(".bilan-form");
     const sortie = zone.querySelector(".bilan-texte");
@@ -3515,22 +3582,37 @@
     if (groupeAc) { groupeAc.abort(); groupeAc = null; }
     garderEcran(false);
   }
-  function groupePage(arg) {
-    if (groupeAc) groupeAc.abort();
-    const onglet = ONGLETS_GROUPE.some(([id]) => id === arg) ? arg : "rencontre";
-    const g = groupe.lire();
-    const r = rencontre.lire();
-    const enCours = r && !r.fin;
-    document.title = `Petit groupe — Mission`;
+  // #/groupe : choisir son groupe ; le Care group et le groupe FAST ont chacun leur page
+  function choixGroupe() {
+    document.title = "Animer un petit groupe — Mission";
     app.innerHTML = `
       <div class="page page-groupe">
         ${fil([["Accueil", "#/"], ["Petit groupe"]])}
-        <h1 class="titre-page" tabindex="-1">${g.nom ? esc(g.nom) : "Petit groupe"}</h1>
-        ${enCours ? "" : '<p class="chapeau grp-chapeau">Pour le leader : le déroulé de la rencontre avec un minuteur, les binômes de la semaine et le bilan à envoyer en une minute.</p>'}
-        <nav class="grp-onglets" aria-label="Petit groupe">${ONGLETS_GROUPE.map(([id, nom]) =>
-          `<a href="#/groupe/${id}"${id === onglet ? ' aria-current="page"' : ""}>${nom}</a>`).join("")}</nav>
-        ${enCours && onglet !== "rencontre" ? `<a class="grp-en-cours" href="#/groupe/rencontre">${icone.horloge}<span>Rencontre en cours : étape ${r.etape + 1}, ${fr(ETAPES_RENCONTRE[r.etape].nom)}</span>${chevronDroit}</a>` : ""}
-        <section class="grp-zone" aria-label="${esc(ONGLETS_GROUPE.find(([id]) => id === onglet)[1])}"></section>
+        <h1 class="titre-page" tabindex="-1">Animer un petit groupe</h1>
+        <div class="grp-choix">${Object.keys(PROFILS).map((id) => carteGroupe(id, true)).join("")}</div>
+      </div>`;
+    return true;
+  }
+  function groupePage(arg) {
+    if (groupeAc) groupeAc.abort();
+    const [sorte, demande] = String(arg || "").split("/");
+    if (!sorte) return choixGroupe();
+    P = PROFILS[sorte] || PROFILS.fast; // anciennes adresses (#/groupe/bilan…) : le groupe FAST
+    const voulu = PROFILS[sorte] ? demande : sorte;
+    const onglet = P.onglets.some(([id]) => id === voulu) ? voulu : "rencontre";
+    const g = groupe.lire();
+    const r = rencontre.lire();
+    const enCours = r && !r.fin;
+    document.title = `${P.nom} — Mission`;
+    app.innerHTML = `
+      <div class="page page-groupe groupe-${P.id}">
+        ${fil([["Accueil", "#/"], ["Petit groupe", "#/groupe"], [P.nom]])}
+        <h1 class="titre-page" tabindex="-1">${g.nom ? esc(g.nom) : P.nom}</h1>
+        ${enCours ? "" : `<p class="chapeau grp-chapeau">${fr(P.chapeau)}</p>`}
+        <nav class="grp-onglets" aria-label="${P.nom}">${P.onglets.map(([id, nom]) =>
+          `<a href="${lienGroupe(id)}"${id === onglet ? ' aria-current="page"' : ""}>${nom}</a>`).join("")}</nav>
+        ${enCours && onglet !== "rencontre" ? `<a class="grp-en-cours" href="${lienGroupe("rencontre")}">${icone.horloge}<span>Rencontre en cours : étape ${r.etape + 1}, ${fr(P.etapes[r.etape].nom)}</span>${chevronDroit}</a>` : ""}
+        <section class="grp-zone" aria-label="${esc(P.onglets.find(([id]) => id === onglet)[1])}"></section>
       </div>`;
     groupeAc = new AbortController();
     const { signal } = groupeAc;
@@ -3619,7 +3701,7 @@
         </div>
         <p class="debut-conseil">${fr(conseil)}</p>
         ${rep.comment === "deux" ? `<p><a class="doc" href="#/inviter/${s1.id}">${icone.inviter}Inviter la personne qui m’accompagne</a></p>` : ""}
-        ${rep.comment === "groupe" ? `<div class="debut-groupe">${carteGroupe()}</div>` : ""}
+        ${rep.comment === "groupe" ? `<div class="debut-groupe">${carteGroupe(rep.envie === "disciple" ? "fast" : "care")}</div>` : ""}
         ${s2 ? `<h3 class="debut-aussi">Aussi pour vous</h3>
           <a class="debut-autre" href="#/serie/${s2.id}"><strong>${fr(s2.titre)}</strong><span>${fr(s2.texte)}</span>${chevronDroit}</a>` : ""}
         ${autres.length ? `<h3 class="debut-aussi">Selon votre situation</h3>
@@ -4457,14 +4539,16 @@
   window.addEventListener("online", () => viderEnvois());
   const idGroupe = () => groupe.lire().id || groupe.maj((g) => { g.id = Math.random().toString(36).slice(2, 10); }).id;
   function bilanPourTableau(g, v) {
+    const care = P.id === "care";
     const s = series[v.s];
     const l = s && s.lecons[v.i];
     return {
-      type: "bilan", id: `${idGroupe()}-${v.date}`, date: v.date, groupe: g.nom || "", leader: g.leader || "",
+      type: "bilan", id: `${idGroupe()}-${v.date}`, date: v.date, groupe: `${care ? "Care group" : "FAST"}${g.nom ? ` · ${g.nom}` : ""}`, leader: g.leader || "",
       serie: s ? s.titre : "", etude: l ? nomEtude(l, v.i) : "", duree: v.duree,
-      presents: v.nombre !== null ? v.nombre : v.presents.length,
+      presents: v.nombre !== null ? v.nombre : v.presents.length + (care ? v.visiteurs : 0),
       membres: v.nombre !== null ? "" : v.presents.length + v.absents.length,
-      nomsPresents: v.presents.join(", "), absents: v.absents.join(", "), visiteurs: v.visiteurs,
+      nomsPresents: v.presents.join(", "), absents: v.absents.join(", "),
+      visiteurs: care && v.nombre === null ? v.invites.length + v.visiteurs : v.visiteurs,
       versets: v.versets === null ? "" : v.versets, partage: v.partage, priere: v.priere,
     };
   }
@@ -4472,11 +4556,12 @@
   // pages lues : des totaux par jour et par page, sans cookie, sans identifiant, sans ce qu’on cherche ;
   // gardés sur l’appareil puis envoyés par paquets. Le bas de page permet de refuser.
   const statsRefusees = () => memoire.lire("mission.stats.non", "") === "1" || navigator.globalPrivacyControl === true;
-  const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", groupe: "Petit groupe", application: "L’application",
+  const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", application: "L’application",
     commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami" };
   function compterPage(page, arg) {
     if (!SCRIPT_MISSION || statsRefusees()) return;
-    const p = ["niveau", "serie", "lire", "original"].includes(page) && arg ? `${page === "original" ? "lire" : page}/${arg}` : page || "accueil";
+    const p = ["niveau", "serie", "lire", "original"].includes(page) && arg ? `${page === "original" ? "lire" : page}/${arg}`
+      : page === "groupe" && arg ? `groupe/${P.id}` : page || "accueil";
     const t = TITRES_STATS[page] !== undefined && !(page === "inviter" && arg) ? TITRES_STATS[page] : document.title.replace(/ — Mission$/, "");
     const o = lireJson("mission.stats", {}, (v) => typeof v === "object" && !Array.isArray(v));
     const cle = `${dateIso(new Date())}|${p}`;

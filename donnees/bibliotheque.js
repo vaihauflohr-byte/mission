@@ -42,6 +42,7 @@ window.BIBLIO = {
    "niveau": "connaitre",
    "titre": "Fiabilité de la Bible",
    "texte": "Pourquoi peut-on faire confiance à la Bible ? Une étude pour commencer.",
+   "resume": "Pourquoi faire confiance à la Bible ? Une étude pour commencer.",
    "lecons": [
     {
      "num": null,
@@ -66,6 +67,7 @@ window.BIBLIO = {
    "niveau": "connaitre",
    "titre": "Prendre vie avec Jésus",
    "texte": "Les premiers pas avec Jésus : la tentation, l’étude de la Bible, la prière, l’obéissance, la communion fraternelle.",
+   "resume": "Les premiers pas avec Jésus : la prière, la Bible, la tentation, l’obéissance.",
    "lecons": [
     {
      "num": "1",
@@ -181,6 +183,7 @@ window.BIBLIO = {
    "niveau": "connaitre",
    "titre": "Vers Jésus",
    "texte": "Fiches d’étude pour lire le livre Vers Jésus.",
+   "resume": "Le livre Vers Jésus, à lire avec des fiches d’étude.",
    "lecons": [
     {
      "num": null,
@@ -205,6 +208,7 @@ window.BIBLIO = {
    "niveau": "connaitre",
    "titre": "En quête de certitude",
    "texte": "30 études sur les grandes questions : la Bible, les prophéties, le retour du Christ, la mort, le jugement, l’Église. Six études complémentaires en plus.",
+   "resume": "Les grandes questions : la Bible, l’avenir, la mort, le jugement, l’Église.",
    "lecons": [
     {
      "num": "1",
@@ -761,6 +765,7 @@ window.BIBLIO = {
    "niveau": "connaitre",
    "titre": "Classe Explorateur",
    "texte": "18 études sur les bases de la foi, de la Bible jusqu’au baptême.",
+   "resume": "Les bases de la foi, de la Bible jusqu’au baptême.",
    "lecons": [
     {
      "num": "1",
@@ -1056,6 +1061,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Vivre avec Jésus",
    "texte": "15 études : le retour de Jésus, la mort, le baptême, le sabbat, le temps, les biens et le corps confiés au Seigneur.",
+   "resume": "Le retour de Jésus, la mort, le baptême, le sabbat, une vie confiée au Seigneur.",
    "lecons": [
     {
      "num": "1",
@@ -1291,6 +1297,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Rencontre avec Jésus",
    "texte": "30 rencontres de Jésus dans les Évangiles, du lépreux à Pierre au bord de la mer de Tibériade.",
+   "resume": "Ceux que Jésus a rencontrés dans les Évangiles, de Nicodème à Zachée.",
    "lecons": [
     {
      "num": "1",
@@ -1991,6 +1998,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Le cep et le sarment",
    "texte": "10 études sur Jean 15 : demeurer en Christ, porter du fruit, refléter son amour.",
+   "resume": "Jean 15 : demeurer en Christ et porter du fruit.",
    "lecons": [
     {
      "num": "1",
@@ -2239,6 +2247,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Daniel verset par verset",
    "texte": "Les clés du royaume : le livre de Daniel, chapitre après chapitre.",
+   "resume": "Le livre de Daniel, chapitre après chapitre.",
    "lecons": [
     {
      "num": null,
@@ -2459,6 +2468,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Le sanctuaire, le plan céleste",
    "texte": "12 études, de l’autel des holocaustes à Jésus, notre souverain sacrificateur.",
+   "resume": "Le sanctuaire, de l’autel à Jésus, notre souverain sacrificateur.",
    "lecons": [
     {
      "num": "1",
@@ -2753,6 +2763,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Découvrir : les trois anges et la perfection par la foi",
    "texte": "Ressources pour l’animateur sur le message des trois anges d’Apocalypse 14.",
+   "resume": "Pour l’animateur : le message des trois anges d’Apocalypse 14.",
    "lecons": [],
    "ressources": [
     {
@@ -2770,6 +2781,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Les secrets de la prophétie",
    "texte": "Présentations à projeter sur les prophéties de Daniel et de l’Apocalypse.",
+   "resume": "Les prophéties de Daniel et de l’Apocalypse, en présentations à projeter.",
    "lecons": [
     {
      "num": "1",
@@ -3229,6 +3241,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Les sept Églises de l’Apocalypse",
    "texte": "Étude des lettres aux sept Églises, d’Apocalypse 2 et 3.",
+   "resume": "Les lettres aux sept Églises, Apocalypse 2 et 3.",
    "lecons": [
     {
      "num": null,
@@ -3253,6 +3266,7 @@ window.BIBLIO = {
    "niveau": "grandir",
    "titre": "Historacles et Prophétie",
    "texte": "24 études : chaque leçon part d’une histoire de la Bible pour ouvrir une vérité, de Daniel 2 au retour de Jésus. Remises par le pasteur Jérémie Allamelou aux conférences bibliques de Mataiea, avec son étude sur les sept derniers fléaux.",
+   "resume": "Une histoire de la Bible ouvre chaque vérité, de Daniel 2 au retour de Jésus.",
    "lecons": [
     {
      "num": "1",
@@ -3664,6 +3678,7 @@ window.BIBLIO = {
    "niveau": "murir",
    "titre": "L’excellence dans la vie",
    "texte": "7 études : le besoin, la clé, les objectifs, les étapes et le chemin de l’excellence, jusque dans les relations.",
+   "resume": "Viser l’excellence avec Dieu, jusque dans ses relations.",
    "note": "surtout pour les jeunes adultes",
    "lecons": [
     {
@@ -3859,6 +3874,7 @@ window.BIBLIO = {
    "niveau": "murir",
    "titre": "Fréquentations et relations",
    "texte": "9 études pour les jeunes et les couples : trouver l’âme sœur, bien choisir son conjoint, rester pur.",
+   "resume": "Bien choisir son conjoint et rester pur : pour les jeunes et les couples.",
    "lecons": [
     {
      "num": "1",
@@ -4174,6 +4190,7 @@ window.BIBLIO = {
    "niveau": "murir",
    "titre": "Élever ses enfants dans la foi",
    "texte": "12 études pour les parents : amour et confiance, discipline, culte de famille, sabbat, éducation.",
+   "resume": "Pour les parents : amour, discipline, culte de famille, sabbat.",
    "lecons": [
     {
      "num": "1",
@@ -4475,6 +4492,7 @@ window.BIBLIO = {
    "niveau": "murir",
    "titre": "Être un homme de Dieu",
    "texte": "5 études pour les hommes : le but du mariage, l’autorité, le prêtre du foyer.",
+   "resume": "Pour les hommes : le mariage, l’autorité, le prêtre du foyer.",
    "lecons": [
     {
      "num": "1",
@@ -4560,6 +4578,7 @@ window.BIBLIO = {
    "niveau": "murir",
    "titre": "Vaincre la convoitise",
    "texte": "Rançon et réconciliation : 7 études, du sanctuaire à la maîtrise de soi.",
+   "resume": "Vaincre la convoitise : le sanctuaire et la maîtrise de soi.",
    "lecons": [
     {
      "num": "1",
@@ -4731,6 +4750,7 @@ window.BIBLIO = {
    "niveau": "murir",
    "titre": "La Trinité et la Divinité",
    "texte": "Études bibliques et articles sur la Divinité et le Saint-Esprit.",
+   "resume": "Le Père, le Fils et le Saint-Esprit : études bibliques et articles.",
    "lecons": [
     {
      "num": "1",
@@ -4985,6 +5005,7 @@ window.BIBLIO = {
    "niveau": "disciple",
    "titre": "FAST : Kit de survie",
    "texte": "5 études pour bien commencer : la grâce, regarder à Jésus, vaincre la tentation, connaître la volonté de Dieu, la communion fraternelle. Un verset à apprendre par cœur chaque semaine.",
+   "resume": "Bien commencer : la grâce, la tentation, la volonté de Dieu.",
    "lecons": [
     {
      "num": "1",
@@ -5085,6 +5106,7 @@ window.BIBLIO = {
    "niveau": "disciple",
    "titre": "FAST : Formation de base",
    "texte": "9 études pour vivre en disciple : l’engagement, la veille du matin, les promesses de Dieu, l’épée de l’Esprit, le témoignage, les équipes de croyants, la multiplication.",
+   "resume": "Vivre en disciple : la veille du matin, la Parole, le témoignage.",
    "lecons": [
     {
      "num": "1",
@@ -5245,6 +5267,7 @@ window.BIBLIO = {
    "niveau": "disciple",
    "titre": "FAST : Tactiques d’équipe",
    "texte": "9 études pour lancer un groupe qui forme des disciples et gagne des âmes : la stratégie, la Parole de vie, le lancement, l’appel au leadership, la vision du monde.",
+   "resume": "Lancer un groupe qui forme des disciples et gagne des âmes.",
    "lecons": [
     {
      "num": "1",
@@ -5405,6 +5428,7 @@ window.BIBLIO = {
    "niveau": "disciple",
    "titre": "FAST : Clés de réveil",
    "texte": "9 études sur le réveil, de l’embrasement spirituel à une course enflammée.",
+   "resume": "Le réveil, de l’embrasement spirituel à une course enflammée.",
    "lecons": [
     {
      "num": "1",
@@ -5550,6 +5574,7 @@ window.BIBLIO = {
    "niveau": "disciple",
    "titre": "FAST : pour les leaders",
    "texte": "Le manuel du leader pour diriger les cours FAST, et La formule explosive : former les membres pour le ministère.",
+   "resume": "Le manuel pour diriger les cours FAST et former les membres.",
    "lecons": [
     {
      "num": "1",
@@ -5590,6 +5615,7 @@ window.BIBLIO = {
    "niveau": "disciple",
    "titre": "Devenir un disciple incroyable",
    "texte": "13 semaines de formation d’Amazing Facts pour gagner des âmes et former des disciples : la commission divine, la méthode du Christ, l’amitié, les études bibliques, les objections, les décisions, les nouveaux croyants. Chaque semaine : une leçon par jour, le quiz de la semaine et le guide de l’animateur.",
+   "resume": "Gagner des âmes et former des disciples avec la méthode du Christ.",
    "lecons": [
     {
      "num": "1",
