@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Todolist</title>
+<!-- page d'installation de la Todolist : son manifeste est écrit ici, dans le HTML, car l'iPhone ne lit que celui-là
+     (dans index.html, le manifeste change avec ?todo, trop tard pour lui). Ouverte depuis l'icône, elle mène à ./?todo. -->
+<link rel="manifest" href="todo.webmanifest">
+<link rel="apple-touch-icon" href="assets/icones/todo-180.png">
+<link rel="icon" href="assets/icones/todo-192.png" type="image/png">
+<meta name="apple-mobile-web-app-title" content="Todolist">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1E3D3A">
+<script>
+  // lancée depuis l'écran d'accueil : directement « Ma journée »
+  if (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) {
+    location.replace("./?todo" + (location.hash || "#/journee"));
+  }
+</script>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f7f6; color: #1d3a36;
+    font: 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 27rem; margin: 1.5rem; padding: 1.75rem 1.5rem; background: #fff; border-radius: 1rem; box-shadow: 0 0.25rem 1.5rem rgb(29 58 54 / 0.1); }
+  .icone { display: block; width: 5rem; height: 5rem; margin: 0 auto 0.75rem; border-radius: 1.2rem; }
+  h1 { margin: 0; font-size: 1.5rem; text-align: center; }
+  .sous { margin: 0.2rem 0 1.2rem; color: #4f6b66; text-align: center; }
+  h2 { margin: 1.2rem 0 0.4rem; font-size: 1.05rem; }
+  ol { margin: 0; padding-left: 1.3rem; }
+  li + li { margin-top: 0.45rem; }
+  .partager { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
+  .bouton { display: block; margin-top: 1.4rem; padding: 0.8rem 1rem; border-radius: 0.7rem; background: #2f6f62; color: #fff; text-align: center; text-decoration: none; font-weight: 700; }
+  .note { margin: 1rem 0 0; color: #4f6b66; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icone" src="assets/icones/todo-180.png" alt="">
+  <h1>Todolist</h1>
+  <p class="sous">Ma journée : Mission, agrégation, course, travail.</p>
+  <h2>L’installer sur l’iPhone</h2>
+  <ol>
+    <li>Si une ancienne icône « Todolist » ouvre Mission, supprime-la d’abord : appui long sur l’icône, puis <strong>Supprimer l’app</strong>.</li>
+    <li>Ici, dans Safari, touche <span style="white-space: nowrap"><strong>Partager</strong> <svg class="partager" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span>.</li>
+    <li>Choisis <strong>Sur l’écran d’accueil</strong>, puis <strong>Ajouter</strong>.</li>
+  </ol>
+  <p class="note">L’icône s’ouvre alors directement sur « Ma journée ».</p>
+  <a class="bouton" href="./?todo#/journee">Ouvrir la Todolist sans l’installer</a>
+</main>
+</body>
+</html>

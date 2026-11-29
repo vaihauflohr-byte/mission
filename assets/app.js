@@ -6,7 +6,7 @@
   const B = window.BIBLIO;
   const app = document.getElementById("contenu");
   const corps = document.body;
-  const MODE_TODO = /[?&]todo\b/.test(location.search); // la Todolist d’Olivier : même site, autre application (todo.webmanifest)
+  const MODE_TODO = /[?&]todo\b/.test(location.search) || /\/todo\.html$/.test(location.pathname); // la Todolist d’Olivier : même site, autre application (todo.webmanifest)
   const PICTOS = { connaitre: "pousse", grandir: "rameau", murir: "grappe", disciple: "epi" };
   const niveaux = Object.fromEntries(B.niveaux.map((n) => [n.id, n]));
   const series = Object.fromEntries(B.series.map((s) => [s.id, s]));
