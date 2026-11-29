@@ -16,15 +16,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest" id="manifeste">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Mission">
+  <meta name="apple-mobile-web-app-title" content="Mission" id="titre-appli">
+  <script>
+    // mission.ka-ilei.com/?todo : la « Todolist », une application à part sur le même site (son manifeste, son nom, son icône)
+    if (/[?&]todo\b/.test(location.search)) {
+      document.getElementById("manifeste").href = "todo.webmanifest";
+      document.getElementById("titre-appli").content = "Todolist";
+      document.querySelector('link[rel="apple-touch-icon"]').href = "assets/icones/todo-180.png";
+      document.title = "Todolist";
+    }
+  </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="resource" type="application/l10n" href="lecteur/locale/locale.json">
   <link rel="preload" href="assets/fonts/alegreya-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=25">
+  <link rel="stylesheet" href="assets/style.css?v=26">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -143,6 +152,6 @@
   <script src="donnees/bibliotheque.js?v=23"></script>
   <script src="donnees/lecture.js?v=6"></script>
   <script src="assets/bible.js?v=5"></script>
-  <script src="assets/app.js?v=33"></script>
+  <script src="assets/app.js?v=34"></script>
 </body>
 </html>

@@ -3306,3 +3306,72 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
   .entete-shorts,
   .entete-priere { padding: 0 0.75rem; }
 }
+
+/* ---------- Ma journée (#/journee) : la todolist, accueil de l’application « Todolist » (?todo) ---------- */
+.page-journee { max-width: 44rem; }
+.jn-tete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.jn-tete .titre-page { margin: 0; }
+.jn-date { margin: 0 0 0.1rem; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; }
+.jn-anneau { position: relative; flex: none; width: 4.25rem; height: 4.25rem; }
+.jn-anneau svg { width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 4.5; }
+.jn-anneau circle { stroke: var(--recif-pale); }
+.jn-anneau .jn-anneau-plein { stroke: var(--feuille); stroke-linecap: round; transition: stroke-dasharray 0.4s ease; }
+.jn-anneau.complet .jn-anneau-plein { stroke: #3F8F5A; }
+.jn-anneau span { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; padding-top: 1.35rem; color: var(--lagon); font-size: var(--t-petit); }
+.jn-anneau strong { font-family: var(--serif); font-size: 1.35rem; }
+.jn-bloc { margin-top: 1.6rem; }
+.jn-titre { margin: 0 0 0.2rem; color: var(--lagon); font-family: var(--serif); font-size: var(--t-2); font-weight: 600; }
+.jn-liste { margin: 0; padding: 0; list-style: none; }
+.jn-hab,
+.jn-tache { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: start; gap: 0.75rem; padding: 0.8rem 0; border-bottom: 1px solid var(--ligne); }
+.jn-case { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid var(--brume); border-radius: 50%; background: var(--blanc); color: transparent; cursor: pointer; }
+.jn-case svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.jn-case:hover { border-color: var(--feuille); }
+.fait > .jn-case,
+.jn-case[aria-pressed="true"] { border-color: var(--feuille); background: var(--feuille); color: var(--blanc); }
+.jn-case:disabled { cursor: default; opacity: 1; }
+.jn-corps { min-width: 0; }
+.jn-nom { margin: 0.15rem 0 0; color: var(--encre); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.jn-info { margin: 0.15rem 0 0; color: var(--gris); font-size: var(--t-petit); line-height: 1.4; }
+.jn-objectif { margin-left: 0.35rem; color: var(--gris); font-size: var(--t-petit); font-weight: 400; }
+.fait .jn-info { color: var(--feuille); }
+.jn-tache.fait .jn-nom { color: var(--gris); text-decoration: line-through; text-decoration-color: var(--brume); }
+.jn-tache.retard .jn-info { color: #B42318; font-weight: 700; }
+.jn-aller { min-height: 40px; padding: 0.3rem 0.85rem; }
+.jn-note { display: block; width: 100%; margin-top: 0.45rem; padding: 0.45rem 0.65rem; border: 1px solid var(--ligne); border-radius: 10px; background: var(--ecume); color: var(--encre); font: inherit; font-size: var(--t-0); line-height: 1.4; resize: none; overflow: hidden; }
+.jn-note:focus { outline: 3px solid var(--recif); outline-offset: 1px; background: var(--blanc); }
+.jn-liens { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.35rem 0 0; font-size: var(--t-petit); font-weight: 700; }
+.jn-liens a { color: var(--feuille); }
+.jn-km { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; color: var(--lagon); font-weight: 700; }
+.jn-km input { width: 5.5rem; min-height: 44px; padding: 0.3rem 0.5rem; border: 1.5px solid var(--brume); border-radius: 10px; color: var(--encre); font: inherit; font-size: 1.1rem; text-align: center; }
+.jn-km input:focus { outline: 3px solid var(--recif); outline-offset: 1px; border-color: var(--feuille); }
+.jn-barre { height: 8px; margin: 0.55rem 0 0; border-radius: 99px; background: var(--recif-pale); overflow: hidden; }
+.jn-barre span { display: block; height: 100%; border-radius: inherit; background: var(--feuille); transition: width 0.4s ease; }
+.jn-suppr { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: transparent; color: var(--gris); cursor: pointer; }
+.jn-suppr svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.jn-suppr:hover { background: var(--recif-pale); }
+.jn-suppr[data-confirmer] { background: #FDECEA; color: #B42318; }
+.jn-faites { margin-top: 0.5rem; }
+.jn-faites > summary { min-height: 40px; display: flex; align-items: center; color: var(--lagon); font-size: var(--t-petit); font-weight: 700; cursor: pointer; }
+.jn-ajout { display: grid; gap: 0.5rem; margin-top: 0.9rem; padding: 0.85rem; border: 1px dashed var(--brume); border-radius: 14px; background: var(--blanc); }
+.jn-ajout-ligne { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.jn-ajout-ligne select { flex: 1 1 10rem; width: auto; }
+.jn-ajout-ligne input[type="date"] { flex: 1 1 9rem; width: auto; }
+.jn-ajout-ligne .doc { flex: 0 0 auto; }
+.jn-sabbat p { margin: 0.4rem 0 0; padding: 0.9rem 1rem; border-radius: 12px; background: var(--recif-pale); color: var(--lagon); }
+.jn-semaine .jn-info { margin-top: 0.6rem; }
+.jn-grille-cadre { overflow-x: auto; margin-top: 0.5rem; }
+.jn-grille { width: 100%; border-collapse: collapse; font-size: var(--t-petit); }
+.jn-grille th, .jn-grille td { padding: 0.35rem 0.2rem; border-bottom: 1px solid var(--ligne); text-align: center; }
+.jn-grille thead th { color: var(--gris); font-weight: 700; line-height: 1.2; }
+.jn-grille thead th abbr { display: block; text-decoration: none; text-transform: capitalize; }
+.jn-grille thead th span { display: block; color: var(--encre); }
+.jn-grille thead th.auj span { display: inline-grid; place-items: center; min-width: 1.6rem; border-radius: 999px; background: var(--lagon); color: var(--blanc); }
+.jn-grille tbody th { padding-right: 0.5rem; color: var(--encre); text-align: left; white-space: nowrap; }
+.jn-grille tbody th small { display: block; color: var(--feuille); font-size: 0.75rem; font-weight: 700; }
+.jn-grille td { color: var(--brume); font-size: 1.1rem; }
+.jn-grille td.ok { color: var(--feuille); }
+.jn-grille td.ok svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.jn-grille td.sabbat { color: var(--gris); }
+/* la Todolist est une application personnelle : pas de pied de page du site (ni sa note sur les pages comptées) */
+.mode-todo .pied { display: none; }

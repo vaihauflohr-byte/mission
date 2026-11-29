@@ -6,6 +6,7 @@
   const B = window.BIBLIO;
   const app = document.getElementById("contenu");
   const corps = document.body;
+  const MODE_TODO = /[?&]todo\b/.test(location.search); // la Todolist d’Olivier : même site, autre application (todo.webmanifest)
   const PICTOS = { connaitre: "pousse", grandir: "rameau", murir: "grappe", disciple: "epi" };
   const niveaux = Object.fromEntries(B.niveaux.map((n) => [n.id, n]));
   const series = Object.fromEntries(B.series.map((s) => [s.id, s]));
@@ -201,6 +202,7 @@
   });
 
   function fil(etapes) {
+    if (MODE_TODO) etapes = etapes.map(([texte, lien]) => (lien === "#/" ? ["Ma journée", lien] : [texte, lien]));
     return `<nav class="fil" aria-label="Vous êtes ici"><ol>${etapes
       .map(([texte, lien], i) =>
         i === etapes.length - 1
@@ -1719,6 +1721,7 @@
       minuteur = setTimeout(() => memoire.ecrire(`mission.pos.${f}`, position().toFixed(4)), 400);
     };
     memoire.ecrire("mission.derniere", f);
+    memoire.ecrire("mission.lu", aujourdhui()); // pour « Ma journée » : une étude lue aujourd’hui
     signal.addEventListener("abort", () => {
       clearTimeout(minuteur);
       if (pret) memoire.ecrire(`mission.pos.${f}`, position().toFixed(4));
@@ -2938,7 +2941,7 @@
 
   // barre d’onglets, en bas sur téléphone
   function majOnglets(page) {
-    const actif = !page ? "accueil" : ["shorts", "chercher", "priere"].includes(page) ? page : "";
+    const actif = !page ? (MODE_TODO ? "journee" : "accueil") : ["shorts", "chercher", "priere", "etudes", "journee"].includes(page) ? page : "";
     document.querySelectorAll(".onglets a").forEach((a) => {
       if (a.dataset.onglet === actif) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -4109,6 +4112,7 @@
           const y = o.appris[x.r];
           if (!y) return;
           y.b = quoi === "su" ? Math.min(5, y.b + 1) : 1;
+          y.v = aujourdhui(); // révisé ce jour-là (pour « Ma journée »)
           y.p = ajouterJours(aujourdhui(), quoi === "su" ? INTERVALLES[y.b] : 1);
         });
         if (quoi === "su") revue.sus += 1;
@@ -4685,6 +4689,325 @@
     return true;
   }
 
+  // ---------- Ma journée (#/journee) : la todolist d’Olivier, ouverte avec mission.ka-ilei.com/?todo ----------
+  // Une application à part (todo.webmanifest : son nom, son icône, elle s’ouvre sur la journée), mais sur le même site :
+  // elle voit donc ce qui est fait dans Mission sur ce téléphone — la prière (journal), les versets révisés, l’étude lue —
+  // et coche d’elle-même. S’y ajoutent l’agrégation (entraînement de si.ka-ilei.com), la course (10 km) et le travail
+  // (corrections, préparation des cours). Le samedi, jour du sabbat, ni travail, ni entraînement, ni course.
+  // Tout reste sur l’appareil (mission.todo) ; rien n’est envoyé, pas même les pages vues.
+  const AGREG = "https://si.ka-ilei.com/agreg/";
+  const OBJECTIF_KM = 10;
+  const HABITUDES = [
+    { id: "priere", nom: "Prière", groupe: "mission", aide: "Prier pour vos requêtes, avec le journal de prière.", action: "Prier", lien: () => "#/priere/prier" },
+    { id: "verset", nom: "Verset", groupe: "mission", aide: "Réviser vos versets à mémoriser.", action: "Réviser", lien: () => "#/versets" },
+    { id: "meditation", nom: "Méditation", groupe: "mission", aide: "Lire et méditer une étude.", action: "Lire",
+      lien: () => { const c = cibleReprise(); return c ? `#/lire/${c.f}` : "#/etudes"; }, note: "Ce que je retiens…" },
+    { id: "temoignage", nom: "Témoignage", groupe: "mission", aide: "Parler de Jésus autour de vous.", action: "Inviter", lien: () => "#/inviter",
+      note: "À qui ? Ce que Dieu a fait…" },
+    { id: "agregation", nom: "Agrégation", groupe: "agreg", aide: "Une séance d’entraînement.", action: "S’entraîner", lien: () => AGREG, dehors: true,
+      note: "Ce que j’ai travaillé…" },
+    { id: "course", nom: "Course", groupe: "course" },
+  ];
+  const CATEGORIES = [["correction", "Correction"], ["preparation", "Préparation de cours"], ["agregation", "Agrégation"], ["autre", "Autre"]];
+  const nomCategorie = (c) => (CATEGORIES.find(([k]) => k === c) || CATEGORIES[3])[1];
+  const todo = {
+    lire() {
+      const o = lireJson("mission.todo", {}, (v) => typeof v === "object" && !Array.isArray(v));
+      return {
+        jours: o.jours && typeof o.jours === "object" && !Array.isArray(o.jours) ? o.jours : {},
+        taches: Array.isArray(o.taches) ? o.taches.filter((t) => t && typeof t.id === "string" && typeof t.texte === "string" && t.texte) : [],
+      };
+    },
+    maj(f) { const o = this.lire(); f(o); memoire.ecrire("mission.todo", JSON.stringify(o)); return o; },
+  };
+  const jourTodo = (o, iso) => {
+    const j = o.jours[iso];
+    return j && typeof j === "object" ? j : {};
+  };
+  const estSabbat = (iso) => jourDe(iso).getDay() === 6;
+  // ce que Mission sait déjà de la journée, sur ce téléphone
+  function signaux(iso) {
+    const s = {};
+    const priees = journal.lire().requetes.filter((r) => prieesDe(r).includes(iso)).length;
+    if (priees) s.priere = `${pluriel(priees, "requête priée", "requêtes priées")} dans le journal`;
+    const revus = Object.values(versets.lire().appris).filter((x) => x && x.v === iso).length;
+    if (revus) s.verset = `${pluriel(revus, "verset révisé", "versets révisés")}`;
+    if (memoire.lire("mission.lu", "") === iso) s.meditation = "Une étude lue dans Mission";
+    return s;
+  }
+  function faitLe(o, iso, h, prieres) {
+    const j = jourTodo(o, iso);
+    if (h.id === "course") return (Number(j.km) || 0) >= OBJECTIF_KM;
+    if (j.faits && j.faits[h.id]) return true;
+    return h.id === "priere" && prieres.has(iso);
+  }
+  const joursDePriere = () => new Set(journal.lire().requetes.flatMap((r) => prieesDe(r)));
+  // série : les jours d’affilée (le sabbat ne coupe pas la série du travail, de l’agrégation et de la course)
+  function serieDe(o, h, prieres) {
+    let iso = aujourdhui();
+    if (!faitLe(o, iso, h, prieres)) iso = ajouterJours(iso, -1);
+    let n = 0;
+    for (let k = 0; k < 400; k++) {
+      if (h.groupe !== "mission" && estSabbat(iso)) { iso = ajouterJours(iso, -1); continue; }
+      if (!faitLe(o, iso, h, prieres)) break;
+      n++;
+      iso = ajouterJours(iso, -1);
+    }
+    return n;
+  }
+  function ligneHabitude(h, o, iso, sig) {
+    const j = jourTodo(o, iso);
+    const auto = sig[h.id];
+    const fait = !!(auto || (j.faits && j.faits[h.id]));
+    const note = h.note ? (j.notes && typeof j.notes[h.id] === "string" ? j.notes[h.id] : "") : "";
+    return `<li class="jn-hab${fait ? " fait" : ""}" data-hab="${h.id}">
+      <button type="button" class="jn-case" data-jn-cocher="${h.id}" aria-pressed="${fait}"${auto ? " disabled" : ""}
+        aria-label="${h.nom} : ${fait ? "fait" : "à faire"}">${icone.coche}</button>
+      <div class="jn-corps">
+        <p class="jn-nom">${h.nom}</p>
+        <p class="jn-info">${fr(auto ? `${auto} : c’est fait.` : h.aide)}</p>
+        ${h.note ? `<label class="cache" for="jn-note-${h.id}">${h.nom} : note</label>
+          <textarea id="jn-note-${h.id}" class="jn-note" rows="1" maxlength="400" data-jn-note="${h.id}" placeholder="${h.note}">${esc(note)}</textarea>` : ""}
+        ${h.id === "agregation" ? `<p class="jn-liens"><a href="${AGREG}#semaine" target="_blank" rel="noopener">Défis de la semaine</a>
+          <a href="${AGREG}#prepa" target="_blank" rel="noopener">Prépa du mercredi</a></p>` : ""}
+      </div>
+      <a class="doc jn-aller" href="${h.lien()}"${h.dehors ? ' target="_blank" rel="noopener"' : ""}>${h.action}</a>
+    </li>`;
+  }
+  function ligneCourse(o, iso) {
+    const km = Number(jourTodo(o, iso).km) || 0;
+    const fait = km >= OBJECTIF_KM;
+    let semaine = 0;
+    for (let k = 0; k < 7; k++) semaine += Number(jourTodo(o, ajouterJours(iso, -k)).km) || 0;
+    return `<li class="jn-hab jn-course${fait ? " fait" : ""}" data-hab="course">
+      <span class="jn-case" aria-hidden="true">${icone.coche}</span>
+      <div class="jn-corps">
+        <p class="jn-nom">Course <span class="jn-objectif">objectif ${OBJECTIF_KM} km</span></p>
+        <label class="jn-km">Aujourd’hui <input type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-jn-km
+          value="${km ? String(Math.round(km * 10) / 10).replace(".", ",") : ""}" placeholder="0"> km</label>
+        <div class="jn-barre" role="img" aria-label="${String(Math.round(km * 10) / 10).replace(".", ",")} km sur ${OBJECTIF_KM}"><span style="width:${Math.min(100, Math.round((km / OBJECTIF_KM) * 100))}%"></span></div>
+        <p class="jn-info">Sur 7 jours : ${String(Math.round(semaine * 10) / 10).replace(".", ",")} km</p>
+      </div>
+    </li>`;
+  }
+  function ligneTache(t) {
+    const auj = aujourdhui();
+    const retard = t.echeance && !t.fait && t.echeance < auj;
+    const meta = [nomCategorie(t.cat),
+      t.fait ? `faite ${ilYa(t.fait)}` : t.echeance ? (retard ? `en retard : c’était pour le ${dateCourte(t.echeance)}` : t.echeance === auj ? "pour aujourd’hui" : `pour le ${dateCourte(t.echeance)}`) : "",
+    ].filter(Boolean).join(" · ");
+    return `<li class="jn-tache${t.fait ? " fait" : ""}${retard ? " retard" : ""}" data-tache="${esc(t.id)}">
+      <button type="button" class="jn-case" data-jn-tache="${esc(t.id)}" aria-pressed="${!!t.fait}" aria-label="${esc(t.texte)} : ${t.fait ? "faite" : "à faire"}">${icone.coche}</button>
+      <div class="jn-corps"><p class="jn-nom">${fr(t.texte)}</p><p class="jn-info">${meta}</p></div>
+      <button type="button" class="jn-suppr" data-jn-suppr="${esc(t.id)}" aria-label="Supprimer : ${esc(t.texte)}">${icone.fermer}</button>
+    </li>`;
+  }
+  // les tâches à faire d’abord (les plus pressées en tête), puis celles faites aujourd’hui
+  const trierTaches = (l) => [...l].sort((a, b) => (a.echeance || "9999") < (b.echeance || "9999") ? -1 : (a.echeance || "9999") > (b.echeance || "9999") ? 1 : a.cree < b.cree ? -1 : 1);
+  function listeTaches(o, cats) {
+    const auj = aujourdhui();
+    const a = o.taches.filter((t) => cats.includes(t.cat));
+    const ouvertes = trierTaches(a.filter((t) => !t.fait));
+    const duJour = a.filter((t) => t.fait === auj);
+    const avant = a.filter((t) => t.fait && t.fait !== auj).sort((x, y) => (x.fait < y.fait ? 1 : -1)).slice(0, 30);
+    return `${ouvertes.length || duJour.length ? `<ul class="jn-liste">${ouvertes.map(ligneTache).join("")}${duJour.map(ligneTache).join("")}</ul>` : ""}
+      ${avant.length ? `<details class="jn-faites"><summary>Déjà faites (${avant.length})</summary><ul class="jn-liste">${avant.map(ligneTache).join("")}</ul></details>` : ""}`;
+  }
+  const formulaireTache = (cat, exemple) => `<form class="jn-ajout grp-form" data-jn-ajout>
+      <label class="cache" for="jn-tache-${cat}">Nouvelle tâche</label>
+      <input id="jn-tache-${cat}" name="texte" maxlength="200" required autocomplete="off" placeholder="${exemple}">
+      <div class="jn-ajout-ligne">
+        <label class="cache" for="jn-cat-${cat}">Sorte de tâche</label>
+        <select id="jn-cat-${cat}" name="cat">${CATEGORIES.map(([k, n]) => `<option value="${k}"${k === cat ? " selected" : ""}>${n}</option>`).join("")}</select>
+        <label class="cache" for="jn-ech-${cat}">Pour le (facultatif)</label>
+        <input id="jn-ech-${cat}" type="date" name="echeance" min="${aujourdhui()}">
+        <button type="submit" class="doc principal">Ajouter</button>
+      </div>
+    </form>`;
+  function grilleSemaine(o, iso, prieres) {
+    const jours = Array.from({ length: 7 }, (x, k) => ajouterJours(iso, k - 6));
+    const initiale = (d) => jourDe(d).toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+    let faites = 0;
+    o.taches.forEach((t) => { if (t.fait && t.fait >= jours[0]) faites++; });
+    let km = 0;
+    jours.forEach((d) => { km += Number(jourTodo(o, d).km) || 0; });
+    return `<section class="jn-bloc jn-semaine" aria-labelledby="jn-semaine-titre">
+        <h2 class="jn-titre" id="jn-semaine-titre">Ma semaine</h2>
+        <div class="jn-grille-cadre"><table class="jn-grille">
+          <thead><tr><th scope="col"><span class="cache">Habitude</span></th>${jours.map((d) =>
+            `<th scope="col"${d === iso ? ' class="auj"' : ""}><abbr title="${esc(dateLongue(d))}">${initiale(d)}</abbr><span>${jourDe(d).getDate()}</span></th>`).join("")}</tr></thead>
+          <tbody>${HABITUDES.map((h) => {
+            const n = serieDe(o, h, prieres);
+            return `<tr><th scope="row">${h.nom}${n > 1 ? `<small>${n} jours d’affilée</small>` : ""}</th>${jours.map((d) => {
+              if (h.groupe !== "mission" && estSabbat(d)) return '<td class="sabbat"><span aria-label="sabbat">–</span></td>';
+              return faitLe(o, d, h, prieres) ? `<td class="ok">${icone.coche}<span class="cache">fait</span></td>` : '<td><span aria-label="pas fait">·</span></td>';
+            }).join("")}</tr>`;
+          }).join("")}</tbody>
+        </table></div>
+        <p class="jn-info">Course : ${String(Math.round(km * 10) / 10).replace(".", ",")} km en 7 jours · ${pluriel(faites, "tâche faite", "tâches faites")}</p>
+      </section>`;
+  }
+
+  function journeePage() {
+    document.title = MODE_TODO ? "Ma journée — Todolist" : "Ma journée — Mission";
+    const iso = aujourdhui();
+    app.innerHTML = '<div class="page page-journee"></div>';
+    const page = app.querySelector(".page-journee");
+    const dessiner = () => {
+      const sig = signaux(iso);
+      // ce que Mission a vu aujourd’hui reste coché dans l’historique
+      let o = todo.lire();
+      const aGarder = ["verset", "meditation"].filter((k) => sig[k] && !(jourTodo(o, iso).faits || {})[k]);
+      if (aGarder.length) o = todo.maj((x) => { const j = x.jours[iso] = jourTodo(x, iso); j.faits = { ...(j.faits || {}) }; aGarder.forEach((k) => { j.faits[k] = "auto"; }); });
+      const prieres = joursDePriere();
+      const sabbat = estSabbat(iso);
+      const habs = HABITUDES.filter((h) => !sabbat || h.groupe === "mission");
+      const n = habs.filter((h) => (sig[h.id] ? true : faitLe(o, iso, h, prieres))).length;
+      const part = habs.length ? n / habs.length : 0;
+      page.innerHTML = `
+        <header class="jn-tete">
+          <div>
+            <p class="jn-date">${dateLongue(iso)}</p>
+            <h1 class="titre-page" tabindex="-1">Ma journée</h1>
+          </div>
+          <div class="jn-anneau${n === habs.length ? " complet" : ""}" role="img" aria-label="${n} sur ${habs.length} faits aujourd’hui">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="jn-anneau-plein" cx="22" cy="22" r="19"
+              style="stroke-dasharray:${(part * 119.38).toFixed(2)} 119.38"/></svg>
+            <span><strong>${n}</strong>/${habs.length}</span>
+          </div>
+        </header>
+        <section class="jn-bloc" aria-labelledby="jn-mission">
+          <h2 class="jn-titre" id="jn-mission">Mission</h2>
+          <ul class="jn-liste">${HABITUDES.filter((h) => h.groupe === "mission").map((h) => ligneHabitude(h, o, iso, sig)).join("")}</ul>
+        </section>
+        ${sabbat ? `<section class="jn-bloc jn-sabbat"><h2 class="jn-titre">Sabbat</h2>
+            <p>Un jour de repos et de communion avec Dieu : ni travail, ni entraînement, ni course aujourd’hui.</p></section>`
+          : `<section class="jn-bloc" aria-labelledby="jn-agreg">
+            <h2 class="jn-titre" id="jn-agreg">Agrégation</h2>
+            <ul class="jn-liste">${ligneHabitude(HABITUDES.find((h) => h.id === "agregation"), o, iso, sig)}</ul>
+            ${listeTaches(o, ["agregation"])}
+          </section>
+          <section class="jn-bloc" aria-labelledby="jn-course">
+            <h2 class="jn-titre" id="jn-course">Course</h2>
+            <ul class="jn-liste">${ligneCourse(o, iso)}</ul>
+          </section>
+          <section class="jn-bloc" aria-labelledby="jn-travail">
+            <h2 class="jn-titre" id="jn-travail">Travail</h2>
+            ${listeTaches(o, ["correction", "preparation", "autre"])}
+            ${formulaireTache("correction", "Corriger des copies, préparer un cours…")}
+          </section>`}
+        ${grilleSemaine(o, iso, prieres)}`;
+      page.querySelectorAll(".jn-note").forEach(ajusterNote);
+    };
+    // une note s’agrandit avec son texte
+    function ajusterNote(t) { t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight + 2, 240)}px`; }
+    const cocher = (id, valeur) => todo.maj((o) => {
+      const j = o.jours[iso] = jourTodo(o, iso);
+      j.faits = { ...(j.faits || {}) };
+      if (valeur) j.faits[id] = true; else delete j.faits[id];
+    });
+    const garderFocus = (sel) => { const el = page.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
+    page.addEventListener("click", (e) => {
+      const c = e.target.closest("[data-jn-cocher]");
+      if (c) {
+        cocher(c.dataset.jnCocher, c.getAttribute("aria-pressed") !== "true");
+        dessiner();
+        garderFocus(`[data-jn-cocher="${c.dataset.jnCocher}"]`);
+        return;
+      }
+      const t = e.target.closest("[data-jn-tache]");
+      if (t) {
+        const id = t.dataset.jnTache;
+        const faite = t.getAttribute("aria-pressed") === "true";
+        todo.maj((o) => { const x = o.taches.find((y) => y.id === id); if (x) x.fait = faite ? "" : aujourdhui(); });
+        if (!faite) bulle("Tâche faite");
+        dessiner();
+        garderFocus(`[data-jn-tache="${CSS.escape(id)}"]`);
+        return;
+      }
+      const s = e.target.closest("[data-jn-suppr]");
+      if (s) {
+        // deux touchers, pour ne pas effacer une tâche par erreur
+        if (!s.dataset.confirmer) {
+          s.dataset.confirmer = "1";
+          s.setAttribute("aria-label", "Toucher encore pour supprimer");
+          setTimeout(() => { if (s.isConnected) delete s.dataset.confirmer; }, 4000);
+          return;
+        }
+        const id = s.dataset.jnSuppr;
+        todo.maj((o) => { o.taches = o.taches.filter((y) => y.id !== id); });
+        bulle("Tâche supprimée");
+        dessiner();
+      }
+    });
+    let minuterie = 0;
+    page.addEventListener("input", (e) => {
+      const t = e.target.closest("[data-jn-note]");
+      if (!t) return;
+      ajusterNote(t);
+      clearTimeout(minuterie);
+      minuterie = setTimeout(() => {
+        const id = t.dataset.jnNote;
+        const v = t.value.trim();
+        todo.maj((o) => {
+          const j = o.jours[iso] = jourTodo(o, iso);
+          j.notes = { ...(j.notes || {}), [id]: v };
+          if (v) j.faits = { ...(j.faits || {}), [id]: (j.faits || {})[id] || true }; // écrire, c’est l’avoir fait
+        });
+        const li = t.closest(".jn-hab");
+        if (v && li && !li.classList.contains("fait")) {
+          li.classList.add("fait");
+          const b = li.querySelector("[data-jn-cocher]");
+          if (b) b.setAttribute("aria-pressed", "true");
+        }
+      }, 500);
+    });
+    page.addEventListener("change", (e) => {
+      const k = e.target.closest("[data-jn-km]");
+      if (!k) return;
+      const v = Math.max(0, Math.min(100, Number(String(k.value).replace(",", ".")) || 0));
+      todo.maj((o) => { const j = o.jours[iso] = jourTodo(o, iso); j.km = Math.round(v * 10) / 10; });
+      if (v >= OBJECTIF_KM) bulle(`${String(v).replace(".", ",")} km : objectif atteint !`);
+      dessiner();
+    });
+    page.addEventListener("submit", (e) => {
+      const f = e.target.closest("[data-jn-ajout]");
+      if (!f) return;
+      e.preventDefault();
+      const texte = f.texte.value.trim();
+      if (!texte) return;
+      const cat = CATEGORIES.some(([k]) => k === f.cat.value) ? f.cat.value : "autre";
+      const echeance = /^\d{4}-\d{2}-\d{2}$/.test(f.echeance.value) ? f.echeance.value : "";
+      todo.maj((o) => { o.taches.push({ id: `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, texte: texte.slice(0, 200), cat, echeance, fait: "", cree: aujourdhui() }); });
+      bulle(cat === "agregation" ? "Ajoutée à l’agrégation" : "Tâche ajoutée");
+      dessiner();
+      garderFocus("[data-jn-ajout] [name=texte]");
+    });
+    dessiner();
+    return true;
+  }
+  // la Todolist : son accueil est la journée, ses onglets Ma journée, Prière, Études, Chercher
+  if (MODE_TODO) {
+    document.body.classList.add("mode-todo");
+    const nom = document.querySelector(".marque-nom");
+    const sous = document.querySelector(".marque-sous");
+    if (nom) nom.textContent = "Todolist";
+    if (sous) sous.textContent = "Mission · agrégation · course · travail";
+    const marque = document.querySelector(".marque");
+    if (marque) marque.setAttribute("aria-label", "Todolist, ma journée");
+    const accueilOnglet = document.querySelector('.onglets [data-onglet="accueil"]');
+    if (accueilOnglet) {
+      accueilOnglet.dataset.onglet = "journee";
+      accueilOnglet.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.5 1.5 1.5 3-3M7.5 14.5l1.5 1.5 3-3M14 9h3M14 15h3"/></svg>Ma journée';
+    }
+    const shorts = document.querySelector('.onglets [data-onglet="shorts"]');
+    if (shorts) {
+      shorts.dataset.onglet = "etudes";
+      shorts.setAttribute("href", "#/etudes");
+      shorts.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4.2l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>Études';
+    }
+  }
+
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
   const VERSION_VERSETS = "1";
   let indexVersets = null;
@@ -5127,6 +5450,7 @@
   const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", application: "L’application",
     commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami", priere: "Journal de prière" };
   function compterPage(page, arg) {
+    if (MODE_TODO) return; // la Todolist est personnelle : pas même les pages vues
     if (!SCRIPT_MISSION || statsRefusees()) return;
     const p = ["niveau", "serie", "lire", "original"].includes(page) && arg ? `${page === "original" ? "lire" : page}/${arg}`
       : page === "groupe" && arg ? `groupe/${P.id}` : page || "accueil";
@@ -5322,7 +5646,9 @@
     marquerNav(null);
     majOnglets(page);
     let champ = null;
-    if (!page) accueil();
+    if (!page) { if (MODE_TODO) journeePage(); else accueil(); }
+    else if (page === "etudes") accueil();
+    else if (page === "journee") journeePage();
     else if (page === "niveau") niveau(arg);
     else if (page === "serie") serie(arg);
     else if (page === "chercher") champ = chercher(arg);

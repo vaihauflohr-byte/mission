@@ -1,0 +1,26 @@
+{
+  "id": "/?todo",
+  "name": "Todolist — ma journée",
+  "short_name": "Todolist",
+  "description": "Ma journée : prière, verset, méditation et témoignage (Mission), agrégation, course et travail.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./?todo",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F7F5",
+  "theme_color": "#1E3D3A",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    { "src": "assets/icones/todo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icones/todo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icones/todo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Prier maintenant", "short_name": "Prier", "url": "./?todo#/priere/prier",
+      "icons": [{ "src": "assets/icones/todo-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Les études", "short_name": "Études", "url": "./?todo#/etudes",
+      "icons": [{ "src": "assets/icones/todo-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
