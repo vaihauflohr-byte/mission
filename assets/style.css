@@ -3548,3 +3548,13 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .partage-site-qr svg { display: block; width: 100%; height: auto; }
 .pret-impression-boite .partage-site-adresse { font-weight: 700; color: var(--feuille); margin-top: -0.3rem; }
 @media print { .entete-qr { display: none; } }
+
+/* ---------- signaler un problème ---------- */
+.pied-signaler { padding: 0; border: 0; background: none; color: var(--feuille); font: inherit; font-weight: 700; text-align: left; cursor: pointer; min-height: 44px; }
+.pied-signaler:hover { text-decoration: underline; }
+.signalement { place-items: center; }
+.signalement-champ { display: grid; gap: 0.3rem; }
+.signalement-champ span { font-weight: 700; font-size: var(--t-0); }
+.signalement-champ select, .signalement-champ textarea { width: 100%; padding: 0.6rem 0.7rem; border: 1.5px solid var(--champ-bord, #9FB5AE); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; }
+.signalement-champ textarea { resize: vertical; min-height: 6rem; }
+@media print { .pied-signaler { display: none; } }

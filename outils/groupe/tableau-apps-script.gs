@@ -5,7 +5,8 @@
  *
  * Reçoit, depuis mission.ka-ilei.com :
  *   - les bilans de rencontre envoyés par les leaders (onglet « Bilans ») ;
- *   - les pages lues sur le site, comptées sans cookie ni donnée personnelle (onglet « Visites »).
+ *   - les pages lues sur le site, comptées sans cookie ni donnée personnelle (onglet « Visites ») ;
+ *   - les problèmes signalés par les lecteurs avec le bouton « Signaler un problème » (onglet « Signalements »).
  * L’onglet « Résumé » se calcule tout seul : bilans par groupe, études les plus lues.
  *
  * Installation, une seule fois, sur ordinateur, dans le tableau « Mission — bilans des petits groupes » :
@@ -22,6 +23,7 @@ const COLONNES = {
   Bilans: ["Reçu le", "Date de la rencontre", "Groupe", "Leader", "Série", "Étude", "Durée", "Présents", "Membres",
     "Noms des présents", "Absents", "Visiteurs", "Versets récités", "Partage", "Prière et besoins", "Code d’envoi"],
   Visites: ["Jour", "Page", "Titre", "Lectures"],
+  Signalements: ["Reçu le", "Sujet", "Page", "Titre de la page", "Message", "Traité ?", "Code d’envoi"],
 };
 const CODE = 16; // colonne « Code d’envoi » des bilans
 
@@ -33,6 +35,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.type === "bilan") ecrireBilan(d);
     else if (d.type === "visites") ecrireVisites(d);
+    else if (d.type === "signalement") ecrireSignalement(d);
     else return reponse({ ok: false, erreur: "type inconnu" });
     return reponse({ ok: true });
   } catch (err) {
@@ -121,11 +124,25 @@ function ecrireVisites(d) {
   if (d.lot) cache.put(lot, "1", 21600);
 }
 
+// un problème signalé depuis le site : une ligne, sans nom ; le même envoi reçu deux fois ne compte qu’une fois
+function ecrireSignalement(d) {
+  const message = texte(d.message, 1500);
+  if (!message.trim()) return;
+  const code = texte(d.id, 60);
+  const cache = CacheService.getScriptCache();
+  if (code && cache.get("sig-" + code)) return;
+  const f = onglet("Signalements");
+  f.appendRow([new Date(), texte(d.sujet, 60), texte(d.page, 200), texte(d.titre, 200), message, "", code]);
+  f.getRange(f.getLastRow(), 1).setNumberFormat("dd/MM/yyyy HH:mm");
+  if (code) cache.put("sig-" + code, "1", 21600);
+}
+
 // à exécuter une fois : onglets, en-têtes, et le résumé qui se calcule tout seul
 // (dans Apps Script, les formules s’écrivent toujours avec des virgules, quelle que soit la langue du tableau)
 function installer() {
   onglet("Bilans");
   onglet("Visites");
+  onglet("Signalements");
   const r = onglet("Résumé");
   r.clear();
   r.getRange("A1").setValue("Résumé").setFontSize(14).setFontWeight("bold");

@@ -1547,6 +1547,7 @@
                 <button type="button" class="lecture-action" data-partager-etude><span>Partager l’étude</span>${icone.partager}</button>
                 <button type="button" class="lecture-action" data-ouvrir="imprimer"><span>Imprimer</span>${icone.imprimer}</button>
                 <a class="lecture-action" href="#/original/${esc(f)}"><span>Voir l’original (PDF)</span>${icone.original}</a>
+                <button type="button" class="lecture-action" data-signaler><span>Signaler un problème</span>${icone.note || ""}</button>
               </footer>
               <span class="lecture-sentinelle" aria-hidden="true"></span>
             </div>
@@ -6396,6 +6397,42 @@
     return viderEnvois();
   }
   window.addEventListener("online", () => viderEnvois());
+  // ---------- signaler un problème : un message court, sans nom, rangé dans le tableau du responsable ----------
+  const SUJETS_SIGNALEMENT = ["Une image ne convient pas", "Une faute dans le texte", "Quelque chose ne marche pas", "Autre"];
+  function signalerProbleme() {
+    document.getElementById("signalement")?.remove();
+    const page = decodeURIComponent(location.hash.replace(/^#\/?/, "")) || "accueil";
+    const titre = document.title.replace(/ — Mission$/, "");
+    const d = document.createElement("div");
+    d.id = "signalement";
+    d.className = "pret-impression signalement";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "signalement-titre");
+    d.innerHTML = `<form class="pret-impression-boite">
+        <p id="signalement-titre">Signaler un problème</p>
+        <p class="pret-impression-format">Sur cette page : ${fr(titre)}. Votre message part sans votre nom.</p>
+        <label class="signalement-champ"><span>De quoi s’agit-il ?</span>
+          <select name="sujet">${SUJETS_SIGNALEMENT.map((x) => `<option>${x}</option>`).join("")}</select></label>
+        <label class="signalement-champ"><span>Expliquez en quelques mots</span>
+          <textarea name="message" rows="4" maxlength="1500" required placeholder="Par exemple : l’image de l’étude 3 ne va pas avec le sujet."></textarea></label>
+        <button type="submit" class="doc principal">Envoyer</button>
+        <button type="button" class="doc" data-sig="fermer">Annuler</button>
+      </form>`;
+    const f = d.querySelector("form");
+    d.addEventListener("click", (ev) => { if (ev.target === d || ev.target.closest('[data-sig="fermer"]')) d.remove(); });
+    d.addEventListener("keydown", (ev) => { if (ev.key === "Escape") d.remove(); });
+    f.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const message = f.message.value.trim();
+      if (!message) return;
+      envoyerAuTableau({ type: "signalement", id: `sig-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        sujet: f.sujet.value, page, titre, message });
+      d.remove();
+      bulle(navigator.onLine ? "Merci, c’est envoyé." : "Merci. Le message partira au retour du réseau.");
+    });
+    document.body.append(d);
+    f.message.focus();
+  }
+  document.addEventListener("click", (ev) => { if (SCRIPT_MISSION && ev.target.closest("[data-signaler]")) signalerProbleme(); });
   const idGroupe = () => groupe.lire().id || groupe.maj((g) => { g.id = Math.random().toString(36).slice(2, 10); }).id;
   function bilanPourTableau(g, v) {
     const care = P.id === "care";
