@@ -2326,7 +2326,7 @@
   }
 
   // ---------- shorts des études : une idée clé et un verset clé par étude (donnees/shorts.json, outils/shorts/) ----------
-  const VERSION_SHORTS = "14";
+  const VERSION_SHORTS = "15";
   let shortsCharges = null;
   function chargerShorts() {
     if (!shortsCharges) {
