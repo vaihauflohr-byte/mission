@@ -583,7 +583,8 @@
               <button type="button" class="serie-outil" data-partager-serie>${icone.partager}<span>Partager la série</span></button>
               <a class="serie-outil" href="#/inviter/${s.id}">${icone.qr}<span>Inviter, code QR</span></a>
               <span class="serie-hors-ligne">${boutonHorsLigne(s)}</span>
-              ${docsLivret(s).length > 1 ? `<button type="button" class="serie-outil" data-livret>${icone.livre}<span>Livret A5 à imprimer</span></button>` : ""}
+              ${docsLivret(s).length > 1 ? `<button type="button" class="serie-outil" data-livret="A4">${icone.imprimer}<span>Imprimer la série (A4)</span></button>
+                <button type="button" class="serie-outil" data-livret="A5">${icone.livre}<span>Livret A5 à plier</span></button>` : ""}
             </div>
             ${ressources}
           </div>
@@ -595,7 +596,8 @@
       const lv = ev.target.closest("[data-livret]");
       if (lv) {
         if (lv.getAttribute("aria-busy")) return;
-        imprimerLivret({ titre: s.titre, sousTitre: compteSerie(s), texte: s.texte, image: s.image, lien: `${SITE}#/serie/${s.id}`, docs: docsLivret(s) }, lv);
+        imprimerLivret({ titre: s.titre, sousTitre: compteSerie(s), texte: s.texte, image: s.image, lien: `${SITE}#/serie/${s.id}`, docs: docsLivret(s),
+          format: lv.dataset.livret === "A5" ? "A5" : "A4" }, lv);
         return;
       }
       const hl = ev.target.closest("[data-hors-ligne]");
@@ -1344,7 +1346,8 @@
       <div class="impression-choix">
         <button type="button" class="lecture-action" data-imprimer="original"><span>Le document d’origine<small>La mise en page du PDF, avec ses images et ses lignes pour écrire</small></span>${icone.imprimer}</button>
         ${avecLecture ? `<button type="button" class="lecture-action" data-imprimer="lecture"><span>Ce que je lis, avec mes réponses<small>Le texte de cette page et ce que vous avez écrit</small></span>${icone.imprimer}</button>
-          <button type="button" class="lecture-action" data-imprimer="livret"><span>Livret A5, avec des lignes pour écrire<small>Pour le plier : choisissez « Livret » dans la fenêtre d’impression</small></span>${icone.livre}</button>` : ""}
+          <button type="button" class="lecture-action" data-imprimer="livret"><span>Avec des lignes pour écrire<small>Feuilles A4, avec de la place pour les réponses</small></span>${icone.imprimer}</button>
+          <button type="button" class="lecture-action" data-imprimer="livret-a5"><span>Livret A5 à plier<small>Petit format : sur ordinateur, choisissez « Livret » dans la fenêtre d’impression</small></span>${icone.livre}</button>` : ""}
         <a class="lecture-action" href="${fichierPdf(d)}" download="${esc(nomFichier(e))}"><span>Télécharger le PDF<small>Pour l’imprimer plus tard (${taille(d.o)})</small></span>${icone.telecharger}</a>
       </div>
       <p class="impression-etat" role="status" hidden></p>
@@ -1397,6 +1400,7 @@
     const maintenant = racine.querySelector('[data-imprimer="maintenant"]');
     const montrer = (t) => { etat.hidden = false; etat.textContent = t; };
     const imprimerPdf = () => {
+      nettoyerLivret();
       corps.classList.remove("impression-lecture");
       corps.classList.add("impression-pdf");
       window.print();
@@ -1407,10 +1411,11 @@
       if (!b) return;
       const quoi = b.dataset.imprimer;
       if (quoi === "maintenant") { imprimerPdf(); return; }
-      if (quoi === "livret") {
-        imprimerLivret({ titre: titreDoc(e), lien: `${SITE}#/lire/${e.d.f}`, docs: [e.d.f] }, b);
+      if (quoi === "livret" || quoi === "livret-a5") {
+        imprimerLivret({ titre: titreDoc(e), lien: `${SITE}#/lire/${e.d.f}`, docs: [e.d.f], format: quoi === "livret-a5" ? "A5" : "A4" }, b);
         return;
       }
+      nettoyerLivret();
       if (quoi === "lecture") {
         racine.querySelectorAll(".reponse-imprimee").forEach((x) => x.remove());
         racine.querySelectorAll(".lecture-texte textarea").forEach((t) => {
@@ -6233,7 +6238,16 @@
   const docsLivret = (s) => s.lecons.flatMap((l) => (aDesJours(l)
     ? l.jours.map((j) => j.docs[0] && j.docs[0].f).filter((f) => f && aTexte(f))
     : [(l.docs.find((d) => d.f && d.role !== "animateur" && aTexte(d.f)) || l.docs.find((d) => d.f && aTexte(d.f)) || {}).f].filter(Boolean)));
-  async function imprimerLivret({ titre, sousTitre, texte, image: img, lien, docs }, bouton) {
+  // un livret imprimé laisse sa taille de page tant qu'il est là : on le retire avant toute autre impression, en changeant
+  // de page, et quand la fenêtre d'impression se ferme (afterprint, ou la fin du média « print » sur l'iPhone)
+  function nettoyerLivret() {
+    corps.classList.remove("impression-livret");
+    const z = document.getElementById("impression-livret");
+    if (z) z.remove();
+    const st = document.getElementById("style-livret");
+    if (st) st.remove();
+  }
+  async function imprimerLivret({ titre, sousTitre, texte, image: img, lien, docs, format = "A4" }, bouton) {
     if (bouton) bouton.setAttribute("aria-busy", "true");
     const etiquetteEl = bouton && bouton.querySelector("span");
     const etiquette = etiquetteEl ? etiquetteEl.firstChild : null;
@@ -6242,10 +6256,11 @@
       if (ancienTexte !== null) etiquette.data = "Préparation du livret…";
       const textes = await Promise.all(docs.map((f) => fetch(adresseLecture(f)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })));
       await chargerQr().catch(() => null);
-      const ancien = document.getElementById("impression-livret");
-      if (ancien) ancien.remove();
+      nettoyerLivret();
+      const a5 = format === "A5";
       const zone = document.createElement("div");
       zone.id = "impression-livret";
+      zone.className = a5 ? "livret-a5" : "livret-a4";
       const qr = window.qrcode ? `<div class="livret-qr">${svgQr(lien)}<span>${esc(adresseCourte(lien))}</span></div>` : "";
       const serie = docs.length > 1;
       const etudes = docs.map((f, k) => {
@@ -6282,14 +6297,18 @@
       document.body.append(zone);
       const style = document.createElement("style");
       style.id = "style-livret";
-      style.textContent = `@page { size: A5 portrait; margin: 13mm 12mm 15mm; @bottom-center { content: counter(page); font: 9pt sans-serif; color: #666; } }
+      style.textContent = `@page { size: ${a5 ? "A5" : "A4"} portrait; margin: ${a5 ? "13mm 12mm 15mm" : "16mm 16mm 18mm"};
+          @bottom-center { content: counter(page); font: 9pt sans-serif; color: #666; } }
         ${serie ? "@page :first { margin: 0; @bottom-center { content: none; } }" : ""}`;
       document.head.append(style);
       corps.classList.add("impression-livret");
       await Promise.all([...zone.querySelectorAll("img")].map((im) => (im.complete ? Promise.resolve()
         : new Promise((ok) => { im.addEventListener("load", ok, { once: true }); im.addEventListener("error", ok, { once: true }); }))));
-      const fin = () => { corps.classList.remove("impression-livret"); zone.remove(); style.remove(); window.removeEventListener("afterprint", fin); };
+      const mediaPrint = matchMedia("print");
+      const fin = () => { nettoyerLivret(); window.removeEventListener("afterprint", fin); mediaPrint.removeEventListener("change", surMedia); };
+      const surMedia = (ev) => { if (!ev.matches) setTimeout(fin, 500); };
       window.addEventListener("afterprint", fin);
+      mediaPrint.addEventListener("change", surMedia);
       window.print();
     } catch (err) {
       bulle("Le livret n’a pas pu être préparé : vérifiez la connexion.");
@@ -6546,6 +6565,7 @@
   let premiere = true;
   let precedente = "";
   function route() {
+    nettoyerLivret();
     redessiner = null;
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const [page, ...reste] = h.split("/");

@@ -1610,7 +1610,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
     font-size: 0.95em;
   }
   body.impression-lecture .lec-q { break-inside: avoid; }
-  @page { margin: 1.4cm 1.3cm; }
+  @page { size: A4 portrait; margin: 1.4cm 1.3cm; }
 }
 .reponse-imprimee { display: none; }
 
@@ -3142,7 +3142,7 @@ body.en-projection { overflow: hidden; }
 .proj-verset-fermer { justify-self: start; min-height: 48px; padding: 0 1.2rem; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; background: transparent; color: var(--blanc); font: inherit; font-weight: 700; cursor: pointer; }
 .projection :focus-visible { outline: 3px solid var(--pua); outline-offset: 2px; }
 
-/* ---------- Livret A5 ---------- */
+/* ---------- Impression avec des lignes pour écrire : A4 par défaut, livret A5 à plier sur demande ---------- */
 #impression-livret { display: none; }
 @media print {
   body.impression-livret > :not(#impression-livret) { display: none !important; }
@@ -3184,6 +3184,17 @@ body.en-projection { overflow: hidden; }
   .livret-blanc { display: inline-block; height: 1em; border-bottom: 0.6pt solid #444; vertical-align: -0.15em; }
   .livret-etude .ref { font-weight: 700; color: #2F6B5E; }
   .livret-etude blockquote { margin: 0 0 3mm; padding-left: 3mm; border-left: 1pt solid #ccc; font-style: italic; }
+  /* en A4 (le format par défaut) : tout un peu plus grand */
+  body.impression-livret #impression-livret.livret-a4 { font-size: 12pt; line-height: 1.5; }
+  .livret-a4 .livret-couverture { height: 297mm; }
+  .livret-a4 .livret-couverture-texte { padding: 16mm 18mm 18mm; }
+  .livret-a4 .livret-couverture h1 { font-size: 34pt; }
+  .livret-a4 .livret-qr svg { width: 32mm; height: 32mm; }
+  .livret-a4 .livret-sommaire h2, .livret-a4 .livret-etude h2 { font-size: 22pt; }
+  .livret-a4 .livret-etude h3 { font-size: 14pt; }
+  .livret-a4 .livret-lignes span { height: 9mm; }
+  .livret-a4 .livret-etude img { max-height: 80mm; }
+  .livret-a4 .livret-etude .lec-galerie img { width: 32mm; height: 32mm; }
 }
 
 /* ---------- Les études, mises en avant sur l’accueil ---------- */
