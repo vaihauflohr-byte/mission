@@ -1188,13 +1188,12 @@
   };
   if (!TAILLES.includes(reglages.taille)) reglages.taille = 18;
   if (!["auto", "clair", "sepia", "nuit"].includes(reglages.fond)) reglages.fond = "auto";
-  // le soir : « auto » passe en nuit de 18 h à 6 h, ou quand le téléphone est en mode sombre ; tout le site suit
-  // (html.sombre, voir la fin de style.css ; le script de index.html le pose déjà avant l'affichage)
-  const sombreSysteme = matchMedia("(prefers-color-scheme: dark)");
+  // le soir : « auto » passe en nuit de 18 h à 6 h, le soir seulement (même si le téléphone est en mode sombre) ;
+  // tout le site suit (html.sombre, voir la fin de style.css ; le script de index.html le pose déjà avant l'affichage)
   const fondEffectif = () => {
     if (reglages.fond !== "auto") return reglages.fond;
     const h = new Date().getHours();
-    return h >= 18 || h < 6 || sombreSysteme.matches ? "nuit" : "clair";
+    return h >= 18 || h < 6 ? "nuit" : "clair";
   };
   const surTheme = new Set();      // le mode lecture ouvert y met de quoi changer son fond
   const appliquerTheme = () => {
@@ -1209,7 +1208,7 @@
   appliquerTheme();
   setInterval(appliquerTheme, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) appliquerTheme(); });
-  if (sombreSysteme.addEventListener) sombreSysteme.addEventListener("change", appliquerTheme);
+
   const mouvementReduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // voix : synthèse vocale du navigateur, voix française (mode lecture, shorts, versets)
