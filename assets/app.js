@@ -1736,7 +1736,9 @@
       }
     };
     // montrer un élément du texte : sa page (livre), ou le faire défiler en haut (au tiers si « milieu »)
+    let versPartie = () => {};   // études longues : montrer la partie où se trouve un élément (défini après le chargement)
     const allerA = (cible, anime, milieu) => {
+      versPartie(cible);
       if (livre()) {
         const m = parseFloat(getComputedStyle(defile).paddingLeft) || 16;
         const x = cible.getBoundingClientRect().left - defile.getBoundingClientRect().left - m + defile.scrollLeft;
@@ -1843,7 +1845,7 @@
       return t;
     };
     const blocsADire = () => [...article.querySelectorAll("h2, h3, h4, p, li, blockquote, figcaption, td, th, dt, dd")]
-      .filter((el) => !el.closest(".lec-credits, .lec-cache") && !el.querySelector("p, li, h2, h3, h4, blockquote, td, th"))
+      .filter((el) => !el.closest(".lec-credits, .lec-cache, .hors-partie") && !el.querySelector("p, li, h2, h3, h4, blockquote, td, th"))
       .filter((el) => texteADire(el));
     const visible = (el) => {
       const r = el.getBoundingClientRect();
@@ -2035,6 +2037,7 @@
             .join("");
           racine.querySelector('[data-ouvrir="sommaire"]').hidden = false;
         }
+        versPartie = enParties(racine, article, f, signal, { defile, livre, paginer: (x) => paginer(x), progression: () => progression(), retenir });
         appliquer(false);
         const garde = Number(memoire.lire(`mission.pos.${f}`, "0")) || 0;
         if (marques.length) {
@@ -2055,6 +2058,92 @@
           <a href="#/original/${esc(f)}">Ouvrir l’original</a></p>`;
       });
     return true;
+  }
+
+  // ---------- études longues : lues en parties ----------
+  // Au-delà de 2 500 mots, le texte est montré une partie à la fois (coupé de préférence aux intertitres, vers
+  // 1 000 mots) : « Partie 2 sur 6 », un bouton pour continuer, la partie en cours retenue sur l’appareil
+  // (mission.partie.<document>). Rien n’est retiré de la page : les autres parties sont seulement cachées, si bien que
+  // réponses, surlignages, sommaire, recherche et impression gardent leurs repères. « Tout afficher » revient au texte
+  // entier (mission.lecture.parties = "non"). Renvoie la fonction qui montre la partie d’un élément.
+  const MOTS_PARTIE = 1000;
+  function enParties(racine, article, f, signal, o) {
+    const mots = (el) => (el.textContent.match(/\S+/g) || []).length;
+    const enfants = [...article.children].filter((el) => !el.classList.contains("lec-credits"));
+    const total = enfants.reduce((n, el) => n + mots(el), 0);
+    if (total < 2500 || enfants.length < 6) return () => {};
+    const titre = (el) => /^H[2-4]$/.test(el.tagName);
+    const parties = [[]];
+    let n = 0;
+    enfants.forEach((el, i) => {
+      const reste = enfants.slice(i).reduce((x, y) => x + mots(y), 0);
+      const coupe = parties[parties.length - 1].length && reste > 350
+        && ((n >= MOTS_PARTIE * 0.6 && titre(el)) || (n >= MOTS_PARTIE * 1.3 && !titre(enfants[i - 1])));
+      if (coupe) { parties.push([]); n = 0; }
+      parties[parties.length - 1].push(el);
+      n += mots(el);
+    });
+    if (parties.length < 2) return () => {};
+    [...article.children].forEach((el) => { if (el.classList.contains("lec-credits")) parties[parties.length - 1].push(el); });
+    const rang = new Map();
+    parties.forEach((l, i) => l.forEach((el) => rang.set(el, i)));
+    const nom = (i) => { const h = parties[i].find(titre); return h ? h.textContent.trim().replace(/\s+/g, " ").slice(0, 70) : ""; };
+    const minutes = (i) => Math.max(1, Math.round(parties[i].reduce((x, el) => x + mots(el), 0) / 180));
+    const haut = document.createElement("nav");
+    haut.className = "parties parties-haut"; haut.setAttribute("aria-label", "Parties de l’étude");
+    const bas = document.createElement("nav");
+    bas.className = "parties parties-bas"; bas.setAttribute("aria-label", "Suite de l’étude");
+    article.before(haut); article.after(bas);
+    const fin = racine.querySelector(".lecture-fin");
+    let actuelle = -1;
+    let entier = memoire.lire("mission.lecture.parties", "oui") === "non";
+    const montrer = (i, remonter) => {
+      i = Math.max(0, Math.min(parties.length - 1, i));
+      actuelle = i;
+      rang.forEach((p, el) => el.classList.toggle("hors-partie", !entier && p !== i));
+      if (fin) fin.hidden = !entier && i < parties.length - 1;
+      if (entier) {
+        haut.innerHTML = `<button type="button" class="parties-lien" data-parties="decouper">Lire en ${parties.length} parties</button>`;
+        bas.innerHTML = "";
+      } else {
+        haut.innerHTML = `<p class="parties-ou"><strong>Partie ${i + 1} sur ${parties.length}</strong><span>environ ${minutes(i)} min</span></p>
+          <ol class="parties-points" aria-hidden="true">${parties.map((x, k) => `<li class="${k < i ? "lue" : k === i ? "ici" : ""}"></li>`).join("")}</ol>`;
+        bas.innerHTML = `${i < parties.length - 1 ? `<button type="button" class="lecture-action principale" data-parties="suite">
+            <span>Continuer : partie ${i + 2} sur ${parties.length}${nom(i + 1) ? `<small>${esc(nom(i + 1))}</small>` : ""}</span>${chevronDroit}</button>` : ""}
+          <div class="parties-autres">
+            ${i > 0 ? '<button type="button" class="parties-lien" data-parties="avant">Partie précédente</button>' : ""}
+            <button type="button" class="parties-lien" data-parties="entier">Tout afficher</button>
+          </div>`;
+        memoire.ecrire(`mission.partie.${f}`, String(i));
+      }
+      if (remonter) {
+        if (o.livre()) o.paginer(0); else { o.defile.scrollTop = 0; o.progression(); }
+        o.retenir();
+      } else if (o.livre()) o.paginer(0);
+    };
+    const clic = (ev) => {
+      const b = ev.target.closest("[data-parties]");
+      if (!b) return;
+      const quoi = b.dataset.parties;
+      if (quoi === "entier" || quoi === "decouper") {
+        entier = quoi === "entier";
+        memoire.ecrire("mission.lecture.parties", entier ? "non" : "oui");
+        montrer(actuelle, quoi === "decouper");
+        return;
+      }
+      montrer(actuelle + (quoi === "suite" ? 1 : -1), true);
+    };
+    haut.addEventListener("click", clic, { signal });
+    bas.addEventListener("click", clic, { signal });
+    signal.addEventListener("abort", () => { haut.remove(); bas.remove(); });
+    montrer(Number(memoire.lire(`mission.partie.${f}`, "0")) || 0, false);
+    return (cible) => {
+      if (entier || !cible) return;
+      let el = cible;
+      while (el && el.parentElement !== article) el = el.parentElement;
+      const p = el ? rang.get(el) : undefined;
+      if (p !== undefined && p !== actuelle) montrer(p, false);
+    };
   }
 
   // réponses, mots à compléter et cases cochées : gardés sur l’appareil, par document

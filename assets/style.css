@@ -3558,3 +3558,20 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .signalement-champ select, .signalement-champ textarea { width: 100%; padding: 0.6rem 0.7rem; border: 1.5px solid var(--champ-bord, #9FB5AE); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; }
 .signalement-champ textarea { resize: vertical; min-height: 6rem; }
 @media print { .pied-signaler { display: none; } }
+
+/* ---------- études longues : lues en parties ---------- */
+@media screen { .lecture-texte > .hors-partie { display: none !important; } }
+.parties { display: grid; gap: 0.6rem; }
+.parties-haut { margin: 0.4rem 0 1.1rem; }
+.parties-bas { margin-top: 1.8rem; }
+.parties-ou { display: flex; align-items: baseline; gap: 0.6rem; margin: 0; color: var(--l-texte); font-size: 0.85em; }
+.parties-ou span { color: var(--l-doux); }
+.parties-points { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.parties-points li { flex: 1 1 0; max-width: 3rem; height: 5px; border-radius: 3px; background: var(--l-accent-pale); }
+.parties-points li.lue { background: var(--l-accent); opacity: 0.55; }
+.parties-points li.ici { background: var(--l-accent); }
+.parties .lecture-action small { display: block; margin-top: 0.15rem; font-weight: 400; font-size: 0.82em; opacity: 0.9; }
+.parties-autres { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
+.parties-lien { min-height: 44px; padding: 0; border: 0; background: none; color: var(--l-accent); font: inherit; font-size: 0.85em; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: left; }
+@media print { .parties { display: none !important; } .lecture-fin[hidden] { display: grid !important; } }
+@media screen { .lecture-fin[hidden] { display: none; } }
