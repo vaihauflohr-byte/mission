@@ -3,15 +3,15 @@
    (requêtes partielles) et le bouton Télécharger permet de les garder sur l’appareil.
    Le mode lecture (lecture/*.html et ses images) est gardé en cache après une première lecture ;
    une série entière peut être gardée d’avance (cache « mission-hors-ligne », rempli par la page de la série). */
-const CACHE = "mission-v63";
+const CACHE = "mission-v64";
 const COQUILLE = [
   "./",
   "index.html",
   "assets/style.css?v=35",
   "assets/bible.js?v=5",
-  "assets/app.js?v=50",
+  "assets/app.js?v=51",
   "assets/qr.js?v=1",
-  "donnees/shorts.json?v=10",
+  "donnees/shorts.json?v=11",
   "donnees/bibliotheque.js?v=25",
   "donnees/lecture.js?v=8",
   "assets/fonts/alegreya-latin-500-normal.woff2",

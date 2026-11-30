@@ -161,46 +161,10 @@
   "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, children in their best clothes running happily into a small white church decorated with flowers on a Sabbath morning. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "excellence-1": {
-  "graine": 452541385,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, lush green mountains and turquoise lagoon of Tahiti, a woman on a cliff with hands raised in praise as the sun rises over Moorea, golden light across the sea. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting. Tall vertical composition: the main subject in the upper half of the frame, the lower third calmer, simple ground or shadow. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "excellence-2": {
   "graine": 1652877497,
   "modele": "fal-ai/flux/dev",
   "prompt": "A runner in an ancient Greek stadium pressing forward toward the finish line, determined, dust in the air. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "excellence-3": {
-  "graine": 1318350812,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a young woman climbing a mountain path toward the summit at dawn, not looking back, the valley in mist below. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "excellence-4": {
-  "graine": 1918373913,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "A long stone staircase carved into a mountain leading up to a bright summit, a person climbing step by step. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "excellence-5": {
-  "graine": 1167579107,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a young man getting up at dawn and opening his window onto a beautiful sunrise, ready to start the day. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "excellence-6": {
-  "graine": 542841854,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "A neglected house with a sagging roof and a garden overgrown with thorns beside a well-kept house with a flourishing garden, ancient village. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "excellence-7": {
-  "graine": 1736697480,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, two friends sitting on a bench by the lagoon, one listening attentively while the other speaks. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
  "explorateur-1": {
@@ -437,46 +401,16 @@
   "prompt": "The risen Jesus appearing to his disciples in a locked room with his hands extended, sending them out, dawn light through the window. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "frequentations-1": {
-  "graine": 986783925,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The young shepherd Jacob gazing with love at Rachel as she waters her father's sheep at a well, ancient Haran, golden light. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "frequentations-2": {
   "graine": 1285813962,
   "modele": "fal-ai/flux/dev",
   "prompt": "The old prophet Samuel pouring oil from a ram's horn onto the head of the young shepherd David, who kneels, while his tall older brothers stand aside watching, the hills of Bethlehem. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "frequentations-3": {
-  "graine": 1332497773,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "A huge ox and a small donkey awkwardly yoked together under one wooden yoke, struggling and pulling in different directions as they try to plow a field. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "frequentations-4": {
   "graine": 540484717,
   "modele": "fal-ai/flux/dev",
   "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a married couple in their forties walking hand in hand on the beach at sunset, laughing together. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "frequentations-5": {
-  "graine": 439008122,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus praying in the garden of Gethsemane at night, kneeling by a rock, surrendered to his Father's will. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "frequentations-6": {
-  "graine": 1189320797,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a young couple talking honestly face to face on a bench, open and sincere, respectful distance. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "frequentations-7": {
-  "graine": 735879747,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a young man holding an umbrella over a young woman as they walk side by side in the rain, protective and respectful. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
  "frequentations-8": {
