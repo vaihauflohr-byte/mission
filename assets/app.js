@@ -1171,7 +1171,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "2";
+  const VERSION_LECTURE = "3";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   const memoire = {
     lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; } },
@@ -1180,11 +1180,34 @@
   const TAILLES = [15, 16, 17, 18, 20, 22, 25, 28];
   const reglages = {
     taille: Number(memoire.lire("mission.lecture.taille", "18")),
-    fond: memoire.lire("mission.lecture.fond", "clair"),
+    fond: memoire.lire("mission.lecture.fond", "auto"),
     mode: memoire.lire("mission.lecture.mode", "defiler"),
     police: memoire.lire("mission.lecture.police", "lisible"),
   };
   if (!TAILLES.includes(reglages.taille)) reglages.taille = 18;
+  if (!["auto", "clair", "sepia", "nuit"].includes(reglages.fond)) reglages.fond = "auto";
+  // le soir : « auto » passe en nuit de 18 h à 6 h, ou quand le téléphone est en mode sombre ; tout le site suit
+  // (html.sombre, voir la fin de style.css ; le script de index.html le pose déjà avant l'affichage)
+  const sombreSysteme = matchMedia("(prefers-color-scheme: dark)");
+  const fondEffectif = () => {
+    if (reglages.fond !== "auto") return reglages.fond;
+    const h = new Date().getHours();
+    return h >= 18 || h < 6 || sombreSysteme.matches ? "nuit" : "clair";
+  };
+  const surTheme = new Set();      // le mode lecture ouvert y met de quoi changer son fond
+  const appliquerTheme = () => {
+    const sombre = fondEffectif() === "nuit";
+    if (document.documentElement.classList.contains("sombre") !== sombre) {
+      document.documentElement.classList.toggle("sombre", sombre);
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = sombre ? "#143531" : "#1E3D3A";
+    }
+    surTheme.forEach((f) => f());
+  };
+  appliquerTheme();
+  setInterval(appliquerTheme, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) appliquerTheme(); });
+  if (sombreSysteme.addEventListener) sombreSysteme.addEventListener("change", appliquerTheme);
   const mouvementReduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // voix : synthèse vocale du navigateur, voix française (mode lecture, shorts, versets)
@@ -1305,7 +1328,7 @@
       <div class="reglage"><span class="reglage-titre">Taille du texte</span>
         <div class="taille"><button type="button" data-taille="-1" aria-label="Texte plus petit">A−</button><output aria-live="polite"></output><button type="button" data-taille="1" aria-label="Texte plus grand">A+</button></div></div>
       <div class="reglage"><span class="reglage-titre">Fond</span>
-        <div class="choix"><button type="button" class="ech-clair" data-choix="fond:clair">Clair</button><button type="button" class="ech-sepia" data-choix="fond:sepia">Sépia</button><button type="button" class="ech-nuit" data-choix="fond:nuit">Nuit</button></div></div>
+        <div class="choix"><button type="button" class="ech-auto" data-choix="fond:auto">Auto<span class="aide">nuit le soir</span></button><button type="button" class="ech-clair" data-choix="fond:clair">Clair</button><button type="button" class="ech-sepia" data-choix="fond:sepia">Sépia</button><button type="button" class="ech-nuit" data-choix="fond:nuit">Nuit</button></div></div>
       <div class="reglage"><span class="reglage-titre">Lecture</span>
         <div class="choix"><button type="button" data-choix="mode:defiler">Défiler<span class="aide">comme l’appli</span></button><button type="button" data-choix="mode:feuilleter">Feuilleter<span class="aide">comme un livre</span></button></div></div>
       <div class="reglage"><span class="reglage-titre">Caractères</span>
@@ -1677,11 +1700,18 @@
       session.pages = Math.max(1, Math.floor((x + 1) / session.pas) + 1);
       allerPage(Math.round((ratio || 0) * (session.pages - 1)), false);
     };
+    const changerFond = () => {
+      const f = fondEffectif();
+      if (racine.classList.contains(`fond-${f}`)) return;
+      racine.classList.remove("fond-clair", "fond-sepia", "fond-nuit");
+      racine.classList.add(`fond-${f}`);
+    };
+    surTheme.add(changerFond);              // à 18 h ou à 6 h, le fond « auto » change pendant la lecture
+    signal.addEventListener("abort", () => surTheme.delete(changerFond));
     const appliquer = (garder) => {
       const ratio = garder ? position() : 0;
       racine.style.setProperty("--l-taille", `${reglages.taille}px`);
-      racine.classList.remove("fond-clair", "fond-sepia", "fond-nuit");
-      racine.classList.add(`fond-${reglages.fond}`);
+      changerFond();
       racine.classList.toggle("police-livre", reglages.police === "livre");
       const enLivre = reglages.mode === "feuilleter";
       racine.classList.toggle("livre", enLivre);
@@ -1903,6 +1933,7 @@
       reglages[cle] = val;
       memoire.ecrire(`mission.lecture.${cle}`, String(val));
       appliquer(true);
+      if (cle === "fond") appliquerTheme();
     };
     racine.addEventListener("click", (ev) => {
       const c = ev.target.closest("[data-choix]");
@@ -2063,7 +2094,10 @@
       t.dataset.taille = t.size;
       t.value = memoire.lire(cle(`b${t.dataset.b}`), "");
       elargir(t);
-      t.addEventListener("input", () => { memoire.ecrire(cle(`b${t.dataset.b}`), t.value); elargir(t); }, { signal });
+      t.addEventListener("input", () => {
+        if (t.classList.contains("lec-code-saisie")) t.value = /^(v|ok|✔)$/i.test(t.value.trim()) ? "✓" : t.value.toUpperCase();
+        memoire.ecrire(cle(`b${t.dataset.b}`), t.value); elargir(t);
+      }, { signal });
     });
     article.querySelectorAll('input[type="checkbox"][data-c]').forEach((t) => {
       t.checked = memoire.lire(cle(`c${t.dataset.c}`), "") === "1";
@@ -3807,6 +3841,12 @@
           const vus = new Set();
           a.querySelectorAll("input.lec-blanc[data-b]").forEach((t) => {
             const v = memoire.lire(`mission.rep.${f}.b${t.dataset.b}`, "").trim();
+            if (t.classList.contains("lec-code-saisie")) {      // colonne « Code » d'un tableau : le code, puis la rangée
+              const rang = t.closest("tr");
+              const textes = rang ? [...rang.cells].filter((c) => !c.classList.contains("lec-code")).map((c) => c.textContent.trim()).filter(Boolean) : [];
+              if (v) phrases.push(`<strong>${esc(v)}</strong> · ${esc(textes.join(" → "))}`);
+              return;
+            }
             const bloc = t.closest("p, li, td, blockquote") || t.parentElement;
             if (!v || vus.has(bloc)) return;
             vus.add(bloc);
@@ -5868,7 +5908,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "1";
+  const VERSION_VERSETS = "2";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {

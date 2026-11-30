@@ -30,10 +30,23 @@
     }
   </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    // le soir, en sombre dès l'ouverture (sans éclair blanc) : réglage « Fond » du mode lecture, « auto » par défaut,
+    // sombre de 18 h à 6 h ou quand le téléphone est en mode sombre ; app.js tient ensuite le thème à jour
+    (function () {
+      try {
+        var f = localStorage.getItem("mission.lecture.fond") || "auto", h = new Date().getHours();
+        if (f === "nuit" || (f === "auto" && (h >= 18 || h < 6 || matchMedia("(prefers-color-scheme: dark)").matches))) {
+          document.documentElement.classList.add("sombre");
+          document.querySelector('meta[name="theme-color"]').content = "#143531";
+        }
+      } catch (e) { /* stockage interdit : thème clair */ }
+    })();
+  </script>
   <link rel="resource" type="application/l10n" href="lecteur/locale/locale.json">
   <link rel="preload" href="assets/fonts/alegreya-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=29">
+  <link rel="stylesheet" href="assets/style.css?v=30">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -150,8 +163,8 @@
   </svg>
 
   <script src="donnees/bibliotheque.js?v=23"></script>
-  <script src="donnees/lecture.js?v=6"></script>
+  <script src="donnees/lecture.js?v=7"></script>
   <script src="assets/bible.js?v=5"></script>
-  <script src="assets/app.js?v=39"></script>
+  <script src="assets/app.js?v=40"></script>
 </body>
 </html>

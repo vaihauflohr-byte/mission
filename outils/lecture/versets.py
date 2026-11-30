@@ -96,6 +96,31 @@ def adresse(m, table):
     return "https://www.biblegateway.com/passage/?search=" + quote(passage) + "&version=LSG"
 
 
+# « Hébreux 1:4 ; 8:6 », « Psaumes 8:1 ; 148:13 », « Lévitique 3.17 et 7.22 » : une référence sans nom de livre,
+# juste après une référence liée, renvoie au même livre
+_SUITE = re.compile(
+    r'(?P<avant><a class="ref" href="https://www\.biblegateway\.com/passage/\?search=(?P<livre>[^"&<>]+?)%20\d{1,3}(?:%3A[^"&]*)?&amp;version=LSG"[^>]*>[^<]*</a>)'
+    r"(?P<sep>" + _ESP + r"*(?:[;,]|" + _ESP + r"et(?=" + _ESP + r"))" + _ESP + r"*)"
+    r"(?P<suite>(?P<chap>\d{1,3})" + _ESP + r"?[:.]" + _ESP + r"?(?P<vers>" + _VERSETS + r"))(?![\w:])"
+)
+
+
+def lier_suites(h):
+    """Lie les références qui suivent une référence liée sans redonner le livre. Relancer ne change rien."""
+    from urllib.parse import unquote
+
+    def f(m):
+        v = re.sub(r"[ \u00a0\u202f]", "", m.group("vers")).replace("–", "-").replace(".", ",")
+        v = re.sub(r"(\d)[a-c]", r"\1", v)
+        url = "https://www.biblegateway.com/passage/?search=" + quote(f"{unquote(m.group('livre'))} {m.group('chap')}:{v}") + "&version=LSG"
+        return (f'{m.group("avant")}{m.group("sep")}<a class="ref" href="{url.replace("&", "&amp;")}" target="_blank" '
+                f'rel="noopener">{m.group("suite")}</a>')
+    avant = None
+    while avant != h:
+        avant, h = h, _SUITE.sub(f, h)
+    return h
+
+
 def lier(html_echappe):
     """Ajoute les liens vers les versets dans un texte déjà échappé (pas de balises dans les références)."""
     def remplacer(table):
@@ -116,7 +141,7 @@ def lier(html_echappe):
         parts = re.split(r"(<a class=\"ref\".*?</a>)", m)
         parts = [p if p.startswith("<a ") else REF_ABREGE.sub(remplacer(ABREGES), p) for p in parts]
         morceaux[i] = "".join(parts)
-    return "".join(morceaux)
+    return lier_suites("".join(morceaux))
 
 
 # Références fautives dans les documents d’origine (chiffres inversés, coquilles), vérifiées sur le

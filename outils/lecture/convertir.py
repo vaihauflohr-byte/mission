@@ -467,8 +467,8 @@ def tables(page, num, lignes):
         r = fitz.Rect(t.bbox)
         if r.width < 120 or r.height < 30:
             continue
-        if r.width * r.height > 0.45 * page.rect.width * page.rect.height:
-            continue          # cadre de mise en page, pas un tableau
+        if r.width * r.height > 0.45 * page.rect.width * page.rect.height and t.row_count < 4:
+            continue          # cadre de mise en page, pas un tableau (un vrai tableau a des rangées)
         cellules = [[texte_cellule(page, bb) for bb in rang.cells] for rang in t.rows]
         if sum(1 for rang in cellules for c in rang if c) < 3:
             continue
@@ -1220,6 +1220,35 @@ def est_interrogatif(t):
 RE_BLANC = re.compile(r"_{4,}|\.{8,}|…{3,}")
 
 
+def rendre_tableau(entete, corps, participant, compteur):
+    """Un tableau. Avec un en-tête et du texte dans les cases, ses rangées deviennent des cartes sur téléphone
+    (classe « empile », étiquette de colonne en data-titre) ; une colonne « Code » vide se remplit (lec-code)."""
+    cellule = lambda c: lier(html.escape(typo(c)).replace(chr(10), "<br>"))
+    if not entete:
+        return ('<div class="lec-table"><table>' + "".join("<tr>" + "".join(f"<td>{cellule(c)}</td>" for c in rang) + "</tr>"
+                                                          for rang in corps) + "</table></div>")
+    n = len(entete)
+    corps = [(rang + [""] * n)[:n] for rang in corps]
+    codes = {j for j, t in enumerate(entete) if t.lower() == "code" and not any(rang[j] for rang in corps)}
+    empile = n <= 4 and max((len(c) for rang in corps for c in rang), default=0) >= 30
+    h = [f'<div class="lec-table{" empile" if empile else ""}"><table>',
+         "<tr>" + "".join(f"<td>{cellule(t)}</td>" for t in entete) + "</tr>"]
+    for rang in corps:
+        tds = []
+        for j, c in enumerate(rang):
+            titre = html.escape(typo(entete[j]), quote=True)
+            if j in codes and participant:
+                compteur[0] += 1
+                autre = next((x for k, x in enumerate(rang) if k != j and x), "")
+                tds.append(f'<td class="lec-code" data-titre="{titre}"><input class="lec-blanc lec-code-saisie" type="text" data-b="{compteur[0]}" '
+                           f'size="2" maxlength="3" aria-label="{titre} : {html.escape(typo(autre)[:90], quote=True)}" autocomplete="off" autocapitalize="characters" '
+                           f'spellcheck="false"></td>')
+            else:
+                tds.append(f'<td data-titre="{titre}">{cellule(c)}</td>')
+        h.append("<tr>" + "".join(tds) + "</tr>")
+    return "".join(h) + "</table></div>"
+
+
 RE_BLANC_COURT = re.compile(r"_{2,}|\.{8,}|…{3,}")   # « ___ ________ » : un trait par mot (séries NUMEROTEES)
 motif_blanc = [RE_BLANC]
 
@@ -1324,6 +1353,7 @@ def rendu_html(blocs, f, dossier_img, doc, role, credits):
     compteur_blancs = [0]
     out = []
     nq = 0
+    tableau_prec = None
     sections = 0
     i = 0
     liste = None   # (balise, items)
@@ -1456,12 +1486,15 @@ def rendu_html(blocs, f, dossier_img, doc, role, credits):
                 w, hh = nom[1]
                 out.append(f'<figure class="lec-img"><img src="lecture/{f}/{nom[0]}" alt="" width="{w}" height="{hh}" loading="lazy" decoding="async"></figure>')
         elif g == "table":
-            rangs = b.table
-            corps_t = []
-            for k, rang in enumerate(rangs):
-                cellules = "".join(f"<td>{lier(html.escape(typo(c)).replace(chr(10), '<br>'))}</td>" for c in rang)
-                corps_t.append(f"<tr>{cellules}</tr>")
-            out.append('<div class="lec-table"><table>' + "".join(corps_t) + "</table></div>")
+            rangs = [[(c or "").strip() for c in rang] for rang in b.table]
+            entete = rangs[0] if (len(rangs) >= 3 and all(rangs[0]) and max(len(c) for c in rangs[0]) <= 40) else None
+            # la suite d'un tableau sur la page suivante (même en-tête) : réunie au tableau précédent
+            if entete and tableau_prec and tableau_prec["pos"] == len(out) - 1 and tableau_prec["entete"] == entete:
+                tableau_prec["corps"].extend(rangs[1:])
+                out[-1] = rendre_tableau(tableau_prec["entete"], tableau_prec["corps"], participant, compteur_blancs)
+            else:
+                out.append(rendre_tableau(entete, rangs[1:] if entete else rangs, participant, compteur_blancs))
+                tableau_prec = {"pos": len(out) - 1, "entete": entete, "corps": rangs[1:] if entete else rangs}
         i += 1
     fermer_liste()
     # images côte à côte : regroupées en galerie
@@ -1630,7 +1663,7 @@ def convertir(f, titres_connus, role, ecrire=True, plan=False):
         for vieux in dossier_img.glob("img-*.webp"):
             vieux.unlink()
     h, nq, ns = rendu_html(blocs, f, dossier_img, doc, role, credits)
-    h = corriger_references(h, f)
+    h = retoucher(f, corriger_references(h, f))
     if ecrire:
         sortie = SORTIE / f"{f}.html"
         sortie.parent.mkdir(parents=True, exist_ok=True)
@@ -1654,6 +1687,28 @@ def catalogue():
         for d in s["ressources"]:
             res.append((s, None, d))
     return res
+
+
+# retouches du texte rendu, par document : (texte produit, texte voulu)
+RETOUCHES = {
+    "homme-de-dieu/04-etablir-les-regles-causes-et-consequences": [
+        # phrase coupée dans le PDF, et case à cocher absente de sa police (espaces insécables autour des guillemets)
+        ("Dans le tableau ci-dessous, quelle «\u00a0cause\u00a0»…</li>",
+         "Dans le tableau ci-dessous, notez dans la colonne «\u00a0Code\u00a0» ce que chaque «\u00a0cause\u00a0» est pour vous\u00a0:</li>"),
+        ("<li>Nouveau concept pour vous (cochez «\u00a0N\u00a0»)</li><li>Difficultés pour vous (cochez «\u00a0S\u00a0»)</li>"
+         "<li>Acceptable pour vous (cochez «\u00a0»)</li>",
+         "<li>un concept nouveau\u00a0: notez «\u00a0N\u00a0»\u00a0;</li><li>une difficulté\u00a0: notez «\u00a0S\u00a0»\u00a0;</li>"
+         "<li>acceptable, déjà vécu\u00a0: notez «\u00a0✓\u00a0».</li>"),
+    ],
+}
+
+
+def retoucher(f, texte):
+    for avant, apres in RETOUCHES.get(f, []):
+        if avant not in texte:
+            print("RETOUCHE NON TROUVÉE", f, avant[:60])
+        texte = texte.replace(avant, apres)
+    return texte
 
 
 def main():
