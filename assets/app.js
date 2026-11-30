@@ -4257,33 +4257,42 @@
     </fieldset>`;
   const nouvelleRequete = (v) => ({
     id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: aujourdhui(), texte: v.texte, pour: v.pour || "",
-    promesse: v.promesse || "", promesseTexte: v.promesseTexte || "", urgente: !!v.urgente, prieres: [], notes: [], exaucee: "", reponse: "",
+    promesse: v.promesse || "", promesseTexte: v.promesseTexte || "", promesseLibre: !!v.promesseLibre, urgente: !!v.urgente, prieres: [], notes: [], exaucee: "", reponse: "",
   });
   // la promesse du jour, en tête du journal
   const promesseDuJour = () => {
     const d = new Date();
     return PROMESSES[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) % PROMESSES.length];
   };
-  // une référence tapée : son texte, pris dans la liste ou dans la Bible du site (en ligne, ou déjà gardée)
-  async function textePromesse(ref) {
-    const net = String(ref || "").trim();
-    if (!net) return { promesse: "", promesseTexte: "" };
+  // la promesse tapée : une simple référence (son texte est pris dans la liste ou dans la Bible du site), ou un texte
+  // libre — le verset recopié, plusieurs versets, ce qu'on veut y ajouter — gardé tel quel (promesseLibre)
+  const PROMESSE_MAX = 1500;
+  async function textePromesse(valeur) {
+    const net = String(valeur || "").trim();
+    if (!net) return { promesse: "", promesseTexte: "", promesseLibre: false };
     const connue = PROMESSES.find((p) => norm(p[1]).replace(/\s/g, "") === norm(net).replace(/\s/g, ""));
-    if (connue) return { promesse: connue[1], promesseTexte: connue[2] };
+    if (connue) return { promesse: connue[1], promesseTexte: connue[2], promesseLibre: false };
     const brut = window.Bible && Bible.lireReference(net);
-    if (!brut) return { promesse: net, promesseTexte: "" };
+    // sans la Bible du site, une courte ligne avec un chiffre passe pour une référence (son texte viendra plus tard)
+    const commeRef = !window.Bible && net.length <= 40 && /\d/.test(net) && !net.includes("\n");
+    if (!brut && !commeRef) return { promesse: "", promesseTexte: net.slice(0, PROMESSE_MAX), promesseLibre: true };
+    if (!brut) return { promesse: net, promesseTexte: "", promesseLibre: false };
     try {
       const x = await Promise.race([Bible.texte(brut), new Promise((ok, non) => setTimeout(() => non(new Error("lent")), 4000))]);
-      return { promesse: x.titre, promesseTexte: x.versets > 12 ? "" : x.texte };
+      return { promesse: x.titre, promesseTexte: x.versets > 12 ? "" : x.texte, promesseLibre: false };
     } catch (e) {
-      return { promesse: net, promesseTexte: "" };
+      return { promesse: net, promesseTexte: "", promesseLibre: false };
     }
   }
+  // dans un texte libre, les références (« Jean 6:47 ») deviennent des liens vers le verset
+  const lierReferences = (h) => (window.Bible ? h.replace(/((?:[1-3]\s?)?[A-ZÉÈÊÔ][a-zà-ÿœ]+(?:\s(?:des|de|du)\s[A-ZÉ][a-zà-ÿ]+)?)\s?(\d{1,3})[:.,]\s?(\d{1,3})(?:\s?[-–]\s?\d{1,3})?/g,
+    (m) => (Bible.lireReference(m) ? `<a href="#/chercher/${encodeURIComponent(m)}">${m}</a>` : m)) : h);
+  const valeurPromesse = (r) => (r.promesseLibre ? r.promesseTexte || "" : r.promesse || "");
   // une promesse notée sans connexion (sa référence seulement) : son texte est ajouté dès que la Bible répond
   const promessesEssayees = new Set();
   function completerPromesses(page) {
     if (!navigator.onLine) return;
-    journal.lire().requetes.filter((r) => r.promesse && !r.promesseTexte && !promessesEssayees.has(r.id)).forEach((r) => {
+    journal.lire().requetes.filter((r) => r.promesse && !r.promesseTexte && !r.promesseLibre && !promessesEssayees.has(r.id)).forEach((r) => {
       promessesEssayees.add(r.id);
       textePromesse(r.promesse).then((v) => {
         if (!v.promesseTexte) return;
@@ -4293,8 +4302,10 @@
       });
     });
   }
-  const versetRequete = (r) => (r.promesse ? `<p class="jp-verset"><span class="jp-ref">${fr(r.promesse)}</span> ${r.promesseTexte
-    ? fr(r.promesseTexte) : `<a href="#/chercher/${encodeURIComponent(r.promesse)}">Lire le verset</a>`}</p>` : "");
+  const versetRequete = (r) => (r.promesseLibre
+    ? (r.promesseTexte ? `<p class="jp-verset jp-libre">${lierReferences(fr(r.promesseTexte))}</p>` : "")
+    : r.promesse ? `<p class="jp-verset"><span class="jp-ref">${fr(r.promesse)}</span> ${r.promesseTexte
+      ? fr(r.promesseTexte) : `<a href="#/chercher/${encodeURIComponent(r.promesse)}">Lire le verset</a>`}</p>` : "");
   function ficheRequete(r) {
     const notes = notesDe(r);
     const fait = prieeAujourdhui(r);
@@ -4328,8 +4339,9 @@
         <textarea name="texte" rows="3" maxlength="600" required placeholder="Que voulez-vous exactement que Dieu fasse ?">${esc(r.texte || "")}</textarea></label>
       <label class="grp-champ"><span>Pour qui ou pour quoi ? <small>une personne, un projet ; facultatif</small></span>
         <input name="pour" maxlength="60" autocomplete="off" placeholder="Une personne, un projet…" value="${esc(r.pour || "")}"></label>
-      <label class="grp-champ"><span>Une promesse de la Bible <small>facultatif</small></span>
-        <input name="promesse" maxlength="60" autocomplete="off" placeholder="Par exemple : Philippiens 4:19" value="${esc(r.promesse || "")}"></label>
+      <label class="grp-champ"><span>Une promesse de la Bible <small>une référence, ou le verset en entier ; facultatif</small></span>
+        <textarea name="promesse" class="jp-promesse-champ" rows="${Math.min(8, Math.max(2, Math.ceil(valeurPromesse(r).length / 36)))}" maxlength="${PROMESSE_MAX}"
+          autocomplete="off" placeholder="Philippiens 4:19, ou le verset recopié en entier, avec ce que vous voulez y ajouter">${esc(valeurPromesse(r))}</textarea></label>
       <div class="jp-idees" role="group" aria-label="Une promesse selon le besoin">${PROMESSES.map((p, k) =>
         `<button type="button" class="jp-idee" data-jp-idee="${k}" aria-label="${esc(`${p[0]} : ${p[1]}`)}">${p[0]}</button>`).join("")}</div>
       <p class="jp-apercu"${r.promesseTexte ? "" : " hidden"}>${r.promesseTexte ? fr(r.promesseTexte) : ""}</p>
@@ -4361,7 +4373,8 @@
       lignes.push(`• ${r.urgente && !r.exaucee ? "[Chaque jour] " : ""}${r.texte}`);
       lignes.push(`  ${r.pour ? `Pour ${r.pour} · ` : ""}demandée le ${dateCourte(r.date)}${r.exaucee ? ` · exaucée le ${dateCourte(r.exaucee)}` : ""}`);
       if (prieesDe(r).length) lignes.push(`  Priée ${phraseJours(prieesDe(r))}`);
-      if (r.promesse) lignes.push(`  Promesse : ${r.promesse}${r.promesseTexte ? ` — « ${r.promesseTexte} »` : ""}`);
+      if (r.promesseLibre && r.promesseTexte) lignes.push(`  Promesse : ${r.promesseTexte.replace(/\n/g, "\n    ")}`);
+      else if (r.promesse) lignes.push(`  Promesse : ${r.promesse}${r.promesseTexte ? ` — « ${r.promesseTexte} »` : ""}`);
       notesDe(r).forEach((x) => lignes.push(`  ${dateCourte(x.d)} : ${x.t}`));
       if (r.reponse) lignes.push(`  La réponse de Dieu : ${r.reponse}`);
       lignes.push("");
@@ -4495,7 +4508,13 @@
       ap.hidden = !connue;
       ap.textContent = connue ? connue[2] : "";
     };
-    page.addEventListener("input", (e) => { if (e.target.name === "promesse") majApercu(e.target.form); });
+    page.addEventListener("input", (e) => {
+      if (e.target.name !== "promesse") return;
+      majApercu(e.target.form);
+      const t = e.target;                  // le champ grandit avec le texte
+      t.style.height = "auto";
+      t.style.height = `${Math.min(t.scrollHeight + 2, 340)}px`;
+    });
     page.addEventListener("click", async (e) => {
       const idee = e.target.closest("[data-jp-idee]");
       if (idee) {
