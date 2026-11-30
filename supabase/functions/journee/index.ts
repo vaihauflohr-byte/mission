@@ -8,9 +8,10 @@
 //  - Notifications (Web Push : RFC 8291 et 8292) : rappel à 19 h s'il manque la prière, le verset ou la course,
 //    bilan à 20 h, le vendredi à 15 h 30 et 16 h 30 (avant le sabbat), rien le samedi, bilan de la semaine le
 //    dimanche à 20 h 30, heure de Tahiti. L'horloge appelle la fonction toutes les 15 min (supabase/journee-cron.sql).
-//    Les soirs de composition, de répétition ou d'épreuve de l'agrégation (programme du site SI, entrée n|nuits du
-//    document « agreg »), tout arrive avant : rappel 2 h avant le début, bilan 1 h 30 avant, semaine 1 h 15 avant,
-//    rien à partir de 30 min avant le début et pendant l'épreuve.
+//    Les soirs d'écrits de l'agrégation (dates saisies dans le programme du site SI, entrée n|nuits du document
+//    « agreg »), tout arrive avant : rappel 2 h avant le début, bilan 1 h 30 avant, semaine 1 h 15 avant, rien à
+//    partir de 30 min avant le début et pendant l'épreuve. Les compositions et répétitions de nuit du programme ne
+//    comptent pas : Olivier met 1 h par jour sur l'agrégation.
 //  - Réservée au professeur connecté (fonction SQL is_prof du site SI). L'horloge passe par un secret
 //    (table journee_reglages) ; le retour de Strava n'accepte qu'un jeton d'un seul usage, valable 20 minutes.
 //  - Les jetons Strava, les abonnements et les clés des notifications restent dans des tables que seule
@@ -38,7 +39,8 @@ const OBJECTIF_KM = 10;
 // premiers jours des écrits, session 2027 (fenêtres officielles), quand le programme ne donne pas les dates saisies
 const ECRITS: [string, string, string][] = [["l’interne", "2027-01-25", "interne"], ["l’externe", "2027-02-17", "externe"]];
 // les nuits de l'agrégation (programme du site SI, entrée n|nuits du document « agreg ») : à Tahiti, les écrits se
-// composent de nuit, à partir de 20 h ; ces soirs-là, les notifications passent avant, et rien pendant l'épreuve
+// composent de nuit, à partir de 20 h ; ces soirs-là, les notifications passent avant, et rien pendant l'épreuve.
+// Seuls les vrais écrits comptent : Olivier ne fait pas les compositions de nuit du programme (1 h par jour).
 type Nuit = { u: number; d: number; k: string; n: string; c: string; s: string; id: string };
 const NUITS: Record<string, { nom: string; la: string; ta: string }> = {
   composition: { nom: "composition de nuit", la: "la composition", ta: "ta composition" },
@@ -47,6 +49,7 @@ const NUITS: Record<string, { nom: string; la: string; ta: string }> = {
 };
 const AVANCE: Record<string, number> = { rappel: 120, bilan: 90, semaine: 75 }; // minutes avant le début de la nuit
 const SILENCE = 30; // plus aucune notification à partir de 30 min avant le début
+const SUIVIES = new Set(["epreuve"]);
 const POUSSEES = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
 
 type Lien = {
@@ -257,7 +260,7 @@ const CATEGORIES: Record<string, string> = { correction: "correction", preparati
 function lireNuits(l: unknown[]): Nuit[] {
   return l.filter(objet).map((y) => ({ u: Number(y.u), d: Number(y.d), k: String(y.k || ""), n: String(y.n || "").slice(0, 60),
     c: String(y.c || "").slice(0, 12), s: String(y.s || "").slice(0, 120), id: String(y.id || "").slice(0, 40) }))
-    .filter((y) => Number.isFinite(y.u) && y.u > 1.7e12 && y.u < 2.5e12 && Number.isFinite(y.d) && y.d >= 30 && y.d <= 720 && y.k in NUITS)
+    .filter((y) => Number.isFinite(y.u) && y.u > 1.7e12 && y.u < 2.5e12 && Number.isFinite(y.d) && y.d >= 30 && y.d <= 720 && SUIVIES.has(y.k))
     .sort((a, b) => a.u - b.u).slice(0, 40);
 }
 function indexer(docs: Record<string, Objet>) {
@@ -356,10 +359,9 @@ const jourLocal = (u: number) => tahitiDe(u).toISOString().slice(0, 10);
 const minutesLocales = (u: number) => { const t = tahitiDe(u); return t.getUTCHours() * 60 + t.getUTCMinutes(); };
 const heure = (m: number) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${Math.floor(x / 60)} h${x % 60 ? ` ${String(x % 60).padStart(2, "0")}` : ""}`; };
 const nuitDu = (x: Index, iso: string): Nuit | null => x.nuits.find((n) => jourLocal(n.u) === iso) || null;
-const prochaineNuit = (x: Index, iso: string): Nuit | null => x.nuits.find((n) => jourLocal(n.u) > iso) || null;
-function texteNuit(n: Nuit, avecJour = false): string {
+function texteNuit(n: Nuit): string {
   const debut = minutesLocales(n.u);
-  return `${NUITS[n.k].nom}${n.n ? `, ${n.n}` : ""}${n.s ? ` (sujet : ${n.s})` : ""}, ${avecJour ? `${dateLongue(jourLocal(n.u))}, ` : ""}de ${heure(debut)} à ${heure(debut + n.d)}`;
+  return `${NUITS[n.k].nom}${n.n ? `, ${n.n}` : ""}${n.s ? ` (sujet : ${n.s})` : ""}, de ${heure(debut)} à ${heure(debut + n.d)}`;
 }
 // les premiers jours des écrits à venir : ceux que le programme donne (dates saisies), sinon les fenêtres officielles
 function joursEcrits(x: Index, iso: string): [string, string][] {
@@ -399,10 +401,8 @@ function lignesCommunes(x: Index, iso: string, travail: Objet): string[] {
   const ecrits = joursEcrits(x, iso).map(([n, d]) => [n, joursAvant(iso, d)] as [string, number]);
   const dues = revisionsDues(x, iso);
   if (ecrits.length || dues) {
-    L.push(`Agrégation, à venir : ${[...ecrits.map(([n, j]) => `écrits de ${n} dans ${pluriel(j, "jour", "jours")}`), dues ? `${pluriel(dues, "question", "questions")} à réviser aujourd’hui` : ""].filter(Boolean).join(" ; ")}.`);
+    L.push(`Agrégation, à venir : ${[...ecrits.map(([n, j]) => (j === 0 ? `écrits de ${n} aujourd’hui` : `écrits de ${n} dans ${pluriel(j, "jour", "jours")}`)), dues ? `${pluriel(dues, "question", "questions")} à réviser aujourd’hui` : ""].filter(Boolean).join(" ; ")}.`);
   }
-  const p = prochaineNuit(x, iso);
-  if (p) L.push(`Prochaine nuit de l’agrégation : ${texteNuit(p, true)}.`);
   const si = texteTravailSi(travail);
   if (si) L.push(`Site SI : ${si}.`);
   const v = x.appris.filter((y) => y.t && y.r).sort((a, b) => (String(a.v || "") < String(b.v || "") ? 1 : -1))[0];
@@ -497,10 +497,10 @@ const TON = "Écris en français, en le tutoyant, comme un frère qui l’accomp
 const CONSIGNES = {
   jour: PORTRAIT + "Tu fais le bilan du soir de sa journée. Quatre à six phrases courtes : ce qui a été fait (avec les chiffres utiles), ce qui manque, " +
     "sans le culpabiliser, une priorité concrète pour demain (d’abord les tâches en retard ou prévues pour demain), puis une phrase d’encouragement. " +
-    "Si les données annoncent une composition, une répétition ou une épreuve ce soir, ce bilan lui arrive juste avant : finis en l’encourageant pour cette nuit, sans rien lui proposer d’autre pour ce soir. " + TON,
+    "Si les données annoncent une épreuve écrite de l’agrégation ce soir, ce bilan lui arrive juste avant : finis en l’encourageant pour cette nuit, sans rien lui proposer d’autre pour ce soir. " + TON,
   semaine: PORTRAIT + "Tu fais le bilan de sa semaine, le dimanche soir. Six à neuf phrases courtes : ce qui a tenu, ce qui a manqué, sans le culpabiliser, " +
-    "puis deux ou trois priorités concrètes pour la semaine qui commence (échéances des tâches, écrits de l’agrégation, prochaine nuit de composition, révisions), et une phrase d’encouragement. " +
-    "Si les données annoncent une composition, une répétition ou une épreuve ce soir, finis en l’encourageant pour cette nuit. " + TON,
+    "puis deux ou trois priorités concrètes pour la semaine qui commence (échéances des tâches, écrits de l’agrégation, révisions), et une phrase d’encouragement. " +
+    "Si les données annoncent une épreuve écrite de l’agrégation ce soir, finis en l’encourageant pour cette nuit. " + TON,
 };
 class ErreurIA extends Error { constructor(public statut: number) { super("IA_INDISPONIBLE"); } }
 async function ecrireBilan(sorte: "jour" | "semaine", jour: string, resume: string): Promise<string> {
@@ -788,7 +788,7 @@ Deno.serve(async (req: Request) => {
       return rep({ ok: true });
     }
     if (action === "push-essai") {
-      return rep(await pousserA(u.id, { titre: "Todolist", corps: "Les notifications marchent : rappel à 19 h s’il manque quelque chose, bilan à 20 h, bilan de la semaine le dimanche ; les soirs de composition, tout arrive avant 19 h 30.", tag: "essai" }));
+      return rep(await pousserA(u.id, { titre: "Todolist", corps: "Les notifications marchent : rappel à 19 h s’il manque quelque chose, bilan à 20 h, bilan de la semaine le dimanche ; les soirs d’écrits de l’agrégation, tout arrive avant 19 h 30.", tag: "essai" }));
     }
     return rep({ erreur: "ACTION" }, 400);
   } catch (e) {

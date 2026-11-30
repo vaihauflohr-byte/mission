@@ -5463,7 +5463,8 @@
   const ECRITS = [["l’interne", "2027-01-25", "interne"], ["l’externe", "2027-02-17", "externe"]];
   const OBJECTIFS_AGREG = [30, 45, 60, 90, 120, 150, 180];
   // les nuits de l'agrégation (programme du site SI, entrée n|nuits) : à Tahiti, les écrits se composent de nuit ;
-  // ces soirs-là, les notifications arrivent au plus tard 30 min avant le début (fonction journee)
+  // ces soirs-là, les notifications arrivent au plus tard 30 min avant le début (fonction journee). Seuls les vrais
+  // écrits comptent : Olivier ne fait pas les compositions de nuit du programme (1 h d'agrégation par jour).
   const NUITS = { composition: ["Composition de nuit", "la composition"], repetition: ["Répétition générale", "la répétition"], epreuve: ["Épreuve écrite", "l’épreuve"] };
   const tahitiDe = (u) => new Date(u - 10 * 3600000);
   const jourNuit = (u) => tahitiDe(u).toISOString().slice(0, 10);
@@ -5473,7 +5474,7 @@
     if (!estObjet(v) || !Array.isArray(v.l)) return [];
     return v.l.filter(estObjet).map((y) => ({ u: Number(y.u), d: Number(y.d), k: String(y.k || ""), n: String(y.n || "").slice(0, 60),
       c: String(y.c || ""), s: String(y.s || "").slice(0, 120), id: String(y.id || "").slice(0, 40) }))
-      .filter((y) => Number.isFinite(y.u) && y.u > 1.7e12 && Number.isFinite(y.d) && y.d >= 30 && y.d <= 720 && y.k in NUITS)
+      .filter((y) => Number.isFinite(y.u) && y.u > 1.7e12 && Number.isFinite(y.d) && y.d >= 30 && y.d <= 720 && y.k === "epreuve")
       .sort((a, b) => a.u - b.u);
   }
   function ligneNuit(iso) {
@@ -5485,10 +5486,7 @@
       const notif = pushLocal().endpoint ? `<br><span class="jn-info">${fr(`Tes notifications arrivent avant ${heureNuit(soir.u - 30 * 60000)}, rien pendant ${la}.`)}</span>` : "";
       return `<p class="jn-nuit jn-nuit-soir"><strong>Ce soir, ${heureNuit(soir.u)} → ${heureNuit(soir.u + soir.d * 60000)}</strong> : ${esc(nom.toLowerCase())}${soir.n ? `, ${esc(soir.n)}` : ""}${soir.s ? ` · ${esc(soir.s)}` : ""}${lien}${notif}</p>`;
     }
-    const p = l.find((y) => jourNuit(y.u) > iso);
-    if (!p) return "";
-    const j = dateLongue(jourNuit(p.u));
-    return `<p class="jn-nuit">Prochaine nuit : <strong>${esc(j.charAt(0).toLowerCase() + j.slice(1))}, ${heureNuit(p.u)}</strong> · ${esc(NUITS[p.k][0].toLowerCase())}${p.n ? `, ${esc(p.n)}` : ""}</p>`;
+    return "";
   }
   // le premier jour des écrits de chaque concours : dates saisies dans le programme, sinon fenêtre officielle
   function joursEcrits(iso) {
@@ -5531,14 +5529,14 @@
         ${l.length ? `<ul class="jn-si-liste">${l.join("")}</ul>` : '<p class="jn-info">Rien ne t’attend sur le site SI.</p>'}</div>`;
   }
   // les notifications de cet appareil : rappel 19 h, bilan 20 h, bilan de la semaine dimanche 20 h 30 (avant 19 h 30
-  // les soirs de composition d'agrégation)
+  // les soirs d'écrits de l'agrégation)
   const pushPossible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   const enApplication = () => !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
   const pushLocal = () => lireJson("mission.push", {}, estObjet);
   let pushMessage = "";
   function blocNotifications() {
     if (!MODE_TODO || !compte.lire()) return "";
-    const horaires = "Rappel à 19 h s’il manque la prière, le verset ou la course ; bilan du soir à 20 h ; bilan de la semaine le dimanche à 20 h 30. Le vendredi, 15 h 30 et 16 h 30 ; rien pendant le sabbat. Les soirs de composition d’agrégation, tout arrive avant 19 h 30 et rien pendant l’épreuve.";
+    const horaires = "Rappel à 19 h s’il manque la prière, le verset ou la course ; bilan du soir à 20 h ; bilan de la semaine le dimanche à 20 h 30. Le vendredi, 15 h 30 et 16 h 30 ; rien pendant le sabbat. Les soirs d’écrits de l’agrégation, tout arrive avant 19 h 30 et rien pendant l’épreuve.";
     let corps;
     if (!pushPossible()) {
       corps = `<p class="jn-info">${fr(horaires)}</p><p class="jn-info">Pour les recevoir sur l’iPhone, ouvre la Todolist depuis son icône de l’écran d’accueil (installée depuis <a href="todo.html">mission.ka-ilei.com/todo.html</a>), puis reviens ici.</p>`;
