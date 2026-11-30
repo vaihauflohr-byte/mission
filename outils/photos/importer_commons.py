@@ -28,6 +28,8 @@ photos = json.load(open(p, encoding="utf-8"))
 anciens = {c["titre"]: c for c in photos.get("commons", [])}
 for c in d["credits"]:
     c = {k: c[k] for k in ("noms", "titre", "page", "auteur", "licence", "licenceUrl")}
+    if c["titre"] in anciens:  # la même photo sert à d’autres images : on garde tous les noms
+        c["noms"] = sorted(set(anciens[c["titre"]]["noms"]) | set(c["noms"]))
     anciens[c["titre"]] = c
 photos["commons"] = sorted(anciens.values(), key=lambda c: c["noms"][0])
 p.write_text(json.dumps(photos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
