@@ -365,28 +365,10 @@
   "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, teenagers in t-shirts and long pareos sitting in a circle on the sand under palm trees, one reading aloud from an open Bible while the others listen, afternoon light. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "explorateur-10": {
-  "graine": 508446063,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, people on a beach looking up with joy and raised arms as Jesus appears on the clouds in glory with countless angels. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "explorateur-12": {
-  "graine": 382396711,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus sitting on a hillside in Galilee with a group of children, reading to them from a scroll and explaining with a warm smile. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "explorateur-13": {
   "graine": 1738656736,
   "modele": "fal-ai/flux/dev",
   "prompt": "The parable of the two sons: in a vineyard one son works among the vines while his brother sits idle by the gate, their father looking on, ancient Judea. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "explorateur-14": {
-  "graine": 175856395,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The parable of the unforgiving servant: a king tearing up a huge debt record while a servant kneels before him in gratitude, ancient palace. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
  "explorateur-16": {
@@ -401,34 +383,10 @@
   "prompt": "A sower in first-century clothing scattering seed across a field at dawn, the seed falling on rich dark soil where green shoots grow strong. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "explorateur-18": {
-  "graine": 1269637856,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, teenagers on ladders helping an elderly neighbor repair the corrugated iron roof of her small house, one handing up tools, the old woman smiling below. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "explorateur-2": {
-  "graine": 341353981,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a teenager lying on the sand at night looking up at the Milky Way, silhouettes of palm trees and mountains, awe. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "explorateur-3": {
-  "graine": 1483713017,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The birth of Jesus at night in a simple stable in Bethlehem: Mary holding the newborn, Joseph beside her, a lamp, shepherds at the doorway. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "explorateur-4": {
   "graine": 497549251,
   "modele": "fal-ai/flux/dev",
   "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a teenage girl kneeling by her bed in the morning light to pray, window open onto green mountains. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "explorateur-6": {
-  "graine": 676530111,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Tahitian Polynesian people of today, modestly dressed in t-shirts, shirts and long pareos, lush green mountains and turquoise lagoon of Tahiti, a father, a mother and two children laughing together while preparing a meal outdoors under a mango tree. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
  "explorateur-7": {
@@ -441,12 +399,6 @@
   "graine": 1516300532,
   "modele": "fal-ai/flux/dev",
   "prompt": "Jesus carrying his cross on the road to Calvary, turning to look with love at a sinner kneeling by the roadside, first-century Jerusalem, respectful, no blood. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "explorateur-9": {
-  "graine": 1788715140,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The rich fool of the parable at night before his huge new barns full of grain, counting gold coins by lamplight, worried, a starry sky above. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
  "fast-cles-de-reveil-1": {
@@ -917,88 +869,10 @@
   "prompt": "Jesus reaching out to touch a leper kneeling before him on a dusty country road between fields and olive trees, the crowd shrinking back in shock, first-century Galilee. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "rencontre-avec-jesus-10": {
-  "graine": 669133640,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus speaking to a paralyzed man lying on a mat beside the pool of Bethesda with its porches, many sick people around. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-11": {
-  "graine": 837644725,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Inside a crowded first-century house, four men lowering their paralyzed friend on a mat with ropes through an opening in the flat roof, Jesus looking up from the crowd below, light pouring through the hole in the roof. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-12": {
-  "graine": 825008034,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus healing a blind and mute man freed from a demon, the man now seeing and speaking, Pharisees whispering in the background. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-13": {
-  "graine": 1520932234,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus standing in a small boat on the stormy Sea of Galilee, raising his hand to calm the wind and the waves, terrified disciples clinging to the boat. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-14": {
-  "graine": 365930694,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The healed man of Gadara sitting calmly, clothed and in his right mind, at the feet of Jesus by the lakeshore, townspeople arriving in amazement. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-15": {
-  "graine": 344545040,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "In a pressing crowd, a woman reaching out to touch the edge of Jesus' cloak, Jesus turning to look at her with compassion. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-16": {
-  "graine": 1234872233,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "John the Baptist in a dark prison cell listening to his disciples report what Jesus is doing, a ray of light through the barred window. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-17": {
-  "graine": 1657125421,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus blessing five loaves and two fish before a vast crowd seated on green grass by the Sea of Galilee. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-18": {
-  "graine": 156754807,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus writing in the dust while the accusers drop their stones and walk away, a woman standing alone before him in the temple courts. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-19": {
-  "graine": 1589198354,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "A man born blind washing the mud from his eyes at the pool of Siloam and seeing light for the first time, joy on his face. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-2": {
-  "graine": 2035931287,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus fasting in the Judean wilderness, weak but resolute, refusing the stones offered to him by a shadowy tempter. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-20": {
-  "graine": 326144551,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Mary sitting at the feet of Jesus and listening, while Martha stands busy with dishes behind them, a simple stone home in Bethany with clay pots and oil lamps. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "rencontre-avec-jesus-21": {
   "graine": 194402664,
   "modele": "fal-ai/flux/dev",
   "prompt": "A healed Samaritan leper kneeling at the feet of Jesus to give thanks, while the nine others walk away in the distance. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-22": {
-  "graine": 871679919,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus looking with love at a rich young man in fine robes who stands before him, hesitant, holding a money pouch. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
  "rencontre-avec-jesus-23": {
@@ -1007,88 +881,10 @@
   "prompt": "Blind Bartimaeus in a ragged cloak sitting by a dusty road near Jericho among palm trees, crying out to Jesus as the crowd tries to silence him, Jesus stopping. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "rencontre-avec-jesus-24": {
-  "graine": 1509096358,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Zacchaeus, a short man in a fine robe, sitting on a thick low branch of a big sycamore fig tree and looking down, Jesus standing at the foot of the tree looking up at him with a smile, a crowd around, the town of Jericho. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "rencontre-avec-jesus-25": {
   "graine": 1296911249,
   "modele": "fal-ai/flux/dev",
   "prompt": "Mary breaking an alabaster jar and pouring precious perfume on the head of Jesus at a dinner in Bethany, the guests watching. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-26": {
-  "graine": 2109364148,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Peter by a fire in a courtyard at night as a rooster crows, Jesus turning to look at him from across the courtyard with sorrowful love. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-27": {
-  "graine": 629709512,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Pilate on the judgment seat washing his hands before a shouting crowd, Jesus standing bound with dignity. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-28": {
-  "graine": 1938306961,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus on the cross at Calvary praying for those who crucify him, Roman soldiers below, darkened sky, respectful, no blood. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-29": {
-  "graine": 852893843,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Two disciples at a table in Emmaus recognizing the risen Jesus as he breaks the bread, lamplight, amazement. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-3": {
-  "graine": 820032691,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Peter, tired after a night without fish, casting his net again from the boat at the word of Jesus, who sits in the boat, morning light on the Sea of Galilee. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-30": {
-  "graine": 1592381264,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The risen Jesus and Peter talking beside a charcoal fire on the shore of the Sea of Galilee at dawn, the other disciples and boats behind them. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-4": {
-  "graine": 1666906820,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The wedding at Cana: a servant pouring a deep red drink from a large stone water jar into a clay cup, Mary nearby, guests in a festive village courtyard with oil lamps. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-5": {
-  "graine": 894381914,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Nicodemus meeting Jesus at night on a flat rooftop, an oil lamp between them, deep conversation under a starry sky, only the dark flat roofs of an ancient city around them. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-6": {
-  "graine": 1928083795,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus sitting on the stone rim of Jacob's well at noon in the countryside of Samaria, speaking with a Samaritan woman who holds a clay water jar, hills and fields behind them. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-7": {
-  "graine": 1109869455,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "A royal official in rich clothes kneeling before Jesus in Cana, begging for his dying son, Jesus answering him kindly. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-8": {
-  "graine": 1461557832,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus on a road in Capernaum by the lake, listening to Jewish elders and friends sent by a Roman centurion, a Roman officer's stone house in the background, fishing boats on the shore. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
- "rencontre-avec-jesus-9": {
-  "graine": 1458929804,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "Jesus placing his hands on the eyes of a blind man in a field outside a small village of black basalt stone houses near the lake, the man beginning to see clearly. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
  "sanctuaire-1": {
