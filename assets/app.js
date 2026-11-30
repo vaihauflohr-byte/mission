@@ -2326,7 +2326,7 @@
   }
 
   // ---------- shorts des études : une idée clé et un verset clé par étude (donnees/shorts.json, outils/shorts/) ----------
-  const VERSION_SHORTS = "5";
+  const VERSION_SHORTS = "6";
   let shortsCharges = null;
   function chargerShorts() {
     if (!shortsCharges) {
@@ -6489,6 +6489,35 @@
     return `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="${couleur || "#0f2321"}"/></svg>`;
   }
   const SITE = "https://mission.ka-ilei.com/";
+  // ---------- partager le site : un code QR à faire scanner, depuis l’en-tête de toutes les pages ----------
+  function partagerSite() {
+    document.getElementById("partage-site")?.remove();
+    const d = document.createElement("div");
+    d.id = "partage-site";
+    d.className = "pret-impression partage-site";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "partage-site-titre");
+    d.innerHTML = `<div class="pret-impression-boite">
+        <p id="partage-site-titre">Partager Mission</p>
+        <p class="pret-impression-format">Faites scanner ce code avec l’appareil photo d’un téléphone : le site s’ouvre, et peut s’installer comme une application.</p>
+        <div class="partage-site-qr" aria-label="Code QR de mission.ka-ilei.com"></div>
+        <p class="partage-site-adresse">mission.ka-ilei.com</p>
+        <button type="button" class="doc principal" data-ps="partager">${icone.partager || ""}Envoyer le lien</button>
+        <a class="doc" href="#/application" data-ps="fermer">Installer l’application</a>
+        <button type="button" class="doc" data-ps="fermer">Fermer</button>
+      </div>`;
+    d.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-ps]");
+      if (!b && ev.target !== d) return;
+      if (b && b.dataset.ps === "partager") { partagerTexte(`Mission, des études bibliques pour les petits groupes : ${SITE}`); return; }
+      d.remove();
+    });
+    d.addEventListener("keydown", (ev) => { if (ev.key === "Escape") d.remove(); });
+    document.body.append(d);
+    d.querySelector('[data-ps="partager"]').focus();
+    chargerQr().then(() => { const z = d.querySelector(".partage-site-qr"); if (z) z.innerHTML = svgQr(SITE); })
+      .catch(() => { const z = d.querySelector(".partage-site-qr"); if (z) z.textContent = "Le code ne s’affiche pas sans connexion."; });
+  }
+  document.addEventListener("click", (ev) => { if (ev.target.closest("[data-partager-site]")) partagerSite(); });
   const adresseCourte = (u) => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
   // ---------- inviter un ami (#/inviter, #/inviter/<série>) : un message avec le lien, un code QR à scanner, des cartes à imprimer ----------

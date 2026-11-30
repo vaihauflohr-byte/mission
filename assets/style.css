@@ -3536,3 +3536,15 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
   html.sombre input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html.sombre textarea, html.sombre select { background-color: var(--surface); color: var(--encre); }
   html.sombre .lecture input, html.sombre .lecture textarea { background-color: var(--l-champ); color: var(--l-texte); }
 }
+
+/* ---------- partager le site : bouton de l’en-tête et code QR ---------- */
+.entete-qr { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 0.8rem; border-radius: 999px; border: 1.5px solid rgba(143, 201, 182, 0.55); background: none; color: var(--ecume); font: inherit; font-size: var(--t-0); font-weight: 700; cursor: pointer; margin-left: auto; }
+.entete-qr:hover { background: var(--lagon-clair); }
+.entete-qr svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 52rem) { .entete-qr span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .entete-qr { padding: 0; width: 44px; justify-content: center; } }
+.partage-site { place-items: center; }
+.partage-site .pret-impression-boite { justify-items: stretch; text-align: center; }
+.partage-site-qr { width: min(100%, 15rem); margin: 0.2rem auto 0; padding: 0.5rem; border-radius: 12px; background: #fff; }
+.partage-site-qr svg { display: block; width: 100%; height: auto; }
+.pret-impression-boite .partage-site-adresse { font-weight: 700; color: var(--feuille); margin-top: -0.3rem; }
+@media print { .entete-qr { display: none; } }

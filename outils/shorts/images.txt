@@ -214,6 +214,8 @@ A | the redeemed standing on a sea of glass mingled with fire before the throne 
 12 | Jesus, the high priest, reaching out with compassion to a weary person who approaches a throne of grace bathed in light
 
 [sept-eglises]
+# ces sept shorts ont de vraies photos des lieux (Wikimedia Commons : outils/photos/photos.json, liste « commons ») ;
+# les scènes ci-dessous ne servent que si on revenait à des images peintes
 1 | seven tall golden lampstands, each a single stand with one small flame, glowing in a half circle on the dark rocky shore of the island of Patmos at night, the old apostle John in a plain tunic kneeling small in the foreground seen from behind, calm sea, no other people
 2 | a single clay oil lamp whose small flame is almost going out, on a stone table beside an open scroll, white marble columns of ancient Ephesus in soft focus behind, evening light, no people
 3 | a green laurel victor's wreath lying on a rough stone ledge in a dim Roman prison cell, one beam of morning light from a small barred window falling on it, no people

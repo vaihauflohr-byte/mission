@@ -3423,7 +3423,8 @@ window.BIBLIO = {
        "o": 128410,
        "p": 6
       }
-     ]
+     ],
+     "image": "sept-eglises-1"
     },
     {
      "num": "2",
@@ -3438,7 +3439,8 @@ window.BIBLIO = {
        "o": 157439,
        "p": 9
       }
-     ]
+     ],
+     "image": "sept-eglises-2"
     },
     {
      "num": "3",
@@ -3453,7 +3455,8 @@ window.BIBLIO = {
        "o": 140309,
        "p": 10
       }
-     ]
+     ],
+     "image": "sept-eglises-3"
     },
     {
      "num": "4",
@@ -3468,7 +3471,8 @@ window.BIBLIO = {
        "o": 135095,
        "p": 8
       }
-     ]
+     ],
+     "image": "sept-eglises-4"
     },
     {
      "num": "5",
@@ -3483,7 +3487,8 @@ window.BIBLIO = {
        "o": 130563,
        "p": 7
       }
-     ]
+     ],
+     "image": "sept-eglises-5"
     },
     {
      "num": "7",
@@ -3498,7 +3503,8 @@ window.BIBLIO = {
        "o": 132341,
        "p": 8
       }
-     ]
+     ],
+     "image": "sept-eglises-7"
     },
     {
      "num": "8",
@@ -3513,7 +3519,8 @@ window.BIBLIO = {
        "o": 129203,
        "p": 7
       }
-     ]
+     ],
+     "image": "sept-eglises-8"
     }
    ],
    "ressources": [],

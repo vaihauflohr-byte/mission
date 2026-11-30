@@ -189,6 +189,12 @@ Historacles et Prophétie garde les illustrations de ses dépliants (récit de c
 Le catalogue relie chaque étude à son image : `<série>-<numéro>` (ou `<série>-<position>` pour Daniel), `serie-<série>`, `niveau-<étape>`.
 Une image qui manque est simplement masquée.
 
+### Vraies photos (Wikimedia Commons)
+
+Depuis le 30 novembre 2026, les images des sept Églises (les lieux eux-mêmes : Patmos, Éphèse, Smyrne, Pergame, Thyatire, Philadelphie, Laodicée) et une quinzaine d’autres (porte d’Ishtar, Terre vue d’Apollo 17, ciels, colombe, Bible) sont de vraies photos de Wikimedia Commons, à la place d’images peintes par IA jugées inadéquates. Elles sont choisies et recadrées dans le navigateur (800 × 600 pour les études, 720 × 1280 pour les shorts), versées dans `assets/images/`, puis `python3 outils/photos/importer_commons.py <crédits.json>` note auteurs et licences dans `outils/photos/photos.json` (liste « commons ») et refait `credits.html`, que le pied de page indique (plusieurs licences CC BY-SA demandent de citer l’auteur). Ne pas relancer `generer_images.py --refaire` sur ces clés.
+
+**Partager le site** : le bouton code QR de l’en-tête (toutes les pages) ouvre une fenêtre avec le code QR du site, « Envoyer le lien » et « Installer l’application » (`partagerSite` dans `assets/app.js`).
+
 ## Fichiers
 
 | Fichier | Rôle |
