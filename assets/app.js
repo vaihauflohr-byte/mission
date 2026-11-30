@@ -3956,8 +3956,11 @@
       const quoi = b.dataset.carnet;
       if (quoi === "imprimer") {
         const dets = [...app.querySelectorAll(".carnet-doc")];
+        const charger = dets.some((d) => !d.querySelector(".carnet-detail").dataset.pret);
         await Promise.all(dets.map((d) => { d.open = true; return remplir(d); }));
-        window.print();
+        // l’iPhone n’ouvre plus la fenêtre d’impression après le chargement des études : un bouton la demande
+        if (charger && TACTILE_IOS) proposerImpression("Le carnet est prêt à imprimer.", "Feuilles A4", () => {});
+        else window.print();
         return;
       }
       b.setAttribute("aria-busy", "true");
@@ -6240,11 +6243,37 @@
   // un livret imprimé laisse sa taille de page tant qu'il est là : on le retire avant toute autre impression, en changeant
   // de page, et quand la fenêtre d'impression se ferme (afterprint, ou la fin du média « print » sur l'iPhone)
   function nettoyerLivret() {
+    const pret = document.getElementById("pret-impression");
+    if (pret) pret.remove();
     corps.classList.remove("impression-livret");
     const z = document.getElementById("impression-livret");
     if (z) z.remove();
     const st = document.getElementById("style-livret");
     if (st) st.remove();
+  }
+  const TACTILE_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function proposerImpression(texte, format, annuler = nettoyerLivret) {
+    const d = document.createElement("div");
+    d.id = "pret-impression";
+    d.className = "pret-impression";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-labelledby", "pret-impression-titre");
+    d.innerHTML = `<div class="pret-impression-boite">
+        <p id="pret-impression-titre">${esc(texte)}</p>
+        <p class="pret-impression-format">${esc(format)}</p>
+        <button type="button" class="doc principal" data-pret="imprimer">${icone.imprimer}Imprimer</button>
+        <button type="button" class="doc" data-pret="annuler">Annuler</button>
+      </div>`;
+    d.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-pret]");
+      if (!b) return;
+      d.remove();
+      if (b.dataset.pret === "imprimer") window.print();      // dans le toucher : la fenêtre s'ouvre
+      else annuler();
+    });
+    document.body.append(d);
+    d.querySelector('[data-pret="imprimer"]').focus();
   }
   async function imprimerLivret({ titre, sousTitre, texte, image: img, lien, docs, format = "A4" }, bouton) {
     if (bouton) bouton.setAttribute("aria-busy", "true");
@@ -6308,7 +6337,10 @@
       const surMedia = (ev) => { if (!ev.matches) setTimeout(fin, 500); };
       window.addEventListener("afterprint", fin);
       mediaPrint.addEventListener("change", surMedia);
-      window.print();
+      // l'iPhone et l'iPad n'ouvrent la fenêtre d'impression que juste après un toucher : la préparation (le texte de
+      // chaque étude, les images) a pris ce délai, alors un bouton « Imprimer » le demande ; ailleurs, elle s'ouvre tout de suite
+      if (TACTILE_IOS) proposerImpression(serie ? "La série est prête à imprimer." : "L’étude est prête à imprimer.", a5 ? "Livret A5 à plier" : "Feuilles A4");
+      else window.print();
     } catch (err) {
       bulle("Le livret n’a pas pu être préparé : vérifiez la connexion.");
     } finally {

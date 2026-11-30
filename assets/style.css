@@ -3142,6 +3142,14 @@ body.en-projection { overflow: hidden; }
 .proj-verset-fermer { justify-self: start; min-height: 48px; padding: 0 1.2rem; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; background: transparent; color: var(--blanc); font: inherit; font-weight: 700; cursor: pointer; }
 .projection :focus-visible { outline: 3px solid var(--pua); outline-offset: 2px; }
 
+/* l'impression prête (iPhone, iPad) : un bouton « Imprimer » à toucher */
+.pret-impression { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: end center; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); background: rgba(8, 14, 13, 0.45); }
+.pret-impression-boite { display: grid; gap: 0.6rem; width: min(100%, 26rem); padding: 1.15rem; border-radius: 16px; background: var(--surface); color: var(--encre); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+.pret-impression-boite p { margin: 0; font-weight: 700; }
+.pret-impression-boite .pret-impression-format { margin-top: -0.4rem; color: var(--gris); font-weight: 400; }
+.pret-impression-boite .doc { justify-content: center; }
+@media print { .pret-impression { display: none !important; } }
+
 /* ---------- Impression avec des lignes pour écrire : A4 par défaut, livret A5 à plier sur demande ---------- */
 #impression-livret { display: none; }
 @media print {
