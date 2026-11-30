@@ -159,7 +159,7 @@ CORRECTIONS = {
     # les trois faits : versets 10, 11 et 12
     "historacles/17-l-histoire-des-deux-femmes": [("Apocalypse 12.20-12", "Apocalypse 12.10-12")],
     # « lavés de nos péchés par son propre sang » : Matthieu 26.28
-    "sept-eglises/01-les-secrets-de-l-esperance-les-sept-eglises": [("Matthieu 28:26", "Matthieu 26:28")],
+    "sept-eglises/01-jesus-au-milieu-des-chandeliers": [("Matthieu 28:26", "Matthieu 26:28")],
     # coquilles de l’article anglais de R. Dederen, reprises par la traduction
     "trinite/04-reflexion-sur-la-doctrine-de-la-trinite-raoul-dederen": [
         ("1 Corinthiens 31:16", "1 Corinthiens 3:16"),

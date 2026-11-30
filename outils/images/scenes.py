@@ -25,7 +25,7 @@ SERIES = {
     "sanctuaire": "the Hebrew tabernacle in the wilderness with its white-curtained courtyard and tent, a pillar of cloud above, desert camp",
     "decouvrir": "three angels flying across the sky above the earth, carrying a message, majestic and luminous",
     "secrets-prophetie": "a huge ancient statue with a head of gold, chest of silver, belly of bronze and legs of iron in a desert, a stone flying toward it",
-    "sept-eglises": "seven golden lampstands glowing softly in darkness, Revelation vision",
+    "sept-eglises": "seven tall golden lampstands, each a single stand with one small flame, standing in a row on a stone floor and glowing softly in the darkness, no people, no figures",
     "excellence": "a brass compass resting on an open Bible and an old map, sunrise light",
     "frequentations": TAHITI + "a young couple walking on the beach at sunset, talking and smiling, modest clothing",
     "enfants": TAHITI + "a mother and father reading a Bible story book to two small children at bedtime",

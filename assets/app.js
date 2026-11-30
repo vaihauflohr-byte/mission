@@ -624,7 +624,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "1";
+  const VERSION_RECHERCHE = "2";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -2326,7 +2326,7 @@
   }
 
   // ---------- shorts des études : une idée clé et un verset clé par étude (donnees/shorts.json, outils/shorts/) ----------
-  const VERSION_SHORTS = "4";
+  const VERSION_SHORTS = "5";
   let shortsCharges = null;
   function chargerShorts() {
     if (!shortsCharges) {
@@ -5934,7 +5934,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "2";
+  const VERSION_VERSETS = "3";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {
@@ -6591,6 +6591,42 @@
     }).catch(() => bulle("Le code QR ne s’affiche pas sans connexion."));
   }
 
+  // ---------- études découpées : un long document devenu plusieurs études (DECOUPES du générateur) ----------
+  // ancien document → ses parties, avec le numéro de la dernière question et du dernier blanc qui précèdent chacune :
+  // les réponses déjà écrites suivent leur question, les anciens liens mènent à la première partie
+  const DECOUPES = {
+    "sept-eglises/01-les-secrets-de-l-esperance-les-sept-eglises": [
+      ["sept-eglises/01-jesus-au-milieu-des-chandeliers", 0, 0],
+      ["sept-eglises/02-ephese-l-eglise-qui-a-perdu-son-premier-amour", 6, 10],
+      ["sept-eglises/03-smyrne-l-eglise-persecutee", 16, 34],
+      ["sept-eglises/04-pergame-l-eglise-tolerante", 26, 46],
+      ["sept-eglises/05-thyatire-l-eglise-compromise", 34, 62],
+      ["sept-eglises/07-philadelphie-l-eglise-missionnaire", 44, 83],
+      ["sept-eglises/08-laodicee-l-eglise-arrogante", 49, 103],
+    ],
+  };
+  (function demenagerReponses() {
+    try {
+      const cles = [];
+      for (let i = 0; i < localStorage.length; i++) cles.push(localStorage.key(i));
+      for (const [ancien, parties] of Object.entries(DECOUPES)) {
+        for (const k of cles) {
+          if (k === `mission.pos.${ancien}`) { localStorage.removeItem(k); continue; }
+          if (!k.startsWith(`mission.rep.${ancien}.`)) continue;
+          const m = /^([qb])(\d+)$/.exec(k.slice(`mission.rep.${ancien}.`.length));
+          if (!m) continue;
+          const n = Number(m[2]), col = m[1] === "q" ? 1 : 2;
+          const partie = [...parties].reverse().find((x) => x[col] < n);
+          if (!partie) continue;
+          const neuve = `mission.rep.${partie[0]}.${m[1]}${n - partie[col]}`;
+          if (localStorage.getItem(neuve) === null) localStorage.setItem(neuve, localStorage.getItem(k));
+          localStorage.removeItem(k);
+        }
+        if (localStorage.getItem("mission.derniere") === ancien) localStorage.setItem("mission.derniere", parties[0][0]);
+      }
+    } catch (e) { /* stockage interdit : rien à déménager */ }
+  })();
+
   // ---------- navigation ----------
   const positions = new Map(); // défilement des pages quittées pour un document
   let premiere = true;
@@ -6601,6 +6637,7 @@
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const [page, ...reste] = h.split("/");
     const arg = reste.join("/");
+    if ((page === "lire" || page === "original") && DECOUPES[arg]) { location.replace(`#/${page}/${DECOUPES[arg][0][0]}`); return; }
     const estDoc = (h2) => h2.startsWith("lire/") || h2.startsWith("original/");
     const docDe = (h2) => (h2.startsWith("lire/") ? h2.slice(5) : h2.startsWith("original/") ? h2.slice(9) : null);
     if ((page === "lire" || page === "original") && precedente && !estDoc(precedente)) positions.set(precedente, window.scrollY);

@@ -1599,13 +1599,6 @@
   "original": "secrets-prophetie-24-le-secret-de-la-reussite.pptx"
  },
  {
-  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
-  "source": "PDF",
-  "chemin": "sept-eglises/01-les-secrets-de-l-esperance-les-sept-eglises",
-  "titre": "Les secrets de l’espérance : les sept Églises",
-  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes"
- },
- {
   "id": "1nZDdPPYRwR5-2ee4s1x61oYqrFy7hJFA",
   "source": "PDF",
   "chemin": "excellence/01-le-besoin-d-excellence-participant",
@@ -3820,5 +3813,82 @@
   "chemin": "disciple-incroyable/plan-du-cours",
   "titre": "Plan du cours",
   "sujet": "Devenir un disciple incroyable — Mission, études bibliques pour les petits groupes"
+ },
+ {
+  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
+  "source": "PDF",
+  "chemin": "sept-eglises/01-jesus-au-milieu-des-chandeliers",
+  "titre": "Jésus au milieu des chandeliers",
+  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes",
+  "coupe": {
+   "repere": "LES SECRETS DE L’ESPÉRANCE",
+   "rang": 0
+  }
+ },
+ {
+  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
+  "source": "PDF",
+  "chemin": "sept-eglises/02-ephese-l-eglise-qui-a-perdu-son-premier-amour",
+  "titre": "Éphèse : l’Église qui a perdu son premier amour",
+  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes",
+  "coupe": {
+   "repere": "LES SECRETS DE L’ESPÉRANCE",
+   "rang": 1
+  }
+ },
+ {
+  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
+  "source": "PDF",
+  "chemin": "sept-eglises/03-smyrne-l-eglise-persecutee",
+  "titre": "Smyrne : l’Église persécutée",
+  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes",
+  "coupe": {
+   "repere": "LES SECRETS DE L’ESPÉRANCE",
+   "rang": 2
+  }
+ },
+ {
+  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
+  "source": "PDF",
+  "chemin": "sept-eglises/04-pergame-l-eglise-tolerante",
+  "titre": "Pergame : l’Église tolérante",
+  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes",
+  "coupe": {
+   "repere": "LES SECRETS DE L’ESPÉRANCE",
+   "rang": 3
+  }
+ },
+ {
+  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
+  "source": "PDF",
+  "chemin": "sept-eglises/05-thyatire-l-eglise-compromise",
+  "titre": "Thyatire : l’Église compromise",
+  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes",
+  "coupe": {
+   "repere": "LES SECRETS DE L’ESPÉRANCE",
+   "rang": 4
+  }
+ },
+ {
+  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
+  "source": "PDF",
+  "chemin": "sept-eglises/07-philadelphie-l-eglise-missionnaire",
+  "titre": "Philadelphie : l’Église missionnaire",
+  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes",
+  "coupe": {
+   "repere": "LES SECRETS DE L’ESPÉRANCE",
+   "rang": 5
+  }
+ },
+ {
+  "id": "1tpDuf-ae9jMRJ98WgUEZKbirLQcKAW53",
+  "source": "PDF",
+  "chemin": "sept-eglises/08-laodicee-l-eglise-arrogante",
+  "titre": "Laodicée : l’Église arrogante",
+  "sujet": "Les sept Églises de l’Apocalypse — Mission, études bibliques pour les petits groupes",
+  "coupe": {
+   "repere": "LES SECRETS DE L’ESPÉRANCE",
+   "rang": 6
+  }
  }
 ]

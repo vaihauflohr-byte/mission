@@ -1421,12 +1421,6 @@
   "prompt": "Jesus in the robes of a high priest with the breastplate of twelve stones entering a heavenly temple of light. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
   "teinte": false
  },
- "sept-eglises-1": {
-  "graine": 1137119091,
-  "modele": "fal-ai/flux/dev",
-  "prompt": "The apostle John on Patmos fallen at the feet of the glorified Christ, who stands among seven golden lampstands in a long robe with a golden sash, holding seven stars in his right hand, his face shining like the sun. Cinematic photograph, soft natural light, gentle haze, shallow depth of field, subtle film grain, quiet and reverent mood, minimal symbolic composition in the spirit of a Bible study booklet cover. People mostly seen in silhouette, from behind or through details such as hands, faces not the focus; for biblical scenes, historically accurate ancient Near Eastern clothing and setting; everyone modestly dressed. Tall vertical composition: the main subject placed high in the frame, heads and key details in the upper third, the lower half calm and simple, plain ground, water or soft shadow with nothing important in it. No text, no letters, no words, no captions, no logos, no watermark.",
-  "teinte": false
- },
  "trinite-1": {
   "graine": 427239805,
   "modele": "fal-ai/flux/dev",

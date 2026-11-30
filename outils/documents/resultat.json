@@ -3927,11 +3927,47 @@
   },
   "secondes": 17.0
  },
- "sept-eglises/01-les-secrets-de-l-esperance-les-sept-eglises": {
+ "sept-eglises/01-jesus-au-milieu-des-chandeliers": {
   "source": "PDF",
-  "pages": 49,
-  "octets": 265313,
-  "secondes": 1.5
+  "pages": 6,
+  "octets": 128410,
+  "secondes": 0.9
+ },
+ "sept-eglises/02-ephese-l-eglise-qui-a-perdu-son-premier-amour": {
+  "source": "PDF",
+  "pages": 9,
+  "octets": 157439,
+  "secondes": 0.8
+ },
+ "sept-eglises/03-smyrne-l-eglise-persecutee": {
+  "source": "PDF",
+  "pages": 10,
+  "octets": 140309,
+  "secondes": 1.3
+ },
+ "sept-eglises/04-pergame-l-eglise-tolerante": {
+  "source": "PDF",
+  "pages": 8,
+  "octets": 135095,
+  "secondes": 0.8
+ },
+ "sept-eglises/05-thyatire-l-eglise-compromise": {
+  "source": "PDF",
+  "pages": 7,
+  "octets": 130563,
+  "secondes": 0.5
+ },
+ "sept-eglises/07-philadelphie-l-eglise-missionnaire": {
+  "source": "PDF",
+  "pages": 8,
+  "octets": 132341,
+  "secondes": 0.5
+ },
+ "sept-eglises/08-laodicee-l-eglise-arrogante": {
+  "source": "PDF",
+  "pages": 7,
+  "octets": 129203,
+  "secondes": 0.3
  },
  "trinite/01-etude-sur-le-saint-esprit-au-sein-de-la-divinite": {
   "source": "Word",

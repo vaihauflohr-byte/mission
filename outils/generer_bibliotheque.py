@@ -81,7 +81,8 @@ SERIES = [
     ("grandir", "secrets-prophetie", "1GI-AI6hrKS-5WmSsHYYiBf8r0et7nsM8", "Les secrets de la prophétie",
      "Présentations à projeter sur les prophéties de Daniel et de l’Apocalypse."),
     ("grandir", "sept-eglises", "1QiKRIZOr90H3Zd8oym8oXHVgWoXe3sNu", "Les sept Églises de l’Apocalypse",
-     "Étude des lettres aux sept Églises, d’Apocalypse 2 et 3."),
+     "Un séminaire sur Apocalypse 1 à 3 : Jésus au milieu des chandeliers, puis ses lettres aux Églises, une par séance "
+     "(celle de Sardes manque dans le document d’origine)."),
     ("grandir", "historacles", "1b5VCs1iSfJ9z9Em7OUB-b0llE4QZl79e", "Historacles et Prophétie",
      "24 études : chaque leçon part d’une histoire de la Bible pour ouvrir une vérité, de Daniel 2 au retour de Jésus. "
      "Remises par le pasteur Jérémie Allamelou aux conférences bibliques de Mataiea, avec son étude sur les sept derniers fléaux."),
@@ -126,6 +127,27 @@ SERIES = [
 # (champ « jours » du catalogue). Un « : » ou un « ? » ne peut pas figurer dans un nom de fichier (Windows) :
 # « Phase un - se lier… » devient « Phase un : se lier… » ; les « ? » sont rendus par TITRES.
 JOUR_PAR_JOUR = {"disciple-incroyable"}
+
+# Un long PDF du Drive découpé en plusieurs études : par série, titre de l’étude du Drive → le titre répété qui
+# ouvre chaque partie dans le PDF (« repere ») et, dans l’ordre, le numéro et le titre de chaque partie.
+# `outils/documents/importer.py` coupe le PDF à l’endroit exact de ce titre, même au milieu d’une page (champ
+# « coupe » de liste.json). Les sept Églises : un séminaire en séances ; la sixième (Sardes) manque dans la source.
+DECOUPES = {
+    "sept-eglises": {
+        "Les secrets de l’espérance : les sept Églises": {
+            "repere": "LES SECRETS DE L’ESPÉRANCE",
+            "parties": [
+                ("1", "Jésus au milieu des chandeliers"),
+                ("2", "Éphèse : l’Église qui a perdu son premier amour"),
+                ("3", "Smyrne : l’Église persécutée"),
+                ("4", "Pergame : l’Église tolérante"),
+                ("5", "Thyatire : l’Église compromise"),
+                ("7", "Philadelphie : l’Église missionnaire"),
+                ("8", "Laodicée : l’Église arrogante"),
+            ],
+        },
+    },
+}
 RE_PARTIE = re.compile(r"^(Introduction|Jour (\d)|Quiz de la semaine)(?: - (.+))?$")
 
 # Études numérotées par une lettre (« A - … ») : titre du groupe affiché après les études de la série.
@@ -416,6 +438,8 @@ def chemins(series):
             e["original"] = d["_chemin"].replace("/", "-") + ".pptx"
         elif d["format"] == "Excel":
             e["original"] = d["_chemin"] + ".xlsx"
+        if d.get("_coupe"):
+            e["coupe"] = d["_coupe"]
         sortie.append(e)
     return sortie
 
@@ -541,6 +565,15 @@ def main(chemin, seulement=None):
                 le["jours"] = sorted(jours.pop(le["num"]), key=lambda j: j["_ordre"])
                 for j in le["jours"]:
                     del j["_ordre"]
+            decoupe = DECOUPES.get(slug, {}).get(le["titre"])
+            if decoupe:  # un PDF, plusieurs études
+                for rang, (n, t) in enumerate(decoupe["parties"]):
+                    partie = {"num": n, "titre": t}
+                    if t in RESUMES_ETUDES.get(slug, {}):
+                        partie["resume"] = RESUMES_ETUDES[slug][t]
+                    partie["docs"] = [dict(d, _coupe={"repere": decoupe["repere"], "rang": rang}) for d in le["docs"]]
+                    liste.append(partie)
+                continue
             liste.append(le)
         for num in jours:
             print(f"!! leçons du jour sans étude : {slug} {num}", file=sys.stderr)
@@ -602,6 +635,7 @@ def main(chemin, seulement=None):
     for se in series:
         for d in tous_les_docs(se):
             d.pop("_chemin", None)
+            d.pop("_coupe", None)
 
     sortie = Path(__file__).resolve().parent.parent / "donnees" / "bibliotheque.js"
     if seulement:  # les autres séries sont reprises telles quelles du catalogue actuel

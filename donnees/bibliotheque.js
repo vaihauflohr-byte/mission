@@ -3407,21 +3407,111 @@ window.BIBLIO = {
    "id": "sept-eglises",
    "niveau": "grandir",
    "titre": "Les sept Églises de l’Apocalypse",
-   "texte": "Étude des lettres aux sept Églises, d’Apocalypse 2 et 3.",
+   "texte": "Un séminaire sur Apocalypse 1 à 3 : Jésus au milieu des chandeliers, puis ses lettres aux Églises, une par séance (celle de Sardes manque dans le document d’origine).",
    "resume": "Les lettres aux sept Églises, Apocalypse 2 et 3.",
    "lecons": [
     {
-     "num": null,
-     "titre": "Les secrets de l’espérance : les sept Églises",
-     "resume": "Apocalypse 1 à 3 : la lettre d’amour de Jésus à son peuple, à travers les sept Églises.",
+     "num": "1",
+     "titre": "Jésus au milieu des chandeliers",
+     "resume": "Apocalypse 1 : Jean à Patmos voit Jésus, vivant, marcher au milieu de ses Églises.",
      "docs": [
       {
        "format": "PDF",
        "libelle": "Étude",
        "role": "tous",
-       "f": "sept-eglises/01-les-secrets-de-l-esperance-les-sept-eglises",
-       "o": 265313,
-       "p": 49
+       "f": "sept-eglises/01-jesus-au-milieu-des-chandeliers",
+       "o": 128410,
+       "p": 6
+      }
+     ]
+    },
+    {
+     "num": "2",
+     "titre": "Éphèse : l’Église qui a perdu son premier amour",
+     "resume": "Apocalypse 2:1-7 : une Église fidèle et travailleuse, appelée à retrouver son premier amour.",
+     "docs": [
+      {
+       "format": "PDF",
+       "libelle": "Étude",
+       "role": "tous",
+       "f": "sept-eglises/02-ephese-l-eglise-qui-a-perdu-son-premier-amour",
+       "o": 157439,
+       "p": 9
+      }
+     ]
+    },
+    {
+     "num": "3",
+     "titre": "Smyrne : l’Église persécutée",
+     "resume": "Apocalypse 2:8-11 : « Sois fidèle jusqu’à la mort », la promesse faite à l’Église qui souffre.",
+     "docs": [
+      {
+       "format": "PDF",
+       "libelle": "Étude",
+       "role": "tous",
+       "f": "sept-eglises/03-smyrne-l-eglise-persecutee",
+       "o": 140309,
+       "p": 10
+      }
+     ]
+    },
+    {
+     "num": "4",
+     "titre": "Pergame : l’Église tolérante",
+     "resume": "Apocalypse 2:12-17 : tenir ferme là où Satan a son trône, sans tolérer l’erreur.",
+     "docs": [
+      {
+       "format": "PDF",
+       "libelle": "Étude",
+       "role": "tous",
+       "f": "sept-eglises/04-pergame-l-eglise-tolerante",
+       "o": 135095,
+       "p": 8
+      }
+     ]
+    },
+    {
+     "num": "5",
+     "titre": "Thyatire : l’Église compromise",
+     "resume": "Apocalypse 2:18-29 : amour, foi et service, mais un compromis à abandonner.",
+     "docs": [
+      {
+       "format": "PDF",
+       "libelle": "Étude",
+       "role": "tous",
+       "f": "sept-eglises/05-thyatire-l-eglise-compromise",
+       "o": 130563,
+       "p": 7
+      }
+     ]
+    },
+    {
+     "num": "7",
+     "titre": "Philadelphie : l’Église missionnaire",
+     "resume": "Apocalypse 3:7-13 : la porte ouverte que personne ne peut fermer.",
+     "docs": [
+      {
+       "format": "PDF",
+       "libelle": "Étude",
+       "role": "tous",
+       "f": "sept-eglises/07-philadelphie-l-eglise-missionnaire",
+       "o": 132341,
+       "p": 8
+      }
+     ]
+    },
+    {
+     "num": "8",
+     "titre": "Laodicée : l’Église arrogante",
+     "resume": "Apocalypse 3:14-22 : ni froide ni bouillante ; Jésus se tient à la porte et frappe.",
+     "docs": [
+      {
+       "format": "PDF",
+       "libelle": "Étude",
+       "role": "tous",
+       "f": "sept-eglises/08-laodicee-l-eglise-arrogante",
+       "o": 129203,
+       "p": 7
       }
      ]
     }

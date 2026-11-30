@@ -169,6 +169,63 @@ def finaliser(src, dest, titre, sujet):
         return len(pdf.pages)
 
 
+def couper(src, dest, repere, rang):
+    """Une partie d’un long PDF : du `rang`-ième titre `repere` au suivant (ou à la fin), même au milieu d’une page.
+
+    Sur la page où la partie s’arrête, ce qui suit le titre suivant est retiré ; sur celle où elle commence, ce qui
+    précède est retiré et le reste remonte en haut de la page. Le pied de page reste à sa place."""
+    import fitz  # PyMuPDF, comme outils/lecture/convertir.py
+
+    def blocs(page):
+        return [b for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
+
+    def pied(page):  # haut du pied de page (dernières lignes, tout en bas)
+        bas = [b[1] for b in blocs(page) if b[1] > page.rect.height - 60]
+        return (min(bas) - 3) if bas else page.rect.height - 40
+
+    def sans(doc, n, zones):  # copie de la page n, le texte des zones retiré pour de bon
+        copie = fitz.open()
+        copie.insert_pdf(doc, from_page=n, to_page=n)
+        for z in zones:
+            if z.height > 0:
+                copie[0].add_redact_annot(z)
+        copie[0].apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE)
+        return copie
+
+    propre = lambda t: " ".join(t.split()).replace("'", "’").upper()
+    doc = fitz.open(src)
+    reperes = [(n, b[1]) for n, page in enumerate(doc) for b in blocs(page) if propre(b[4]) == propre(repere)]
+    if rang >= len(reperes):
+        raise RuntimeError(f"repère « {repere} » : {len(reperes)} trouvé(s), partie {rang + 1} demandée")
+    (p0, y0), fin = reperes[rang], (reperes[rang + 1] if rang + 1 < len(reperes) else None)
+    if rang == 0:
+        p0, y0 = 0, 0  # la première partie garde ce qui précède son titre (couverture)
+    p1 = fin[0] if fin else len(doc) - 1
+    sortie = fitz.open()
+    for n in range(p0, p1 + 1):
+        page = doc[n]
+        larg, haut, bas = page.rect.width, page.rect.height, pied(page)
+        hauts = [b[1] for b in blocs(page) if 30 < b[1] < bas]
+        marge = min(hauts) if hauts else 48
+        debut = y0 - 6 if n == p0 else 0
+        arret = fin[1] - 6 if fin and n == p1 else bas
+        if n == p1 and fin and arret <= marge + 2:
+            break  # la partie suivante commence en haut de cette page
+        if debut <= marge + 2 and arret >= bas:
+            sortie.insert_pdf(doc, from_page=n, to_page=n)
+            continue
+        nouvelle = sortie.new_page(width=larg, height=haut)
+        tete = sans(doc, n, [fitz.Rect(0, marge - 4, larg, haut)])  # l’en-tête de la page, s’il y en a un
+        nouvelle.show_pdf_page(fitz.Rect(0, 0, larg, marge - 4), tete, 0, clip=fitz.Rect(0, 0, larg, marge - 4))
+        debut = max(debut, marge - 4)
+        corps = sans(doc, n, [fitz.Rect(0, 0, larg, debut), fitz.Rect(0, arret, larg, haut)])
+        monte = max(0, debut - (marge - 4))
+        nouvelle.show_pdf_page(fitz.Rect(0, debut - monte, larg, arret - monte), corps, 0, clip=fitz.Rect(0, debut, larg, arret))
+        bas_de_page = sans(doc, n, [fitz.Rect(0, 0, larg, bas)])
+        nouvelle.show_pdf_page(fitz.Rect(0, bas, larg, haut), bas_de_page, 0, clip=fitz.Rect(0, bas, larg, haut))
+    sortie.save(dest, garbage=4, deflate=True)
+
+
 def polices(pdf):
     try:
         sortie = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True, timeout=120).stdout
@@ -197,6 +254,9 @@ def traiter(entree, source_locale):
     dest.parent.mkdir(parents=True, exist_ok=True)
     if source == "PDF":
         pdf = brut
+        if entree.get("coupe"):  # une partie d’un long PDF (DECOUPES du générateur)
+            pdf = dossier / "partie.pdf"
+            couper(brut, pdf, entree["coupe"]["repere"], entree["coupe"]["rang"])
     else:
         a_convertir = dossier / f"{Path(chemin).name}.{EXT[source]}"
         if source == "Word":
