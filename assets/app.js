@@ -5459,17 +5459,56 @@
     }
   }
   // l'agrégation : les écrits qui approchent, les révisions du jour, le temps sur l'objectif
-  const ECRITS = [["l’interne", "2027-01-25"], ["l’externe", "2027-02-17"]];
+  // premiers jours des écrits (fenêtres officielles), quand le programme du site SI ne donne pas les dates saisies
+  const ECRITS = [["l’interne", "2027-01-25", "interne"], ["l’externe", "2027-02-17", "externe"]];
   const OBJECTIFS_AGREG = [30, 45, 60, 90, 120, 150, 180];
+  // les nuits de l'agrégation (programme du site SI, entrée n|nuits) : à Tahiti, les écrits se composent de nuit ;
+  // ces soirs-là, les notifications arrivent au plus tard 30 min avant le début (fonction journee)
+  const NUITS = { composition: ["Composition de nuit", "la composition"], repetition: ["Répétition générale", "la répétition"], epreuve: ["Épreuve écrite", "l’épreuve"] };
+  const tahitiDe = (u) => new Date(u - 10 * 3600000);
+  const jourNuit = (u) => tahitiDe(u).toISOString().slice(0, 10);
+  const heureNuit = (u) => { const t = tahitiDe(u); return `${t.getUTCHours()} h${t.getUTCMinutes() ? ` ${String(t.getUTCMinutes()).padStart(2, "0")}` : ""}`; };
+  function nuitsAgreg() {
+    const v = valeurDe(distant("agreg")["n|nuits"]);
+    if (!estObjet(v) || !Array.isArray(v.l)) return [];
+    return v.l.filter(estObjet).map((y) => ({ u: Number(y.u), d: Number(y.d), k: String(y.k || ""), n: String(y.n || "").slice(0, 60),
+      c: String(y.c || ""), s: String(y.s || "").slice(0, 120), id: String(y.id || "").slice(0, 40) }))
+      .filter((y) => Number.isFinite(y.u) && y.u > 1.7e12 && Number.isFinite(y.d) && y.d >= 30 && y.d <= 720 && y.k in NUITS)
+      .sort((a, b) => a.u - b.u);
+  }
+  function ligneNuit(iso) {
+    const l = nuitsAgreg();
+    const soir = l.find((y) => jourNuit(y.u) === iso && y.u + y.d * 60000 > Date.now());
+    if (soir) {
+      const [nom, la] = NUITS[soir.k];
+      const lien = soir.id ? ` · <a href="${AGREG}#ecrits-compo-${encodeURIComponent(soir.id)}" target="_blank" rel="noopener">Composer au chronomètre</a>` : "";
+      const notif = pushLocal().endpoint ? `<br><span class="jn-info">${fr(`Tes notifications arrivent avant ${heureNuit(soir.u - 30 * 60000)}, rien pendant ${la}.`)}</span>` : "";
+      return `<p class="jn-nuit jn-nuit-soir"><strong>Ce soir, ${heureNuit(soir.u)} → ${heureNuit(soir.u + soir.d * 60000)}</strong> : ${esc(nom.toLowerCase())}${soir.n ? `, ${esc(soir.n)}` : ""}${soir.s ? ` · ${esc(soir.s)}` : ""}${lien}${notif}</p>`;
+    }
+    const p = l.find((y) => jourNuit(y.u) > iso);
+    if (!p) return "";
+    const j = dateLongue(jourNuit(p.u));
+    return `<p class="jn-nuit">Prochaine nuit : <strong>${esc(j.charAt(0).toLowerCase() + j.slice(1))}, ${heureNuit(p.u)}</strong> · ${esc(NUITS[p.k][0].toLowerCase())}${p.n ? `, ${esc(p.n)}` : ""}</p>`;
+  }
+  // le premier jour des écrits de chaque concours : dates saisies dans le programme, sinon fenêtre officielle
+  function joursEcrits(iso) {
+    const l = nuitsAgreg();
+    return ECRITS.map(([n, d, c]) => {
+      const e = l.filter((y) => y.k === "epreuve" && y.c === c);
+      const a = e.find((y) => jourNuit(y.u) >= iso);
+      return [n, a ? jourNuit(a.u) : e.length ? "" : d];
+    }).filter(([, d]) => d).map(([n, d]) => [n, d, joursEntre(iso, d)]).filter(([, , j]) => j >= 0);
+  }
   const objectifAgreg = (o) => { const n = Number((o.reglages || {}).agregMin); return n >= 10 && n <= 600 ? n : 60; };
   function blocAgregObjectif(o, iso) {
     if (!MODE_TODO || !compte.lire()) return "";
     const a = agregDu(iso);
     const obj = objectifAgreg(o);
     const dues = revisionsDues(iso);
-    const ecrits = ECRITS.map(([n, d]) => [n, d, joursEntre(iso, d)]).filter(([, , j]) => j >= 0);
+    const ecrits = joursEcrits(iso);
     return `<div class="jn-agreg-objectif">
         ${ecrits.length ? `<p class="jn-ecrits">${ecrits.map(([n, d, j]) => `<span><strong>${j === 0 ? "Aujourd’hui" : `J−${j}`}</strong> écrits de ${n} (${dateCourte(d)})</span>`).join("")}</p>` : ""}
+        ${ligneNuit(iso)}
         ${dues !== null ? `<p class="jn-revisions">${dues ? `<strong>${pluriel(dues, "question", "questions")}</strong> à réviser aujourd’hui` : "Aucune révision en retard"} ·
           <a href="${AGREG}#seance" target="_blank" rel="noopener">Séance du jour</a></p>` : ""}
         <div class="jn-barre" role="img" aria-label="${a.min} minutes sur ${obj}"><span style="width:${Math.min(100, Math.round((a.min / obj) * 100))}%"></span></div>
@@ -5491,14 +5530,15 @@
     return `<div class="jn-si"><p class="jn-si-titre">Sur le site SI</p>
         ${l.length ? `<ul class="jn-si-liste">${l.join("")}</ul>` : '<p class="jn-info">Rien ne t’attend sur le site SI.</p>'}</div>`;
   }
-  // les notifications de cet appareil : rappel 19 h, bilan 20 h, bilan de la semaine dimanche 20 h 30
+  // les notifications de cet appareil : rappel 19 h, bilan 20 h, bilan de la semaine dimanche 20 h 30 (avant 19 h 30
+  // les soirs de composition d'agrégation)
   const pushPossible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   const enApplication = () => !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
   const pushLocal = () => lireJson("mission.push", {}, estObjet);
   let pushMessage = "";
   function blocNotifications() {
     if (!MODE_TODO || !compte.lire()) return "";
-    const horaires = "Rappel à 19 h s’il manque la prière, le verset ou la course ; bilan du soir à 20 h ; bilan de la semaine le dimanche à 20 h 30. Le vendredi, 15 h 30 et 16 h 30 ; rien pendant le sabbat.";
+    const horaires = "Rappel à 19 h s’il manque la prière, le verset ou la course ; bilan du soir à 20 h ; bilan de la semaine le dimanche à 20 h 30. Le vendredi, 15 h 30 et 16 h 30 ; rien pendant le sabbat. Les soirs de composition d’agrégation, tout arrive avant 19 h 30 et rien pendant l’épreuve.";
     let corps;
     if (!pushPossible()) {
       corps = `<p class="jn-info">${fr(horaires)}</p><p class="jn-info">Pour les recevoir sur l’iPhone, ouvre la Todolist depuis son icône de l’écran d’accueil (installée depuis <a href="todo.html">mission.ka-ilei.com/todo.html</a>), puis reviens ici.</p>`;
