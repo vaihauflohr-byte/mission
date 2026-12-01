@@ -1,0 +1,24 @@
+{
+  "id": "/depenses/",
+  "name": "Dépenses — nos dépenses",
+  "short_name": "Dépenses",
+  "description": "Noter nos dépenses en photo du ticket ou en tapant le montant, et voir combien il reste.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F6F5",
+  "theme_color": "#0F766E",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "La liste", "short_name": "Liste", "url": "./#/liste", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Le bilan", "short_name": "Bilan", "url": "./#/bilan", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

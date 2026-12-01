@@ -3,7 +3,7 @@
    (requêtes partielles) et le bouton Télécharger permet de les garder sur l’appareil.
    Le mode lecture (lecture/*.html et ses images) est gardé en cache après une première lecture ;
    une série entière peut être gardée d’avance (cache « mission-hors-ligne », rempli par la page de la série). */
-const CACHE = "mission-v71";
+const CACHE = "mission-v72";
 const COQUILLE = [
   "./",
   "index.html",
@@ -33,7 +33,8 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
       // « mission-hors-ligne » : les séries que l’on a choisi de garder (bouton « Garder hors ligne ») ; jamais effacé ici
-      .then((cles) => Promise.all(cles.filter((k) => k !== CACHE && k !== "mission-hors-ligne").map((k) => caches.delete(k))))
+      // seulement les caches de Mission : ceux de l'appli Dépenses (« depenses-… », /depenses/) ne sont pas à elle
+      .then((cles) => Promise.all(cles.filter((k) => k.startsWith("mission-") && k !== CACHE && k !== "mission-hors-ligne").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -42,6 +43,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
+  // l'appli Dépenses (/depenses/) a son propre service : rien ici
+  if (url.pathname.startsWith("/depenses/")) return;
   // documents et requêtes partielles : réseau seulement
   if (url.pathname.includes("/documents/") || req.headers.has("range")) return;
   // pages : réseau d'abord (pour recevoir les mises à jour), cache si hors ligne. Seule la page de l'application

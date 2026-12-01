@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Dépenses</title>
+<meta name="description" content="Nos dépenses : en photo ou en tapant le montant, et combien il reste.">
+<!-- Le manifeste est écrit ici, dans le HTML : l'iPhone ne lit que celui-là pour installer l'appli. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Dépenses">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3F6F5">
+<link rel="preload" href="../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=4">
+<script>
+  // thème avant tout affichage : sombre le soir (18 h – 6 h) en mode automatique
+  (function () {
+    var t = "auto"; try { t = JSON.parse(localStorage.getItem("depenses.theme") || '"auto"'); } catch (e) {}
+    var h = new Date().getHours();
+    document.documentElement.dataset.theme = t === "auto" ? (h >= 18 || h < 6 ? "sombre" : "clair") : t;
+  })();
+</script>
+</head>
+<body>
+<div class="appli">
+  <header class="barre" id="barre">
+    <button class="barre-retour" id="retour" type="button" aria-label="Retour" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 class="barre-titre" id="titre">Dépenses</h1>
+    <button class="synchro" id="synchro" type="button" aria-live="polite" title="État de la synchronisation">
+      <span class="synchro-point" aria-hidden="true"></span><span class="synchro-texte">Sur ce téléphone</span>
+    </button>
+  </header>
+
+  <main id="vue" class="vue" tabindex="-1"></main>
+
+  <nav class="onglets" id="onglets" aria-label="Menu">
+    <a href="#/" data-onglet="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>
+    <a href="#/liste" data-onglet="liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Liste</span></a>
+    <button type="button" class="onglet-ajouter" id="ajouter" aria-label="Ajouter une dépense">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <a href="#/bilan" data-onglet="bilan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Bilan</span></a>
+    <a href="#/plus" data-onglet="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Plus</span></a>
+  </nav>
+</div>
+
+<div class="feuille" id="feuille" hidden>
+  <div class="feuille-fond" data-fermer></div>
+  <section class="feuille-boite" role="dialog" aria-modal="true" aria-labelledby="feuille-titre">
+    <header class="feuille-haut">
+      <h2 id="feuille-titre"></h2>
+      <button type="button" class="feuille-fermer" data-fermer aria-label="Fermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="feuille-corps" id="feuille-corps"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="photo-camera" accept="image/*" capture="environment" hidden>
+<input type="file" id="photo-choisir" accept="image/*" hidden>
+<input type="file" id="fichier-restaurer" accept="application/json,.json" hidden>
+
+<script src="../assets/qr.js?v=1" defer></script>
+<script src="app.js?v=2" defer></script>
+</body>
+</html>
