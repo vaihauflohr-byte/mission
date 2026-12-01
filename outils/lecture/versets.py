@@ -156,6 +156,9 @@ CORRECTIONS = {
     ],
     # « fait ce qu’il lui ordonne de faire » : Luc 6.46
     "fast-formation-de-base/01-l-appel-a-l-engagement": [("Luc 64.6", "Luc 6.46")],
+    # « Sans vision, le peuple périt » (King James) : Proverbes 29.18, et non 28.19
+    "excellence/03-les-objectifs-de-l-excellence-animateur": [("Proverbes 28:19", "Proverbes 29:18")],
+    "excellence/03-les-objectifs-de-l-excellence-participant": [("Proverbes 28:19", "Proverbes 29:18")],
     # les trois faits : versets 10, 11 et 12
     "historacles/17-l-histoire-des-deux-femmes": [("Apocalypse 12.20-12", "Apocalypse 12.10-12")],
     # « lavés de nos péchés par son propre sang » : Matthieu 26.28

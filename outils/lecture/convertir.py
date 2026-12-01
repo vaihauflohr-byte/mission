@@ -1664,6 +1664,9 @@ def convertir(f, titres_connus, role, ecrire=True, plan=False):
             vieux.unlink()
     h, nq, ns = rendu_html(blocs, f, dossier_img, doc, role, credits)
     h = retoucher(f, corriger_references(h, f))
+    h, traduits = traduire(f, h)
+    if traduits:
+        print(f"  {traduits} retouche(s) de traduction")
     if ecrire:
         sortie = SORTIE / f"{f}.html"
         sortie.parent.mkdir(parents=True, exist_ok=True)
@@ -1709,6 +1712,154 @@ def retoucher(f, texte):
             print("RETOUCHE NON TROUVÉE", f, avant[:60])
         texte = texte.replace(avant, apres)
     return texte
+
+
+# Traductions retouchées dans la version lecture (le PDF du Drive reste tel quel) : calques de l’anglais, phrases
+# incorrectes, mots qui changent d’un endroit à l’autre. Par série (« excellence/ ») ou par document ; chaque paire
+# est cherchée sans tenir compte du type d’apostrophe, des espaces insécables ni de la casse (un titre en capitales
+# reste en capitales). Une paire absente d’un document est normale (animateur et participant ne disent pas
+# toujours la même phrase) ; `--plan` n’en tient pas compte.
+TRADUCTIONS = {
+    "excellence/": [
+        ("La recherche de l'excellence - Leçon", "À la poursuite de l'excellence - Leçon"),
+        ("Poursuite de l'excellence - Leçon", "À la poursuite de l'excellence - Leçon"),
+        # leçon 1
+        ("nous renions la foi en un Dieu excellent", "nous renions notre foi en un Dieu d'excellence"),
+        ("Dieu est excellence.", "Dieu est excellent."),
+        ("laquelle vous correspond le mieux", "laquelle vous parle le plus"),
+        ("Quel est l'un des titres de Dieu ?", "Quel est l'un des titres de Dieu ? (À lire dans la version King James.)"),
+        ("le bronze (symbole de médiocrité)", "l'airain, c'est-à-dire le bronze (symbole de médiocrité)"),
+        ("Qu'a permis Dieu à Juda ?", "Qu'est-ce que Dieu a laissé arriver à Juda ?"),
+        ("Qu'est-ce que Dieu a permis qu'il arrive à Juda ?", "Qu'est-ce que Dieu a laissé arriver à Juda ?"),
+        ("Quels sont ces « faux or » (le laiton) ou substituts que nous acceptons",
+         "Quel est ce « faux or » (l'airain), quels sont ces substituts que nous acceptons"),
+        ("Ne substituez pas le laiton à l'or", "Ne remplacez pas l'or par l'airain"),
+        ("Il a substitué le laiton à l'or", "Il a remplacé l'or par l'airain"),
+        ("nous succombons à ces faux or, à ces faux laiton", "nous nous contentons de ce faux or, de cet airain"),
+        ("nous succombons aux faux trésors, au laiton", "nous nous contentons de faux trésors, de l'airain"),
+        ("de fabriquer un bouclier en laiton ; il l'a contrefait et a tenté de dissimuler sa supercherie",
+         "de fabriquer des boucliers d'airain : une imitation, pour cacher ce qu'il avait perdu"),
+        ("de fabriquer un bouclier en laiton, il l'a contrefait et a essayé de le dissimuler",
+         "de fabriquer des boucliers d'airain : une imitation, pour cacher ce qu'il avait perdu"),
+        ("a l'apparence de la piété en reniant la véritable puissance", "a l'apparence de la piété, mais renie ce qui en fait la force"),
+        ("a l'apparence de la piété en niant la puissance", "a l'apparence de la piété, mais renie ce qui en fait la force"),
+        ("comme du laiton", "comme l'airain"),
+        ("le laiton", "l'airain"), ("du laiton", "de l'airain"), ("au laiton", "à l'airain"), ("en laiton", "d'airain"),
+        ("Le contraire de l'excellence est inférieur, de second ordre, de mauvaise qualité.",
+         "Le contraire de l'excellence : ce qui est inférieur, de second ordre, de mauvaise qualité."),
+        ("Un bon mot est médiocrité", "Le mot juste est « médiocrité »"),
+        ("Une attitude méprisable et désinvolte", "Une attitude désinvolte et négligente"),
+        ("formé par un génie mondial", "formé par un génie reconnu dans le monde entier"),
+        ("père des plus sages", "fils du plus sage des hommes"),
+        ("Dieu permit aux ennemis d'Israël, le roi d'Égypte,", "Dieu permit à un ennemi d'Israël, le roi d'Égypte,"),
+        ("le royaume des richesses terrestres", "un royaume aux grandes richesses"),
+        ("la lecture d'un livre de dévotion au lieu des dévotions matinales",
+         "la lecture d'un livre de méditations au lieu d'un vrai moment personnel avec Dieu le matin"),
+        # leçon 2
+        ("son Église préférée de Philippes", "l'Église de Philippes, qui lui était très chère"),
+        ("dans la vie moderne d'aujourd'hui", "dans la vie d'aujourd'hui"),
+        ("le fondement de l'excellence, la connaissance du Christ incomparable.", "le fondement de l'excellence : rien n'égale la connaissance du Christ."),
+        ("il ne chemine pas seul", "il ne cheminait pas seul"),
+        ("L'excellence est l'art de surpasser les plus hauts.", "L'excellence, c'est viser plus haut que le plus haut."),
+        ("Paul faisait référence à la chair humaine, ou à la confiance en ses propres capacités, à sa propre chair.",
+         "Paul parlait de « la chair » : la confiance en ses propres capacités."),
+        ("pensant que c'était cela, jusqu'à", "croyant l'avoir trouvée, jusqu'à"),
+        ("C'est une forme sans puissance.", "C'est une apparence sans puissance."),
+        ("J'ai toutes les relations dans les affaires", "J'ai des relations partout dans les affaires"),
+        ("Il était passionné par l'idée d'éradiquer les chrétiens de la nation.", "Il mettait toute son ardeur à faire disparaître les chrétiens du pays."),
+        ("Nous pouvons fabriquer la bonté, mais", "Nous pouvons fabriquer une bonté de façade, mais"),
+        ("Nous devons payer n'importe quel prix pour Celui qui est excellent.", "Celui qui est excellent mérite que nous y mettions le prix, quel qu'il soit."),
+        ("Il est en cheminement de foi.", "Il est en chemin, par la foi."),
+        # leçon 3
+        ("c'est commencer par visualiser la fin", "c'est commencer en ayant la fin en vue"),
+        ("En commençant par visualiser la fin, on y voit plus clair", "Quand on commence avec la fin en vue, on y voit plus clair"),
+        ("Qu'ont-elles dit de", "Que diraient-elles de"),
+        ("Si nous ne créons pas activement nos objectifs mentalement", "Si nous ne formons pas nous-mêmes nos objectifs dans notre esprit"),
+        ("Si nous ne créons pas activement nos objectifs", "Si nous ne formons pas nous-mêmes nos objectifs"),
+        ("sont des visualisateurs", "savent visualiser"),
+        # leçon 4
+        ("Discutez en petits groupes des dix domaines dans lesquels j'ai besoin de m'améliorer ou d'aide.",
+         "Parmi ces dix étapes, discutez en petits groupes de celles où vous avez besoin de progresser ou d'être aidé."),
+        ("Discutez en petits groupes des dix domaines dans lesquels j'ai besoin d'amélioration ou d'aide.",
+         "Parmi ces dix étapes, discutez en petits groupes de celles où vous avez besoin de progresser ou d'être aidé."),
+        ("Pas 4, mais les", "Pas quatre : sept."),
+        ("Trois ont décidé, mais décider ne signifie pas agir.", "Trois ont décidé, mais décider n'est pas agir."),
+        ("La voie de l'excellence", "Le chemin de l'excellence"),
+        ("Vous avez commencé intentionnellement, mais vous devez aussi persévérer intensément.",
+         "Vous avez commencé avec une intention ; il faut maintenant persévérer avec intensité."),
+        ("des apparences trompeuses, mais de la fausse qualité, comme", "de belles apparences, mais une qualité trompeuse, comme"),
+        ("Sachez où vous allez, quelle est votre récompense éternelle, vous avez une motivation puissante.",
+         "Quand vous savez où vous allez et quelle est votre récompense éternelle, vous avez une motivation puissante."),
+        ("en ce jour final", "au dernier jour"),
+        ("avoir un pied dans deux camps", "avoir un pied dans chaque camp"),
+        # leçon 5
+        ("voilà la véritable autogestion", "voilà ce qu'est vraiment se gérer soi-même"),
+        ("une forme d'autogestion", "une façon de se gérer soi-même"),
+        ("Nous pouvons choisir de gérer notre temps, le temps ou les circonstances peuvent nous gérer.",
+         "Nous pouvons choisir de gérer notre temps ; sinon, ce sont le temps et les circonstances qui nous dirigent."),
+        ("Dans votre/vos réponse(s) à la question 1, à quel quadrant appartient-elle/sont-elle(s) ?",
+         "À quel quadrant appartient votre réponse à la question 1 ?"),
+        ("Dans la leçon 3, clarifiez tellement votre vision et vos plans personnels que vous pourrez dire",
+         "Comme dans la leçon 3, rendez votre vision et vos plans personnels si clairs que vous pourrez dire"),
+        ("voir pièce jointe", "voir le document joint"),
+        ("mais c'est le management qui les met en œuvre", "mais c'est la gestion qui les met en œuvre"),
+        ("Le management est une discipline appliquée.", "La gestion, c'est la discipline mise en pratique."),
+        ("nous mettons tout en œuvre pour le mettre en œuvre grâce à", "nous faisons tout pour le réaliser, grâce à"),
+        ("réside dans l'organisation et l'exécution autour de priorités équilibrées", "est de s'organiser et d'agir selon des priorités équilibrées"),
+        ("Enseignants, vous devez lire", "Animateurs, lisez"),
+        # leçon 6
+        ("L'excellence est la chose intelligente à faire", "L'excellence, c'est le choix intelligent"),
+        ("est un frère destructeur", "est frère de celui qui détruit"),
+        ("Suivez-vous les versets précédents ?", "Vous souvenez-vous des versets précédents ?"),
+        ("Soyez excellents pour cacher les paroles dans votre cœur", "Excellez à garder ses paroles dans votre cœur"),
+        ("Quels sont quelques symptômes de la stupidité ?", "À quoi reconnaît-on la stupidité ?"),
+        ("Quelles sont les étapes descendantes du compromis (péché) ?", "Quelles sont les étapes de la descente dans le compromis (le péché) ?"),
+        ("offrande de paix", "sacrifice de paix"),
+        ("Nous pouvons choisir la distinction ou l'anéantissement.", "Nous pouvons choisir de nous distinguer ou de nous éteindre."),
+        ("Nous pouvons choisir l'excellence ou l'anéantissement.", "Nous pouvons choisir de nous distinguer ou de nous éteindre."),
+        ("L'excellence est une forme de distinction.", "L'excellence nous distingue."),
+        ("La médiocrité est synonyme d'extinction.", "La médiocrité nous éteint."),
+        ("La médiocrité est synonyme d'anéantissement.", "La médiocrité nous éteint."),
+        ("La relation de l'excellence", "L'excellence dans les relations"),
+        ("La relation d'excellence", "L'excellence dans les relations"),
+        ("de grands imbéciles ont commis des erreurs stupides", "des hommes pourtant remarquables ont commis des erreurs stupides"),
+        ("Rester longtemps tard dans la nuit est une recette pour le désastre.", "Traîner tard dans la nuit, c'est aller au désastre."),
+        ("Remarquez la partie inférieure de l'esprit.", "Remarquez : ce sont les penchants les plus bas qui sont visés."),
+        ("pour rabaisser les gens", "pour faire tomber les gens"),
+        ("la dévotion matinale", "le moment personnel avec Dieu le matin"),
+        # leçon 7
+        ("Règles de base pour les mauvaises habitudes d'écoute", "Les mauvaises habitudes d'écoute"),
+        ("2) raisonner", "2) argumenter"),
+        ("les phrases à la première personne", "les phrases en « je »"),
+        ("Présentations à la première personne", "Les phrases en « je »"),
+        ("L'orateur", "Celui qui parle"), ("L'auditeur", "Celui qui écoute"),
+        ("rassurés que vous les comprenez", "rassurés de voir que vous les comprenez"),
+        ("se sentent connectés à vous", "se sentent proches de vous"),
+        ("3) asseyez-vous attentivement", "3) tenez-vous attentif"),
+        ("essayez de ressentir les sentiments de celui/celle-ci", "essayez de ressentir ce qu'il ressent"),
+        ("jusqu'à ce qu'il/elle ait fini", "jusqu'à ce que l'autre ait fini"),
+        ("Examinez les six méthodes de dépôt", "Regardez les six façons d'alimenter le compte"),
+        ("pour réaliser des dépôts positifs", "pour alimenter ce compte"),
+    ],
+}
+
+
+def traduire(f, texte):
+    """Applique TRADUCTIONS au HTML d’un document ; renvoie le texte et le nombre de retouches faites."""
+    faites = 0
+    for cle, paires in TRADUCTIONS.items():
+        if not (f == cle or (cle.endswith("/") and f.startswith(cle))):
+            continue
+        for avant, apres in paires:
+            motif = re.escape(html.escape(avant, quote=False))
+            motif = motif.replace("'", "(?:'|’|&#x27;|&#39;)").replace(r"\ ", r"(?:\s| |&nbsp;)+")
+            def remplace(m, apres=apres):
+                t = html.escape(apres, quote=False).replace("'", "’")
+                t = re.sub(r" ([?!:;»])", " \\1", t).replace("« ", "« ")
+                return t.upper() if m.group(0).upper() == m.group(0) and any(c.isalpha() for c in m.group(0)) else t
+            texte, n = re.subn(motif, remplace, texte, flags=re.I)
+            faites += n
+    return texte, faites
 
 
 def main():
