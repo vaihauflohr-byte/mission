@@ -3575,3 +3575,10 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .parties-lien { min-height: 44px; padding: 0; border: 0; background: none; color: var(--l-accent); font: inherit; font-size: 0.85em; font-weight: 700; text-decoration: underline; cursor: pointer; text-align: left; }
 @media print { .parties { display: none !important; } .lecture-fin[hidden] { display: grid !important; } }
 @media screen { .lecture-fin[hidden] { display: none; } }
+
+/* ---------- la King James sous la Segond ---------- */
+.bible-kjv { min-height: 36px; padding: 0 0.85rem; border: 1.5px solid var(--l-ligne); border-radius: 999px; background: transparent; color: var(--l-accent); font: inherit; font-weight: 700; cursor: pointer; }
+.bible-kjv[hidden] { display: none; }
+.bible-kjv[aria-pressed="true"] { background: var(--l-accent-pale); border-color: var(--l-accent-pale); }
+.bible-anglais { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--l-ligne); }
+.bible-version-en { margin: 0 0 0.4rem; }

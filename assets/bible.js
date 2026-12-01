@@ -224,6 +224,20 @@
     return charges.get(l);
   }
 
+  // la King James (anglais, domaine public), même numérotation : les études sont traduites de l’anglais, et
+  // comparer aide quand un verset semble sans rapport avec l’étude. Chargée seulement si on la demande.
+  const chargesKjv = new Map();
+  function chargerKjv(l) {
+    if (!chargesKjv.has(l)) {
+      const p = fetch(`donnees/bible-kjv/${String(l).padStart(2, "0")}.json?v=1`)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+      p.catch(() => chargesKjv.delete(l));
+      chargesKjv.set(l, p);
+    }
+    return chargesKjv.get(l);
+  }
+  const kjvVoulue = () => { try { return localStorage.getItem("mission.bible.kjv") === "1"; } catch (e) { return false; } };
+
   // versets v1..v2 des chapitres c1..c2 (0 : tout le chapitre) ; marque(c, v) : verset du passage
   function versets(chapitres, c1, v1, c2, v2, marque) {
     let h = "";
@@ -300,6 +314,16 @@
     const strong = panneau.querySelector(".bible-strong");
     const jeton = {};
     panneau.jeton = jeton;
+    let anglais = panneau.querySelector(".bible-kjv");
+    if (!anglais && bouton.parentElement) {
+      anglais = document.createElement("button");
+      anglais.type = "button";
+      anglais.className = "bible-kjv";
+      anglais.textContent = "King James";
+      anglais.setAttribute("aria-label", "Afficher aussi la King James, en anglais");
+      bouton.after(anglais);
+    }
+    if (anglais) anglais.hidden = true;
     bouton.hidden = true;
     strong.hidden = true;
     corps.scrollTop = 0;
@@ -334,12 +358,33 @@
           zone.innerHTML = note + passage(livre.chapitres, seg);
           corps.scrollTop = 0;
         }
+        if (anglais) {
+          anglais.setAttribute("aria-pressed", String(kjvVoulue()));
+          if (kjvVoulue()) {
+            const bloc = document.createElement("div");
+            bloc.className = "bible-anglais";
+            bloc.lang = "en";
+            bloc.innerHTML = '<p class="bible-version bible-version-en" lang="fr">King James Version (anglais)</p><p class="bible-info" lang="fr">Ouverture du texte…</p>';
+            zone.append(bloc);
+            chargerKjv(brut[0].livre).then((kjv) => {
+              if (panneau.jeton !== jeton || !bloc.isConnected) return;
+              bloc.lastElementChild.outerHTML = passage(kjv.chapitres, seg);
+            }).catch(() => { if (bloc.isConnected) bloc.lastElementChild.textContent = "La King James ne s’affiche pas (pas de connexion ?)."; });
+          }
+        }
         bouton.textContent = entier ? "Revenir au passage" : "Voir tout le chapitre";
         bouton.setAttribute("aria-pressed", String(entier));
         strong.href = adresseStrong(seg, entier);
       };
       bouton.onclick = () => { entier = !entier; afficher(); };
       bouton.hidden = seg.every((s) => s.v1 === 0);
+      if (anglais) {
+        anglais.hidden = false;
+        anglais.onclick = () => {
+          try { localStorage.setItem("mission.bible.kjv", kjvVoulue() ? "0" : "1"); } catch (e) { /* stockage interdit */ }
+          afficher();
+        };
+      }
       strong.hidden = false;
       afficher();
       // le site peut ajouter ce qui va avec le passage (les études qui le citent, l’apprendre par cœur)

@@ -93,6 +93,8 @@ Toucher une référence d’une étude affiche le passage dans un panneau en bas
 
 Texte : Louis Segond 1910 (domaine public), dans `donnees/bible/01.json` … `66.json`, un livre par fichier, téléchargé à la première référence de ce livre puis gardé sur l’appareil. Les versets suivent la numérotation de BibleGateway et YouVersion, celle de la plupart des études (traduites de l’anglais) : titres des psaumes dans le verset 1, Ésaïe 9.6 « un enfant nous est né », Ecclésiaste 12.13… Une référence qui n’existe que dans la Segond imprimée (Ecclésiaste 12.15) est retrouvée, avec une ligne qui le signale. Une référence fautive dans une étude affiche un message au lieu du texte ; celles qu’on a trouvées (chiffres inversés, comme « Luc 64.6 » pour Luc 6.46) sont corrigées dans la version lecture par `CORRECTIONS` dans `outils/lecture/versets.py`, appliqué à chaque conversion (le PDF d’origine reste tel quel).
 
+**King James** : le bouton « King James » du panneau affiche, sous la Segond, le même passage en anglais (King James Version, domaine public ; `donnees/bible-kjv/01.json` … `66.json`, tirés de github.com/thiagobodruk/bible, même numérotation que notre Segond, vérifiée chapitre par chapitre). Les études sont traduites de l’anglais : comparer aide quand un verset semble sans rapport (Ecclésiaste 5:8 dans « Le besoin d’excellence » : « higher than the highest »). Le choix est retenu (`mission.bible.kjv`) ; un livre n’est téléchargé que si on le demande.
+
 Pour reconstruire le texte (instructions en tête du script) :
 
 ```
