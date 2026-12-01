@@ -1720,6 +1720,31 @@ def retoucher(f, texte):
 # reste en capitales). Une paire absente d’un document est normale (animateur et participant ne disent pas
 # toujours la même phrase) ; `--plan` n’en tient pas compte.
 TRADUCTIONS = {
+    # faux amis de l’anglais, dans toutes les séries
+    "*": [
+        ("une seconde opportunité", "une seconde chance"),
+        ("se trouve à balancer cette opportunité avec", "doit mettre cette occasion en balance avec"),
+        ("une opportunité", "une occasion"), ("cette opportunité", "cette occasion"), ("l'opportunité", "l'occasion"),
+        ("meilleure opportunité", "meilleure occasion"),
+        ("quelle opportunité", "quelle occasion"), ("« opportunité »", "« occasion »"),
+        ("des opportunités", "des occasions"), ("les opportunités", "les occasions"),
+        ("Nous ne tardons pas à réaliser que", "Nous ne tardons pas à comprendre que"),
+        ("Nous devons réaliser que", "Nous devons comprendre que"),
+        ("il y a définitivement un coût", "il y a assurément un coût"),
+        ("le retenir définitivement", "le retenir pour de bon"),
+        ("Puisque notre focus cette semaine est sur la prière", "Puisque, cette semaine, notre attention se porte sur la prière"),
+        ("Maintiens ton focus de prière sur le réveil.", "Continue de prier avant tout pour le réveil."),
+        ("notre focus est Deutéronome", "notre passage est Deutéronome"),
+        ("dévier notre attention, notre focus de Christ", "détourner notre attention de Christ"),
+        ("l'importance de l'obéissance en termes de réveil", "l'importance de l'obéissance quand il s'agit de réveil"),
+        ("coûteux en termes de temps", "coûteux en temps"),
+        ("important en termes de mémorisation", "important pour la mémorisation"),
+        ("handicapés en termes de mission", "handicapés pour la mission"),
+        ("La Bible ne supporte aucunement", "La Bible n'appuie aucunement"),
+        ("cesseront de supporter la Babylone", "cesseront de soutenir la Babylone"),
+        ("se supporteront les uns les autres", "se soutiendront les uns les autres"),
+        ("Globalement, Adam assimilait la leçon", "Dans l'ensemble, Adam apprenait la leçon"),
+    ],
     "excellence/": [
         ("La recherche de l'excellence - Leçon", "À la poursuite de l'excellence - Leçon"),
         ("Poursuite de l'excellence - Leçon", "À la poursuite de l'excellence - Leçon"),
@@ -1848,7 +1873,7 @@ def traduire(f, texte):
     """Applique TRADUCTIONS au HTML d’un document ; renvoie le texte et le nombre de retouches faites."""
     faites = 0
     for cle, paires in TRADUCTIONS.items():
-        if not (f == cle or (cle.endswith("/") and f.startswith(cle))):
+        if not (cle == "*" or f == cle or (cle.endswith("/") and f.startswith(cle))):
             continue
         for avant, apres in paires:
             motif = re.escape(html.escape(avant, quote=False))
