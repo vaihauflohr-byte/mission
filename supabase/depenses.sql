@@ -6,7 +6,7 @@
 --  Les photos des tickets vont dans un espace de stockage privé, « tickets ».
 -- =====================================================================
 -- Le foyer : un seul (la famille). Le premier téléphone le crée ; les autres le rejoignent
--- avec un code à usage unique (15 minutes) affiché par un téléphone déjà relié.
+-- avec une invitation à usage unique (lien ou code, valable 24 heures) envoyée par un téléphone déjà relié.
 -- Pour tout recommencer : delete from public.dep_foyers;  (efface aussi téléphones, codes et documents)
 create table if not exists public.dep_foyers (
   id   uuid primary key default gen_random_uuid(),
@@ -96,10 +96,10 @@ begin
   return jsonb_build_object('appareil', a, 'foyer', f);
 end $$;
 
--- Un code pour relier un autre téléphone (usage unique, 15 minutes).
+-- Une invitation pour relier un autre téléphone (usage unique, 24 heures : le lien peut partir par message).
 create or replace function public.dep_nouveau_code(p_foyer uuid, p_code_hash text)
 returns timestamptz language plpgsql security definer set search_path = public as $$
-declare e timestamptz := now() + interval '15 minutes';
+declare e timestamptz := now() + interval '24 hours';
 begin
   delete from dep_codes where expire < now() - interval '1 day';
   insert into dep_codes(code_hash, foyer_id, expire) values (p_code_hash, p_foyer, e);

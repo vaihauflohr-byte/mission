@@ -67,6 +67,25 @@
   const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const estIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const installee = () => navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  // page ouverte dans le navigateur d'une appli (Messenger, Facebook, Instagram…) : l'appli ne peut pas s'y installer
+  const navigateurIntegre = () => /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|Snapchat|musical_ly|TikTok/i.test(navigator.userAgent);
+  // le code d'une invitation dans un texte : le code seul, ou le lien entier
+  function codeDans(t) {
+    const s = String(t || "").toUpperCase().trim();
+    const m = s.match(/REJOINDRE\/([A-Z0-9]{4})-?([A-Z0-9]{4})/) || s.match(/\b([A-Z0-9]{4})-([A-Z0-9]{4})\b/) || s.match(/^([A-Z0-9]{4})([A-Z0-9]{4})$/);
+    return m ? `${m[1]}-${m[2]}` : "";
+  }
+  async function copier(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (_) { /* ancienne méthode */ }
+    try {
+      const z = document.createElement("textarea");
+      z.value = t; z.setAttribute("readonly", ""); z.style.position = "fixed"; z.style.opacity = "0";
+      document.body.appendChild(z); z.select(); z.setSelectionRange(0, t.length);
+      const ok = document.execCommand("copy");
+      z.remove();
+      return ok;
+    } catch (_) { return false; }
+  }
   const ICONE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   const ICONE_PHOTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const ICONE_CLAVIER = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>';
@@ -1012,7 +1031,7 @@
       </ul></section>
       <section class="carte"><ul class="menu">
         <li><a href="#/reglages"><span class="menu-icone" aria-hidden="true">⚙️</span><span>Réglages<small>Budget des enveloppes, paie, objectif</small></span><span class="fleche">${ICONE_FLECHE}</span></a></li>
-        <li><a href="#/telephones"><span class="menu-icone" aria-hidden="true">📱</span><span>Téléphones du foyer<small>${E.jeton ? "Ajouter un téléphone" : "Relier ce téléphone"}</small></span><span class="fleche">${ICONE_FLECHE}</span></a></li>
+        <li><a href="#/telephones"><span class="menu-icone" aria-hidden="true">📱</span><span>Téléphones du foyer<small>${E.jeton ? "Inviter un autre téléphone" : "Relier ce téléphone"}</small></span><span class="fleche">${ICONE_FLECHE}</span></a></li>
         <li><a href="#/installer"><span class="menu-icone" aria-hidden="true">⬇️</span><span>Installer l’appli<small>Une icône sur l’écran d’accueil</small></span><span class="fleche">${ICONE_FLECHE}</span></a></li>
       </ul></section>
       <section class="carte"><ul class="menu">
@@ -1221,27 +1240,55 @@
     });
   }
 
-  async function vueTelephones(vue) {
+  // relier ce téléphone : « créer » tant que le foyer n'existe pas, ensuite « j'ai un code » (les deux sans réseau)
+  async function boutonsRelier(zone) {
+    zone.innerHTML = `<div class="lecture" style="justify-content:center"><span class="tourne" aria-hidden="true"></span></div>`;
+    let existe = null;
+    try { const r = await appel("existe", {}, 6000); if (typeof r.existe === "boolean") existe = r.existe; } catch (_) { /* sans réseau : les deux boutons */ }
+    if (!zone.isConnected) return;
+    const code = `<a class="bouton large" href="#/rejoindre">J’ai un code</a>`;
+    const creer = (second) => `<a class="bouton${second ? " second" : ""} large" href="#/creer">Premier téléphone : créer notre espace</a>`;
+    zone.innerHTML = existe === false ? `${creer(false)}<p class="petit" style="margin:0;text-align:center">Ensuite, tu inviteras l’autre téléphone du foyer.</p>`
+      : existe === true ? `${code}<p class="petit" style="margin:0;text-align:center">Votre espace existe déjà : demande une invitation sur un téléphone qui l’a (Plus › Téléphones du foyer).</p>`
+      : `${code}${creer(true)}`;
+  }
+
+  async function vueTelephones(vue, r) {
     titre("Téléphones");
     if (!E.jeton) {
       vue.innerHTML = `<section class="carte"><h2>Ce téléphone n’est pas relié</h2><p class="sous" style="margin-top:.3rem">Relié au foyer, il partage les dépenses avec les autres téléphones, et la photo du ticket se lit toute seule.</p>
-        <div class="pile" style="margin-top:.9rem"><a class="bouton" href="#/rejoindre">J’ai un code</a><a class="bouton second" href="#/creer">Premier téléphone : créer notre espace</a></div></section>`;
+        <div class="pile" id="t-choix" style="margin-top:.9rem"></div></section>`;
+      boutonsRelier($("#t-choix", vue));
       return;
     }
-    vue.innerHTML = `<section class="carte"><div class="carte-tete"><h2>Les téléphones du foyer</h2></div><div id="t-liste"><div class="lecture"><span class="tourne" aria-hidden="true"></span><p>Chargement…</p></div></div></section>
-      <section class="carte"><h2>Ajouter un téléphone</h2><p class="sous" style="margin:.3rem 0 .8rem">Un code à taper sur l’autre téléphone, valable 15 minutes.</p><div id="t-code"><button type="button" class="bouton large" id="t-nouveau">Afficher un code</button></div></section>`;
+    const nouveau = !!(r && r.q && r.q.has("nouveau"));
+    vue.innerHTML = `<section class="carte">${nouveau ? `<div class="encart" style="margin-bottom:.9rem"><strong>✓ Votre espace est prêt.</strong>Il reste à inviter l’autre téléphone du foyer.</div>` : ""}
+        <h2>Inviter un téléphone</h2><p class="sous" style="margin:.3rem 0 .8rem">Il reçoit un lien à ouvrir, ou scanne un code QR. L’invitation sert une seule fois, pendant 24 heures.</p>
+        <div id="t-code"><button type="button" class="bouton large" id="t-nouveau">Inviter un téléphone</button></div>
+        ${nouveau ? `<p style="margin:.8rem 0 0;text-align:center"><a class="lien" href="#/">Plus tard</a></p>` : ""}</section>
+      <section class="carte"><div class="carte-tete"><h2>Les téléphones du foyer</h2></div><div id="t-liste"><div class="lecture"><span class="tourne" aria-hidden="true"></span><p>Chargement…</p></div></div></section>`;
     $("#t-nouveau", vue).addEventListener("click", async () => {
       const z = $("#t-code", vue);
       z.innerHTML = `<div class="lecture"><span class="tourne" aria-hidden="true"></span><p>Un instant…</p></div>`;
       try {
-        const r = await appel("code");
-        const lien = `${location.origin}${location.pathname}#/rejoindre/${r.code}`;
+        const rep = await appel("code");
+        const lien = `${location.origin}${location.pathname}#/rejoindre/${rep.code}`;
+        const message = "Voici l’invitation pour notre appli Dépenses : ouvre ce lien sur ton téléphone (il sert une seule fois, pendant 24 heures).";
         let qr = "";
         try { if (window.qrcode) { const q = window.qrcode(0, "M"); q.addData(lien); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } } catch (_) { qr = ""; }
-        z.innerHTML = `<p class="code-grand">${esc(r.code)}</p>${qr ? `<div class="qr" aria-label="Code QR du lien">${qr}</div>` : ""}
-          <ol class="sous" style="padding-left:1.2rem;margin:.4rem 0 0"><li>Sur l’autre téléphone, ouvre <strong>${esc(location.host)}${esc(location.pathname)}</strong> (ou scanne le code QR).</li>
-          <li>Sur iPhone, installe d’abord l’appli (Plus › Installer), puis ouvre-la depuis son icône.</li><li>Touche <strong>J’ai un code</strong> et tape <strong>${esc(r.code)}</strong>.</li></ol>`;
-      } catch (e) { z.innerHTML = `<p class="sous">${e.code === "HORS_LIGNE" ? "Il faut du réseau pour afficher un code." : "Impossible pour l’instant. Réessaie dans un moment."}</p>`; }
+        z.innerHTML = `<button type="button" class="bouton large" id="t-envoyer">Envoyer l’invitation par message</button>
+          ${qr ? `<p class="sous" style="margin:1rem 0 0;text-align:center">Ou, si l’autre téléphone est à côté : scanne ce code QR avec son appareil photo.</p><div class="qr" aria-label="Code QR de l’invitation">${qr}</div>` : ""}
+          <p class="sous" style="margin:.3rem 0 0;text-align:center">Le code, s’il faut le taper :</p><p class="code-grand">${esc(rep.code)}</p>
+          <p class="petit" style="margin:.4rem 0 0">Sur iPhone, l’invitation explique comment installer l’appli d’abord. <button type="button" class="lien" id="t-copier">Copier le lien</button></p>`;
+        $("#t-envoyer", z).addEventListener("click", async () => {
+          if (navigator.share) {
+            try { await navigator.share({ title: "Dépenses", text: message, url: lien }); return; }
+            catch (e) { if (e && e.name === "AbortError") return; }
+          }
+          toast(await copier(`${message}\n${lien}`) ? "Invitation copiée : colle-la dans un message." : "Copie impossible : fais scanner le code QR.");
+        });
+        $("#t-copier", z).addEventListener("click", async () => { toast(await copier(lien) ? "Lien copié." : "Copie impossible."); });
+      } catch (e) { z.innerHTML = `<p class="sous">${e.code === "HORS_LIGNE" ? "Il faut du réseau pour inviter un téléphone." : "Impossible pour l’instant. Réessaie dans un moment."}</p>`; }
     });
     try {
       const r = await appel("etat");
@@ -1269,6 +1316,11 @@
 
   function instructionsInstall() {
     if (installee()) return `<div class="encart"><strong>✓ L’appli est installée.</strong>Tu l’ouvres depuis son icône « Dépenses ».</div>`;
+    if (navigateurIntegre()) {
+      return `<ol class="sous" style="padding-left:1.2rem;margin:0"><li>Touche <strong>⋯</strong> (ou <strong>⋮</strong>) en haut de l’écran.</li>
+        <li>Choisis <strong>Ouvrir dans Safari</strong> sur iPhone, ou <strong>Ouvrir dans Chrome</strong> sur Android.</li></ol>
+        <p class="petit" style="margin:.5rem 0 0">Ici, dans Messenger (ou une autre appli), l’appli ne peut pas s’installer.</p>`;
+    }
     if (estIOS()) {
       return `<ol class="sous" style="padding-left:1.2rem;margin:0"><li>Ici, dans <strong>Safari</strong>, touche <strong>Partager</strong> (le carré avec la flèche ; s’il n’est pas visible, touche d’abord <strong>⋯</strong>).</li>
         <li>Choisis <strong>Sur l’écran d’accueil</strong>, puis <strong>Ajouter</strong>.</li><li>Ouvre l’appli depuis sa nouvelle icône <strong>Dépenses</strong>.</li></ol>`;
@@ -1279,7 +1331,7 @@
   function vueInstaller(vue) {
     titre("Installer");
     vue.innerHTML = `<section class="carte"><h2 style="margin-bottom:.5rem">Une icône sur l’écran d’accueil</h2>${instructionsInstall()}</section>
-      <p class="petit">Sur iPhone, chaque appli installée garde ses données à part : relie-la au foyer depuis l’icône, avec un code (Plus › Téléphones).</p>`;
+      <p class="petit">Sur iPhone, l’appli installée garde ses données à part : relie-la au foyer depuis son icône, avec une invitation (Plus › Téléphones du foyer).</p>`;
     const b = $("#i-installer", vue);
     if (b) b.addEventListener("click", async () => { evenementInstall.prompt(); await evenementInstall.userChoice.catch(() => {}); evenementInstall = null; vueInstaller(vue); });
   }
@@ -1291,9 +1343,10 @@
     titre("Dépenses");
     vue.innerHTML = `<div class="bienvenue"><img src="icones/icone-192.png" alt=""><h2>Nos dépenses</h2>
       <p>Note chaque dépense en quelques secondes — en photo du ticket ou en tapant le montant — et vois tout de suite combien il te reste.</p></div>
-      ${estIOS() && !installee() ? `<section class="encart alerte"><strong>Sur iPhone : installe d’abord l’appli</strong>${instructionsInstall()}</section>` : ""}
-      <div class="pile"><a class="bouton large" href="#/rejoindre">J’ai un code</a><a class="bouton second large" href="#/creer">Premier téléphone : créer notre espace</a>
+      ${navigateurIntegre() || (estIOS() && !installee()) ? `<section class="encart alerte"><strong>${navigateurIntegre() ? "Ouvre d’abord cette page dans ton navigateur" : "Sur iPhone : installe d’abord l’appli"}</strong>${instructionsInstall()}</section>` : ""}
+      <div class="pile"><div class="pile" id="b-choix"></div>
       <button type="button" class="lien" id="b-seul" style="justify-self:center;margin-top:.3rem">Essayer sans compte, sur ce téléphone seulement</button></div>`;
+    boutonsRelier($("#b-choix", vue));
     $("#b-seul", vue).addEventListener("click", () => {
       vue.innerHTML = `<section class="carte"><div class="champ" style="margin-top:0"><label for="b-qui">Ton prénom</label><input type="text" id="b-qui" maxlength="40" autocomplete="given-name"></div>
         <button type="button" class="bouton large" id="b-go" style="margin-top:1rem">Commencer</button><p class="petit" style="margin:.7rem 0 0">Tu pourras relier ce téléphone au foyer plus tard : rien ne sera perdu.</p></section>`;
@@ -1308,8 +1361,8 @@
   function formulaireRelier(vue, { code, creer }) {
     titre(creer ? "Créer notre espace" : "Relier ce téléphone");
     const deja = E.moi && E.moi.qui ? E.moi.qui : "";
-    vue.innerHTML = `<section class="carte">${creer ? `<p class="sous" style="margin:0 0 .4rem">Une seule fois, sur le premier téléphone. Les autres téléphones rejoindront ensuite avec un code.</p>` : ""}
-      ${creer ? "" : `<div class="champ" style="margin-top:0"><label for="f-code">Le code (8 lettres et chiffres)</label><input type="text" id="f-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-2345" style="font-size:1.4rem;letter-spacing:.1em;text-transform:uppercase"></div>`}
+    vue.innerHTML = `<section class="carte">${creer ? `<p class="sous" style="margin:0 0 .4rem">Une seule fois, sur le premier téléphone. Ensuite, tu inviteras les autres téléphones du foyer.</p>` : ""}
+      ${creer ? "" : `<div class="champ" style="margin-top:0"><label for="f-code">Le code (8 lettres et chiffres)</label><div class="champ-ligne"><input type="text" id="f-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="300" placeholder="ABCD-2345" style="font-size:1.4rem;letter-spacing:.1em;text-transform:uppercase">${navigator.clipboard && navigator.clipboard.readText ? `<button type="button" class="bouton-petit" id="f-coller">Coller</button>` : ""}</div></div>`}
       <div class="champ"${creer ? ' style="margin-top:0"' : ""}><label for="f-qui">Ton prénom</label><input type="text" id="f-qui" maxlength="40" autocomplete="given-name" value="${esc(deja)}"></div>
       ${creer ? `<div class="champ"><label for="f-foyer">Le nom de votre foyer</label><input type="text" id="f-foyer" maxlength="40" value="Notre foyer"></div>` : ""}
       <p class="sous" id="f-erreur" role="alert" style="color:var(--depasse-encre);margin:.6rem 0 0"></p>
@@ -1319,8 +1372,20 @@
     if (champCode) {
       champCode.value = code || "";
       champCode.addEventListener("input", () => {
-        const v = champCode.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+        const trouve = champCode.value.length > 9 ? codeDans(champCode.value) : "";
+        const v = (trouve || champCode.value).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
         champCode.value = v.length > 4 ? `${v.slice(0, 4)}-${v.slice(4)}` : v;
+      });
+    }
+    const coller = $("#f-coller", vue);
+    if (coller) {
+      coller.addEventListener("click", async () => {
+        const err = $("#f-erreur", vue);
+        try {
+          const c = codeDans(await navigator.clipboard.readText());
+          if (c) { champCode.value = c; err.textContent = ""; if (!$("#f-qui", vue).value) $("#f-qui", vue).focus(); }
+          else err.textContent = "Rien à coller : copie d’abord le code, ou tape-le.";
+        } catch (_) { err.textContent = "Impossible de coller ici : tape le code."; }
       });
     }
     $("#f-ok", vue).addEventListener("click", async (ev) => {
@@ -1339,21 +1404,50 @@
         E.moi = { qui, nom, appareil: r.appareil, foyer: r.foyer };
         ecrireLS(CLES.moi, E.moi);
         E.envoye = {}; E.connus = {}; sauver();
-        location.hash = "#/";
-        toast(creer ? "Votre espace est prêt. Ajoute l’autre téléphone : Plus › Téléphones du foyer." : "Téléphone relié au foyer.", { duree: 6000 });
+        location.hash = creer ? "#/telephones?nouveau=1" : "#/";
+        if (!creer) toast(installee() || estIOS() ? "Téléphone relié au foyer." : "Téléphone relié au foyer. Pour l’avoir en icône : Plus › Installer.", { duree: 6000 });
         synchro();
       } catch (e) {
         bouton.disabled = false; bouton.textContent = creer ? "Créer" : "Relier ce téléphone";
         err.textContent = {
-          CODE: "Ce code ne marche pas (ou il a expiré). Demande un nouveau code sur l’autre téléphone.",
-          DEJA: "Votre espace existe déjà : sur l’autre téléphone, va dans Plus › Téléphones du foyer et affiche un code.",
+          CODE: "Ce code ne marche pas : il a déjà servi, ou il a plus de 24 heures. Demande une nouvelle invitation.",
+          DEJA: "Votre espace existe déjà : demande une invitation sur un téléphone qui l’a (Plus › Téléphones du foyer).",
           ATTENDS: "Trop d’essais : attends un quart d’heure.",
           HORS_LIGNE: "Pas de réseau. Réessaie avec internet.",
         }[e.code] || "Ça n’a pas marché. Réessaie dans un moment.";
       }
     });
   }
-  const vueRejoindre = (vue, r) => formulaireRelier(vue, { code: r.args[0] || "" });
+  // invitation ouverte sur un iPhone où l'appli n'est pas encore installée, ou dans Messenger : d'abord le bon endroit
+  function vueInvitation(vue, code) {
+    titre("Invitation");
+    const integre = navigateurIntegre();
+    vue.innerHTML = `<div class="bienvenue" style="padding-top:.5rem"><img src="icones/icone-192.png" alt=""><h2>On t’invite !</h2>
+        <p>Pour noter ensemble les dépenses du foyer, sur ton téléphone.</p></div>
+      <section class="carte"><p class="sous" style="margin:0;text-align:center">Ton code d’invitation</p><p class="code-grand">${esc(code)}</p>
+        <button type="button" class="bouton second large" id="i-copier">Copier le code</button></section>
+      <section class="carte"><h2 style="margin-bottom:.5rem">${integre ? "D’abord, ouvre l’invitation dans ton navigateur" : "Sur iPhone, installe d’abord l’appli"}</h2>
+        ${integre ? instructionsInstall() : `<ol class="sous" style="padding-left:1.2rem;margin:0"><li>Touche <strong>Copier le code</strong>, juste au-dessus.</li>
+          <li>Touche <strong>Partager</strong> (le carré avec la flèche ; s’il n’est pas visible, touche d’abord <strong>⋯</strong>), puis <strong>Sur l’écran d’accueil</strong>, puis <strong>Ajouter</strong>.</li>
+          <li>Ouvre l’appli depuis sa nouvelle icône <strong>Dépenses</strong>.</li>
+          <li>Touche <strong>J’ai un code</strong>, puis <strong>Coller</strong>, puis <strong>Relier ce téléphone</strong>.</li></ol>`}</section>
+      <p class="petit" style="text-align:center">L’invitation sert une seule fois, pendant 24 heures.${integre ? "" : `<br><a class="lien" href="#/rejoindre/${esc(code)}?ici=1">Utiliser l’appli ici, dans Safari, sans l’installer</a>`}</p>`;
+    $("#i-copier", vue).addEventListener("click", async (ev) => {
+      const b = ev.currentTarget;
+      b.textContent = (await copier(code)) ? "✓ Code copié" : "Copie impossible : retiens le code";
+    });
+  }
+  function vueRejoindre(vue, r) {
+    const code = codeDans(r.args[0] || "");
+    if (E.jeton) {
+      titre("Invitation");
+      vue.innerHTML = `<section class="carte"><h2>Ce téléphone est déjà relié au foyer</h2><p class="sous" style="margin-top:.3rem">Cette invitation peut servir à un autre téléphone.</p>
+        <a class="bouton large" href="#/" style="margin-top:.9rem">Aller à l’accueil</a></section>`;
+      return;
+    }
+    if (code && !r.q.has("ici") && (navigateurIntegre() || (estIOS() && !installee()))) { vueInvitation(vue, code); return; }
+    formulaireRelier(vue, { code });
+  }
   const vueCreer = (vue) => formulaireRelier(vue, { creer: true });
 
   // ---------- fichiers : tableur, sauvegarde ----------

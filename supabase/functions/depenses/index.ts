@@ -1,8 +1,9 @@
 // =====================================================================
 //  Dépenses — fonction Supabase « depenses » (l'appli mission.ka-ilei.com/depenses/)
-//  - Foyer : le premier téléphone le crée (action « creer ») ; un téléphone déjà relié affiche un code à usage unique,
-//    valable 15 minutes (« code »), que l'autre téléphone tape ou scanne (« rejoindre »). Chaque téléphone reçoit un
-//    jeton (dans l'en-tête x-jeton) ; la base n'en garde que l'empreinte (supabase/depenses.sql, tables dep_*).
+//  - Foyer : le premier téléphone le crée (action « creer » ; « existe » dit s'il est déjà créé) ; un téléphone déjà relié
+//    envoie une invitation à usage unique, valable 24 heures (« code » : lien, code QR ou code à taper), que l'autre
+//    téléphone ouvre (« rejoindre »). Chaque téléphone reçoit un jeton (dans l'en-tête x-jeton) ; la base n'en garde
+//    que l'empreinte (supabase/depenses.sql, tables dep_*).
 //  - Synchronisation des documents du foyer (« synchro ») : même règle que les documents perso de Mission.
 //  - Photo d'un ticket (« lire ») : Claude lit le magasin, la date, le total et range la dépense dans une enveloppe ;
 //    la photo est gardée dans l'espace privé « tickets » (« photo » renvoie un lien signé de 10 minutes).
@@ -271,7 +272,11 @@ Deno.serve(async (req: Request) => {
   const action = texte(corps.action, 30);
 
   try {
-    // ----- sans jeton : créer le foyer, rejoindre le foyer -----
+    // ----- sans jeton : le foyer existe-t-il ? le créer, le rejoindre -----
+    if (action === "existe") {
+      const l = await rest("dep_foyers?select=id&limit=1");
+      return json({ existe: Array.isArray(l) && l.length > 0 });
+    }
     if (action === "creer") {
       if (!await rpc("dep_compter", { p_cle: "creer", p_max: 10, p_secondes: 3600 })) return json({ erreur: "ATTENDS" }, 429);
       const jeton = nouveauJeton();

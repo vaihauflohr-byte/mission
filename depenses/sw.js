@@ -1,11 +1,11 @@
 /* Dépenses — hors ligne : l'appli s'ouvre sans réseau ; les dépenses restent sur le téléphone et partent au retour
    du réseau (app.js). Les appels à la fonction Supabase ne passent jamais par ce cache. Ce service ne touche qu'à ses
    propres caches (« depenses-… ») : ceux de Mission restent à Mission. */
-const CACHE = "depenses-v4";
+const CACHE = "depenses-v5";
 const COQUILLE = [
   "./",
-  "style.css?v=4",
-  "app.js?v=2",
+  "style.css?v=5",
+  "app.js?v=3",
   "manifest.webmanifest",
   "icones/icone-192.png",
   "icones/favicon.svg",
