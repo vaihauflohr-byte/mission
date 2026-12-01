@@ -1,7 +1,7 @@
 /* Dépenses — hors ligne : l'appli s'ouvre sans réseau ; les dépenses restent sur le téléphone et partent au retour
    du réseau (app.js). Les appels à la fonction Supabase ne passent jamais par ce cache. Ce service ne touche qu'à ses
    propres caches (« depenses-… ») : ceux de Mission restent à Mission. */
-const CACHE = "depenses-v5";
+const CACHE = "depenses-v6";
 const COQUILLE = [
   "./",
   "style.css?v=5",
@@ -15,7 +15,8 @@ const COQUILLE = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting()));
+  // « reload » : la copie vient du site, jamais d'un ancien cache du navigateur
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -30,10 +31,11 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
-  // la page : réseau d'abord (mises à jour), la copie gardée si pas de réseau
+  // la page : réseau d'abord, en revérifiant auprès du site (sinon le navigateur peut resservir l'ancienne pendant
+  // 10 minutes après une mise à jour) ; la copie gardée si pas de réseau
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
+      fetch(url.origin + url.pathname + url.search, { cache: "no-cache", credentials: "same-origin" })
         .then((rep) => {
           if (rep.ok && rep.status === 200) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put("./", copie)); }
           return rep;
