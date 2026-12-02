@@ -190,12 +190,14 @@ function outilTicket(env: Enveloppe[]) {
 
 class ErreurIA extends Error { constructor(public statut: number) { super("IA_INDISPONIBLE"); } }
 async function appelClaude(modele: string, image: string, type: string, env: Enveloppe[], cleApi: string): Promise<Objet> {
+  // pas de tool_choice imposé (« tool » et « any » sont refusés par les modèles récents) : la consigne demande l'outil,
+  // et un JSON écrit en texte est aussi accepté
   const corps = {
-    model: modele, max_tokens: 1500, system: CONSIGNE,
-    tools: [outilTicket(env)], tool_choice: { type: "tool", name: "ticket" },
+    model: modele, max_tokens: 4096, system: CONSIGNE,
+    tools: [outilTicket(env)],
     messages: [{ role: "user", content: [
       { type: "image", source: { type: "base64", media_type: type, data: image } },
-      { type: "text", text: `Lis ce ticket. Aujourd'hui, à Tahiti, nous sommes le ${jourTahiti()}.` },
+      { type: "text", text: `Lis ce ticket et réponds avec l'outil « ticket ». Aujourd'hui, à Tahiti, nous sommes le ${jourTahiti()}.` },
     ] }],
   };
   const envoyer = async () => {
@@ -217,9 +219,16 @@ async function appelClaude(modele: string, image: string, type: string, env: Env
   }
   const d = await r.json();
   if (d.usage) console.log(`depenses (ticket) : ${d.usage.input_tokens} + ${d.usage.output_tokens} jetons, ${modele}`);
-  const outil = (Array.isArray(d.content) ? d.content : []).find((c: Objet) => c && c.type === "tool_use" && c.name === "ticket");
-  if (!outil || !objet(outil.input)) throw new ErreurIA(502);
-  return outil.input;
+  const blocs: Objet[] = Array.isArray(d.content) ? d.content : [];
+  const outil = blocs.find((c) => c && c.type === "tool_use" && c.name === "ticket");
+  if (outil && objet(outil.input)) return outil.input;
+  const ecrit = blocs.filter((c) => c && c.type === "text").map((c) => String(c.text || "")).join("\n");
+  const morceau = ecrit.match(/\{[\s\S]*\}/);
+  if (morceau) {
+    try { const j = JSON.parse(morceau[0]); if (objet(j) && "total" in j) return j; } catch (_) { /* pas du JSON */ }
+  }
+  console.error("depenses : pas de réponse « ticket »", modele, d.stop_reason, ecrit.slice(0, 200));
+  throw new ErreurIA(502);
 }
 async function lireTicket(image: string, type: string, env: Enveloppe[]): Promise<Objet> {
   const cleApi = Deno.env.get("ANTHROPIC_API_KEY") || "";

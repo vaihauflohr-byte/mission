@@ -584,9 +584,12 @@
         if (s.ph || s.apercu) {
           z.innerHTML = `<div class="photo-apercu">${s.apercu ? `<img src="${s.apercu}" alt="Photo du ticket">` : `<span class="op-icone" aria-hidden="true">📷</span>`}
             <div><p><strong>Photo du ticket</strong></p><button type="button" class="lien" id="s-voir">Voir la photo</button> · <button type="button" class="lien" id="s-refaire">Reprendre</button></div></div>
-            ${s.note ? `<p class="note-ia">${esc(s.note)}</p>` : ""}<div class="visionneuse" id="s-vision" style="margin-top:.6rem"></div>`;
+            ${s.note ? `<p class="note-ia">${esc(s.note)}</p>` : ""}
+            ${s.relire && s.imageLue && E.jeton ? `<button type="button" class="bouton-petit" id="s-relire" style="margin-top:.6rem">Relire le ticket</button>` : ""}<div class="visionneuse" id="s-vision" style="margin-top:.6rem"></div>`;
           $("#s-voir", c).addEventListener("click", () => voirPhoto(s, $("#s-vision", c)));
           $("#s-refaire", c).addEventListener("click", () => $("#photo-camera").click());
+          const relire = $("#s-relire", c);
+          if (relire) relire.addEventListener("click", () => lireLaPhoto(s.imageLue, s.id));
           return;
         }
         z.innerHTML = `<div class="boutons-photo"><button type="button" class="bouton second" id="s-camera">${ICONE_PHOTO}Photo du ticket</button>
@@ -652,11 +655,27 @@
           s.note = "La lecture automatique du ticket marche une fois le téléphone relié au foyer. Tape le montant.";
           majPhoto(); return;
         }
+        s.ph = ""; s.imageLue = image;
+        await lireLaPhoto(image, cle);
+      };
+      // Claude lit le ticket ; si le serveur a un raté, une 2e fois toute seule ; sinon le bouton « Relire le ticket »
+      const lireLaPhoto = async (image, cle) => {
+        s.lecture = true; s.relire = false; s.note = "";
+        majPhoto();
+        const demande = () => appel("lire", { image: image.split(",")[1], id: `t-${cle}`, enveloppes: enveloppes().map((e) => ({ cle: e.cle, nom: e.nom, aide: e.aide })) }, 70000);
         try {
-          const r = await appel("lire", { image: image.split(",")[1], id: `t-${cle}`, enveloppes: enveloppes().map((e) => ({ cle: e.cle, nom: e.nom, aide: e.aide })) }, 70000);
+          let r;
+          try { r = await demande(); }
+          catch (e) {
+            if (!(e.code === "SERVEUR" || e.statut >= 500)) throw e;
+            await new Promise((ok) => setTimeout(ok, 1500));
+            r = await demande();
+          }
           s.src = "photo";
-          if (r.ph) s.ph = r.ph;
-          else { await IDB.mettre(`t-${cle}`, image).catch(() => {}); s.ph = `attente:t-${cle}`; }
+          if (r.ph) {
+            if (s.ph && s.ph.startsWith("attente:")) await IDB.oter(s.ph.slice(8)).catch(() => {});
+            s.ph = r.ph;
+          } else if (!s.ph) { await IDB.mettre(`t-${cle}`, image).catch(() => {}); s.ph = `attente:t-${cle}`; }
           const t = r.ticket;
           if (t && t.lisible) {
             s.montant = t.total || s.montant;
@@ -668,16 +687,18 @@
             s.a = Array.isArray(t.articles) ? t.articles.slice(0, 30).map((x) => ({ nom: String(x.nom).slice(0, 40), prix: entier(x.prix) })) : null;
             s.note = `Lu sur le ticket : ${F(t.total)}${t.lieu ? `, ${t.lieu}` : ""}${t.date ? `, le ${jourMoyen(t.date)}` : ""}. Vérifie, puis touche « Enregistrer ».${t.remarque ? ` ${t.remarque}` : ""}`;
           } else if (t && !t.lisible) {
-            s.note = "Je n’arrive pas à lire ce ticket. Tape le montant : la photo reste avec la dépense.";
+            s.note = "Je n’arrive pas à lire ce ticket : tape le montant, ou reprends la photo bien à plat. La photo reste avec la dépense.";
           } else {
-            s.note = r.erreur === "IA_OCCUPEE" ? "La lecture est occupée : tape le montant, la photo reste avec la dépense."
-              : "Je n’ai pas pu lire le ticket : tape le montant, la photo reste avec la dépense.";
+            s.relire = true;
+            s.note = r.erreur === "IA_OCCUPEE" ? "La lecture est occupée : réessaie dans un instant, ou tape le montant. La photo reste avec la dépense."
+              : "Je n’ai pas pu lire le ticket : réessaie, ou tape le montant. La photo reste avec la dépense.";
           }
         } catch (e) {
-          await IDB.mettre(`t-${cle}`, image).catch(() => {});
-          s.ph = `attente:t-${cle}`; s.src = "photo";
-          s.note = e.code === "HORS_LIGNE" ? "Pas de réseau : tape le montant. La photo partira toute seule plus tard."
-            : e.code === "QUOTA" ? "Trop de tickets lus aujourd’hui : tape le montant." : "Je n’ai pas pu lire le ticket : tape le montant.";
+          if (!s.ph) { await IDB.mettre(`t-${cle}`, image).catch(() => {}); s.ph = `attente:t-${cle}`; }
+          s.src = "photo";
+          s.relire = e.code !== "QUOTA";
+          s.note = e.code === "HORS_LIGNE" ? "Pas de réseau : tape le montant, ou réessaie plus tard. La photo partira toute seule."
+            : e.code === "QUOTA" ? "Trop de tickets lus aujourd’hui : tape le montant." : "Je n’ai pas pu lire le ticket : réessaie, ou tape le montant.";
         }
         s.lecture = false;
         champLieu.value = s.lieu;
