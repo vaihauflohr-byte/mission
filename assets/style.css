@@ -39,6 +39,7 @@ html.sombre:root { color-scheme: dark; }
   --encre: #223A37;
   --gris: #4A6460;
   --feuille: #2F6B5E;
+  --faute: #B3261E;          /* mot oublié ou faux (récitation) */
   --recif: #8FC9B6;
   --recif-pale: #DCEDE6;
   --brume: #C3D9D1;
@@ -3063,6 +3064,29 @@ body.en-shorts .onglets a[aria-current] { color: var(--blanc); }
 .vs-trou { display: inline-block; min-width: 2.2em; padding: 0 0.2em; border: 0; border-bottom: 2px solid var(--feuille); background: var(--recif-pale); color: var(--feuille); font: inherit; line-height: 1.25; letter-spacing: -0.05em; cursor: pointer; border-radius: 4px 4px 0 0; }
 .vs-boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .vs-boutons .doc { flex: 1 1 auto; }
+.vs-boutons .conseille { box-shadow: 0 0 0 3px var(--pua); }
+/* réciter à voix haute : le micro, ce qui est entendu, puis la correction mot à mot */
+.vs-oral { display: grid; gap: 0.6rem; }
+.vs-oral p { margin: 0; }
+.vs-micro[aria-pressed="true"] { background: var(--faute); border-color: var(--faute); color: #fff; animation: vs-ecoute 1.4s ease-in-out infinite; }
+@keyframes vs-ecoute { 50% { box-shadow: 0 0 0 9px rgba(179, 38, 30, 0.2); } }
+@media (prefers-reduced-motion: reduce) { .vs-micro[aria-pressed="true"] { animation: none; } }
+.vs-oral-direct { min-height: 1.5em; color: var(--gris); font-size: var(--t-1); font-style: italic; }
+.vs-clavier summary { display: flex; align-items: center; min-height: 44px; color: var(--gris); font-size: var(--t-1); cursor: pointer; }
+.vs-saisie { width: 100%; box-sizing: border-box; padding: 0.7rem 0.8rem; border: 1px solid var(--gris); border-radius: 12px; background: transparent; color: var(--encre); font: inherit; font-size: 1rem; line-height: 1.5; }
+.vs-clavier p { margin-top: 0.5rem; }
+.vs-correction { padding: 0.9rem 1rem; border-radius: 14px; background: var(--recif-pale); }
+.vs-correction p + p { margin-top: 0.55rem; }
+.vs-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; font-size: 1rem; }
+.vs-note strong { font-size: 1.35rem; color: var(--feuille); }
+.vs-note[data-niveau="revoir"] strong { color: var(--faute); }
+.vs-corrige { font-size: 1.1rem; line-height: 1.9; color: var(--encre); }
+.vs-manque { color: var(--faute); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.vs-faux { color: var(--faute); font-weight: 700; }
+.vs-faux small { margin-left: 0.35em; font-weight: 400; font-size: 0.8em; font-style: italic; color: var(--gris); }
+/* le pied de page reste sous l’écran tant que la page n’est pas affichée : plus de saut quand on arrive par un lien */
+#contenu { min-height: 100vh; min-height: 100svh; }
+.lecture-texte:has(> .lecture-attente) + .lecture-fin { visibility: hidden; }
 .vs-fini { margin: 1rem 0; padding: 1.2rem; border-radius: 18px; background: var(--recif-pale); }
 .vs-fini .debut-question { display: flex; align-items: center; gap: 0.5rem; margin-top: 0; }
 .vs-fini svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: var(--feuille); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -3501,6 +3525,7 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
     --encre: #E1EAE7;
     --gris: #A3B6B1;
     --feuille: #8FC9B6;
+    --faute: #FF9A8F;
     --recif-pale: #16302A;
     --ligne: #25322F;
     --fond-lecteur: #0B100F;

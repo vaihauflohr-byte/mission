@@ -37,6 +37,7 @@
     appli: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7m0 0-3-3m3 3 3-3M10 18.5h4"/></svg>',
     partager: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
     imprimer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 13.5h10V21H7z"/><path d="M17.5 11h.01"/></svg>',
+    micro: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',
     ecouter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.3a7.8 7.8 0 0 1 0 11.4"/></svg>',
     pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>',
     jouer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
@@ -74,14 +75,28 @@
   };
   const chevronDroit = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
   // images (assets/images/<nom>.webp, 4:3) : décoratives, le titre est juste à côté
-  const image = (nom, classe, prioritaire) =>
-    nom
-      ? `<img class="${classe}" src="assets/images/${encodeURIComponent(nom)}.webp" alt="" width="800" height="600" ${
-          prioritaire ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="reessayer(this)">`
-      : "";
+  // petite : vignette de liste (72 à 84 px de large sur un téléphone) → la version de 288 px (assets/images/p/, faite
+  // par outils/photos/petites.py) ; les grands écrans très nets reçoivent l’image entière
+  const image = (nom, classe, prioritaire, petite) => {
+    if (!nom) return "";
+    const n = encodeURIComponent(nom);
+    const source = petite
+      ? `src="assets/images/p/${n}.webp" srcset="assets/images/p/${n}.webp 288w, assets/images/${n}.webp 800w" sizes="(min-width: 720px) 200px, 90px"`
+      : `src="assets/images/${n}.webp"`;
+    return `<img class="${classe}" ${source} alt="" width="800" height="600" ${
+      prioritaire ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="reessayer(this)">`;
+  };
 
   // image en échec : nouvel essai par le réseau (adresse différente, donc hors cache), puis masquée
   window.reessayer = (img) => {
+    // vignette absente (image ajoutée sans relancer petites.py) : l’image entière prend sa place
+    const adresse = img.getAttribute("src") || "";
+    if (adresse.includes("assets/images/p/") && !img.dataset.grande) {
+      img.dataset.grande = "1";
+      img.removeAttribute("srcset");
+      img.src = adresse.replace("assets/images/p/", "assets/images/");
+      return;
+    }
     if (img.dataset.essai) { img.style.visibility = "hidden"; return; }
     img.dataset.essai = "1";
     img.src = img.getAttribute("src").split("?")[0] + "?r=" + Date.now();
@@ -175,7 +190,7 @@
     const coche = cle ? `<button type="button" class="etude-faite" data-faite="${esc(cle)}" aria-pressed="${!!fait}"
         aria-label="Étude terminée : ${esc(nomComplet)}">${icone.coche}</button>` : "";
     const vignette = l.image
-      ? `<span class="etude-vignette">${image(l.image, "")}${num}${coche}</span>`
+      ? `<span class="etude-vignette">${image(l.image, "", false, true)}${num}${coche}</span>`
       : `<span class="etude-vignette sans-image">${picto(s.niveau, "fond-picto")}${num}${coche}</span>`;
     return `<li class="etude${jours ? " avec-jours" : ""}${fait ? " faite" : ""}">
       ${vignette}
@@ -315,7 +330,7 @@
             const total = s.lecons.length;
             const fait = total > 1 ? faites.nombre(s) : 0;
             return `<li><a class="cep-serie" href="#/serie/${s.id}">
-              ${image(s.image, "cep-serie-image", rang === 0 && k < 2)}
+              ${image(s.image, "cep-serie-image", rang === 0 && k < 2, true)}
               <span class="cep-serie-corps">
                 <span class="cep-serie-titre">${fr(s.titre)}${s.note ? ` <span class="cep-serie-note">(${fr(s.note)})</span>` : ""}</span>
                 ${s.resume ? `<span class="cep-serie-resume">${fr(s.resume)}</span>` : ""}
@@ -2549,6 +2564,7 @@
     },
   };
   const imgShort = (nom) => `assets/images/${nom.split("/").map(encodeURIComponent).join("/")}.webp`;
+  const imgPetit = (nom) => `assets/images/p/${nom.split("/").map(encodeURIComponent).join("/")}.webp`;   // vignette (petites.py)
   const ouShort = (l) => (l.num ? `Étude ${l.num} · ${l.titre}` : l.titre);
   // ce que dit la voix : l’idée, puis le verset et sa référence
   const texteAOreille = (x) => `${x.i} ${pourOreille(x.r)} : ${x.t.replace(/\n/g, " ")}`;
@@ -2631,7 +2647,7 @@
         });
       }
       ol.innerHTML = ordreDuJour(tous).filter((y) => !x || y.id !== x.id).slice(0, 12).map((x) => `<li><a class="etagere-short" href="#/shorts/${esc(x.id)}">
-          ${x.img ? `<img src="${imgShort(x.img)}" alt="" ${x.p ? 'width="720" height="1280"' : 'width="800" height="600"'} loading="lazy" decoding="async" onerror="reessayer(this)">`
+          ${x.img ? `<img src="${imgPetit(x.img)}" alt="" ${x.p ? 'width="720" height="1280"' : 'width="800" height="600"'} loading="lazy" decoding="async" onerror="reessayer(this)">`
             : `<span class="sans-photo" data-niveau="${x.niveau}">${picto(x.niveau, "fond-picto")}</span>`}
           <span class="etagere-texte">${fr(x.i)}</span>
           <span class="etagere-ref">${fr(x.r)}</span>
@@ -2652,7 +2668,7 @@
           : `<span class="short-fond sans-photo" data-niveau="${x.niveau}" aria-hidden="true">${picto(x.niveau, "fond-picto")}</span>`}
         <span class="short-contenu">
           <span class="short-auteur">
-            <span class="short-avatar" aria-hidden="true" style="background-image:url('${imgShort(s.image)}')"></span>
+            <span class="short-avatar" aria-hidden="true" style="background-image:url('${imgPetit(s.image)}')"></span>
             <span class="short-qui"><strong>${fr(s.titre)}</strong><span>${fr(ouShort(l))}</span></span>
           </span>
           <span class="short-idee" id="short-${rang}">${fr(x.i)}</span>
@@ -4163,13 +4179,76 @@
   const motsDe = (t) => t.replace(/\s+/g, " ").trim().split(" ");
   // « Car Dieu a tant aimé le monde, » → « C D a t a l m, »
   const premieresLettres = (t) => motsDe(t).map((m) => m.replace(/[\p{L}\p{N}]+/gu, (x) => x[0])).join(" ");
+  // ---------- réciter à voix haute : ce qui a été dit, comparé mot à mot au verset ----------
+  // La reconnaissance vocale ne distingue pas les homophones (et/est, aimé/aimer, ses/ces) : deux mots sont tenus pour
+  // identiques s’ils s’écrivent pareil sans les accents, ou s’ils se prononcent pareil (cleSon, volontairement large).
+  const sansAccents = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae");
+  const NOMBRES_DITS = { zero: "0", un: "1", une: "1", deux: "2", trois: "3", quatre: "4", cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", dix: "10",
+    onze: "11", douze: "12", treize: "13", quatorze: "14", quinze: "15", seize: "16", vingt: "20", trente: "30", quarante: "40", cinquante: "50", soixante: "60", cent: "100", mille: "1000" };
+  const HOMOPHONES = { et: "E", est: "E", es: "E", ai: "E", ait: "E", aie: "E", a: "A", as: "A", c: "S", s: "S", ces: "SE", ses: "SE", ce: "SEU", se: "SEU",
+    sa: "SA", ca: "SA", son: "SON", sont: "SON", on: "ON", ont: "ON", leur: "LEUR", leurs: "LEUR", ou: "OU", la: "LA" };
+  const cleSon = (mot) => {
+    const nu = sansAccents(mot);
+    if (HOMOPHONES[nu]) return HOMOPHONES[nu];
+    let x = mot.length > 3 ? mot.replace(/[sx]$/u, "") : mot;                  // pluriel muet
+    const avant = x;
+    x = x.replace(/(ées|ée|és|é|er|ez|ais|ait|aient|ai)$/u, "E");              // aimé, aimer, aimez, aimait : même son
+    let muet = x !== avant;
+    if (!muet && x.length > 3) { const y = x.replace(x.length >= 6 ? /(e|ent)$/u : /e$/u, ""); muet = y !== x; x = y; }
+    x = sansAccents(x).replace(/^h/, "").replace(/ph/g, "f").replace(/qu/g, "k").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k")
+      .replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/(.)\1/g, "$1");
+    if (!muet && x.length > 2) x = x.replace(/[sxtdzp]$/, "");                 // consonne finale muette
+    return x;
+  };
+  const jetons = (t) => (t.toLowerCase().replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) || []).map((m) => {
+    const nu = sansAccents(m), n = NOMBRES_DITS[nu];
+    return n ? { m, k: n, s: n } : { m, k: nu, s: cleSon(m) };
+  });
+  const memeMot = (a, b) => a.k === b.k || a.s === b.s;
+  function corrigerRecitation(attendu, dit, ref) {
+    const mots = motsDe(attendu), A = [];
+    mots.forEach((m, i) => jetons(m).forEach((j) => A.push({ ...j, i })));
+    let D = jetons(dit);
+    // la référence dite avant ou après le verset (« Jean 3:16 … Jean 3:16 ») n’est pas comptée
+    const livre = jetons(ref).filter((j) => /[a-z]/.test(j.k)).map((j) => j.k);
+    const chiffre = (j) => /^\d+$/.test(j.k) || ["premier", "premiere", "deuxieme", "second", "seconde", "troisieme"].includes(j.k);
+    const deRef = (l, n) => chiffre(l[n]) || ["chapitre", "chapitres", "verset", "versets"].includes(l[n].k)
+      || (["a", "au", "et"].includes(l[n].k) && n + 1 < l.length && chiffre(l[n + 1]));
+    if (livre.length && !A.slice(0, 3).some((j) => livre.includes(j.k))) {
+      const debut = D.slice(0, 3).findIndex((j) => livre.includes(j.k));
+      if (debut >= 0) { let n = debut + 1; while (n < D.length && livre.includes(D[n].k)) n += 1; while (n < D.length && deRef(D, n)) n += 1; D = D.slice(n); }
+    }
+    if (livre.length && !A.slice(-3).some((j) => livre.includes(j.k))) {
+      let fin = -1;
+      for (let n = D.length - 1; n >= Math.max(0, D.length - 10); n--) if (livre.includes(D[n].k)) { fin = n; break; }
+      if (fin >= 0 && D.slice(fin + 1).every((j, n) => livre.includes(j.k) || deRef(D, fin + 1 + n))) {
+        while (fin > 0 && (livre.includes(D[fin - 1].k) || chiffre(D[fin - 1]))) fin -= 1;
+        D = D.slice(0, fin);
+      }
+    }
+    const n = A.length, m = D.length, W = m + 1, c = new Uint16Array((n + 1) * W);
+    for (let i = 0; i <= n; i++) c[i * W] = i;
+    for (let j = 0; j <= m; j++) c[j] = j;
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+      c[i * W + j] = Math.min(c[(i - 1) * W + j - 1] + (memeMot(A[i - 1], D[j - 1]) ? 0 : 1), c[(i - 1) * W + j] + 1, c[i * W + j - 1] + 1);
+    }
+    const etat = mots.map(() => ({ ok: true, dit: [] })), enTrop = [];
+    let i = n, j = m, justes = 0;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && memeMot(A[i - 1], D[j - 1]) && c[i * W + j] === c[(i - 1) * W + j - 1]) { justes += 1; i -= 1; j -= 1; }
+      else if (i > 0 && j > 0 && c[i * W + j] === c[(i - 1) * W + j - 1] + 1) { const e = etat[A[i - 1].i]; e.ok = false; e.dit.unshift(D[j - 1].m); i -= 1; j -= 1; }
+      else if (i > 0 && c[i * W + j] === c[(i - 1) * W + j] + 1) { etat[A[i - 1].i].ok = false; i -= 1; }
+      else { enTrop.unshift(D[j - 1].m); j -= 1; }
+    }
+    return { mots, etat, enTrop, justes, total: n };
+  }
   function versetsPage() {
     document.title = "Mémoriser les versets — Mission";
     app.innerHTML = `
       <div class="page page-versets">
         ${fil([["Accueil", "#/"], ["Mon carnet", "#/carnet"], ["Mémoriser les versets"]])}
         <h1 class="titre-page" tabindex="-1">Mémoriser les versets</h1>
-        <p class="chapeau">Lisez le verset, cachez des mots, puis récitez-le. Un verset su revient de moins en moins souvent : le lendemain, puis dans 3, 7, 14 et 30 jours.</p>
+        <p class="chapeau">Lisez le verset, cachez des mots, puis récitez-le à voix haute : le site vous corrige. Un verset su revient de moins en moins souvent : le lendemain, puis dans 3, 7, 14 et 30 jours.</p>
         <div class="vs-zone"></div>
       </div>`;
     const zone = app.querySelector(".vs-zone");
@@ -4236,7 +4315,17 @@
       const x = revue.liste[revue.i];
       const mots = motsDe(x.t);
       if (revue.mode === "lettres") return `<p class="vs-lettres">${esc(premieresLettres(x.t))}</p><p class="grp-note">Touchez le texte pour voir le verset.</p>`;
-      if (revue.mode === "reciter") return `<p class="vs-reciter">Dites le verset de mémoire, à voix haute ou dans votre tête.</p>`;
+      if (revue.mode === "reciter") return `<div class="vs-oral">
+        <p class="vs-reciter">Dites le verset de mémoire : le site écoute, puis corrige mot à mot.</p>
+        ${Reco ? `<p><button type="button" class="doc principal vs-micro" data-vs="micro" aria-pressed="false">${icone.micro}<span>Réciter à voix haute</span></button></p>` : ""}
+        <p class="vs-oral-direct" role="status"></p>
+        <details class="vs-clavier"${Reco ? "" : " open"}><summary>${Reco ? "Ou dicter au clavier, ou écrire" : "Dicter au clavier, ou écrire"}</summary>
+          <textarea class="vs-saisie" rows="3" aria-label="Le verset, de mémoire" placeholder="Touchez le micro du clavier et dites le verset, ou écrivez-le."></textarea>
+          <p><button type="button" class="doc" data-vs="corriger">Corriger</button></p>
+        </details>
+        <div class="vs-correction" hidden></div>
+        <p class="grp-note">La reconnaissance vocale est celle du téléphone : le site n’enregistre rien et ne reçoit rien.</p>
+      </div>`;
       if (revue.mode === "trous") {
         const part = [0.35, 0.6, 1][revue.niveau];
         return `<p class="vs-trous">${mots.map((m, k) => {
@@ -4247,7 +4336,86 @@
       }
       return `<p class="vs-lire">${fr(x.t)}</p>`;
     };
+    // --- réciter à voix haute : reconnaissance vocale du téléphone (fr-FR), puis correction mot à mot
+    const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let oral = null;
+    const arreterOral = () => { if (oral) { const r = oral; oral = null; try { r.abort(); } catch (e) { /* déjà arrêtée */ } } };
+    const etatMicro = (actif) => {
+      const b = zone.querySelector('[data-vs="micro"]');
+      if (!b) return;
+      b.setAttribute("aria-pressed", String(actif));
+      b.querySelector("span").textContent = actif ? "J’ai fini" : "Réciter à voix haute";
+    };
+    const versClavier = (message) => {
+      const d = zone.querySelector(".vs-clavier"), e = zone.querySelector(".vs-oral-direct");
+      if (d) d.open = true;
+      if (e) e.textContent = message;
+    };
+    const montrerCorrection = (dit) => {
+      const x = revue && revue.liste[revue.i], boite = zone.querySelector(".vs-correction");
+      if (!x || !boite) return;
+      const r = corrigerRecitation(x.t, dit, x.r);
+      const pc = r.total ? Math.round((100 * r.justes) / r.total) : 0;
+      const parfait = r.justes === r.total && !r.enTrop.length;
+      boite.hidden = false;
+      boite.innerHTML = `
+        <p class="vs-note" data-niveau="${parfait ? "parfait" : pc >= 90 ? "presque" : "revoir"}"><strong>${parfait ? "Parfait, mot pour mot !" : `${pc} %`}</strong>
+          ${parfait ? "" : `<span>${r.justes} ${r.justes > 1 ? "mots justes" : "mot juste"} sur ${r.total}</span>`}</p>
+        <p class="vs-corrige">${r.mots.map((m, k) => {
+          const e = r.etat[k];
+          return e.ok ? esc(m) : e.dit.length ? `<span class="vs-faux">${esc(m)}<small>dit : ${esc(e.dit.join(" "))}</small></span>` : `<span class="vs-manque">${esc(m)}</span>`;
+        }).join(" ")}</p>
+        ${parfait ? "" : '<p class="grp-note">En rouge souligné : mot oublié. En rouge avec « dit » : un autre mot à la place.</p>'}
+        ${r.enTrop.length ? `<p class="grp-note">En trop : « ${esc(r.enTrop.join(" "))} »</p>` : ""}
+        <p class="grp-note">Entendu : « ${esc(dit)} »</p>`;
+      const su = zone.querySelector('[data-vs="su"]');
+      if (su) su.classList.toggle("conseille", parfait || pc >= 95);
+      boite.scrollIntoView({ block: "nearest", behavior: mouvementReduit() ? "auto" : "smooth" });
+    };
+    const reciterOral = () => {
+      if (oral) { oral.stop(); return; }   // second toucher : « J’ai fini »
+      arreterParole();
+      const direct = zone.querySelector(".vs-oral-direct"), boite = zone.querySelector(".vs-correction");
+      let r;
+      try { r = new Reco(); } catch (e) { versClavier("La reconnaissance vocale n’est pas disponible ici : dictez avec le micro du clavier."); return; }
+      r.lang = "fr-FR";
+      r.interimResults = true;
+      r.continuous = true;   // on peut hésiter : l’écoute ne s’arrête pas au premier silence
+      let texte = "", erreur = "", silence = 0;
+      r.onresult = (ev) => {
+        // Chrome sur Android répète parfois tout le début dans chaque résultat : on ne le garde qu’une fois
+        let tout = "";
+        for (const x of ev.results) {
+          const t = x[0].transcript.trim();
+          if (!t) continue;
+          tout = tout && t.toLowerCase().startsWith(tout.toLowerCase()) ? t : tout ? `${tout} ${t}` : t;
+        }
+        texte = tout;
+        if (direct) direct.textContent = texte;
+        clearTimeout(silence);
+        silence = setTimeout(() => { if (oral === r) r.stop(); }, 4500);   // plus rien depuis 4,5 s : c’est fini
+      };
+      r.onerror = (ev) => { erreur = ev.error || "erreur"; };
+      r.onend = () => {
+        clearTimeout(silence);
+        if (oral !== r) return;   // arrêtée parce qu’on a changé de carte
+        oral = null;
+        etatMicro(false);
+        if (texte) { if (direct) direct.textContent = ""; montrerCorrection(texte); return; }
+        if (/not-allowed|audio-capture/.test(erreur)) versClavier("Le micro n’est pas autorisé pour ce site. Autorisez-le, ou dictez avec le micro du clavier ci-dessous.");
+        else if (/network/.test(erreur)) versClavier("La reconnaissance vocale a besoin du réseau. Sans réseau, écrivez le verset ci-dessous.");
+        else if (erreur && erreur !== "no-speech" && erreur !== "aborted") versClavier("La reconnaissance vocale n’est pas disponible ici : dictez avec le micro du clavier ci-dessous.");
+        else if (direct) direct.textContent = "Je n’ai rien entendu. Touchez le bouton, puis dites le verset.";
+      };
+      try { r.start(); } catch (e) { versClavier("La reconnaissance vocale n’a pas démarré : dictez avec le micro du clavier ci-dessous."); return; }
+      oral = r;
+      etatMicro(true);
+      if (direct) direct.textContent = "Je vous écoute…";
+      if (boite) boite.hidden = true;
+      window.addEventListener("hashchange", arreterOral, { once: true });
+    };
     const carte = () => {
+      arreterOral();
       const x = revue.liste[revue.i];
       if (!x) {
         zone.innerHTML = `<section class="vs-fini"><h2 class="debut-question">${icone.coche}Fini pour aujourd’hui</h2>
@@ -4302,12 +4470,19 @@
       if (!a) return;
       const quoi = a.dataset.vs;
       if (quoi === "reviser") { const l = aRevoir(versets.lire()); if (l.length) reviser(l, false); return; }
-      if (quoi === "liste") { arreterParole(); revue = null; liste(); return; }
+      if (quoi === "liste") { arreterParole(); arreterOral(); revue = null; liste(); return; }
       if (!revue) return;
       const x = revue.liste[revue.i];
       if (quoi === "montrer" && revue.mode === "lettres") { a.innerHTML = `<p class="vs-lire">${fr(x.t)}</p>`; return; }
       if (quoi === "plus-de-trous") { revue.niveau = (revue.niveau + 1) % 3; carte(); return; }
-      if (quoi === "ecouter") { parler(`${pourOreille(x.r)}. ${x.t}`); return; }
+      if (quoi === "ecouter") { arreterOral(); etatMicro(false); parler(`${pourOreille(x.r)}. ${x.t}`); return; }
+      if (quoi === "micro") { reciterOral(); return; }
+      if (quoi === "corriger") {
+        const saisie = zone.querySelector(".vs-saisie");
+        if (saisie && saisie.value.trim()) montrerCorrection(saisie.value.trim());
+        else bulle("Dictez ou écrivez d’abord le verset.");
+        return;
+      }
       if (quoi === "su" || quoi === "revoir") {
         arreterParole();
         versets.maj((o) => {
