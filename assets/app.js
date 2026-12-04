@@ -1213,18 +1213,59 @@
 
   // voix : synthèse vocale du navigateur, voix française (mode lecture, shorts, versets)
   const synthese = "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function" ? window.speechSynthesis : null;
-  const voixFr = () => {
-    const v = synthese.getVoices().filter((x) => /^fr([-_]|$)/i.test(x.lang));
-    return v.find((x) => /fr[-_]FR/i.test(x.lang) && x.localService) || v.find((x) => /fr[-_]FR/i.test(x.lang)) || v[0] || null;
+  // Toutes les voix françaises ne se valent pas : l’iPhone en liste de très synthétiques (Eddy, Flo, Jacques, Grandma…)
+  // avant les bonnes. On note chaque voix : « premium » puis « améliorée » d’abord (à télécharger dans les réglages du
+  // téléphone), les voix naturelles ensuite, les voix de robot en dernier. Le choix fait à la main (bouton « Voix ») gagne.
+  const noteVoix = (x) => {
+    const n = `${x.name} ${x.voiceURI || ""}`;
+    let note = /fr[-_]FR/i.test(x.lang) ? 30 : 10;
+    if (/premium/i.test(n)) note += 100;
+    else if (/enhanced|am[ée]lior|natural|neural|online/i.test(n)) note += 80;
+    else if (/^Google/i.test(x.name)) note += 40;
+    if (/eloquence|super-compact|\b(Eddy|Flo|Grandma|Grandpa|Grand-m[èe]re|Grand-p[èe]re|Reed|Rocko|Sandy|Shelley|Jacques)\b/i.test(n)) note -= 100;
+    if (/\b(Audrey|Aur[ée]lie|Thomas|Marie|Am[ée]lie|Chantal|Aude|Denise|Henri|Hortense|Julie|Paul)\b/i.test(x.name)) note += 15;
+    if (x.default) note += 5;
+    if (x.localService) note += 3;
+    return note;
   };
+  // les voix françaises utilisables, la meilleure d’abord (sans réseau, seulement celles du téléphone)
+  const voixFrancaises = () => (synthese ? synthese.getVoices() : [])
+    .filter((x) => /^fr([-_]|$)/i.test(x.lang) && (x.localService || navigator.onLine !== false))
+    .sort((a, b) => noteVoix(b) - noteVoix(a));
+  const voixFr = () => {
+    const v = voixFrancaises();
+    const voulue = memoire.lire("mission.voix.nom", "");
+    return (voulue && v.find((x) => x.name === voulue)) || v[0] || null;
+  };
+  const voixSoignee = (x) => !!x && /premium|enhanced|am[ée]lior|natural|neural|online/i.test(`${x.name} ${x.voiceURI || ""}`);
   // « Jean 3:16-18 » se dit « Jean chapitre 3, versets 16 à 18 »
   const pourOreille = (t) => t
     .replace(/(\d+):(\d+) – (\d+):(\d+)/g, "chapitre $1, verset $2, au chapitre $3, verset $4")
     .replace(/(\d+):(\d+)-(\d+)/g, "chapitre $1, versets $2 à $3")
     .replace(/(\d+):(\d+)/g, "chapitre $1, verset $2");
+  // ce qui s’écrit mais ne se dit pas : renvois entre accolades, sigles de versions, abréviations, titres en capitales
+  const SIGLES = /^(FAST|LSG|KJV|NKJV|NIV|NLT|ESV|EGW|USA|ONU|PDF|ADN|[IVXLCDM]+)$/;
+  const pourVoix = (t) => pourOreille(t)
+    .replace(/\{[A-Za-z0-9]{1,6}\s+\d[\d.,:\s-]*\}/g, " ")
+    .replace(/\((?:LSG|KJV|NKJV|NIV|NLT|ESV|NASB|RSV|CEV|TLB|MSG|AMP|GEB|S21|NEG|BDS|PDV|TOB|Darby|Segond(?: 1910| 21)?)\)/gi, " ")
+    .replace(/_{3,}/g, " … ")
+    .replace(/\bN\.?\s?B\.?\s?:/g, "Nota bene :")
+    .replace(/\bcf\.\s*/gi, "voir ")
+    .replace(/\bvv\.\s*(?=\d)/g, "versets ")
+    .replace(/\bv\.\s*(?=\d)/g, "verset ")
+    .replace(/\bchap\.\s*(?=\d)/gi, "chapitre ")
+    .replace(/\bp\.\s*(?=\d)/g, "page ")
+    .replace(/\bn°\s*(?=\d)/gi, "numéro ")
+    .replace(/\bet\/ou\b/gi, "et ou")
+    .replace(/\s&\s/g, " et ")
+    .replace(/(\p{L})\/(\p{L})/gu, "$1 ou $2")
+    .replace(/\s[→➜]\s/g, ", ")
+    .replace(/\p{Lu}[\p{Lu}’'-]+/gu, (m) => (SIGLES.test(m) ? m : m.toLowerCase()))
+    .replace(/\s+([.,])/g, "$1")
+    .replace(/\s+/g, " ").trim();
   // des morceaux courts : certaines voix s’arrêtent sur une phrase trop longue
-  const decouper = (t) => {
-    const sortie = [];
+  const decouper = (brut) => {
+    const sortie = [], t = pourVoix(brut);
     (t.match(/(?:[^.!?;:]|[.:](?=\d))+(?:[.!?;:]+(?:\s*[»”)])*|$)/g) || [t]).forEach((phrase) => {
       let x = phrase.trim();
       while (x.length > 200) {
@@ -1562,6 +1603,7 @@
             <div class="lecture-note ecoute-barre" role="group" aria-label="Lecture à voix haute" hidden>
               <span class="ecoute-etat" aria-live="polite">Lecture à voix haute</span>
               <button type="button" data-ecoute="pause" aria-label="Pause">${icone.pause}</button>
+              <button type="button" class="ecoute-voix" data-ecoute="voix" aria-label="Changer de voix">Voix</button>
               <button type="button" data-ecoute="vitesse" aria-label="Vitesse normale">1×</button>
               <button type="button" data-ecoute="stop" aria-label="Arrêter la lecture">${icone.arreter}</button>
             </div>
@@ -1925,6 +1967,20 @@
           ecoute.pause = !ecoute.pause;
           ecoute.u = null;
           if (ecoute.pause) { if (voixOccupee()) synthese.cancel(); } else apresAnnulation(dire);
+        } else if (quoi === "voix") {
+          const v = voixFrancaises();
+          if (v.length < 2) {
+            bulle(v.length ? `Une seule voix française sur cet appareil : ${v[0].name}.` : "Pas de voix française sur cet appareil.");
+          } else {
+            const actuelle = voixFr();
+            const suivante = v[(v.findIndex((x) => x === actuelle) + 1) % v.length];
+            memoire.ecrire("mission.voix.nom", suivante.name);
+            // sur iPhone et iPad, les voix naturelles se téléchargent dans les réglages : on le dit tant qu’il n’y en a pas
+            bulle(appareilApple && !v.some(voixSoignee)
+              ? `Voix : ${suivante.name}. Plus naturelle : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis téléchargez une voix « améliorée ».`
+              : `Voix : ${suivante.name}`);
+            if (!ecoute.pause) { ecoute.u = null; apresAnnulation(dire); }
+          }
         } else if (quoi === "vitesse") {
           const k = VITESSES.findIndex(([x]) => x === ecoute.vitesse);
           ecoute.vitesse = VITESSES[(k + 1) % VITESSES.length][0];
@@ -3073,7 +3129,7 @@
     b.textContent = texte;
     b.classList.add("visible");
     clearTimeout(bulle.minuterie);
-    bulle.minuterie = setTimeout(() => b.classList.remove("visible"), 3500);
+    bulle.minuterie = setTimeout(() => b.classList.remove("visible"), Math.max(3500, texte.length * 60));   // un message long reste le temps d’être lu
   }
 
   // barre d’onglets, en bas sur téléphone
