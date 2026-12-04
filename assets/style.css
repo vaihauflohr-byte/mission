@@ -1784,6 +1784,9 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .onglets a[hidden] { display: none; }
+/* six onglets (avec « Ma lecture ») : les noms un peu plus petits, pour qu’aucun ne touche le bord */
+.onglets:has([data-onglet="lecture"]:not([hidden])) a { font-size: 0.68rem; text-align: center; }
+@media (max-width: 22.49rem) { .onglets:has([data-onglet="lecture"]:not([hidden])) a { font-size: 0.62rem; } }
 .onglets svg {
   width: 1.55rem;
   height: 1.55rem;
@@ -1799,7 +1802,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
 body.en-lecture { padding-bottom: 0; }
 body.en-lecture .onglets { display: none; }
-.entete-shorts, .entete-priere { display: none; }
+.entete-shorts, .entete-priere, .entete-versets { display: none; }
 @media (max-width: 51.99rem) {
   .entete-chercher { display: none; }
 }
@@ -1807,7 +1810,8 @@ body.en-lecture .onglets { display: none; }
   .onglets { display: none; }
   body { padding-bottom: 0; }
   .entete-shorts,
-  .entete-priere {
+  .entete-priere,
+  .entete-versets {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -1819,9 +1823,10 @@ body.en-lecture .onglets { display: none; }
     font-weight: 700;
     text-decoration: none;
   }
-  .entete-shorts:hover, .entete-priere:hover { background: var(--lagon-clair); }
+  .entete-shorts:hover, .entete-priere:hover, .entete-versets:hover { background: var(--lagon-clair); }
   .entete-shorts svg,
-  .entete-priere svg {
+  .entete-priere svg,
+  .entete-versets svg {
     width: 1.2rem;
     height: 1.2rem;
     fill: none;
@@ -3022,13 +3027,17 @@ body.en-shorts .onglets a[aria-current] { color: var(--blanc); }
 
 /* ---------- Mémoriser les versets ---------- */
 .vs-zone { max-width: 42rem; }
+/* deux listes séparées : « Ma liste » et « Versets des études » ; la pastille dit combien sont à revoir aujourd’hui */
+.vs-onglets { margin-top: 1rem; }
+.vs-onglets a { display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.vs-onglets .grp-compte { background: var(--pua); color: #1b2a28; font-weight: 700; }
 .vs-revoir { display: grid; justify-items: start; gap: 0.7rem; margin: 1rem 0 1.5rem; padding: 1.1rem; border-radius: 16px; background: var(--lagon-fond); color: var(--blanc); }
 .vs-revoir-texte { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--t-1); }
 .vs-revoir-texte svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--recif); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .vs-revoir .doc.principal { background: var(--pua); border-color: var(--pua); color: #1b2a28; }
 .vs-revoir .doc.principal svg { stroke: currentColor; }
 .vs-section { margin-top: 1.75rem; }
-.vs-ajout { display: grid; gap: 0.35rem; max-width: 30rem; }
+.vs-ajout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; max-width: 30rem; }
 .vs-ajout label { color: var(--lagon); font-weight: 700; }
 .vs-ajout-ligne { display: flex; gap: 0.5rem; }
 .vs-ajout input { flex: 1; min-width: 0; min-height: 48px; padding: 0 0.8rem; border: 1.5px solid var(--ligne); border-radius: 12px; font: inherit; }
@@ -3375,12 +3384,14 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .jp-grand { margin: 0.4rem 0 0.6rem; color: var(--lagon); font-family: var(--serif); font-size: clamp(1.45rem, 1.2rem + 1.2vw, 2rem); font-weight: 600; line-height: 1.3; white-space: pre-line; overflow-wrap: anywhere; outline: none; }
 .jp-merci { margin: 0.5rem 0 0; padding-left: 1.2rem; }
 .jp-merci li { margin: 0.45rem 0; color: var(--encre); font-weight: 700; }
+/* « Versets » dans l’en-tête : seulement quand l’écran est assez large pour un lien de plus (ailleurs : barre du bas, carnet, pied de page) */
+@media (max-width: 89.99rem) { .entete-versets { display: none; } }
 .jp-merci li span { display: block; color: var(--gris); font-weight: 400; }
 .jp-arret { margin: 1rem 0 0; }
 /* la carte du journal tient toute la largeur de l’accueil sur grand écran */
 @media (min-width: 52rem) { .accueil-groupe .carte-priere { grid-column: 1 / -1; } }
 /* en-tête sur un écran moyen : « Shorts » et « Prière » en icônes seules (leur nom reste lu, aria-label), pour que tout tienne */
-@media (min-width: 52rem) and (max-width: 67.99rem) {
+@media (min-width: 52rem) and (max-width: 71.99rem) {
   .entete-shorts span,
   .entete-priere span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .entete-shorts,

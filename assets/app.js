@@ -3150,7 +3150,7 @@
 
   // barre d’onglets, en bas sur téléphone
   function majOnglets(page) {
-    const actif = !page ? (MODE_TODO ? "journee" : "accueil") : ["shorts", "chercher", "priere", "etudes", "journee"].includes(page) ? page : "";
+    const actif = !page ? (MODE_TODO ? "journee" : "accueil") : ["shorts", "chercher", "priere", "versets", "etudes", "journee"].includes(page) ? page : "";
     document.querySelectorAll(".onglets a").forEach((a) => {
       if (a.dataset.onglet === actif) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -4163,7 +4163,8 @@
   function apprendre(r, t, source) {
     let nouveau = false;
     versets.maj((o) => {
-      if (o.appris[r]) return;
+      // déjà appris dans une étude et choisi maintenant soi-même : il passe dans « Ma liste », sans perdre sa boîte
+      if (o.appris[r]) { if (source === "perso" && o.appris[r].s !== "perso") { o.appris[r].s = "perso"; nouveau = true; } return; }
       o.appris[r] = { r, t, s: source, b: 1, p: aujourdhui() };
       nouveau = true;
     });
@@ -4336,8 +4337,14 @@
     if (memeLivre) return { niveau: "presque", titre: "Presque", message: `Bon livre, pas le bon chapitre : c’était ${ref}.` };
     return { niveau: "revoir", titre: "Pas cette fois", message: `C’était ${ref}.` };
   }
-  function versetsPage() {
-    document.title = "Mémoriser les versets — Mission";
+  // Deux listes qui ne se mélangent pas : « Ma liste » (#/versets/liste : les versets choisis soi-même, s = « perso ») et
+  // « Des études » (#/versets/etudes : les versets clés pris dans les séries) ; chacune a ses révisions du jour.
+  // #/versets tout court ouvre « Ma liste », sauf pour qui n’a encore que des versets d’études.
+  function versetsPage(arg) {
+    const appris0 = Object.values(versets.lire().appris);
+    const etudes = arg === "etudes" || (arg !== "liste" && appris0.length > 0 && !appris0.some((x) => x.s === "perso"));
+    const dansOnglet = (x) => (x.s === "perso") !== etudes;
+    document.title = `${etudes ? "Versets des études" : "Ma liste de versets"} — Mémoriser les versets — Mission`;
     app.innerHTML = `
       <div class="page page-versets">
         ${fil([["Accueil", "#/"], ["Mon carnet", "#/carnet"], ["Mémoriser les versets"]])}
@@ -4348,10 +4355,34 @@
     const zone = app.querySelector(".vs-zone");
     let SH = [];
     let revue = null; // { liste, i, mode, trous, sus }
+    // la liste personnelle d’Olivier (donnees/perso/versets-olivier.json) : tout est à revoir, cinq versets par jour,
+    // ceux qu’il avait cochés d’abord ; un verset déjà dans la liste n’est pas touché
+    const importerPerso = (bouton) => {
+      bouton.disabled = true;
+      fetch("donnees/perso/versets-olivier.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((l) => {
+        let n = 0;
+        let deplaces = 0;
+        versets.maj((o) => {
+          [...l.filter((v) => v.su), ...l.filter((v) => !v.su)].forEach((v) => {
+            if (!v || typeof v.r !== "string" || typeof v.t !== "string") return;
+            // déjà là : il n’est pas touché, sauf qu’un verset appris dans une étude rejoint « Ma liste »
+            if (o.appris[v.r]) { if (o.appris[v.r].s !== "perso") { o.appris[v.r].s = "perso"; deplaces += 1; } return; }
+            o.appris[v.r] = { r: v.r, t: v.t, s: "perso", b: v.su ? 3 : 2, p: ajouterJours(aujourdhui(), Math.floor(n / 5)) };
+            n += 1;
+          });
+        });
+        memoire.ecrire("mission.versets.perso", "1");
+        bulle(n ? `${pluriel(n, "verset ajouté", "versets ajoutés")} : cinq à revoir par jour` : deplaces ? `${pluriel(deplaces, "verset rangé", "versets rangés")} dans votre liste` : "Ces versets sont déjà dans votre liste");
+        liste();
+      }).catch(() => { bouton.disabled = false; bulle("La liste ne se charge pas : vérifiez la connexion."); });
+    };
     const liste = () => {
       const o = versets.lire();
-      const dus = aRevoir(o);
-      const tous = Object.values(o.appris).sort((a, b) => (a.p < b.p ? -1 : a.p > b.p ? 1 : a.r < b.r ? -1 : 1));
+      const dusPartout = aRevoir(o);
+      const dus = dusPartout.filter(dansOnglet);
+      const ailleurs = dusPartout.length - dus.length;   // à revoir dans l’autre liste : affiché sur son onglet
+      const tous = Object.values(o.appris).filter(dansOnglet).sort((a, b) => (a.p < b.p ? -1 : a.p > b.p ? 1 : a.r < b.r ? -1 : 1));
+      const compteOnglet = (n) => (n ? ` <span class="grp-compte" aria-label="${n} à revoir aujourd’hui">${n}</span>` : "");
       const parSerie = new Map();
       SH.forEach((x) => {
         if (!parSerie.has(x.serie.id)) parSerie.set(x.serie.id, { s: x.serie, v: new Map() });
@@ -4359,27 +4390,27 @@
         if (!g.v.has(x.r)) g.v.set(x.r, x);
       });
       const boites = (b) => `<span class="vs-boites" aria-label="Boîte ${b} sur 5">${[1, 2, 3, 4, 5].map((k) => `<span${k <= b ? ' class="plein"' : ""}></span>`).join("")}</span>`;
+      const listeAppris = tous.length ? `<ul class="vs-liste">${tous.map((x) => `<li>
+              <button type="button" class="vs-verset" data-vs-voir="${esc(x.r)}"><strong>${fr(x.r)}</strong><span>${fr(x.t)}</span></button>
+              <span class="vs-etat">${boites(x.b)}<span>${x.p <= aujourdhui() ? "à revoir" : esc(quand(x.p))}</span></span>
+              <button type="button" class="grp-lien" data-vs-retirer="${esc(x.r)}">Retirer</button>
+            </li>`).join("")}</ul>` : "";
       zone.innerHTML = `
+        <nav class="grp-onglets vs-onglets" aria-label="Les deux listes de versets">
+          <a href="#/versets/liste"${etudes ? "" : ' aria-current="page"'}>Ma liste${compteOnglet(etudes ? ailleurs : dus.length)}</a>
+          <a href="#/versets/etudes"${etudes ? ' aria-current="page"' : ""}>Des études${compteOnglet(etudes ? dus.length : ailleurs)}</a>
+        </nav>
         <section class="vs-revoir">
           ${dus.length ? `<p class="vs-revoir-texte"><strong>${pluriel(dus.length, "verset", "versets")}</strong> à revoir aujourd’hui</p>
             <button type="button" class="doc principal grp-grand" data-vs="reviser">${icone.cartes}Réviser maintenant</button>`
             : tous.length ? `<p class="vs-revoir-texte">${icone.coche}Rien à revoir aujourd’hui. Prochaine révision : ${esc(quand(tous[0].p))}.</p>`
-              : `<p class="vs-revoir-texte">Choisissez un verset ci-dessous, ou ajoutez le vôtre : il apparaîtra ici chaque jour où il faut le revoir.</p>`}
+              : etudes ? `<p class="vs-revoir-texte">Choisissez un verset ci-dessous : il apparaîtra ici chaque jour où il faut le revoir.</p>`
+                : `<p class="vs-revoir-texte">Ajoutez ci-dessous les versets que vous voulez savoir par cœur : ils apparaîtront ici chaque jour où il faut les revoir.</p>`}
         </section>
-        <section class="vs-section" aria-labelledby="vs-miens">
-          <h2 id="vs-miens" class="section-titre">Mes versets</h2>
-          <form class="vs-ajout" autocomplete="off">
-            <label for="vs-ref">Ajouter un verset</label>
-            <div class="vs-ajout-ligne"><input id="vs-ref" name="ref" placeholder="Jean 3:16, Ps 23:1-3…" enterkeyhint="done"><button type="submit" class="doc principal">Ajouter</button></div>
-            <p class="grp-note vs-ajout-etat" role="status"></p>
-          </form>
-          ${compte.lire() && memoire.lire("mission.versets.perso", "") !== "1" ? '<p><button type="button" class="doc" data-vs="importer-perso">Importer ma liste de versets</button></p>' : ""}
-          ${tous.length ? `<ul class="vs-liste">${tous.map((x) => `<li>
-              <button type="button" class="vs-verset" data-vs-voir="${esc(x.r)}"><strong>${fr(x.r)}</strong><span>${fr(x.t)}</span></button>
-              <span class="vs-etat">${boites(x.b)}<span>${x.p <= aujourdhui() ? "à revoir" : esc(quand(x.p))}</span></span>
-              <button type="button" class="grp-lien" data-vs-retirer="${esc(x.r)}">Retirer</button>
-            </li>`).join("")}</ul>` : ""}
-        </section>
+        ${etudes ? `${tous.length ? `<section class="vs-section" aria-labelledby="vs-miens">
+          <h2 id="vs-miens" class="section-titre">Appris dans les études</h2>
+          ${listeAppris}
+        </section>` : ""}
         <section class="vs-section" aria-labelledby="vs-series">
           <h2 id="vs-series" class="section-titre">Les versets clés des séries</h2>
           <p class="grp-note">Un verset clé par étude, celui de son short.</p>
@@ -4389,10 +4420,22 @@
                 ${o.appris[x.r] ? `<span class="vs-deja">${icone.coche}Appris</span>` : `<button type="button" class="serie-outil" data-vs-apprendre="${esc(x.r)}">Apprendre</button>`}</li>`).join("")}</ul>
               <p><button type="button" class="doc" data-vs-tout="${s.id}">Apprendre les ${v.size} versets</button></p>
             </details>`).join("") || '<p class="grp-note">Chargement…</p>'}
-        </section>`;
-      zone.querySelector(".vs-ajout").addEventListener("submit", async (ev) => {
+        </section>` : `<section class="vs-section" aria-labelledby="vs-miens">
+          <h2 id="vs-miens" class="section-titre">Ma liste</h2>
+          <form class="vs-ajout" autocomplete="off">
+            <label for="vs-ref">Ajouter un verset</label>
+            <div class="vs-ajout-ligne"><input id="vs-ref" name="ref" placeholder="Jean 3:16, Ps 23:1-3…" enterkeyhint="done"><button type="submit" class="doc principal">Ajouter</button></div>
+            <p class="grp-note vs-ajout-etat" role="status"></p>
+          </form>
+          ${compte.lire() && memoire.lire("mission.versets.perso", "") !== "1" ? '<p><button type="button" class="doc" data-vs="importer-perso">Importer ma liste de versets</button></p>' : ""}
+          ${listeAppris || '<p class="grp-note">Les versets clés des séries sont à part, dans l’onglet « Des études ».</p>'}
+        </section>`}`;
+      const ajout = zone.querySelector(".vs-ajout");
+      if (ajout) ajout.addEventListener("submit", async (ev) => {
         ev.preventDefault();
         const etat = zone.querySelector(".vs-ajout-etat");
+        // « ma liste », écrit ici, importe la liste personnelle d’Olivier même sans compte connecté sur ce téléphone
+        if (/^(ma|mes) (liste|versets)$/.test(sansAccents(ev.target.ref.value).toLowerCase().replace(/\s+/g, " ").trim())) { importerPerso(ev.target.querySelector("button")); return; }
         const brut = Bible.lireReference(ev.target.ref.value);
         if (!brut) { etat.textContent = "Référence non reconnue : écrivez par exemple « Jean 3:16 » ou « Psaume 23:1-3 »."; return; }
         try {
@@ -4620,27 +4663,9 @@
       const a = t.closest("[data-vs]");
       if (!a) return;
       const quoi = a.dataset.vs;
-      if (quoi === "reviser") { const l = aRevoir(versets.lire()); if (l.length) reviser(l, false); return; }
+      if (quoi === "reviser") { const l = aRevoir(versets.lire()).filter(dansOnglet); if (l.length) reviser(l, false); return; }
       if (quoi === "liste") { arreterParole(); arreterOral(); revue = null; liste(); return; }
-      if (quoi === "importer-perso") {
-        // la liste personnelle d’Olivier (donnees/perso/versets-olivier.json) : tout est à revoir, cinq versets par jour,
-        // ceux qu’il avait cochés d’abord ; un verset déjà dans la liste n’est pas touché
-        a.disabled = true;
-        fetch("donnees/perso/versets-olivier.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((l) => {
-          let n = 0;
-          versets.maj((o) => {
-            [...l.filter((v) => v.su), ...l.filter((v) => !v.su)].forEach((v) => {
-              if (!v || typeof v.r !== "string" || typeof v.t !== "string" || o.appris[v.r]) return;
-              o.appris[v.r] = { r: v.r, t: v.t, s: "perso", b: v.su ? 3 : 2, p: ajouterJours(aujourdhui(), Math.floor(n / 5)) };
-              n += 1;
-            });
-          });
-          memoire.ecrire("mission.versets.perso", "1");
-          bulle(n ? `${pluriel(n, "verset ajouté", "versets ajoutés")} : cinq à revoir par jour` : "Ces versets sont déjà dans votre liste");
-          liste();
-        }).catch(() => { a.disabled = false; bulle("La liste ne se charge pas : vérifiez la connexion."); });
-        return;
-      }
+      if (quoi === "importer-perso") { importerPerso(a); return; }
       if (!revue) return;
       const x = revue.liste[revue.i];
       if (quoi === "montrer" && revue.mode === "lettres") { a.innerHTML = `<p class="vs-lire">${fr(x.t)}</p>`; return; }
@@ -7283,7 +7308,7 @@
     else if (page === "inviter") inviterPage(arg);
     else if (page === "commencer") commencerPage();
     else if (page === "carnet") carnetPage();
-    else if (page === "versets") versetsPage();
+    else if (page === "versets") versetsPage(arg);
     else if (page === "priere") prierePage(arg);
     else if (page === "lire") { fermerLecteur(); fermerTexte(); if (aTexte(arg)) lireTexte(arg); else lire(arg); }
     else if (page === "original") { fermerLecteur(); fermerTexte(); lire(arg); }
@@ -7318,7 +7343,89 @@
   majPiedStats();
   viderEnvois();
 
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+  // ---------- mise à jour de l’application installée ----------
+  // Installée sur un téléphone, l’application reste en mémoire des jours entiers et sa page ne se recharge jamais
+  // d’elle-même : les nouveautés mises en ligne restaient invisibles (constaté sur iPhone). À l’ouverture, puis à
+  // chaque retour au premier plan, on redemande sw.js ; dès que la page gardée par le service worker (index.html)
+  // annonce d’autres fichiers que ceux qui tournent ici, la page se recharge : tout de suite si l’on vient d’arriver
+  // et que rien n’est en cours (saisie, lecture à voix haute, révision, prière…), sinon au prochain changement de page
+  // ou quand l’application passe à l’arrière-plan. La place dans la page est rendue après le rechargement.
+  // window.__sw : seulement pour les essais locaux (le site d’essai est en http).
+  const majPlace = (() => { try { const v = JSON.parse(sessionStorage.getItem("mission.maj.place") || "null"); sessionStorage.removeItem("mission.maj.place"); return v; } catch (e) { return null; } })();
+  if (majPlace && majPlace.h === location.hash && majPlace.y > 0) {
+    // le contenu (étude, liste) arrive parfois après coup : on réessaie jusqu’à ce que la page soit assez haute
+    let essais = 0;
+    let touche = false;   // dès que l’on touche la page, on ne la déplace plus
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach((ev) => window.addEventListener(ev, () => { touche = true; }, { once: true, passive: true }));
+    const replacer = () => {
+      if (touche) return;
+      window.scrollTo(0, majPlace.y);
+      essais += 1;
+      if (Math.abs(window.scrollY - majPlace.y) > 4 && essais < 40) setTimeout(replacer, 150);
+    };
+    setTimeout(replacer, 0);
+  }
+  if (majPlace) setTimeout(() => bulle("Application mise à jour"), 600);
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || window.__sw)) {
+    const ANNONCES = /(?:src|href)="((?:assets|donnees)\/[^"?]+\?v=\d+)"/g;
+    const ici = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") || e.getAttribute("href")));
+    let perimee = false;
+    let arrivee = Date.now();
+    let dernierControle = 0;
+    // rien ne doit être coupé : un texte en cours, une lecture à voix haute, une révision, un temps de prière, une projection
+    const occupe = () => {
+      const a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+      if ([...document.querySelectorAll("textarea, input")].some((c) => !/^(checkbox|radio|button|submit|hidden|range|file)$/.test(c.type) && c.value !== c.defaultValue)) return true;
+      if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
+      if ([...document.querySelectorAll("video, audio")].some((m) => !m.paused && !m.ended)) return true;
+      return !!document.fullscreenElement || document.body.classList.contains("en-shorts")
+        || !!document.querySelector(".vs-carte, .jp-temps, .proj-diapo, .rv-fil, .feuille");
+    };
+    const recharger = () => {
+      try {
+        // jamais deux rechargements de suite, quoi qu’il arrive
+        if (Date.now() - (Number(sessionStorage.getItem("mission.maj.quand")) || 0) < 120000) return;
+        sessionStorage.setItem("mission.maj.quand", String(Date.now()));
+        sessionStorage.setItem("mission.maj.place", JSON.stringify({ h: location.hash, y: Math.round(window.scrollY) }));
+      } catch (e) { return; }
+      location.reload();
+    };
+    const tenter = (changementDePage) => {
+      if (!perimee || occupe()) return;
+      if (document.hidden || changementDePage || Date.now() - arrivee < 60000) recharger();
+    };
+    // la page que le service worker servirait maintenant annonce-t-elle d’autres fichiers que ceux d’ici ?
+    const comparer = async () => {
+      if (perimee || !("caches" in window)) return;
+      try {
+        // tant que le nouveau service worker n’a pas pris la main, la page rechargée serait encore l’ancienne
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg || reg.installing || reg.waiting) return;
+        const noms = (await caches.keys()).filter((k) => /^mission-v\d+$/.test(k)).sort((x, y) => Number(y.slice(9)) - Number(x.slice(9)));
+        const rep = noms.length ? await (await caches.open(noms[0])).match("index.html") : null;
+        if (!rep) return;
+        const annonces = [...(await rep.text()).matchAll(ANNONCES)].map((m) => m[1]);
+        if (annonces.length && annonces.some((f) => !ici.has(f))) { perimee = true; tenter(false); }
+      } catch (e) { /* cache illisible : on ne recharge pas */ }
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", () => setTimeout(comparer, 400));
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      const controler = () => {
+        if (perimee) { tenter(false); return; }
+        if (navigator.onLine === false) return;
+        if (Date.now() - dernierControle < 60000) { comparer(); return; }
+        dernierControle = Date.now();
+        reg.update().catch(() => {}).then(comparer);
+      };
+      setTimeout(controler, 3000);
+      setTimeout(comparer, 15000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { tenter(false); return; }
+        arrivee = Date.now();
+        controler();
+      });
+      window.addEventListener("hashchange", () => setTimeout(() => tenter(true), 0));
+    }).catch(() => {});
   }
 })();

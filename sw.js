@@ -5,7 +5,7 @@
    Le mode lecture (lecture/*.html et ses images), la Bible et la recherche sont gardés après une première lecture,
    dans un cache à part (« mission-contenu ») qui survit aux mises à jour ;
    une série entière peut être gardée d’avance (cache « mission-hors-ligne », rempli par la page de la série). */
-const CACHE = "mission-v83";
+const CACHE = "mission-v84";
 // ce qu'on a déjà ouvert (études du mode lecture, images, Bible, recherche) : gardé d'une version à l'autre,
 // sinon chaque mise à jour du site viderait ce qui se lisait sans réseau
 const CONTENU = "mission-contenu";
@@ -18,9 +18,9 @@ let lentJusqua = 0;
 const COQUILLE = [
   "./",
   "index.html",
-  "assets/style.css?v=40",
+  "assets/style.css?v=41",
   "assets/bible.js?v=7",
-  "assets/app.js?v=67",
+  "assets/app.js?v=68",
   "assets/qr.js?v=1",
   "donnees/shorts.json?v=15",
   "donnees/bibliotheque.js?v=25",
@@ -41,7 +41,9 @@ const COQUILLE = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting()));
+  // « no-cache » : chaque fichier est revalidé auprès du serveur — sans cela la page d'accueil peut venir de la mémoire
+  // du navigateur (dix minutes chez l'hébergeur) et annoncer encore l'ancienne version
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE.map((u) => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {

@@ -3,7 +3,7 @@
 // Banc d'essai de la correction : tous les versets clés du site, récités « comme une reconnaissance vocale les rend ».
 const fs = require('fs');
 const src = fs.readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'app.js'), 'utf8');
-const i = src.indexOf("  const sansAccents = (x) =>"), j = src.indexOf("  function versetsPage() {");
+const i = src.indexOf("  const sansAccents = (x) =>"), j = src.indexOf("  function versetsPage(");
 const F = new Function('const motsDe = (t) => t.replace(/\\s+/g, " ").trim().split(" ");' + src.slice(i, j) + "; return { corrigerRecitation, cleSon, jetons };")();
 const d = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', '..', 'donnees', 'shorts.json'), 'utf8'));
 const V = Object.values(Array.isArray(d) ? d : (d.shorts || Object.values(d)[0])).filter((x) => x.r && x.t);
