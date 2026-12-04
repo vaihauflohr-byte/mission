@@ -4183,46 +4183,98 @@
   // La reconnaissance vocale ne distingue pas les homophones (et/est, aimé/aimer, ses/ces) : deux mots sont tenus pour
   // identiques s’ils s’écrivent pareil sans les accents, ou s’ils se prononcent pareil (cleSon, volontairement large).
   const sansAccents = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae");
-  const NOMBRES_DITS = { zero: "0", un: "1", une: "1", deux: "2", trois: "3", quatre: "4", cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", dix: "10",
-    onze: "11", douze: "12", treize: "13", quatorze: "14", quinze: "15", seize: "16", vingt: "20", trente: "30", quarante: "40", cinquante: "50", soixante: "60", cent: "100", mille: "1000" };
+  // les nombres : « 40 » ou « quarante », « 1er » ou « premier », c’est le même mot dit
+  const UNITES = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+  const DIZAINES = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
+  const enLettres = (n) => {
+    if (n < 20) return UNITES[n];
+    if (n < 100) {
+      const d = Math.floor(n / 10), u = n % 10;
+      if (d === 7 || d === 9) return `${DIZAINES[d]}${d === 7 && u === 1 ? " et " : "-"}${UNITES[10 + u]}`;
+      return `${DIZAINES[d]}${u === 1 && d !== 8 ? " et un" : u ? `-${UNITES[u]}` : ""}`;
+    }
+    if (n < 1000) { const c = Math.floor(n / 100), r = n % 100; return `${c > 1 ? `${UNITES[c]} ` : ""}cent${r ? ` ${enLettres(r)}` : ""}`; }
+    const m = Math.floor(n / 1000), r = n % 1000;
+    return `${m > 1 ? `${enLettres(m)} ` : ""}mille${r ? ` ${enLettres(r)}` : ""}`;
+  };
+  const ORDINAUX = ["", "premier", "deuxième", "troisième", "quatrième", "cinquième", "sixième", "septième", "huitième", "neuvième", "dixième", "onzième", "douzième"];
+  const nombresEnMots = (t) => t
+    .replace(/\b(\d{1,2})\s?(?:er|ère|re|e|ème|eme)\b/g, (x, n) => ORDINAUX[Number(n)] || x)
+    .replace(/\d{1,6}/g, (x) => enLettres(Number(x)));
+  // mots qui se disent pareil et s’écrivent autrement : la reconnaissance vocale choisit l’un ou l’autre
   const HOMOPHONES = { et: "E", est: "E", es: "E", ai: "E", ait: "E", aie: "E", a: "A", as: "A", c: "S", s: "S", ces: "SE", ses: "SE", ce: "SEU", se: "SEU",
-    sa: "SA", ca: "SA", son: "SON", sont: "SON", on: "ON", ont: "ON", leur: "LEUR", leurs: "LEUR", ou: "OU", la: "LA" };
+    sa: "SA", ca: "SA", son: "SON", sont: "SON", on: "ON", ont: "ON", leur: "LEUR", leurs: "LEUR", ou: "OU", la: "LA", un: "UN", une: "UN",
+    mes: "MAIS", mais: "MAIS", met: "MAIS", mets: "MAIS", les: "LES", des: "DES", tes: "TES", fils: "FIS", fis: "FIS", coeur: "KEUR", choeur: "KEUR",
+    cent: "SAN", sang: "SAN", sans: "SAN", sens: "SANS", vingt: "VIN", vin: "VIN", vain: "VIN", vint: "VIN", sept: "SET", cet: "SET", cette: "SET",
+    six: "SIS", dix: "DIS", huit: "UIT", neuf: "NEUF", oeil: "EUIL", yeux: "IEU", eux: "EU", oeuvre: "EUVR", oeuvres: "EUVR" };
+  const PAS_NASALE = "(?![aeiouyéèêëàâîïôûùnmE])";
   const cleSon = (mot) => {
     const nu = sansAccents(mot);
     if (HOMOPHONES[nu]) return HOMOPHONES[nu];
     let x = mot.length > 3 ? mot.replace(/[sx]$/u, "") : mot;                  // pluriel muet
     const avant = x;
-    x = x.replace(/(ées|ée|és|é|er|ez|ais|ait|aient|ai)$/u, "E");              // aimé, aimer, aimez, aimait : même son
+    x = x.replace(/(ées|ée|és|é|ez|ais|ait|aient|ai)$/u, "E");                 // aimé, aimez, aimait : même son
+    if (x === avant && x.length >= 5) x = x.replace(/er$/u, "E");              // aimer (mais pas mer, fer, cher)
     let muet = x !== avant;
-    if (!muet && x.length > 3) { const y = x.replace(x.length >= 6 ? /(e|ent)$/u : /e$/u, ""); muet = y !== x; x = y; }
-    x = sansAccents(x).replace(/^h/, "").replace(/ph/g, "f").replace(/qu/g, "k").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k")
-      .replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/(.)\1/g, "$1");
-    if (!muet && x.length > 2) x = x.replace(/[sxtdzp]$/, "");                 // consonne finale muette
+    if (!muet && x.length >= 6) x = x.replace(/ent$/u, "e");                   // ils aiment : comme « aime »
+    // les consonnes qui dépendent de la voyelle suivante, avant d’enlever le « e » muet (grâce, grasse)
+    x = x.replace(/ç/g, "s").replace(/c(?=[eiyéèêë])/g, "s").replace(/ch(?=[rl])|ch$/g, "k").replace(/qu/g, "k").replace(/ph/g, "f").replace(/ss/g, "s")
+      .replace(/gu(?=[eiyéèê])/g, "g").replace(/c(?!h)/g, "k")
+      // les voyelles nasales, avant le « e » muet aussi : « main » en a une, « mine » non
+      .replace(new RegExp(`(ain|ein|aim|ym|yn|in|im|un|um)${PAS_NASALE}`, "gu"), "IN")
+      .replace(new RegExp(`(an|am|en|em)${PAS_NASALE}`, "gu"), "AN").replace(new RegExp(`(on|om)${PAS_NASALE}`, "gu"), "ON");
+    if (!muet) {
+      const y = x.replace(/([iuyé])e$/u, "$1");                                // vie, rue, joie
+      const z = y === x && x.length > 3 ? x.replace(/e$/u, "") : y;
+      muet = z !== x;
+      x = z;
+    }
+    // « è », « ê », « ai », et le « e » devant deux consonnes ou une consonne finale (terre, mer) : le même son
+    x = sansAccents(x.replace(/[èê]/g, "E").replace(/e(?=[bcdfghjklmnprstvxz]{2})|e(?=[bcdfgjklmnprstvz]$)/g, "E"))
+      .replace(/^h/, "").replace(/eau|au/g, "o").replace(/ai|ei/g, "E").replace(/(.)\1/g, "$1");
+    if (!muet && x.length > 2) x = x.replace(/[sxtdzpg]$/, "");                // consonne finale muette
     return x;
   };
-  const jetons = (t) => (t.toLowerCase().replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) || []).map((m) => {
-    const nu = sansAccents(m), n = NOMBRES_DITS[nu];
-    return n ? { m, k: n, s: n } : { m, k: nu, s: cleSon(m) };
-  });
-  const memeMot = (a, b) => a.k === b.k || a.s === b.s;
+  const jetons = (t) => (nombresEnMots(t.toLowerCase()).replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) || [])
+    .map((m) => ({ m, k: m, s: cleSon(m), nu: sansAccents(m) }));
+  const ecart = (a, b) => {   // distance d’édition entre deux mots courts
+    let l = Array.from({ length: b.length + 1 }, (x, k) => k);
+    for (let i = 1; i <= a.length; i++) {
+      const n = [i];
+      for (let j = 1; j <= b.length; j++) n[j] = Math.min(l[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), l[j] + 1, n[j - 1] + 1);
+      l = n;
+    }
+    return l[b.length];
+  };
+  // un nom propre (Melchisédek, Capernaüm) est rarement écrit comme dans la Bible : on accepte ce qui s’en approche
+  const memeMot = (a, b) => a.k === b.k || a.s === b.s || (a.propre && a.s.length >= 4 && ecart(a.s, b.s) <= Math.floor(a.s.length / 4));
   function corrigerRecitation(attendu, dit, ref) {
     const mots = motsDe(attendu), A = [];
-    mots.forEach((m, i) => jetons(m).forEach((j) => A.push({ ...j, i })));
+    mots.forEach((m, i) => {
+      // nom propre : une majuscule en cours de phrase (après une ponctuation, c’est un début de ligne ou de phrase)
+      const propre = i > 0 && /^[«“(]?\p{Lu}/u.test(m) && !/[.!?:;,»”]$/.test(mots[i - 1]);
+      jetons(m).forEach((j) => A.push({ ...j, i, propre }));
+    });
     let D = jetons(dit);
+    // écrit au clavier sans aucun accent : les accents ne sont pas comptés (la dictée, elle, les met toujours)
+    if (!/[àâäéèêëîïôöùûüç]/i.test(dit)) { A.forEach((x) => { x.k = x.nu; }); D.forEach((x) => { x.k = x.nu; }); }
     // la référence dite avant ou après le verset (« Jean 3:16 … Jean 3:16 ») n’est pas comptée
-    const livre = jetons(ref).filter((j) => /[a-z]/.test(j.k)).map((j) => j.k);
-    const chiffre = (j) => /^\d+$/.test(j.k) || ["premier", "premiere", "deuxieme", "second", "seconde", "troisieme"].includes(j.k);
-    const deRef = (l, n) => chiffre(l[n]) || ["chapitre", "chapitres", "verset", "versets"].includes(l[n].k)
-      || (["a", "au", "et"].includes(l[n].k) && n + 1 < l.length && chiffre(l[n + 1]));
-    if (livre.length && !A.slice(0, 3).some((j) => livre.includes(j.k))) {
-      const debut = D.slice(0, 3).findIndex((j) => livre.includes(j.k));
-      if (debut >= 0) { let n = debut + 1; while (n < D.length && livre.includes(D[n].k)) n += 1; while (n < D.length && deRef(D, n)) n += 1; D = D.slice(n); }
+    const NOMBRE = /^(zero|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|premiere?|deuxieme|seconde?|troisieme)$/;
+    const chiffre = (x) => NOMBRE.test(x.nu);
+    const livre = jetons(ref).filter((x) => !chiffre(x)).map((x) => x.nu);
+    const duLivre = (x) => livre.includes(x.nu);
+    const refNumerotee = chiffre(jetons(ref)[0] || { nu: "" });   // « 1 Jean », « 2 Timothée »
+    const deRef = (l, k) => chiffre(l[k]) || /^(chapitres?|versets?)$/.test(l[k].nu) || (/^(a|au|et)$/.test(l[k].nu) && k + 1 < l.length && chiffre(l[k + 1]));
+    if (livre.length && !A.slice(0, 3).some(duLivre)) {
+      const debut = D.slice(0, 3).findIndex(duLivre);
+      if (debut >= 0 && debut <= (refNumerotee ? 1 : 0) && D.slice(0, debut).every(chiffre)) { let k = debut + 1; while (k < D.length && duLivre(D[k])) k += 1; while (k < D.length && deRef(D, k)) k += 1; D = D.slice(k); }
     }
-    if (livre.length && !A.slice(-3).some((j) => livre.includes(j.k))) {
+    if (livre.length && !A.slice(-3).some(duLivre)) {
       let fin = -1;
-      for (let n = D.length - 1; n >= Math.max(0, D.length - 10); n--) if (livre.includes(D[n].k)) { fin = n; break; }
-      if (fin >= 0 && D.slice(fin + 1).every((j, n) => livre.includes(j.k) || deRef(D, fin + 1 + n))) {
-        while (fin > 0 && (livre.includes(D[fin - 1].k) || chiffre(D[fin - 1]))) fin -= 1;
+      for (let k = D.length - 1; k >= Math.max(0, D.length - 12); k--) if (duLivre(D[k])) { fin = k; break; }
+      if (fin >= 0 && D.slice(fin + 1).every((x, k) => duLivre(x) || deRef(D, fin + 1 + k))) {
+        while (fin > 0 && duLivre(D[fin - 1])) fin -= 1;
+        if (refNumerotee && fin > 0 && chiffre(D[fin - 1])) fin -= 1;
         D = D.slice(0, fin);
       }
     }
@@ -4240,7 +4292,9 @@
       else if (i > 0 && c[i * W + j] === c[(i - 1) * W + j] + 1) { etat[A[i - 1].i].ok = false; i -= 1; }
       else { enTrop.unshift(D[j - 1].m); j -= 1; }
     }
-    return { mots, etat, enTrop, justes, total: n };
+    // le compte se fait sur les mots affichés (« qu’il » est un mot, pas deux)
+    const comptes = new Set(A.map((x) => x.i));
+    return { mots, etat, enTrop, justes: [...comptes].filter((k) => etat[k].ok).length, total: comptes.size };
   }
   function versetsPage() {
     document.title = "Mémoriser les versets — Mission";
@@ -4393,7 +4447,7 @@
         texte = tout;
         if (direct) direct.textContent = texte;
         clearTimeout(silence);
-        silence = setTimeout(() => { if (oral === r) r.stop(); }, 4500);   // plus rien depuis 4,5 s : c’est fini
+        silence = setTimeout(() => { if (oral === r) r.stop(); }, 6000);   // plus rien depuis 6 s : c’est fini
       };
       r.onerror = (ev) => { erreur = ev.error || "erreur"; };
       r.onend = () => {
