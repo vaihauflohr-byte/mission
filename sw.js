@@ -1,15 +1,26 @@
 /* Mission — fonctionnement hors ligne : la liste des études reste consultable sans réseau.
    Les documents (documents/*.pdf) passent directement par le réseau : ils sont lus par morceaux
    (requêtes partielles) et le bouton Télécharger permet de les garder sur l’appareil.
-   Le mode lecture (lecture/*.html et ses images) est gardé en cache après une première lecture ;
+   La page s'ouvre avec la copie gardée dès que le réseau est coupé ou qu'il rame (plus de 2,5 s sans réponse).
+   Le mode lecture (lecture/*.html et ses images), la Bible et la recherche sont gardés après une première lecture,
+   dans un cache à part (« mission-contenu ») qui survit aux mises à jour ;
    une série entière peut être gardée d’avance (cache « mission-hors-ligne », rempli par la page de la série). */
-const CACHE = "mission-v77";
+const CACHE = "mission-v78";
+// ce qu'on a déjà ouvert (études du mode lecture, images, Bible, recherche) : gardé d'une version à l'autre,
+// sinon chaque mise à jour du site viderait ce qui se lisait sans réseau
+const CONTENU = "mission-contenu";
+const EST_CONTENU = (chemin) => /\/(lecture|assets\/images|donnees\/bible|donnees\/bible-kjv|lecteur)\//.test(chemin)
+  || /\/donnees\/(recherche|versets|liste)[^/]*\.json$/.test(chemin);
+// réseau qui rame (ni coupé ni utilisable) : passé ce délai la page gardée répond, et pendant deux minutes
+// on ne refait plus attendre personne — la mise à jour continue derrière
+const DELAI_PAGE = 2500;
+let lentJusqua = 0;
 const COQUILLE = [
   "./",
   "index.html",
   "assets/style.css?v=38",
-  "assets/bible.js?v=6",
-  "assets/app.js?v=61",
+  "assets/bible.js?v=7",
+  "assets/app.js?v=62",
   "assets/qr.js?v=1",
   "donnees/shorts.json?v=15",
   "donnees/bibliotheque.js?v=25",
@@ -23,6 +34,10 @@ const COQUILLE = [
   "assets/icones/adventiste-noir.svg",
   "assets/icones/icone-192.png",
   "manifest.webmanifest",
+  // la Todolist : sa page d'installation, son manifeste et son icône (sans réseau, elle doit s'ouvrir aussi)
+  "todo.html",
+  "todo.webmanifest",
+  "assets/icones/todo-192.png",
 ];
 
 self.addEventListener("install", (e) => {
@@ -34,7 +49,7 @@ self.addEventListener("activate", (e) => {
     caches.keys()
       // « mission-hors-ligne » : les séries que l’on a choisi de garder (bouton « Garder hors ligne ») ; jamais effacé ici
       // seulement les caches de Mission : ceux de l'appli Dépenses (« depenses-… », /depenses/) ne sont pas à elle
-      .then((cles) => Promise.all(cles.filter((k) => k.startsWith("mission-") && k !== CACHE && k !== "mission-hors-ligne").map((k) => caches.delete(k))))
+      .then((cles) => Promise.all(cles.filter((k) => k.startsWith("mission-") && k !== CACHE && k !== CONTENU && k !== "mission-hors-ligne").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -51,33 +66,50 @@ self.addEventListener("fetch", (e) => {
   // (index.html, aussi avec ?todo) est gardée comme « index.html » ; les autres pages (todo.html, strava.html…) gardent leur nom.
   if (req.mode === "navigate") {
     const coquille = url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
-    e.respondWith(
-      fetch(req)
-        .then((rep) => {
-          if (rep.ok && rep.status === 200) {
-            const copie = rep.clone();
-            caches.open(CACHE).then((c) => c.put(coquille ? "index.html" : url.pathname.split("/").pop(), copie));
-          }
-          return rep;
-        })
-        .catch(() => (coquille ? caches.match("index.html")
-          : caches.match(url.pathname.split("/").pop()).then((r) => r || caches.match("index.html"))))
-    );
+    const cle = coquille ? "index.html" : url.pathname.split("/").pop();
+    const reseau = fetch(req).then((rep) => {
+      if (rep.ok && rep.status === 200) {
+        const copie = rep.clone();
+        caches.open(CACHE).then((c) => c.put(cle, copie));
+      }
+      return rep;
+    });
+    e.waitUntil(reseau.catch(() => {}));   // la copie se met à jour même si la page gardée a déjà répondu
+    e.respondWith((async () => {
+      const gardee = (await caches.match(cle)) || (coquille ? undefined : await caches.match("index.html"));
+      if (!gardee) return reseau;                                             // jamais ouverte : il faut le réseau
+      if (navigator.onLine === false || Date.now() < lentJusqua) return gardee;
+      const r = await Promise.race([reseau.catch(() => null), new Promise((ok) => setTimeout(() => ok("lent"), DELAI_PAGE))]);
+      if (r === "lent") { lentJusqua = Date.now() + 120000; return gardee; }
+      return r || gardee;
+    })());
     return;
   }
-  // le reste (feuilles de style, scripts, images, lecteur PDF) : cache d'abord, mis à jour en arrière-plan
-  e.respondWith(
-    caches.match(req).then((enCache) => {
-      const reseau = fetch(req)
-        .then((rep) => {
-          // la copie se fait tout de suite : faite plus tard, Safari enregistre une image vide ou tronquée
-          if (rep.ok && rep.status === 200) { const copie = rep.clone(); caches.open(CACHE).then((c) => c.put(req, copie)); }
-          return rep;
-        })
-        .catch(() => enCache);
-      return enCache || reseau;
-    })
-  );
+  // le reste (feuilles de style, scripts, images, lecteur PDF, études) : cache d'abord, mis à jour en arrière-plan
+  e.respondWith((async () => {
+    const enCache = await caches.match(req);
+    const reseau = fetch(req).then((rep) => {
+      // la copie se fait tout de suite : faite plus tard, Safari enregistre une image vide ou tronquée
+      if (rep.ok && rep.status === 200) {
+        const copie = rep.clone(), contenu = EST_CONTENU(url.pathname);
+        caches.open(contenu ? CONTENU : CACHE).then(async (c) => {
+          await c.put(req, copie);
+          // une étude renumérotée (?v=…) remplace l'ancienne au lieu de s'empiler
+          if (contenu && url.search) for (const k of await c.keys(req, { ignoreSearch: true })) if (k.url !== req.url) c.delete(k);
+        });
+      }
+      return rep;
+    });
+    const derriere = () => { try { e.waitUntil(reseau.catch(() => {})); } catch (x) { reseau.catch(() => {}); } };
+    if (enCache) { derriere(); return enCache; }
+    // pas gardée sous ce numéro de version : sans réseau, l'ancienne version de la même étude vaut mieux que rien
+    const ancienne = url.search && EST_CONTENU(url.pathname) ? await caches.match(req, { ignoreSearch: true }) : undefined;
+    if (!ancienne) return reseau;
+    if (navigator.onLine === false || Date.now() < lentJusqua) { derriere(); return ancienne; }
+    const r = await Promise.race([reseau.catch(() => null), new Promise((ok) => setTimeout(() => ok("lent"), DELAI_PAGE))]);
+    if (r === "lent") { lentJusqua = Date.now() + 120000; derriere(); return ancienne; }
+    return r && r.ok ? r : ancienne;
+  })());
 });
 
 // notifications de la Todolist (fonction journee) : rappel du soir, bilan du soir, bilan de la semaine

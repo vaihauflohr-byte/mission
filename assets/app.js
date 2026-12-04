@@ -2011,8 +2011,11 @@
 
     appliquer(false);
     const adresse = `lecture/${f.split("/").map(encodeURIComponent).join("/")}.html?v=${VERSION_LECTURE}`;
-    fetch(adresse, { signal })
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+    // réseau qui rame : au bout de 12 s, on le dit au lieu de laisser attendre sans fin
+    const limite = new AbortController(), tropLong = setTimeout(() => limite.abort(), 12000);
+    signal.addEventListener("abort", () => { clearTimeout(tropLong); limite.abort(); });
+    fetch(adresse, { signal: limite.signal })
+      .then((r) => { clearTimeout(tropLong); if (!r.ok) throw new Error(String(r.status)); return r.text(); })
       .then((h) => {
         if (signal.aborted) return;
         article.innerHTML = h;
@@ -2054,8 +2057,13 @@
       })
       .catch(() => {
         if (signal.aborted) return;
-        article.innerHTML = `<p class="lecture-attente">Le texte de cette étude ne s’affiche pas (pas de connexion ?).
+        clearTimeout(tropLong);
+        article.innerHTML = `<p class="lecture-attente">Pas de réseau, ou réseau trop lent : cette étude n’a pas encore été ouverte sur cet appareil.
+          Les études déjà ouvertes et les séries gardées hors ligne se lisent sans réseau.</p>
+          <p class="lecture-attente"><button type="button" class="bouton" data-reessayer>Réessayer</button>
           <a href="#/original/${esc(f)}">Ouvrir l’original</a></p>`;
+        const encore = article.querySelector("[data-reessayer]");
+        if (encore) encore.addEventListener("click", () => location.reload());
       });
     return true;
   }
@@ -4879,11 +4887,16 @@
     lire: () => lireJson("mission.compte", null, (v) => estObjet(v) && typeof v.refresh_token === "string" && typeof v.access_token === "string"),
     ecrire(s) { memoire.ecrire("mission.compte", JSON.stringify(s)); },
   };
+  // réseau qui rame : au bout du délai on abandonne (erreur « réseau »), la synchronisation reprendra plus tard
+  const appelLimite = (url, options, ms) => {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+    return fetch(url, { ...options, signal: ac.signal }).finally(() => clearTimeout(t));
+  };
   class ErreurCompte extends Error { constructor(m, statut) { super(m); this.statut = statut; } }
   async function appelAuth(chemin, corps) {
     let r;
     try {
-      r = await fetch(`${SUPA.url}/auth/v1/${chemin}`, { method: "POST", headers: { apikey: SUPA.cle, "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+      r = await appelLimite(`${SUPA.url}/auth/v1/${chemin}`, { method: "POST", headers: { apikey: SUPA.cle, "Content-Type": "application/json" }, body: JSON.stringify(corps) }, 15000);
     } catch (e) { throw new ErreurCompte("RESEAU", 0); }
     const d = await r.json().catch(() => null);
     if (!r.ok || !d || typeof d.access_token !== "string") throw new ErreurCompte((d && (d.error_code || d.error)) || "AUTH", r.status);
@@ -4908,8 +4921,8 @@
     if (!j) throw compte.lire() ? new ErreurCompte("RESEAU", 0) : new ErreurCompte("NON_CONNECTE", 401);
     let r;
     try {
-      r = await fetch(url, { method: methode, headers: { apikey: SUPA.cle, Authorization: `Bearer ${j}`, "Content-Type": "application/json" },
-        body: corps === undefined ? undefined : JSON.stringify(corps) });
+      r = await appelLimite(url, { method: methode, headers: { apikey: SUPA.cle, Authorization: `Bearer ${j}`, "Content-Type": "application/json" },
+        body: corps === undefined ? undefined : JSON.stringify(corps) }, 45000);
     } catch (e) { throw new ErreurCompte("RESEAU", 0); }
     const d = await r.json().catch(() => null);
     if (!r.ok) throw new ErreurCompte((d && (d.erreur || d.message)) || `HTTP ${r.status}`, r.status);

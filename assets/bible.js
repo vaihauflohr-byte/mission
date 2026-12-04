@@ -224,6 +224,23 @@
     return charges.get(l);
   }
 
+  // Toute la Bible gardée d’avance, tranquillement, quelques secondes après l’ouverture : toucher un verset marche
+  // alors aussi sans réseau (les livres passent par le service, qui les range dans « mission-contenu »).
+  (function garderTout() {
+    const CLE = "mission.bible.gardee";
+    try { if (localStorage.getItem(CLE) === VERSION_TEXTE) return; } catch (e) { return; }
+    if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller && location.protocol !== "https:") return;
+    let l = 1;
+    const suivant = () => {
+      if (navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+      if (l > 66) { try { localStorage.setItem(CLE, VERSION_TEXTE); } catch (e) { /* tant pis */ } return; }
+      fetch(`donnees/bible/${String(l).padStart(2, "0")}.json?v=${VERSION_TEXTE}`)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); l += 1; setTimeout(suivant, 200); })
+        .catch(() => { /* pas de réseau : ce sera pour la prochaine ouverture */ });
+    };
+    setTimeout(() => { if (navigator.serviceWorker.controller) suivant(); }, 8000);
+  })();
+
   // la King James (anglais, domaine public), même numérotation : les études sont traduites de l’anglais, et
   // comparer aide quand un verset semble sans rapport avec l’étude. Chargée seulement si on la demande.
   const chargesKjv = new Map();
