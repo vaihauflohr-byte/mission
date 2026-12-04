@@ -3084,6 +3084,13 @@ body.en-shorts .onglets a[aria-current] { color: var(--blanc); }
 .vs-manque { color: var(--faute); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .vs-faux { color: var(--faute); font-weight: 700; }
 .vs-faux small { margin-left: 0.35em; font-weight: 400; font-size: 0.8em; font-style: italic; color: var(--gris); }
+.vs-entendu { color: var(--feuille); font-weight: 700; }
+.vs-entendu small { margin-left: 0.35em; font-weight: 400; font-size: 0.8em; font-style: italic; color: var(--gris); }
+.vs-coach { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid rgba(0, 0, 0, 0.12); font-size: 1rem; line-height: 1.5; color: var(--encre); }
+.vs-coach strong { margin-right: 0.35em; color: var(--feuille); }
+.vs-coach em { color: var(--gris); }
+.vs-astuce { margin-top: 0.4rem; font-style: italic; }
+.vs-ref-saisie { flex: 1 1 8rem; min-width: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--gris); border-radius: 12px; background: transparent; color: var(--encre); font: inherit; font-size: 1rem; }
 /* le pied de page reste sous l’écran tant que la page n’est pas affichée : plus de saut quand on arrive par un lien */
 #contenu { min-height: 100vh; min-height: 100svh; }
 .lecture-texte:has(> .lecture-attente) + .lecture-fin { visibility: hidden; }

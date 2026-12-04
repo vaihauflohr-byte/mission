@@ -4294,7 +4294,47 @@
     }
     // le compte se fait sur les mots affichés (« qu’il » est un mot, pas deux)
     const comptes = new Set(A.map((x) => x.i));
-    return { mots, etat, enTrop, justes: [...comptes].filter((k) => etat[k].ok).length, total: comptes.size };
+    return { mots, etat, enTrop, comptes: [...comptes], justes: [...comptes].filter((k) => etat[k].ok).length, total: comptes.size };
+  }
+  // ---------- trouver la référence : le site montre le verset, on dit d’où il vient ----------
+  // « Jean 3:16 » se dit « Jean trois seize », « Jean chapitre 3 verset 16 », « première de Jean… » ; le téléphone écrit
+  // parfois « 316 ». On ne garde que le rang du livre (1 Jean), son nom et les nombres, dans l’ordre.
+  const NOMBRES_DITS = new Map(Array.from({ length: 201 }, (x, n) => [sansAccents(enLettres(n)).replace(/-/g, " ").replace(/ et /g, " "), n]).concat([["une", 1]]));
+  const ORDINAUX_DITS = { premier: 1, premiere: 1, deuxieme: 2, second: 2, seconde: 2, troisieme: 3 };
+  const MOTS_VIDES = new Set(["chapitre", "chapitres", "verset", "versets", "a", "au", "et", "epitre", "de", "du", "des", "aux", "selon", "evangile", "livre", "le", "la", "les", "l", "d", "saint", "jusqu", "puis"]);
+  function lireReferenceDite(texte) {
+    const mots = sansAccents(texte.toLowerCase()).replace(/[’']/g, " ").match(/[a-z]+|\d+/g) || [], suite = [];
+    for (let k = 0; k < mots.length;) {
+      if (/^\d+$/.test(mots[k])) { suite.push(Number(mots[k])); k += 1; continue; }
+      if (ORDINAUX_DITS[mots[k]]) { suite.push(ORDINAUX_DITS[mots[k]]); k += 1; continue; }
+      let pris = 0;
+      for (let n = Math.min(5, mots.length - k); n >= 1 && !pris; n--) {   // « quatre vingt dix neuf » : le plus long d’abord
+        const cle = mots.slice(k, k + n).filter((m) => m !== "et").join(" ");
+        if (mots[k] !== "et" && NOMBRES_DITS.has(cle)) { suite.push(NOMBRES_DITS.get(cle)); pris = n; }
+      }
+      if (!pris && !MOTS_VIDES.has(mots[k])) suite.push(mots[k]);
+      k += pris || 1;
+    }
+    const k = suite.findIndex((x) => typeof x === "string");
+    if (k < 0) return { rang: 0, livre: "", nombres: suite };
+    let fin = k;
+    while (fin < suite.length && typeof suite[fin] === "string") fin += 1;
+    return { rang: k > 0 && suite[k - 1] <= 3 ? suite[k - 1] : 0, livre: suite.slice(k, fin).join(" "), nombres: suite.slice(fin).filter((x) => typeof x === "number") };
+  }
+  function comparerReference(ref, dit) {
+    const a = lireReferenceDite(ref), b = lireReferenceDite(dit);
+    const memeLivre = !!b.livre && a.rang === b.rang
+      && (cleSon(a.livre.split(" ")[0]) === cleSon(b.livre.split(" ")[0]) || ecart(a.livre, b.livre) <= Math.max(1, Math.floor(a.livre.length / 4)));
+    let nb = b.nombres;
+    if (nb.length === 1 && a.nombres.length >= 2 && String(nb[0]) === `${a.nombres[0]}${a.nombres[1]}`) nb = a.nombres.slice(0, 2);   // « 316 »
+    if (a.nombres[0] === 1 && nb.length && nb[0] !== 1 && nb[0] === a.nombres[1]) nb = [1, ...nb];   // « Jude 24 » : un seul chapitre
+    const chapitre = nb[0] === a.nombres[0], debut = chapitre && nb[1] === a.nombres[1];
+    const tout = debut && a.nombres.length === nb.length && a.nombres.every((n, k) => n === nb[k]);
+    if (memeLivre && tout) return { niveau: "parfait", titre: "Juste !", message: `C’est bien ${ref}.` };
+    if (memeLivre && debut) return { niveau: "parfait", titre: "Juste !", message: `Le passage entier : ${ref}.` };
+    if (memeLivre && chapitre) return { niveau: "presque", titre: "Presque", message: `Bon livre et bon chapitre, pas le bon verset : c’était ${ref}.` };
+    if (memeLivre) return { niveau: "presque", titre: "Presque", message: `Bon livre, pas le bon chapitre : c’était ${ref}.` };
+    return { niveau: "revoir", titre: "Pas cette fois", message: `C’était ${ref}.` };
   }
   function versetsPage() {
     document.title = "Mémoriser les versets — Mission";
@@ -4333,6 +4373,7 @@
             <div class="vs-ajout-ligne"><input id="vs-ref" name="ref" placeholder="Jean 3:16, Ps 23:1-3…" enterkeyhint="done"><button type="submit" class="doc principal">Ajouter</button></div>
             <p class="grp-note vs-ajout-etat" role="status"></p>
           </form>
+          ${compte.lire() && memoire.lire("mission.versets.perso", "") !== "1" ? '<p><button type="button" class="doc" data-vs="importer-perso">Importer ma liste de versets</button></p>' : ""}
           ${tous.length ? `<ul class="vs-liste">${tous.map((x) => `<li>
               <button type="button" class="vs-verset" data-vs-voir="${esc(x.r)}"><strong>${fr(x.r)}</strong><span>${fr(x.t)}</span></button>
               <span class="vs-etat">${boites(x.b)}<span>${x.p <= aujourdhui() ? "à revoir" : esc(quand(x.p))}</span></span>
@@ -4369,6 +4410,14 @@
       const x = revue.liste[revue.i];
       const mots = motsDe(x.t);
       if (revue.mode === "lettres") return `<p class="vs-lettres">${esc(premieresLettres(x.t))}</p><p class="grp-note">Touchez le texte pour voir le verset.</p>`;
+      if (revue.mode === "reference") return `<div class="vs-oral">
+        <p class="vs-lire">${fr(x.t)}</p>
+        <p class="vs-reciter">D’où vient ce passage ? Dites la référence, ou écrivez-la.</p>
+        ${Reco ? `<p><button type="button" class="doc principal vs-micro" data-vs="micro" aria-pressed="false">${icone.micro}<span>Dire la référence</span></button></p>` : ""}
+        <p class="vs-oral-direct" role="status"></p>
+        <div class="vs-ajout-ligne"><input class="vs-ref-saisie" aria-label="La référence" placeholder="Jean 3:16" enterkeyhint="done" autocomplete="off"><button type="button" class="doc" data-vs="verifier-ref">Vérifier</button></div>
+        <div class="vs-correction" hidden></div>
+      </div>`;
       if (revue.mode === "reciter") return `<div class="vs-oral">
         <p class="vs-reciter">Dites le verset de mémoire : le site écoute, puis corrige mot à mot.</p>
         ${Reco ? `<p><button type="button" class="doc principal vs-micro" data-vs="micro" aria-pressed="false">${icone.micro}<span>Réciter à voix haute</span></button></p>` : ""}
@@ -4378,7 +4427,8 @@
           <p><button type="button" class="doc" data-vs="corriger">Corriger</button></p>
         </details>
         <div class="vs-correction" hidden></div>
-        <p class="grp-note">La reconnaissance vocale est celle du téléphone : le site n’enregistre rien et ne reçoit rien.</p>
+        <p class="grp-note">${compte.lire() ? "La reconnaissance vocale est celle du téléphone. Compte connecté : le texte entendu est envoyé au coach (Claude) pour avis ; aucun son n’est envoyé."
+          : "La reconnaissance vocale est celle du téléphone : le site n’enregistre rien et ne reçoit rien."}</p>
       </div>`;
       if (revue.mode === "trous") {
         const part = [0.35, 0.6, 1][revue.niveau];
@@ -4398,32 +4448,77 @@
       const b = zone.querySelector('[data-vs="micro"]');
       if (!b) return;
       b.setAttribute("aria-pressed", String(actif));
-      b.querySelector("span").textContent = actif ? "J’ai fini" : "Réciter à voix haute";
+      b.querySelector("span").textContent = actif ? "J’ai fini" : revue && revue.mode === "reference" ? "Dire la référence" : "Réciter à voix haute";
     };
     const versClavier = (message) => {
       const d = zone.querySelector(".vs-clavier"), e = zone.querySelector(".vs-oral-direct");
       if (d) d.open = true;
       if (e) e.textContent = message;
     };
-    const montrerCorrection = (dit) => {
-      const x = revue && revue.liste[revue.i], boite = zone.querySelector(".vs-correction");
-      if (!x || !boite) return;
-      const r = corrigerRecitation(x.t, dit, x.r);
-      const pc = r.total ? Math.round((100 * r.justes) / r.total) : 0;
-      const parfait = r.justes === r.total && !r.enTrop.length;
+    // r : le résultat de corrigerRecitation ; coach : le bloc du coach (attente, puis avis), s’il y en a un
+    const afficherCorrection = (r, dit, coach) => {
+      const boite = zone.querySelector(".vs-correction");
+      if (!boite) return;
+      const justes = r.comptes.filter((k) => r.etat[k].ok).length;
+      const pc = r.total ? Math.round((100 * justes) / r.total) : 0;
+      const parfait = justes === r.total && !r.enTrop.length;
       boite.hidden = false;
       boite.innerHTML = `
         <p class="vs-note" data-niveau="${parfait ? "parfait" : pc >= 90 ? "presque" : "revoir"}"><strong>${parfait ? "Parfait, mot pour mot !" : `${pc} %`}</strong>
-          ${parfait ? "" : `<span>${r.justes} ${r.justes > 1 ? "mots justes" : "mot juste"} sur ${r.total}</span>`}</p>
+          ${parfait ? "" : `<span>${justes} ${justes > 1 ? "mots justes" : "mot juste"} sur ${r.total}</span>`}</p>
         <p class="vs-corrige">${r.mots.map((m, k) => {
           const e = r.etat[k];
-          return e.ok ? esc(m) : e.dit.length ? `<span class="vs-faux">${esc(m)}<small>dit : ${esc(e.dit.join(" "))}</small></span>` : `<span class="vs-manque">${esc(m)}</span>`;
+          return e.entendu ? `<span class="vs-entendu">${esc(m)}<small>entendu : ${esc(e.dit.join(" "))}</small></span>`
+            : e.ok ? esc(m) : e.dit.length ? `<span class="vs-faux">${esc(m)}<small>dit : ${esc(e.dit.join(" "))}</small></span>` : `<span class="vs-manque">${esc(m)}</span>`;
         }).join(" ")}</p>
-        ${parfait ? "" : '<p class="grp-note">En rouge souligné : mot oublié. En rouge avec « dit » : un autre mot à la place.</p>'}
+        ${justes === r.total ? "" : '<p class="grp-note">En rouge souligné : mot oublié. En rouge avec « dit » : un autre mot à la place.</p>'}
         ${r.enTrop.length ? `<p class="grp-note">En trop : « ${esc(r.enTrop.join(" "))} »</p>` : ""}
-        <p class="grp-note">Entendu : « ${esc(dit)} »</p>`;
+        <p class="grp-note">Entendu : « ${esc(dit)} »</p>
+        ${coach || ""}`;
       const su = zone.querySelector('[data-vs="su"]');
       if (su) su.classList.toggle("conseille", parfait || pc >= 95);
+    };
+    // Le coach, pour le compte connecté seulement (fonction « journee », action « reciter ») : Claude relit les écarts —
+    // mot mal écrit par le téléphone, ou vraie faute ? — puis dit ce qui manque et comment le retenir. Sans compte,
+    // sans réseau ou sans réponse, la correction mot à mot reste telle quelle.
+    let tourCoach = 0;
+    const demanderCoach = (x, dit, r) => {
+      const ecarts = [];
+      r.mots.forEach((m, k) => { if (!r.etat[k].ok) ecarts.push({ k, mot: m.replace(/^[«“(]+|[.,;:!?»”)]+$/g, ""), dit: r.etat[k].dit.join(" ") }); });
+      if (!compte.lire() || navigator.onLine === false || (!ecarts.length && !r.enTrop.length)) return;
+      const tour = (tourCoach += 1);
+      const encore = () => tour === tourCoach && revue && revue.liste[revue.i] === x && zone.querySelector(".vs-correction");
+      afficherCorrection(r, dit, '<p class="vs-coach" role="status"><em>Le coach relit ta récitation…</em></p>');
+      fonctionJournee({ action: "reciter", ref: x.r, attendu: x.t, dit, ecarts: ecarts.map((e) => ({ mot: e.mot, dit: e.dit })), enTrop: r.enTrop.join(" ") })
+        .then((d) => {
+          if (!encore()) return;
+          (Array.isArray(d.transcription) ? d.transcription : []).map((n) => ecarts[n - 1]).filter(Boolean)
+            .forEach((e) => { r.etat[e.k].ok = true; r.etat[e.k].entendu = true; });
+          afficherCorrection(r, dit, d.bilan || d.astuce
+            ? `<div class="vs-coach"><p><strong>Coach</strong> ${esc(d.bilan || "")}</p>${d.astuce ? `<p class="vs-astuce">${esc(d.astuce)}</p>` : ""}</div>` : "");
+        })
+        .catch(() => { if (encore()) afficherCorrection(r, dit, ""); });
+    };
+    const montrerCorrection = (dit) => {
+      const x = revue && revue.liste[revue.i];
+      if (!x || !zone.querySelector(".vs-correction")) return;
+      const r = corrigerRecitation(x.t, dit, x.r);
+      tourCoach += 1;
+      afficherCorrection(r, dit, "");
+      zone.querySelector(".vs-correction").scrollIntoView({ block: "nearest", behavior: mouvementReduit() ? "auto" : "smooth" });
+      demanderCoach(x, dit, r);
+    };
+    const verifierReference = (dit) => {
+      const x = revue && revue.liste[revue.i], boite = zone.querySelector(".vs-correction");
+      if (!x || !boite) return;
+      const v = comparerReference(x.r, dit);
+      revue.refVue = true;
+      const h = zone.querySelector(".vs-ref");
+      if (h) h.innerHTML = fr(x.r);
+      boite.hidden = false;
+      boite.innerHTML = `<p class="vs-note" data-niveau="${v.niveau}"><strong>${v.titre}</strong><span>${esc(v.message)}</span></p><p class="grp-note">Entendu : « ${esc(dit)} »</p>`;
+      const su = zone.querySelector('[data-vs="su"]');
+      if (su) su.classList.toggle("conseille", v.niveau === "parfait");
       boite.scrollIntoView({ block: "nearest", behavior: mouvementReduit() ? "auto" : "smooth" });
     };
     const reciterOral = () => {
@@ -4447,7 +4542,7 @@
         texte = tout;
         if (direct) direct.textContent = texte;
         clearTimeout(silence);
-        silence = setTimeout(() => { if (oral === r) r.stop(); }, 6000);   // plus rien depuis 6 s : c’est fini
+        silence = setTimeout(() => { if (oral === r) r.stop(); }, revue && revue.mode === "reference" ? 2500 : 6000);   // plus rien depuis 6 s : c’est fini
       };
       r.onerror = (ev) => { erreur = ev.error || "erreur"; };
       r.onend = () => {
@@ -4455,7 +4550,7 @@
         if (oral !== r) return;   // arrêtée parce qu’on a changé de carte
         oral = null;
         etatMicro(false);
-        if (texte) { if (direct) direct.textContent = ""; montrerCorrection(texte); return; }
+        if (texte) { if (direct) direct.textContent = ""; (revue && revue.mode === "reference" ? verifierReference : montrerCorrection)(texte); return; }
         if (/not-allowed|audio-capture/.test(erreur)) versClavier("Le micro n’est pas autorisé pour ce site. Autorisez-le, ou dictez avec le micro du clavier ci-dessous.");
         else if (/network/.test(erreur)) versClavier("La reconnaissance vocale a besoin du réseau. Sans réseau, écrivez le verset ci-dessous.");
         else if (erreur && erreur !== "no-speech" && erreur !== "aborted") versClavier("La reconnaissance vocale n’est pas disponible ici : dictez avec le micro du clavier ci-dessous.");
@@ -4470,6 +4565,7 @@
     };
     const carte = () => {
       arreterOral();
+      tourCoach += 1;   // un avis du coach encore en route ne s’affichera pas sur une autre carte
       const x = revue.liste[revue.i];
       if (!x) {
         zone.innerHTML = `<section class="vs-fini"><h2 class="debut-question">${icone.coche}Fini pour aujourd’hui</h2>
@@ -4480,8 +4576,8 @@
       }
       zone.innerHTML = `<section class="vs-carte" aria-live="polite">
         <p class="vs-compte">${revue.seul ? "Entraînement" : `Verset ${revue.i + 1} sur ${revue.liste.length}`} · boîte ${x.b} sur 5</p>
-        <h2 class="vs-ref">${fr(x.r)}</h2>
-        <div class="vs-modes" role="group" aria-label="Façon de s’entraîner">${[["lire", "Lire"], ["lettres", "Premières lettres"], ["trous", "Mots cachés"], ["reciter", "Réciter"]]
+        <h2 class="vs-ref">${revue.mode === "reference" && !revue.refVue ? "Quel passage ?" : fr(x.r)}</h2>
+        <div class="vs-modes" role="group" aria-label="Façon de s’entraîner">${[["lire", "Lire"], ["lettres", "Premières lettres"], ["trous", "Mots cachés"], ["reciter", "Réciter"], ["reference", "Trouver la référence"]]
           .map(([id, nom]) => `<button type="button" data-vs-mode="${id}" aria-pressed="${revue.mode === id}">${nom}</button>`).join("")}</div>
         <div class="vs-texte" data-vs="montrer">${texteSelon()}</div>
         <div class="vs-boutons">
@@ -4493,7 +4589,8 @@
       </section>`;
     };
     const reviser = (liste2, seul) => {
-      revue = { liste: liste2, i: 0, mode: "lire", niveau: 0, sus: 0, seul };
+      const garde = memoire.lire("mission.versets.mode", "lire");
+      revue = { liste: liste2, i: 0, mode: ["lire", "lettres", "trous", "reciter", "reference"].includes(garde) ? garde : "lire", niveau: 0, sus: 0, seul, refVue: false };
       carte();
       zone.scrollIntoView({ block: "start" });
     };
@@ -4501,7 +4598,7 @@
       const t = ev.target;
       if (t.closest(".vs-trou")) { const b = t.closest(".vs-trou"); b.replaceWith(document.createTextNode(b.dataset.mot)); return; }
       const m = t.closest("[data-vs-mode]");
-      if (m && revue) { revue.mode = m.dataset.vsMode; carte(); return; }
+      if (m && revue) { revue.mode = m.dataset.vsMode; revue.refVue = false; memoire.ecrire("mission.versets.mode", revue.mode); carte(); return; }
       const ap = t.closest("[data-vs-apprendre]");
       if (ap) {
         const x = SH.find((y) => y.r === ap.dataset.vsApprendre);
@@ -4525,11 +4622,36 @@
       const quoi = a.dataset.vs;
       if (quoi === "reviser") { const l = aRevoir(versets.lire()); if (l.length) reviser(l, false); return; }
       if (quoi === "liste") { arreterParole(); arreterOral(); revue = null; liste(); return; }
+      if (quoi === "importer-perso") {
+        // la liste personnelle d’Olivier (donnees/perso/versets-olivier.json) : tout est à revoir, cinq versets par jour,
+        // ceux qu’il avait cochés d’abord ; un verset déjà dans la liste n’est pas touché
+        a.disabled = true;
+        fetch("donnees/perso/versets-olivier.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((l) => {
+          let n = 0;
+          versets.maj((o) => {
+            [...l.filter((v) => v.su), ...l.filter((v) => !v.su)].forEach((v) => {
+              if (!v || typeof v.r !== "string" || typeof v.t !== "string" || o.appris[v.r]) return;
+              o.appris[v.r] = { r: v.r, t: v.t, s: "perso", b: v.su ? 3 : 2, p: ajouterJours(aujourdhui(), Math.floor(n / 5)) };
+              n += 1;
+            });
+          });
+          memoire.ecrire("mission.versets.perso", "1");
+          bulle(n ? `${pluriel(n, "verset ajouté", "versets ajoutés")} : cinq à revoir par jour` : "Ces versets sont déjà dans votre liste");
+          liste();
+        }).catch(() => { a.disabled = false; bulle("La liste ne se charge pas : vérifiez la connexion."); });
+        return;
+      }
       if (!revue) return;
       const x = revue.liste[revue.i];
       if (quoi === "montrer" && revue.mode === "lettres") { a.innerHTML = `<p class="vs-lire">${fr(x.t)}</p>`; return; }
       if (quoi === "plus-de-trous") { revue.niveau = (revue.niveau + 1) % 3; carte(); return; }
-      if (quoi === "ecouter") { arreterOral(); etatMicro(false); parler(`${pourOreille(x.r)}. ${x.t}`); return; }
+      if (quoi === "ecouter") { arreterOral(); etatMicro(false); parler(revue.mode === "reference" && !revue.refVue ? x.t : `${pourOreille(x.r)}. ${x.t}`); return; }
+      if (quoi === "verifier-ref") {
+        const saisie = zone.querySelector(".vs-ref-saisie");
+        if (saisie && saisie.value.trim()) verifierReference(saisie.value.trim());
+        else bulle("Dites ou écrivez d’abord la référence.");
+        return;
+      }
       if (quoi === "micro") { reciterOral(); return; }
       if (quoi === "corriger") {
         const saisie = zone.querySelector(".vs-saisie");
@@ -4549,8 +4671,8 @@
         if (quoi === "su") revue.sus += 1;
         if (revue.seul) { bulle(quoi === "su" ? "Bien ! Il reviendra plus tard." : "Il reviendra demain."); revue = null; liste(); return; }
         revue.i += 1;
-        revue.mode = "lire";
         revue.niveau = 0;
+        revue.refVue = false;   // la façon de s’entraîner, elle, reste celle qu’on a choisie
         carte();
       }
     });
