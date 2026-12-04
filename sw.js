@@ -5,7 +5,7 @@
    Le mode lecture (lecture/*.html et ses images), la Bible et la recherche sont gardés après une première lecture,
    dans un cache à part (« mission-contenu ») qui survit aux mises à jour ;
    une série entière peut être gardée d’avance (cache « mission-hors-ligne », rempli par la page de la série). */
-const CACHE = "mission-v84";
+const CACHE = "mission-v85";
 // ce qu'on a déjà ouvert (études du mode lecture, images, Bible, recherche) : gardé d'une version à l'autre,
 // sinon chaque mise à jour du site viderait ce qui se lisait sans réseau
 const CONTENU = "mission-contenu";
@@ -20,7 +20,7 @@ const COQUILLE = [
   "index.html",
   "assets/style.css?v=41",
   "assets/bible.js?v=7",
-  "assets/app.js?v=68",
+  "assets/app.js?v=69",
   "assets/qr.js?v=1",
   "donnees/shorts.json?v=15",
   "donnees/bibliotheque.js?v=25",

@@ -4356,7 +4356,8 @@
     let SH = [];
     let revue = null; // { liste, i, mode, trous, sus }
     // la liste personnelle d’Olivier (donnees/perso/versets-olivier.json) : tout est à revoir, cinq versets par jour,
-    // ceux qu’il avait cochés d’abord ; un verset déjà dans la liste n’est pas touché
+    // ceux qu’il avait cochés d’abord ; un verset déjà dans la liste n’est pas touché. Elle est aussi dans son compte
+    // (document « versets », ajoutée le 4 déc. 2026) : une application reliée la reçoit toute seule ; ceci sert aux autres.
     const importerPerso = (bouton) => {
       bouton.disabled = true;
       fetch("donnees/perso/versets-olivier.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((l) => {
@@ -4376,6 +4377,9 @@
         liste();
       }).catch(() => { bouton.disabled = false; bulle("La liste ne se charge pas : vérifiez la connexion."); });
     };
+    // la synchronisation du compte apporte des versets (ceux d’un autre appareil, ou la liste ajoutée au compte) :
+    // la liste affichée se redessine ; une révision en cours n’est pas dérangée
+    redessiner = () => { if (!revue) liste(); };
     const liste = () => {
       const o = versets.lire();
       const dusPartout = aRevoir(o);
@@ -4427,7 +4431,6 @@
             <div class="vs-ajout-ligne"><input id="vs-ref" name="ref" placeholder="Jean 3:16, Ps 23:1-3…" enterkeyhint="done"><button type="submit" class="doc principal">Ajouter</button></div>
             <p class="grp-note vs-ajout-etat" role="status"></p>
           </form>
-          ${compte.lire() && memoire.lire("mission.versets.perso", "") !== "1" ? '<p><button type="button" class="doc" data-vs="importer-perso">Importer ma liste de versets</button></p>' : ""}
           ${listeAppris || '<p class="grp-note">Les versets clés des séries sont à part, dans l’onglet « Des études ».</p>'}
         </section>`}`;
       const ajout = zone.querySelector(".vs-ajout");
@@ -4665,7 +4668,6 @@
       const quoi = a.dataset.vs;
       if (quoi === "reviser") { const l = aRevoir(versets.lire()).filter(dansOnglet); if (l.length) reviser(l, false); return; }
       if (quoi === "liste") { arreterParole(); arreterOral(); revue = null; liste(); return; }
-      if (quoi === "importer-perso") { importerPerso(a); return; }
       if (!revue) return;
       const x = revue.liste[revue.i];
       if (quoi === "montrer" && revue.mode === "lettres") { a.innerHTML = `<p class="vs-lire">${fr(x.t)}</p>`; return; }
