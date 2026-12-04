@@ -6157,6 +6157,49 @@
     }
     bouton.removeAttribute("aria-busy");
   }
+  // ---------- toutes les études gardées d’avance, sans rien demander : texte et images du mode lecture ----------
+  // Tranquillement, 45 s après l’ouverture, une étude à la fois ; le service les range dans « mission-contenu ».
+  // Ce qui est déjà gardé n’est pas redemandé : fermer l’appli en route ne fait que remettre la suite à plus tard.
+  // Rien si le réseau est coupé, s’il rame, ou si le téléphone est en « économie de données ».
+  (function garderToutesLesEtudes() {
+    const CLE = "mission.lecture.gardee";
+    if (!("caches" in window) || !("serviceWorker" in navigator)) return;
+    try { if (localStorage.getItem(CLE) === VERSION_LECTURE) return; } catch (e) { return; }
+    const docs = Object.keys(TEXTES), images = new Set();
+    let k = 0, liste = null;
+    const possible = () => navigator.onLine !== false && !(navigator.connection && navigator.connection.saveData) && navigator.serviceWorker.controller;
+    const garder = async (u) => {
+      const deja = await caches.match(u);
+      if (deja) return { r: deja, neuf: false };
+      const r = await fetch(u, window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : undefined);
+      if (!r.ok) throw new Error(String(r.status));
+      return { r, neuf: true };
+    };
+    const suite = async () => {
+      if (!possible()) return;
+      let pause = 0;
+      try {
+        if (k < docs.length) {
+          const x = await garder(adresseLecture(docs[k]));
+          ((await x.r.clone().text()).match(/src="lecture\/[^"]+"/g) || []).forEach((m) => images.add(m.slice(5, -1)));
+          k += 1;
+          pause = x.neuf ? 120 : 0;
+        } else {
+          if (!liste) liste = [...images];
+          if (!liste.length) {
+            try { localStorage.setItem(CLE, VERSION_LECTURE); } catch (e) { /* tant pis */ }
+            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+            return;
+          }
+          const x = await garder(liste.pop()).catch((e) => (e && /^\d+$/.test(e.message) ? { neuf: false } : Promise.reject(e)));   // une image absente n’arrête pas tout
+          pause = x.neuf ? 120 : 0;
+        }
+      } catch (e) { return; }   // pas de réseau : la suite à la prochaine ouverture
+      setTimeout(suite, pause);
+    };
+    setTimeout(suite, 45000);
+  })();
+
   async function retirerHorsLigne(s) {
     const x = horsLigne.lire()[s.id];
     try {
