@@ -1564,6 +1564,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   cursor: pointer;
 }
 .sommaire-lecture .sous button { padding-left: 1.6rem; font-size: var(--t-0); }
+.impression-note { margin: 0.4rem 0 0; color: var(--gris); font-size: 0.95rem; }
 .impression-choix { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .impression-choix .lecture-action { --l-carte: var(--fond); --l-ligne: var(--ligne); --l-accent: var(--lagon); }
 .impression-choix .lecture-action span { display: grid; gap: 0.1rem; }

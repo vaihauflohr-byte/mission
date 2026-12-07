@@ -240,6 +240,21 @@
     return /Android/.test(ua) ? "android" : "ordinateur";
   })();
   const installee = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  // L’application installée sur iPhone ou iPad n’a pas de fenêtre d’impression : window.print() n’y fait rien, sans
+  // erreur (signalé le 7 déc. 2026 ; c’est une limite connue d’iOS). On y passe par la feuille de partage avec un fichier
+  // PDF : elle propose « Imprimer » et « Enregistrer dans Fichiers ». window.__sansImpression sert aux essais.
+  const SANS_IMPRESSION = navigator.standalone === true || window.__sansImpression === true;
+  const PAS_D_IMPRESSION = "L’application installée sur iPhone ne peut pas imprimer cette page : ouvrez mission.ka-ilei.com dans Safari.";
+  // → "ok", "annule" (feuille refermée), "refus" (il faut un toucher juste avant) ou "impossible"
+  async function partagerFichier(fichier, titre) {
+    try {
+      if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [fichier] })) return "impossible";
+      await navigator.share({ files: [fichier], title: titre });
+      return "ok";
+    } catch (err) {
+      return err && err.name === "AbortError" ? "annule" : err && err.name === "NotAllowedError" ? "refus" : "impossible";
+    }
+  }
   let invitation = null; // proposition d’installation du navigateur (Android, ordinateur)
   function majInstallation() {
     document.querySelectorAll("[data-installer]").forEach((e) => { e.hidden = installee(); });
@@ -1398,12 +1413,14 @@
     const { d } = e;
     return `<div class="panneau-lecture" id="panneau-imprimer" role="dialog" aria-modal="true" aria-labelledby="titre-imprimer" hidden>
       <div class="panneau-tete"><h2 id="titre-imprimer">Imprimer</h2><button type="button" class="panneau-fermer" data-fermer>Fermer</button></div>
+      ${SANS_IMPRESSION ? '<p class="impression-note">Sur l’iPhone, l’impression passe par la feuille de partage : choisissez-y « Imprimer ».</p>' : ""}
       <div class="impression-choix">
         <button type="button" class="lecture-action" data-imprimer="original"><span>Le document d’origine<small>La mise en page du PDF, avec ses images et ses lignes pour écrire</small></span>${icone.imprimer}</button>
-        ${avecLecture ? `<button type="button" class="lecture-action" data-imprimer="lecture"><span>Ce que je lis, avec mes réponses<small>Le texte de cette page et ce que vous avez écrit</small></span>${icone.imprimer}</button>
+        ${avecLecture && !SANS_IMPRESSION ? `<button type="button" class="lecture-action" data-imprimer="lecture"><span>Ce que je lis, avec mes réponses<small>Le texte de cette page et ce que vous avez écrit</small></span>${icone.imprimer}</button>
           <button type="button" class="lecture-action" data-imprimer="livret"><span>Avec des lignes pour écrire<small>Feuilles A4, avec de la place pour les réponses</small></span>${icone.imprimer}</button>
           <button type="button" class="lecture-action" data-imprimer="livret-a5"><span>Livret A5 à plier<small>Petit format : sur ordinateur, choisissez « Livret » dans la fenêtre d’impression</small></span>${icone.livre}</button>` : ""}
-        <a class="lecture-action" href="${fichierPdf(d)}" download="${esc(nomFichier(e))}"><span>Télécharger le PDF<small>Pour l’imprimer plus tard (${taille(d.o)})</small></span>${icone.telecharger}</a>
+        ${SANS_IMPRESSION ? `<button type="button" class="lecture-action" data-imprimer="enregistrer"><span>Enregistrer ou envoyer le PDF<small>Fichiers, AirDrop, Mail… (${taille(d.o)})</small></span>${icone.telecharger}</button>`
+          : `<a class="lecture-action" href="${fichierPdf(d)}" download="${esc(nomFichier(e))}"><span>Télécharger le PDF<small>Pour l’imprimer plus tard (${taille(d.o)})</small></span>${icone.telecharger}</a>`}
       </div>
       <p class="impression-etat" role="status" hidden></p>
       <button type="button" class="lecture-action principale" data-imprimer="maintenant" hidden><span>Imprimer maintenant</span>${icone.imprimer}</button>
@@ -1461,10 +1478,36 @@
       window.print();
     };
     window.addEventListener("afterprint", () => corps.classList.remove("impression-pdf", "impression-lecture"), { signal });
+    // application installée sur iPhone : le PDF d’origine part dans la feuille de partage (« Imprimer », « Fichiers »…).
+    // iOS n’ouvre cette feuille que juste après un toucher : le fichier est donc demandé dès que le panneau s’ouvre.
+    let origine = null;       // Promise<File>
+    let fichierPret = null;   // le fichier, une fois là
+    const fichierOrigine = () => origine || (origine = fetch(fichierPdf(e.d))
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+      .then((blob) => (fichierPret = new File([blob], nomFichier(e), { type: "application/pdf" })))
+      .catch((err) => { origine = null; throw err; }));
+    const partagerOrigine = async () => {
+      montrer("Dans la feuille qui s’ouvre, choisissez « Imprimer » (ou « Enregistrer dans Fichiers »).");
+      const r = await partagerFichier(fichierPret, titreDoc(e));
+      if (signal.aborted) return;
+      if (r === "refus") { montrer("Le PDF est prêt. Touchez « Imprimer maintenant »."); maintenant.hidden = false; }
+      else if (r === "impossible") montrer("Cet appareil ne laisse pas l’application partager le PDF. Ouvrez mission.ka-ilei.com dans Safari pour l’imprimer.");
+      else { etat.hidden = true; maintenant.hidden = true; }
+    };
+    if (SANS_IMPRESSION) {
+      racine.addEventListener("click", (ev) => { if (ev.target.closest('[data-ouvrir="imprimer"]')) fichierOrigine().catch(() => {}); }, { signal });
+    }
     racine.addEventListener("click", async (ev) => {
       const b = ev.target.closest("[data-imprimer]");
       if (!b) return;
       const quoi = b.dataset.imprimer;
+      if (SANS_IMPRESSION && (quoi === "original" || quoi === "enregistrer" || quoi === "maintenant")) {
+        if (fichierPret) { partagerOrigine(); return; }      // dans le toucher : la feuille s’ouvre
+        montrer("Préparation du PDF…");
+        try { await fichierOrigine(); } catch (err) { if (!signal.aborted) montrer("Le PDF ne se charge pas : vérifiez la connexion."); return; }
+        if (!signal.aborted) partagerOrigine();              // si iOS refuse (toucher trop ancien), le bouton « Imprimer maintenant » prend le relais
+        return;
+      }
       if (quoi === "maintenant") { imprimerPdf(); return; }
       if (quoi === "livret" || quoi === "livret-a5") {
         imprimerLivret({ titre: titreDoc(e), lien: `${SITE}#/lire/${e.d.f}`, docs: [e.d.f], format: quoi === "livret-a5" ? "A5" : "A4" }, b);
@@ -4129,7 +4172,8 @@
         const charger = dets.some((d) => !d.querySelector(".carnet-detail").dataset.pret);
         await Promise.all(dets.map((d) => { d.open = true; return remplir(d); }));
         // l’iPhone n’ouvre plus la fenêtre d’impression après le chargement des études : un bouton la demande
-        if (charger && TACTILE_IOS) proposerImpression("Le carnet est prêt à imprimer.", "Feuilles A4", () => {});
+        if (SANS_IMPRESSION) bulle(PAS_D_IMPRESSION);
+        else if (charger && TACTILE_IOS) proposerImpression("Le carnet est prêt à imprimer.", "Feuilles A4", () => {});
         else window.print();
         return;
       }
@@ -6856,6 +6900,7 @@
     d.querySelector('[data-pret="imprimer"]').focus();
   }
   async function imprimerLivret({ titre, sousTitre, texte, image: img, lien, docs, format = "A4" }, bouton) {
+    if (SANS_IMPRESSION) { bulle(PAS_D_IMPRESSION); return; }
     if (bouton) bouton.setAttribute("aria-busy", "true");
     const etiquetteEl = bouton && bouton.querySelector("span");
     const etiquette = etiquetteEl ? etiquetteEl.firstChild : null;
@@ -7213,6 +7258,7 @@
   }
   // huit cartes par feuille A4, à découper : le nom, une phrase, le code QR et l’adresse
   function imprimerCartes({ s, direct }) {
+    if (SANS_IMPRESSION) { bulle(PAS_D_IMPRESSION); return; }
     chargerQr().then(() => {
       document.getElementById("impression-cartes")?.remove();
       const zone = document.createElement("div");
