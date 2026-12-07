@@ -2272,9 +2272,11 @@
   // une question sans zone de réponse (études à compléter, comme Historacles) en reçoit une, comme dans
   // les autres études ; pas dans les fiches de l’animateur, qui donnent déjà les réponses.
   // (aussi utilisé par « Mon carnet » pour retrouver la question de chaque réponse)
-  function ajouterZonesReponse(article, f) {
+  // Un cadre pour écrire sous chaque question. Le guide de l’animateur en a aussi à l’écran (demandé le 7 déc. 2026 :
+  // « il n’y a pas de cadre pour répondre ») ; à l’impression il n’a pas de lignes, puisque les réponses y sont imprimées.
+  function ajouterZonesReponse(article, f, impression) {
     const e = documents.get(f);
-    if (!(e && e.d && e.d.role === "animateur")) {
+    if (!(impression && e && e.d && e.d.role === "animateur")) {
       article.querySelectorAll(".lec-q").forEach((q, i) => {
         const corps = q.querySelector(".lec-q-corps");
         if (!corps || q.querySelector("textarea, input") || !corps.textContent.includes("?")) return;
@@ -6920,7 +6922,7 @@
         const e = documents.get(f);
         const a = document.createElement("div");
         a.innerHTML = textes[k];
-        ajouterZonesReponse(a, f);
+        ajouterZonesReponse(a, f, true);
         a.querySelectorAll("textarea").forEach((t) => {
           const lignes = document.createElement("div");
           lignes.className = "livret-lignes";
