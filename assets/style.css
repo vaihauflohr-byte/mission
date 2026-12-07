@@ -3236,6 +3236,9 @@ body.en-projection { overflow: hidden; }
   /* en A4 (le format par défaut) : tout un peu plus grand */
   body.impression-livret #impression-livret.livret-a4 { font-size: 12pt; line-height: 1.5; }
   .livret-a4 .livret-couverture { height: 297mm; }
+  /* PDF fabriqué par l’application (assets/pdf.js) : pas de première page sans marge, la couverture tient donc dans les marges */
+  .pdf-maison .livret-couverture { height: 180mm; }
+  .pdf-maison.livret-a4 .livret-couverture { height: 261mm; }
   .livret-a4 .livret-couverture-texte { padding: 16mm 18mm 18mm; }
   .livret-a4 .livret-couverture h1 { font-size: 34pt; }
   .livret-a4 .livret-qr svg { width: 32mm; height: 32mm; }

@@ -244,7 +244,26 @@
   // erreur (signalé le 7 déc. 2026 ; c’est une limite connue d’iOS). On y passe par la feuille de partage avec un fichier
   // PDF : elle propose « Imprimer » et « Enregistrer dans Fichiers ». window.__sansImpression sert aux essais.
   const SANS_IMPRESSION = navigator.standalone === true || window.__sansImpression === true;
-  const PAS_D_IMPRESSION = "L’application installée sur iPhone ne peut pas imprimer cette page : ouvrez mission.ka-ilei.com dans Safari.";
+  const PAS_DE_PARTAGE = "Cet appareil ne laisse pas l’application partager le PDF : ouvrez mission.ka-ilei.com dans Safari pour imprimer.";
+  // Les autres mises en page (texte de l’étude, lignes pour écrire, carnet, cartes) n’existent qu’à l’impression :
+  // assets/pdf.js en fabrique un vrai PDF, à partir des mêmes règles « @media print », et c’est ce fichier qu’on partage.
+  let pdfMaison = null;
+  const chargerPdfMaison = () => pdfMaison || (pdfMaison = new Promise((ok, non) => {
+    const sc = document.createElement("script");
+    sc.src = "assets/pdf.js?v=1";
+    sc.onload = () => (window.MissionPdf ? ok(window.MissionPdf) : non(new Error("pdf")));
+    sc.onerror = () => { pdfMaison = null; sc.remove(); non(new Error("pdf")); };
+    document.head.append(sc);
+  }));
+  // le PDF de ce que l’impression montrerait à cet instant : les classes d’impression sont posées, la zone à imprimer est prête
+  async function pdfDeLImpression(titre) {
+    const { depuisImpression } = await chargerPdfMaison();
+    const blob = await depuisImpression({ titre });
+    const nom = String(titre).replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Mission";
+    return new File([blob], `${nom}.pdf`, { type: "application/pdf" });
+  }
+  // dans un toucher : la feuille de partage s’ouvre avec le fichier prêt
+  const partagerPret = (fichier, titre) => partagerFichier(fichier, titre).then((r) => { if (r === "impossible") bulle(PAS_DE_PARTAGE); return r; });
   // → "ok", "annule" (feuille refermée), "refus" (il faut un toucher juste avant) ou "impossible"
   async function partagerFichier(fichier, titre) {
     try {
@@ -1416,9 +1435,9 @@
       ${SANS_IMPRESSION ? '<p class="impression-note">Sur l’iPhone, l’impression passe par la feuille de partage : choisissez-y « Imprimer ».</p>' : ""}
       <div class="impression-choix">
         <button type="button" class="lecture-action" data-imprimer="original"><span>Le document d’origine<small>La mise en page du PDF, avec ses images et ses lignes pour écrire</small></span>${icone.imprimer}</button>
-        ${avecLecture && !SANS_IMPRESSION ? `<button type="button" class="lecture-action" data-imprimer="lecture"><span>Ce que je lis, avec mes réponses<small>Le texte de cette page et ce que vous avez écrit</small></span>${icone.imprimer}</button>
+        ${avecLecture ? `<button type="button" class="lecture-action" data-imprimer="lecture"><span>Ce que je lis, avec mes réponses<small>Le texte de cette page et ce que vous avez écrit</small></span>${icone.imprimer}</button>
           <button type="button" class="lecture-action" data-imprimer="livret"><span>Avec des lignes pour écrire<small>Feuilles A4, avec de la place pour les réponses</small></span>${icone.imprimer}</button>
-          <button type="button" class="lecture-action" data-imprimer="livret-a5"><span>Livret A5 à plier<small>Petit format : sur ordinateur, choisissez « Livret » dans la fenêtre d’impression</small></span>${icone.livre}</button>` : ""}
+          <button type="button" class="lecture-action" data-imprimer="livret-a5"><span>${SANS_IMPRESSION ? "Petit format A5" : "Livret A5 à plier"}<small>${SANS_IMPRESSION ? "Les mêmes feuilles à lignes, en pages A5" : "Petit format : sur ordinateur, choisissez « Livret » dans la fenêtre d’impression"}</small></span>${icone.livre}</button>` : ""}
         ${SANS_IMPRESSION ? `<button type="button" class="lecture-action" data-imprimer="enregistrer"><span>Enregistrer ou envoyer le PDF<small>Fichiers, AirDrop, Mail… (${taille(d.o)})</small></span>${icone.telecharger}</button>`
           : `<a class="lecture-action" href="${fichierPdf(d)}" download="${esc(nomFichier(e))}"><span>Télécharger le PDF<small>Pour l’imprimer plus tard (${taille(d.o)})</small></span>${icone.telecharger}</a>`}
       </div>
@@ -1480,32 +1499,65 @@
     window.addEventListener("afterprint", () => corps.classList.remove("impression-pdf", "impression-lecture"), { signal });
     // application installée sur iPhone : le PDF d’origine part dans la feuille de partage (« Imprimer », « Fichiers »…).
     // iOS n’ouvre cette feuille que juste après un toucher : le fichier est donc demandé dès que le panneau s’ouvre.
-    let origine = null;       // Promise<File>
-    let fichierPret = null;   // le fichier, une fois là
-    const fichierOrigine = () => origine || (origine = fetch(fichierPdf(e.d))
+    let origine = null;       // Promise<File> : le PDF d’origine
+    let fichierOrigine = null;
+    let dernier = null;       // { fichier, titre } : ce que « Imprimer maintenant » partage
+    const chargerOrigine = () => origine || (origine = fetch(fichierPdf(e.d))
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
-      .then((blob) => (fichierPret = new File([blob], nomFichier(e), { type: "application/pdf" })))
+      .then((blob) => (fichierOrigine = new File([blob], nomFichier(e), { type: "application/pdf" })))
       .catch((err) => { origine = null; throw err; }));
-    const partagerOrigine = async () => {
+    const partager = async (fichier) => {
+      dernier = fichier;
       montrer("Dans la feuille qui s’ouvre, choisissez « Imprimer » (ou « Enregistrer dans Fichiers »).");
-      const r = await partagerFichier(fichierPret, titreDoc(e));
+      const r = await partagerFichier(fichier, titreDoc(e));
       if (signal.aborted) return;
       if (r === "refus") { montrer("Le PDF est prêt. Touchez « Imprimer maintenant »."); maintenant.hidden = false; }
-      else if (r === "impossible") montrer("Cet appareil ne laisse pas l’application partager le PDF. Ouvrez mission.ka-ilei.com dans Safari pour l’imprimer.");
+      else if (r === "impossible") montrer(PAS_DE_PARTAGE);
       else { etat.hidden = true; maintenant.hidden = true; }
     };
+    // les mises en page du site, en PDF : le texte avec les réponses écrites, ou les feuilles à lignes (A4, A5)
+    const pdfMiseEnPage = async (quoi) => {
+      const nom = `${nomFichier(e).replace(/\.pdf$/, "")} – ${quoi === "lecture" ? "mes réponses" : quoi === "livret-a5" ? "livret A5" : "à remplir"}`;
+      nettoyerLivret();
+      if (quoi === "lecture") {
+        racine.querySelectorAll(".reponse-imprimee").forEach((x) => x.remove());
+        racine.querySelectorAll(".lecture-texte textarea").forEach((t) => {
+          const copie = document.createElement("div");
+          copie.className = "reponse-imprimee";
+          copie.textContent = t.value;
+          t.after(copie);
+        });
+        corps.classList.remove("impression-pdf");
+        corps.classList.add("impression-lecture");
+        try { return await pdfDeLImpression(nom); } finally { corps.classList.remove("impression-lecture"); }
+      }
+      await preparerLivret({ titre: titreDoc(e), lien: `${SITE}#/lire/${e.d.f}`, docs: [e.d.f], format: quoi === "livret-a5" ? "A5" : "A4" });
+      try { return await pdfDeLImpression(nom); } finally { nettoyerLivret(); }
+    };
     if (SANS_IMPRESSION) {
-      racine.addEventListener("click", (ev) => { if (ev.target.closest('[data-ouvrir="imprimer"]')) fichierOrigine().catch(() => {}); }, { signal });
+      racine.addEventListener("click", (ev) => { if (ev.target.closest('[data-ouvrir="imprimer"]')) chargerOrigine().catch(() => {}); }, { signal });
     }
+    let occupe = false;
     racine.addEventListener("click", async (ev) => {
       const b = ev.target.closest("[data-imprimer]");
       if (!b) return;
       const quoi = b.dataset.imprimer;
-      if (SANS_IMPRESSION && (quoi === "original" || quoi === "enregistrer" || quoi === "maintenant")) {
-        if (fichierPret) { partagerOrigine(); return; }      // dans le toucher : la feuille s’ouvre
+      if (SANS_IMPRESSION) {
+        if (quoi === "maintenant") { if (dernier) partager(dernier); return; }   // dans le toucher : la feuille s’ouvre
+        if ((quoi === "original" || quoi === "enregistrer") && fichierOrigine) { partager(fichierOrigine); return; }
+        if (occupe) return;
+        occupe = true;
+        maintenant.hidden = true;
         montrer("Préparation du PDF…");
-        try { await fichierOrigine(); } catch (err) { if (!signal.aborted) montrer("Le PDF ne se charge pas : vérifiez la connexion."); return; }
-        if (!signal.aborted) partagerOrigine();              // si iOS refuse (toucher trop ancien), le bouton « Imprimer maintenant » prend le relais
+        b.setAttribute("aria-busy", "true");
+        try {
+          const fichier = quoi === "original" || quoi === "enregistrer" ? await chargerOrigine() : await pdfMiseEnPage(quoi);
+          // iOS n’ouvre la feuille que juste après un toucher : s’il refuse, « Imprimer maintenant » prend le relais
+          if (!signal.aborted) partager(fichier);
+        } catch (err) {
+          console.error("pdf", err);
+          if (!signal.aborted) montrer(quoi === "original" || quoi === "enregistrer" ? "Le PDF ne se charge pas : vérifiez la connexion." : "Le PDF n’a pas pu être préparé. Essayez « Le document d’origine ».");
+        } finally { occupe = false; b.removeAttribute("aria-busy"); }
         return;
       }
       if (quoi === "maintenant") { imprimerPdf(); return; }
@@ -4174,8 +4226,14 @@
         const charger = dets.some((d) => !d.querySelector(".carnet-detail").dataset.pret);
         await Promise.all(dets.map((d) => { d.open = true; return remplir(d); }));
         // l’iPhone n’ouvre plus la fenêtre d’impression après le chargement des études : un bouton la demande
-        if (SANS_IMPRESSION) bulle(PAS_D_IMPRESSION);
-        else if (charger && TACTILE_IOS) proposerImpression("Le carnet est prêt à imprimer.", "Feuilles A4", () => {});
+        if (SANS_IMPRESSION) {
+          b.setAttribute("aria-busy", "true");
+          try {
+            const fichier = await pdfDeLImpression("Mon carnet");
+            proposerImpression("Le carnet est prêt : choisissez « Imprimer » dans la feuille qui s’ouvre.", "Feuilles A4 (PDF)", () => {}, () => partagerPret(fichier, "Mon carnet"));
+          } catch (err) { console.error("pdf", err); bulle("Le PDF du carnet n’a pas pu être préparé."); }
+          b.removeAttribute("aria-busy");
+        } else if (charger && TACTILE_IOS) proposerImpression("Le carnet est prêt à imprimer.", "Feuilles A4", () => {});
         else window.print();
         return;
       }
@@ -6878,7 +6936,7 @@
     if (st) st.remove();
   }
   const TACTILE_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  function proposerImpression(texte, format, annuler = nettoyerLivret) {
+  function proposerImpression(texte, format, annuler = nettoyerLivret, imprimer = () => window.print()) {
     const d = document.createElement("div");
     d.id = "pret-impression";
     d.className = "pret-impression";
@@ -6895,27 +6953,21 @@
       const b = ev.target.closest("[data-pret]");
       if (!b) return;
       d.remove();
-      if (b.dataset.pret === "imprimer") window.print();      // dans le toucher : la fenêtre s'ouvre
+      if (b.dataset.pret === "imprimer") imprimer();      // dans le toucher : la fenêtre (ou la feuille de partage) s'ouvre
       else annuler();
     });
     document.body.append(d);
     d.querySelector('[data-pret="imprimer"]').focus();
   }
-  async function imprimerLivret({ titre, sousTitre, texte, image: img, lien, docs, format = "A4" }, bouton) {
-    if (SANS_IMPRESSION) { bulle(PAS_D_IMPRESSION); return; }
-    if (bouton) bouton.setAttribute("aria-busy", "true");
-    const etiquetteEl = bouton && bouton.querySelector("span");
-    const etiquette = etiquetteEl ? etiquetteEl.firstChild : null;
-    const ancienTexte = etiquette && etiquette.nodeType === 3 ? etiquette.data : null;
-    try {
-      if (ancienTexte !== null) etiquette.data = "Préparation du livret…";
+  // pose dans la page la zone du livret (cachée à l’écran), sa règle @page et la classe d’impression ; nettoyerLivret les retire
+  async function preparerLivret({ titre, sousTitre, texte, image: img, lien, docs, format = "A4" }) {
       const textes = await Promise.all(docs.map((f) => fetch(adresseLecture(f)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })));
       await chargerQr().catch(() => null);
       nettoyerLivret();
       const a5 = format === "A5";
       const zone = document.createElement("div");
       zone.id = "impression-livret";
-      zone.className = a5 ? "livret-a5" : "livret-a4";
+      zone.className = `${a5 ? "livret-a5" : "livret-a4"}${SANS_IMPRESSION ? " pdf-maison" : ""}`;
       const qr = window.qrcode ? `<div class="livret-qr">${svgQr(lien)}<span>${esc(adresseCourte(lien))}</span></div>` : "";
       const serie = docs.length > 1;
       const etudes = docs.map((f, k) => {
@@ -6959,6 +7011,24 @@
       corps.classList.add("impression-livret");
       await Promise.all([...zone.querySelectorAll("img")].map((im) => (im.complete ? Promise.resolve()
         : new Promise((ok) => { im.addEventListener("load", ok, { once: true }); im.addEventListener("error", ok, { once: true }); }))));
+      return { serie, a5 };
+  }
+  async function imprimerLivret(options, bouton) {
+    if (bouton) bouton.setAttribute("aria-busy", "true");
+    const etiquetteEl = bouton && bouton.querySelector("span");
+    const etiquette = etiquetteEl ? etiquetteEl.firstChild : null;
+    const ancienTexte = etiquette && etiquette.nodeType === 3 ? etiquette.data : null;
+    try {
+      if (ancienTexte !== null) etiquette.data = "Préparation du livret…";
+      const { serie, a5 } = await preparerLivret(options);
+      if (SANS_IMPRESSION) {
+        // pas de fenêtre d’impression : le PDF du livret, puis la feuille de partage au toucher du bouton
+        let fichier;
+        try { fichier = await pdfDeLImpression(`${options.titre}${a5 ? " – livret A5" : ""}`); } finally { nettoyerLivret(); }
+        proposerImpression(serie ? "La série est prête : choisissez « Imprimer » dans la feuille qui s’ouvre." : "L’étude est prête : choisissez « Imprimer » dans la feuille qui s’ouvre.",
+          a5 ? "Livret A5 (PDF)" : "Feuilles A4 (PDF)", () => {}, () => partagerPret(fichier, options.titre));
+        return;
+      }
       const mediaPrint = matchMedia("print");
       const fin = () => { nettoyerLivret(); window.removeEventListener("afterprint", fin); mediaPrint.removeEventListener("change", surMedia); };
       const surMedia = (ev) => { if (!ev.matches) setTimeout(fin, 500); };
@@ -7260,8 +7330,7 @@
   }
   // huit cartes par feuille A4, à découper : le nom, une phrase, le code QR et l’adresse
   function imprimerCartes({ s, direct }) {
-    if (SANS_IMPRESSION) { bulle(PAS_D_IMPRESSION); return; }
-    chargerQr().then(() => {
+    chargerQr().then(async () => {
       document.getElementById("impression-cartes")?.remove();
       const zone = document.createElement("div");
       zone.id = "impression-cartes";
@@ -7279,6 +7348,13 @@
       document.body.append(zone);
       corps.classList.add("impression-cartes");
       const fin = () => { corps.classList.remove("impression-cartes"); zone.remove(); window.removeEventListener("afterprint", fin); };
+      if (SANS_IMPRESSION) {
+        try {
+          const fichier = await pdfDeLImpression("Cartes d’invitation").finally(fin);
+          proposerImpression("Les cartes sont prêtes : choisissez « Imprimer » dans la feuille qui s’ouvre.", "8 cartes sur une feuille A4 (PDF)", () => {}, () => partagerPret(fichier, "Cartes d’invitation"));
+        } catch (err) { console.error("pdf", err); bulle("Le PDF des cartes n’a pas pu être préparé."); }
+        return;
+      }
       window.addEventListener("afterprint", fin);
       window.print();
     }).catch(() => bulle("Le code QR ne s’affiche pas sans connexion."));
