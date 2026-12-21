@@ -1222,7 +1222,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "8";
+  const VERSION_LECTURE = "9";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   const memoire = {
     lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; } },
@@ -1237,22 +1237,62 @@
   };
   if (!TAILLES.includes(reglages.taille)) reglages.taille = 18;
   if (!["auto", "clair", "sepia", "nuit"].includes(reglages.fond)) reglages.fond = "auto";
-  // le soir : « auto » passe en nuit de 18 h à 6 h, le soir seulement (même si le téléphone est en mode sombre) ;
+  // nuit et jour : « auto » suit le soleil, sombre du coucher au lever (window.__nuit, dans index.html : les heures
+  // du soleil à Tahiti, calculées ; ailleurs, de 18 h à 6 h), même si le téléphone est réglé autrement ;
   // tout le site suit (html.sombre, voir la fin de style.css ; le script de index.html le pose déjà avant l'affichage)
   const fondEffectif = () => {
     if (reglages.fond !== "auto") return reglages.fond;
     const h = new Date().getHours();
-    return h >= 18 || h < 6 ? "nuit" : "clair";
+    return (typeof window.__nuit === "function" ? window.__nuit() : h >= 18 || h < 6) ? "nuit" : "clair";
   };
   const surTheme = new Set();      // le mode lecture ouvert y met de quoi changer son fond
+  // la couleur de la barre du navigateur : celle de la palette de l'étude ouverte, sinon le lagon
+  let barrePalette = null;         // { clair, nuit } pendant qu'une étude à palette est ouverte
+  const majCouleurBarre = () => {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (!m) return;
+    const f = fondEffectif(), sombre = f === "nuit";
+    m.content = barrePalette && f !== "sepia" ? barrePalette[sombre ? "nuit" : "clair"] : sombre ? "#143531" : "#1E3D3A";
+  };
+  const majApparence = () => {     // les boutons « Apparence » du pied de page
+    document.querySelectorAll("[data-apparence]").forEach((x) => {
+      const v = x.dataset.apparence;
+      x.setAttribute("aria-pressed", String(v === reglages.fond || (v === "clair" && reglages.fond === "sepia")));
+    });
+  };
   const appliquerTheme = () => {
     const sombre = fondEffectif() === "nuit";
-    if (document.documentElement.classList.contains("sombre") !== sombre) {
-      document.documentElement.classList.toggle("sombre", sombre);
-      const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.content = sombre ? "#143531" : "#1E3D3A";
-    }
+    document.documentElement.classList.toggle("sombre", sombre);
+    majCouleurBarre();
+    majApparence();
     surTheme.forEach((f) => f());
+  };
+  document.addEventListener("click", (ev) => {
+    const x = ev.target.closest("[data-apparence]");
+    if (!x) return;
+    reglages.fond = x.dataset.apparence;
+    memoire.ecrire("mission.lecture.fond", reglages.fond);
+    appliquerTheme();
+  });
+
+  // palette de l'étude (assets/palette.js, donnees/palettes.js) : les couleurs du mode lecture suivent la photo de
+  // l'étude — une forêt donne des verts, le désert des ocres. Une feuille de style posée le temps de la lecture.
+  const PALETTES = window.PALETTES || {};
+  let stylePalette = null;
+  const poserPalette = (nom) => {
+    const p = nom && window.MissionPalette ? PALETTES[nom] : null;
+    if (!p) {
+      if (stylePalette) { stylePalette.remove(); stylePalette = null; }
+      barrePalette = null;
+      majCouleurBarre();
+      return false;
+    }
+    if (!stylePalette) { stylePalette = document.createElement("style"); stylePalette.id = "palette-etude"; document.head.append(stylePalette); }
+    stylePalette.textContent = window.MissionPalette.css(p[0], p[1]);
+    const c = window.MissionPalette.couleurs(p[0], p[1]);
+    barrePalette = { clair: c.clair.barre, nuit: c.nuit.barre };
+    majCouleurBarre();
+    return true;
   };
   appliquerTheme();
   setInterval(appliquerTheme, 60000);
@@ -1419,7 +1459,7 @@
       <div class="reglage"><span class="reglage-titre">Taille du texte</span>
         <div class="taille"><button type="button" data-taille="-1" aria-label="Texte plus petit">A−</button><output aria-live="polite"></output><button type="button" data-taille="1" aria-label="Texte plus grand">A+</button></div></div>
       <div class="reglage"><span class="reglage-titre">Fond</span>
-        <div class="choix"><button type="button" class="ech-auto" data-choix="fond:auto">Auto<span class="aide">nuit le soir</span></button><button type="button" class="ech-clair" data-choix="fond:clair">Clair</button><button type="button" class="ech-sepia" data-choix="fond:sepia">Sépia</button><button type="button" class="ech-nuit" data-choix="fond:nuit">Nuit</button></div></div>
+        <div class="choix"><button type="button" class="ech-auto" data-choix="fond:auto">Auto<span class="aide">selon le soleil</span></button><button type="button" class="ech-clair" data-choix="fond:clair">Clair</button><button type="button" class="ech-sepia" data-choix="fond:sepia">Sépia</button><button type="button" class="ech-nuit" data-choix="fond:nuit">Nuit</button></div></div>
       <div class="reglage"><span class="reglage-titre">Lecture</span>
         <div class="choix"><button type="button" data-choix="mode:defiler">Défiler<span class="aide">comme l’appli</span></button><button type="button" data-choix="mode:feuilleter">Feuilleter<span class="aide">comme un livre</span></button></div></div>
       <div class="reglage"><span class="reglage-titre">Caractères</span>
@@ -1635,6 +1675,7 @@
   let texte = null; // document ouvert en mode lecture : { ac, page, pages, pas }
   function fermerTexte() {
     viderImpression();
+    poserPalette(null);
     if (!texte) return;
     texte.ac.abort();
     texte = null;
@@ -1654,11 +1695,12 @@
     const titreApres = !apres ? "" : !apres.j ? apres.l.titre
       : apres.l === l ? titreJour(apres.j) : `Semaine ${apres.l.num} — ${titreJour(apres.j)}`;
     const img = (l && l.image) || s.image;
+    const palette = poserPalette(img);
     // « J’ai terminé » : à la fin d’une étude, ou de la dernière leçon du jour d’une semaine
     const peutCocher = !!(l && cleLecon(l) && (!j || l.jours[l.jours.length - 1] === j));
     const quoi = j ? "la semaine" : "cette étude";
     app.innerHTML = `
-      <div class="lecture">
+      <div class="lecture${palette ? " palette" : ""}">
         <div class="lecteur-barre">
           ${lienRetour(s, f)}
           <div class="lecteur-titres">

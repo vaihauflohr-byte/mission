@@ -2262,10 +2262,15 @@ TRADUCTIONS = {
 }
 
 
+# Relecture phrase à phrase (à partir du 21 déc. 2026) : mêmes paires, rangées dans relecture.json (une clé par série ou
+# par document) et appliquées après TRADUCTIONS, donc écrites d’après le texte déjà retouché du mode lecture.
+RELECTURE = json.loads((Path(__file__).resolve().parent / "relecture.json").read_text(encoding="utf-8"))
+
+
 def traduire(f, texte):
-    """Applique TRADUCTIONS au HTML d’un document ; renvoie le texte et le nombre de retouches faites."""
+    """Applique TRADUCTIONS puis RELECTURE au HTML d’un document ; renvoie le texte et le nombre de retouches faites."""
     faites = 0
-    for cle, paires in TRADUCTIONS.items():
+    for cle, paires in list(TRADUCTIONS.items()) + list(RELECTURE.items()):
         if not (cle == "*" or f == cle or (cle.endswith("/") and f.startswith(cle))):
             continue
         for avant, apres in paires:

@@ -31,12 +31,30 @@
   </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
-    // le soir, en sombre dès l'ouverture (sans éclair blanc) : réglage « Fond » du mode lecture, « auto » par défaut,
-    // sombre de 18 h à 6 h (le soir seulement) ; app.js tient ensuite le thème à jour
+    // nuit et jour : sombre dès l'ouverture quand il fait nuit (sans éclair blanc). Réglage « Apparence » (pied de page)
+    // ou « Fond » du mode lecture ; « auto », le choix par défaut, suit le soleil : sombre du coucher au lever.
+    // window.__nuit : à Tahiti, les heures du soleil sont calculées (Mataiea, 17,77° S, 149,41° O) ; ailleurs, 18 h – 6 h.
+    // app.js s'en sert ensuite pour tenir le thème à jour.
+    window.__nuit = function (d) {
+      d = d || new Date();
+      var m = d.getHours() * 60 + d.getMinutes(), lever = 360, coucher = 1080;
+      try {
+        if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Pacific/Tahiti") {
+          var rad = Math.PI / 180, n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+          var b = 360 / 365 * (n - 81) * rad;
+          var equation = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);     // équation du temps, en minutes
+          var decl = -23.44 * Math.cos(360 / 365 * (n + 10) * rad) * rad, lat = -17.77 * rad;
+          var demi = 4 * Math.acos((Math.sin(-0.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))) / rad;
+          var midi = 720 - 4 * (-149.41 + 150) - equation;                                    // midi solaire, heure de Tahiti
+          if (demi > 0) { lever = midi - demi; coucher = midi + demi; }
+        }
+      } catch (e) { /* pas de fuseau connu : 18 h – 6 h */ }
+      return m < lever || m >= coucher;
+    };
     (function () {
       try {
-        var f = localStorage.getItem("mission.lecture.fond") || "auto", h = new Date().getHours();
-        if (f === "nuit" || (f === "auto" && (h >= 18 || h < 6))) {
+        var f = localStorage.getItem("mission.lecture.fond") || "auto";
+        if (f === "nuit" || (f === "auto" && window.__nuit())) {
           document.documentElement.classList.add("sombre");
           document.querySelector('meta[name="theme-color"]').content = "#143531";
         }
@@ -46,7 +64,7 @@
   <link rel="resource" type="application/l10n" href="lecteur/locale/locale.json">
   <link rel="preload" href="assets/fonts/alegreya-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=44">
+  <link rel="stylesheet" href="assets/style.css?v=45">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -125,6 +143,12 @@
         <a href="#/application">L’application</a>
         <button type="button" class="pied-signaler" data-signaler>Signaler un problème</button>
       </nav>
+      <div class="pied-apparence" role="group" aria-label="Apparence du site">
+        <span class="pied-apparence-titre">Apparence</span>
+        <button type="button" data-apparence="auto" aria-pressed="false">Auto<small>sombre la nuit</small></button>
+        <button type="button" data-apparence="clair" aria-pressed="false">Clair</button>
+        <button type="button" data-apparence="nuit" aria-pressed="false">Sombre</button>
+      </div>
       <p class="pied-note"><strong>Mission</strong> rassemble les études bibliques des petits groupes de l’église de Mataiea. Chaque document se lit directement sur le site et se télécharge en PDF pour être gardé ou imprimé. Les traductions françaises sont en cours de relecture. Photos des trois étapes : Simon Ray, Meredith Spencer et Priscilla Du Preez ; de « Devenir un disciple incroyable » : Amit Uikey, sur Unsplash. Photos de lieux et de nature : Wikimedia Commons (<a href="credits.html">auteurs et licences</a>).</p>
       <p class="pied-stats" data-pied-stats hidden></p>
     </div>
@@ -174,7 +198,9 @@
 
   <script src="donnees/bibliotheque.js?v=25"></script>
   <script src="donnees/lecture.js?v=8"></script>
+  <script src="donnees/palettes.js?v=1"></script>
+  <script src="assets/palette.js?v=1"></script>
   <script src="assets/bible.js?v=7"></script>
-  <script src="assets/app.js?v=74"></script>
+  <script src="assets/app.js?v=75"></script>
 </body>
 </html>
