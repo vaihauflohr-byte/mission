@@ -2322,9 +2322,9 @@ def main():
         index[f] = {"q": r["q"], "s": r["s"]}
         stats["ok"] += 1
     if not plan:
-        INDEX.write_text("/* Généré par outils/lecture/convertir.py : documents qui ont une version lecture. */\n"
-                         "window.LECTURE = " + json.dumps(dict(sorted(index.items())), ensure_ascii=False, separators=(",", ":")) + ";\n",
-                         encoding="utf-8")
+        # l’empreinte de chaque texte (champ h) : son adresse la porte, et un texte inchangé n’est pas retéléchargé
+        from empreintes import ecrire, poser
+        ecrire(poser(index))
     print(dict(stats))
 
 

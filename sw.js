@@ -1,11 +1,12 @@
-/* Mission — fonctionnement hors ligne : la liste des études reste consultable sans réseau.
-   Les documents (documents/*.pdf) passent directement par le réseau : ils sont lus par morceaux
-   (requêtes partielles) et le bouton Télécharger permet de les garder sur l’appareil.
+/* Mission — fonctionnement hors ligne : les études se lisent sans réseau.
    La page s'ouvre avec la copie gardée dès que le réseau est coupé ou qu'il rame (plus de 2,5 s sans réponse).
-   Le mode lecture (lecture/*.html et ses images), la Bible et la recherche sont gardés après une première lecture,
-   dans un cache à part (« mission-contenu ») qui survit aux mises à jour ;
-   une série entière peut être gardée d’avance (cache « mission-hors-ligne », rempli par la page de la série). */
-const CACHE = "mission-v93";
+   Le mode lecture (lecture/*.html et ses images), la Bible, la recherche et le lecteur PDF sont rangés à leur premier
+   passage dans un cache à part (« mission-contenu ») qui survit aux mises à jour ; l'application les demande tous
+   d'avance, quelques secondes après son ouverture (« garde », dans assets/app.js).
+   Les documents (documents/*.pdf) viennent du réseau, lus par morceaux (requêtes partielles), sauf ceux que
+   l'application a gardés sur l'appareil : les documents courts d'office (« mission-contenu »), une série lourde à la
+   demande (bouton « Garder hors ligne » de la série, cache « mission-hors-ligne »). Ceux-là sont servis d'ici. */
+const CACHE = "mission-v94";
 // ce qu'on a déjà ouvert (études du mode lecture, images, Bible, recherche) : gardé d'une version à l'autre,
 // sinon chaque mise à jour du site viderait ce qui se lisait sans réseau
 const CONTENU = "mission-contenu";
@@ -18,16 +19,16 @@ let lentJusqua = 0;
 const COQUILLE = [
   "./",
   "index.html",
-  "assets/style.css?v=47",
-  "assets/bible.js?v=8",
-  "assets/app.js?v=77",
+  "assets/style.css?v=48",
+  "assets/bible.js?v=9",
+  "assets/app.js?v=78",
   "assets/pdf.js?v=1",
   "assets/palette.js?v=2",
   "donnees/palettes.js?v=1",
   "assets/qr.js?v=1",
   "donnees/shorts.json?v=15",
   "donnees/bibliotheque.js?v=25",
-  "donnees/lecture.js?v=8",
+  "donnees/lecture.js?v=9",
   "assets/fonts/alegreya-latin-500-normal.woff2",
   "assets/fonts/alegreya-latin-600-normal.woff2",
   "assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2",
@@ -59,14 +60,37 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Un document (documents/*.pdf) gardé sur l'appareil par l'application (assets/app.js : la garde d'office pour les
+// documents courts, « Garder hors ligne » pour une série lourde). Le lecteur PDF demande parfois un morceau du
+// fichier (en-tête Range) : il est découpé dans la copie gardée. Sans copie, la requête part au réseau telle quelle.
+async function documentGarde(req, url) {
+  let garde;
+  try { garde = await caches.match(url.origin + url.pathname); } catch (x) { garde = undefined; }
+  if (!garde) return fetch(req);
+  const plage = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+  if (!plage || (plage[1] === "" && plage[2] === "")) return garde;
+  const corps = await garde.blob();
+  const debut = plage[1] === "" ? Math.max(0, corps.size - Number(plage[2])) : Number(plage[1]);
+  const fin = plage[1] === "" || plage[2] === "" ? corps.size - 1 : Math.min(Number(plage[2]), corps.size - 1);
+  if (debut > fin) return new Response(null, { status: 416, statusText: "Range Not Satisfiable", headers: { "Content-Range": `bytes */${corps.size}` } });
+  return new Response(corps.slice(debut, fin + 1), { status: 206, statusText: "Partial Content", headers: {
+    "Content-Type": garde.headers.get("content-type") || "application/pdf",
+    "Content-Range": `bytes ${debut}-${fin}/${corps.size}`,
+    "Content-Length": String(fin - debut + 1),
+    "Accept-Ranges": "bytes",
+  } });
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
   // l'appli Dépenses (/depenses/) a son propre service : rien ici
   if (url.pathname.startsWith("/depenses/")) return;
-  // documents et requêtes partielles : réseau seulement
-  if (url.pathname.includes("/documents/") || req.headers.has("range")) return;
+  // documents : la copie gardée sur l'appareil si elle existe (morceaux compris), sinon le réseau
+  if (url.pathname.includes("/documents/")) { e.respondWith(documentGarde(req, url)); return; }
+  // les autres requêtes partielles : réseau seulement
+  if (req.headers.has("range")) return;
   // pages : réseau d'abord (pour recevoir les mises à jour), cache si hors ligne. Seule la page de l'application
   // (index.html, aussi avec ?todo) est gardée comme « index.html » ; les autres pages (todo.html, strava.html…) gardent leur nom.
   if (req.mode === "navigate") {
@@ -93,23 +117,25 @@ self.addEventListener("fetch", (e) => {
   // le reste (feuilles de style, scripts, images, lecteur PDF, études) : cache d'abord, mis à jour en arrière-plan
   e.respondWith((async () => {
     const enCache = await caches.match(req);
+    let rangement = null;      // la copie en train d'être écrite dans le cache
     const reseau = fetch(req).then((rep) => {
       // la copie se fait tout de suite : faite plus tard, Safari enregistre une image vide ou tronquée
       if (rep.ok && rep.status === 200) {
         const copie = rep.clone(), contenu = EST_CONTENU(url.pathname);
-        caches.open(contenu ? CONTENU : CACHE).then(async (c) => {
+        rangement = caches.open(contenu ? CONTENU : CACHE).then(async (c) => {
           await c.put(req, copie);
           // une étude renumérotée (?v=…) remplace l'ancienne au lieu de s'empiler
           if (contenu && url.search) for (const k of await c.keys(req, { ignoreSearch: true })) if (k.url !== req.url) c.delete(k);
-        });
+        }).catch(() => {});      // plus de place sur l'appareil : la réponse est rendue quand même
       }
       return rep;
     });
-    const derriere = () => { try { e.waitUntil(reseau.catch(() => {})); } catch (x) { reseau.catch(() => {}); } };
+    // le service reste éveillé tant que la réponse n'est pas arrivée et rangée
+    const derriere = () => { const p = reseau.then(() => rangement).catch(() => {}); try { e.waitUntil(p); } catch (x) { /* trop tard pour le dire : la copie se fait quand même */ } };
     if (enCache) { derriere(); return enCache; }
     // pas gardée sous ce numéro de version : sans réseau, l'ancienne version de la même étude vaut mieux que rien
     const ancienne = url.search && EST_CONTENU(url.pathname) ? await caches.match(req, { ignoreSearch: true }) : undefined;
-    if (!ancienne) return reseau;
+    if (!ancienne) { derriere(); return reseau; }
     if (navigator.onLine === false || Date.now() < lentJusqua) { derriere(); return ancienne; }
     const r = await Promise.race([reseau.catch(() => null), new Promise((ok) => setTimeout(() => ok("lent"), DELAI_PAGE))]);
     if (r === "lent") { lentJusqua = Date.now() + 120000; derriere(); return ancienne; }

@@ -88,19 +88,23 @@
       prioritaire ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="reessayer(this)">`;
   };
 
-  // image en échec : nouvel essai par le réseau (adresse différente, donc hors cache), puis masquée
+  // image en échec. Sans réseau, c’est souvent la grande image qui manque (jamais ouverte) alors que la vignette est
+  // gardée d’avance sur l’appareil : l’une remplace l’autre. Sinon nouvel essai par le réseau, puis l’image est masquée.
   window.reessayer = (img) => {
+    const adresse = (img.getAttribute("src") || "").split("?")[0];
+    const vignette = adresse.includes("assets/images/p/");
+    const faits = (img.dataset.essais || "").split(" ");
+    const essai = (nom, src) => { img.dataset.essais = `${img.dataset.essais || ""} ${nom}`.trim(); img.removeAttribute("srcset"); img.src = src; };
+    // dans une liste, le navigateur a peut-être choisi la grande image (écran très net) : la vignette seule
+    if (vignette && img.hasAttribute("srcset")) return essai("vignette", adresse);
     // vignette absente (image ajoutée sans relancer petites.py) : l’image entière prend sa place
-    const adresse = img.getAttribute("src") || "";
-    if (adresse.includes("assets/images/p/") && !img.dataset.grande) {
-      img.dataset.grande = "1";
-      img.removeAttribute("srcset");
-      img.src = adresse.replace("assets/images/p/", "assets/images/");
-      return;
-    }
-    if (img.dataset.essai) { img.style.visibility = "hidden"; return; }
-    img.dataset.essai = "1";
-    img.src = img.getAttribute("src").split("?")[0] + "?r=" + Date.now();
+    if (vignette && !faits.includes("grande")) return essai("grande", adresse.replace("assets/images/p/", "assets/images/"));
+    // nouvel essai par le réseau (adresse différente, donc hors cache)
+    if (!faits.includes("reseau")) return essai("reseau", `${adresse}?r=${Date.now()}`);
+    // grande image introuvable : la vignette vaut mieux que rien
+    if (!vignette && !faits.includes("vignette") && adresse.includes("assets/images/")) return essai("vignette grande", adresse.replace("assets/images/", "assets/images/p/"));
+    img.style.visibility = "hidden";
+    return undefined;
   };
 
   const seriesDe = (niveauId) => B.series.filter((s) => s.niveau === niveauId);
@@ -320,18 +324,30 @@
           <li>Cliquez sur l’icône d’installation, à droite de la barre d’adresse, puis sur <strong>Installer</strong>.</li></ol></section>`,
     };
     const ordre = [appareil, ...["ios", "android", "ordinateur"].filter((a) => a !== appareil)];
+    const lourdes = "caches" in window ? B.series.filter(serieLourde) : [];
     app.innerHTML = `
       <div class="page page-appli">
         ${fil([["Accueil", "#/"], ["L’application"]])}
         <div class="appli-mise">
           <div class="appli-texte">
             <h1 class="titre-page" tabindex="-1">L’application Mission</h1>
-            <p class="chapeau">Installée sur le téléphone, Mission s’ouvre depuis son icône, en plein écran, comme une application. Elle se met à jour toute seule, et la liste des études reste consultable sans connexion.</p>
+            <p class="chapeau">Installée sur le téléphone, Mission s’ouvre depuis son icône, en plein écran, comme une application. Elle se met à jour toute seule, et les études s’y lisent sans connexion.</p>
             ${installee()
               ? '<p class="appli-ok">L’application est installée sur cet appareil.</p>'
               : `<p class="appli-installer" data-invitation hidden><button type="button" class="doc principal" data-action-installer>${icone.appli}Installer l’application</button></p>`}
             ${ordre.map((a) => cas[a]).join("")}
-            <p class="appli-note">Les documents s’ouvrent avec une connexion. Pour en garder un sur le téléphone, touchez Télécharger dans le document.</p>
+            <section class="appli-garde" id="sans-reseau" aria-labelledby="garde-titre">
+              <h2 id="garde-titre">Sans réseau</h2>
+              <p class="appli-garde-etat" data-garde-detail></p>
+              <div class="garde-barre" aria-hidden="true" hidden><span></span></div>
+              <p class="appli-garde-action"><button type="button" class="doc principal" data-garde-lancer hidden>${icone.horsLigne}Tout garder maintenant</button></p>
+              ${lourdes.length ? `<h3>À garder vous-même, avec une bonne connexion</h3>
+              <ul class="appli-lourdes">${lourdes.map((x) => `<li>
+                <span class="appli-lourde-nom"><a href="#/serie/${x.id}">${fr(x.titre)}</a>
+                  <small>${compteSerie(x)}, ${taille(poidsDe(docsSansTexte(x)))} : trop lourd pour être pris d’office</small></span>
+                <span class="serie-hors-ligne" data-serie="${x.id}">${boutonHorsLigne(x)}</span></li>`).join("")}</ul>` : ""}
+              <p class="appli-note">Dans un document, « Télécharger » en met une copie dans les fichiers du téléphone.</p>
+            </section>
           </div>
           <aside class="appli-partage" aria-labelledby="partage-titre">
             <h2 id="partage-titre">Faire connaître l’application</h2>
@@ -391,6 +407,7 @@
             <a class="lien-commencer lien-commencer-court" href="#/commencer">${icone.boussole}<span>Par où commencer ?</span></a>
             <a class="lien-bible" href="#/bible">${icone.bible}<span>La Bible</span></a>
           </div>
+          <a class="accueil-garde" href="#/application" data-garde hidden></a>
         </div>
         ${reprise()}
         <div class="dedans cep" id="etudes">
@@ -633,7 +650,7 @@
             <div class="serie-outils">
               <button type="button" class="serie-outil" data-partager-serie>${icone.partager}<span>Partager la série</span></button>
               <a class="serie-outil" href="#/inviter/${s.id}">${icone.qr}<span>Inviter, code QR</span></a>
-              <span class="serie-hors-ligne">${boutonHorsLigne(s)}</span>
+              <span class="serie-hors-ligne" data-serie="${s.id}">${boutonHorsLigne(s)}</span>
               ${docsLivret(s).length > 1 ? `<button type="button" class="serie-outil" data-livret="A4">${icone.imprimer}<span>Imprimer la série (A4)</span></button>
                 <button type="button" class="serie-outil" data-livret="A5">${icone.livre}<span>Livret A5 à plier</span></button>` : ""}
             </div>
@@ -649,15 +666,6 @@
         if (lv.getAttribute("aria-busy")) return;
         imprimerLivret({ titre: s.titre, sousTitre: compteSerie(s), texte: s.texte, image: s.image, lien: `${SITE}#/serie/${s.id}`, docs: docsLivret(s),
           format: lv.dataset.livret === "A5" ? "A5" : "A4" }, lv);
-        return;
-      }
-      const hl = ev.target.closest("[data-hors-ligne]");
-      if (hl) {
-        if (hl.getAttribute("aria-busy")) return;
-        const zoneHl = app.querySelector(".serie-hors-ligne");
-        (hl.dataset.horsLigne === "retirer" ? retirerHorsLigne(s) : garderHorsLigne(s, hl)).then(() => {
-          if (zoneHl.isConnected) zoneHl.innerHTML = boutonHorsLigne(s);
-        });
         return;
       }
       const b = ev.target.closest("[data-faite]");
@@ -751,7 +759,7 @@
   const textesDocs = new Map();
   function texteDoc(f) {
     if (!textesDocs.has(f)) {
-      const p = fetch(`lecture/${f.split("/").map(encodeURIComponent).join("/")}.html?v=${VERSION_LECTURE}`)
+      const p = fetch(adresseLecture(f))
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
         .then((h) => {
           const doc = new DOMParser().parseFromString(`<div>${h}</div>`, "text/html");
@@ -1061,10 +1069,25 @@
     const pdf = new URL(fichierPdf(d), document.baseURI).href;
     let minuterie = 0; // la barre de chargement n’apparaît que si l’ouverture dure
 
-    const echec = () => {
+    // le réseau a manqué : la page ou le document n’a pas répondu (PDF.js rend alors un état 0 ou « Failed to fetch »)
+    const reseauManque = (err) => navigator.onLine === false || !!(err && (err.status === 0 || /fetch|network|import|load/i.test(String(err.message || err))));
+    const echec = (err) => {
       clearTimeout(minuterie);
       barre.hidden = true;
       etat.className = "lecteur-etat lecteur-echec";
+      if (reseauManque(err)) {
+        etat.innerHTML = aTexte(d.f)
+          ? `<strong>Pas de réseau : le PDF d’origine n’est pas gardé sur cet appareil.</strong>
+            Le texte de l’étude, lui, se lit sans réseau.
+            <span class="lecteur-echec-actions"><a class="doc principal" href="#/lire/${esc(d.f)}">Lire l’étude</a></span>`
+          : `<strong>Pas de réseau : ce document n’est pas gardé sur cet appareil.</strong>
+            Avec une connexion, ouvrez sa série et touchez « Garder hors ligne » : il s’ouvrira ensuite sans réseau.
+            <span class="lecteur-echec-actions">${e.s ? `<a class="doc principal" href="#/serie/${esc(e.s.id)}">Voir la série</a>` : ""}
+            <button type="button" class="doc" data-reessayer>Réessayer</button></span>`;
+        const encore = etat.querySelector("[data-reessayer]");
+        if (encore) encore.addEventListener("click", () => location.reload());
+        return;
+      }
       etat.innerHTML = `<strong>Le document ne s’affiche pas ici.</strong>
         Ouvrez-le avec le lecteur PDF de l’appareil, ou téléchargez-le.
         <span class="lecteur-echec-actions"><a class="doc principal" href="${fichierPdf(d)}" target="_blank" rel="noopener">Ouvrir le PDF</a>
@@ -1075,7 +1098,7 @@
     try {
       outilsPdf = await chargerPdfjs();
     } catch (err) {
-      if (!signal.aborted) echec();
+      if (!signal.aborted) echec(err);
       return;
     }
     if (signal.aborted) return;
@@ -1231,8 +1254,12 @@
     minuterie = setTimeout(() => { barre.hidden = false; }, 400);
     signal.addEventListener("abort", () => clearTimeout(minuterie));
     const base = new URL("lecteur/", document.baseURI).href;
+    // document gardé sur l’appareil : lu d’un bloc (le service le sert tel quel), au lieu de morceaux demandés un à un
+    const surPlace = "caches" in window ? !!(await caches.match(pdf).catch(() => null)) : false;
+    if (signal.aborted) return;
     const tache = (session.tache = lib.getDocument({
       url: pdf,
+      ...(surPlace ? { disableRange: true } : {}),
       cMapUrl: base + "cmaps/",
       cMapPacked: true,
       standardFontDataUrl: base + "standard_fonts/",
@@ -1250,7 +1277,7 @@
       viewer.setDocument(doc);
       liens.setDocument(doc, null);
     } catch (err) {
-      if (!signal.aborted) echec();
+      if (!signal.aborted) echec(err);
     }
   }
 
@@ -1260,6 +1287,9 @@
   const TEXTES = window.LECTURE || {};
   const VERSION_LECTURE = "10";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
+  // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
+  // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
+  const adresseLecture = (f) => `lecture/${f.split("/").map(encodeURIComponent).join("/")}.html?v=${(TEXTES[f] && TEXTES[f].h) || VERSION_LECTURE}`;
   const memoire = {
     lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; } },
     ecrire(cle, v) { try { localStorage.setItem(cle, v); } catch (e) { /* stockage plein ou interdit : on continue sans */ } },
@@ -2283,7 +2313,7 @@
     signal.addEventListener("abort", () => { surveillance.disconnect(); clearTimeout(attente); });
 
     appliquer(false);
-    const adresse = `lecture/${f.split("/").map(encodeURIComponent).join("/")}.html?v=${VERSION_LECTURE}`;
+    const adresse = adresseLecture(f);
     // réseau qui rame : au bout de 12 s, on le dit au lieu de laisser attendre sans fin
     const limite = new AbortController(), tropLong = setTimeout(() => limite.abort(), 12000);
     signal.addEventListener("abort", () => { clearTimeout(tropLong); limite.abort(); });
@@ -2331,8 +2361,8 @@
       .catch(() => {
         if (signal.aborted) return;
         clearTimeout(tropLong);
-        article.innerHTML = `<p class="lecture-attente">Pas de réseau, ou réseau trop lent : cette étude n’a pas encore été ouverte sur cet appareil.
-          Les études déjà ouvertes et les séries gardées hors ligne se lisent sans réseau.</p>
+        article.innerHTML = `<p class="lecture-attente">Pas de réseau, ou réseau trop lent : cette étude n’est pas encore gardée sur cet appareil.
+          Avec une connexion, l’application garde toutes les études d’elle-même, en une minute ou deux : laissez-la ouverte un instant.</p>
           <p class="lecture-attente"><button type="button" class="bouton" data-reessayer>Réessayer</button>
           <a href="#/original/${esc(f)}">Ouvrir l’original</a></p>`;
         const encore = article.querySelector("[data-reessayer]");
@@ -2769,6 +2799,13 @@
   };
   const imgShort = (nom) => `assets/images/${nom.split("/").map(encodeURIComponent).join("/")}.webp`;
   const imgPetit = (nom) => `assets/images/p/${nom.split("/").map(encodeURIComponent).join("/")}.webp`;   // vignette (petites.py)
+  // une photo posée en fond : la grande ; sans réseau, si elle n’a jamais été ouverte, la vignette gardée d’avance la remplace
+  function poserFond(el, nom) {
+    el.style.backgroundImage = `url("${imgShort(nom)}")`;
+    const essai = new Image();
+    essai.onerror = () => { el.style.backgroundImage = `url("${imgPetit(nom)}")`; };
+    essai.src = imgShort(nom);
+  }
   const ouShort = (l) => (l.num ? `Étude ${l.num} · ${l.titre}` : l.titre);
   // ce que dit la voix : l’idée, puis le verset et sa référence
   const texteAOreille = (x) => `${x.i} ${pourOreille(x.r)} : ${x.t.replace(/\n/g, " ")}`;
@@ -2802,7 +2839,7 @@
       </div>
       <article class="du-jour-carte">
         <a class="du-jour-lien" href="#/shorts/${esc(x.id)}" aria-label="Voir le short : ${esc(x.i)}">
-          ${x.img ? `<span class="du-jour-fond" aria-hidden="true" style="background-image:url('${imgShort(x.img)}')"></span>`
+          ${x.img ? `<span class="du-jour-fond" aria-hidden="true" data-fond="${esc(x.img)}"></span>`
             : `<span class="du-jour-fond sans-photo" data-niveau="${x.niveau}" aria-hidden="true">${picto(x.niveau, "fond-picto")}</span>`}
           <span class="du-jour-contenu">
             <span class="du-jour-idee">${fr(x.i)}</span>
@@ -2837,6 +2874,7 @@
       const zone = app.querySelector("[data-du-jour]");
       if (zone && x) {
         zone.innerHTML = carteDuJour(x);
+        zone.querySelectorAll("[data-fond]").forEach((f) => poserFond(f, f.dataset.fond));
         zone.hidden = false;
         zone.addEventListener("click", (ev) => {
           const ec = ev.target.closest("[data-ecouter-jour]");
@@ -2924,7 +2962,7 @@
     const voirImage = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       voirImage.unobserve(e.target);
-      e.target.style.backgroundImage = `url("${imgShort(e.target.dataset.img)}")`;
+      poserFond(e.target, e.target.dataset.img);
     }), { root: flux, rootMargin: "150% 0px" });
     const voirFin = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) ajouter(); },
       { root: flux, rootMargin: "300% 0px" });
@@ -3165,7 +3203,7 @@
       await Promise.all(['600 60px "Alegreya"', '400 36px "Atkinson Hyperlegible"', '700 30px "Atkinson Hyperlegible"']
         .map((f) => document.fonts.load(f))).catch(() => {});
     }
-    const [photo, symbole] = await Promise.all([x.img ? chargerImage(imgShort(x.img)).catch(() => null) : null,
+    const [photo, symbole] = await Promise.all([x.img ? chargerImage(imgShort(x.img)).catch(() => chargerImage(imgPetit(x.img))).catch(() => null) : null,
       chargerImage("assets/icones/adventiste-blanc.svg").catch(() => null)]);
     g.fillStyle = "#0f2321";
     g.fillRect(0, 0, L, H);
@@ -4213,7 +4251,7 @@
   const textesCarnet = new Map();
   function detailCarnet(f) {
     if (!textesCarnet.has(f)) {
-      const p = fetch(`lecture/${f.split("/").map(encodeURIComponent).join("/")}.html?v=${VERSION_LECTURE}`)
+      const p = fetch(adresseLecture(f))
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
         .then((h) => {
           const a = document.createElement("article");
@@ -6761,42 +6799,127 @@
     }, signal ? { signal } : undefined);
   }
 
-  // ---------- une série gardée hors ligne : le texte de ses études et leurs images (cache « mission-hors-ligne », sw.js) ----------
+  // ---------- sans réseau : ce qui est gardé sur l’appareil ----------
+  // D’office (« garde », plus bas) : le texte de toutes les études et leurs images, la Bible, la recherche, le lecteur
+  // PDF et les documents courts qui n’ont pas de mode lecture. Le service (sw.js) range ce qu’il voit passer dans le
+  // cache « mission-contenu » ; les documents, eux, y sont rangés d’ici.
+  // À la demande (bouton « Garder hors ligne » d’une série, cache « mission-hors-ligne ») : les grandes images de la
+  // série et ses documents sans mode lecture. C’est le seul moyen pour une série lourde (des présentations : 185 Mo),
+  // qui n’est jamais prise d’office.
   const CACHE_HORS_LIGNE = "mission-hors-ligne";
+  const CACHE_CONTENU = "mission-contenu";
   const horsLigne = {
     lire: () => lireJson("mission.horsligne", {}, (o) => typeof o === "object" && !Array.isArray(o)),
     maj(f) { const o = this.lire(); f(o); memoire.ecrire("mission.horsligne", JSON.stringify(o)); },
   };
-  const docsAvecTexte = (s) => [...new Set([
-    ...s.lecons.flatMap((l) => [...l.docs, ...(l.jours || []).flatMap((j) => j.docs)]),
-    ...s.ressources,
-  ].map((d) => d.f).filter((f) => f && aTexte(f)))];
-  const adresseLecture = (f) => `lecture/${f.split("/").map(encodeURIComponent).join("/")}.html?v=${VERSION_LECTURE}`;
+  const docsDe = (s) => [...s.lecons.flatMap((l) => [...l.docs, ...(l.jours || []).flatMap((j) => j.docs)]), ...s.ressources];
+  const docsAvecTexte = (s) => [...new Set(docsDe(s).map((d) => d.f).filter((f) => f && aTexte(f)))];
+  // les documents sans mode lecture (présentations, PDF seuls) : c’est leur PDF qu’il faut garder pour les ouvrir sans réseau
+  const docsSansTexte = (s) => [...new Map(docsDe(s).filter((d) => d.f && !aTexte(d.f)).map((d) => [d.f, d])).values()];
+  const poidsDe = (docs) => docs.reduce((t, d) => t + (d.o || 0), 0);
+  // au-delà de ce poids de documents sans mode lecture, une série n’est pas prise d’office : elle se garde à la demande
+  const LOURD = 12e6;
+  const serieLourde = (s) => poidsDe(docsSansTexte(s)) > LOURD;
+  // le lecteur PDF et ce qu’il charge en route (langue, décodeurs d’images, polices de secours)
+  const FICHIERS_LECTEUR = [
+    ...["pdf.min.js", "pdf.worker.min.js", "pdf_viewer.min.js", "pdf_viewer.min.css"].map((f) => `lecteur/${f}?v=${VERSION_PDFJS}`),
+    ...["locale/locale.json", "locale/fr/viewer.ftl", "wasm/openjpeg.wasm", "wasm/openjpeg_nowasm_fallback.js", "wasm/qcms_bg.wasm",
+      "wasm/jbig2.wasm", "wasm/jbig2_nowasm_fallback.js", "iccs/CGATS001Compat-v2-micro.icc",
+      ...["FoxitDingbats.pfb", "FoxitFixed.pfb", "FoxitFixedBold.pfb", "FoxitFixedBoldItalic.pfb", "FoxitFixedItalic.pfb", "FoxitSerif.pfb",
+        "FoxitSerifBold.pfb", "FoxitSerifBoldItalic.pfb", "FoxitSerifItalic.pfb", "FoxitSymbol.pfb", "LiberationSans-Bold.ttf",
+        "LiberationSans-BoldItalic.ttf", "LiberationSans-Italic.ttf", "LiberationSans-Regular.ttf"].map((f) => `standard_fonts/${f}`),
+    ].map((f) => `lecteur/${f}`),
+  ];
+  const delai = (ms) => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+  // un fichier pris par le réseau s’il n’est pas déjà gardé, et lu jusqu’au bout : le service le range dans « mission-contenu »
+  async function prendre(u, signal, commeTexte) {
+    let r = await caches.match(u);
+    if (r && !commeTexte) return null;
+    if (!r) {
+      r = await fetch(u, { signal: signal || delai(45000) });
+      if (!r.ok) throw new Error(String(r.status));
+      // réseau trop lent : le service a répondu avec l’ancienne version du texte (sw.js) ; la nouvelle n’est pas encore là
+      if (r.url && new URL(r.url).search !== new URL(u, document.baseURI).search) throw new Error("ancienne");
+    }
+    return commeTexte ? r.text() : r.arrayBuffer().then(() => null);
+  }
+  // un document téléchargé en entier, en disant ce qui arrive (suivi : octets reçus) ; rendu prêt à ranger dans un cache
+  async function telechargerFichier(u, signal, suivi) {
+    const r = await fetch(u, { signal });
+    if (!r.ok) throw new Error(String(r.status));
+    const type = r.headers.get("content-type") || "application/pdf";
+    let corps;
+    if (r.body && r.body.getReader) {
+      const flux = r.body.getReader(), morceaux = [];
+      for (;;) {
+        const { done, value } = await flux.read();
+        if (done) break;
+        morceaux.push(value);
+        if (suivi) suivi(value.byteLength);
+      }
+      corps = new Blob(morceaux, { type });
+    } else {
+      corps = await r.blob();
+      if (suivi) suivi(corps.size);
+    }
+    return new Response(corps, { status: 200, headers: { "Content-Type": type, "Content-Length": String(corps.size), "Accept-Ranges": "bytes" } });
+  }
+
   function etatHorsLigne(s) {
     const x = horsLigne.lire()[s.id];
     if (!x) return { garde: false };
-    return { garde: true, aJour: x.v === VERSION_LECTURE, ...x };
+    const u = new Set(x.u || []);
+    // à jour : chaque texte de la série, à son adresse d’aujourd’hui, et chaque document sans mode lecture sont gardés
+    const aJour = !x.partiel && docsAvecTexte(s).every((f) => u.has(adresseLecture(f))) && docsSansTexte(s).every((d) => u.has(fichierPdf(d)));
+    return { ...x, garde: true, aJour };
   }
+  const gardesEnCours = new Map();      // série en cours de téléchargement → { texte, arret, debut }
   function boutonHorsLigne(s) {
-    if (!("caches" in window) || !docsAvecTexte(s).length) return "";
-    const e = etatHorsLigne(s);
-    if (!e.garde) return `<button type="button" class="serie-outil" data-hors-ligne="garder">${icone.horsLigne}<span>Garder hors ligne</span></button>`;
-    if (!e.aJour) return `<button type="button" class="serie-outil" data-hors-ligne="garder">${icone.horsLigne}<span>Mettre à jour (hors ligne)</span></button>`;
-    return `<button type="button" class="serie-outil" data-hors-ligne="retirer" aria-pressed="true">${icone.coche}<span>Hors ligne · ${taille(e.o)} · Retirer</span></button>`;
+    const pdfs = docsSansTexte(s);
+    if (!("caches" in window) || (!docsAvecTexte(s).length && !pdfs.length)) return "";
+    const bouton = (action, dessin, texte, plus = "") =>
+      `<button type="button" class="serie-outil" data-hors-ligne="${action}"${plus}>${dessin}<span>${texte}</span></button>`;
+    const cours = gardesEnCours.get(s.id);
+    if (cours) return bouton("arreter", icone.horsLigne, esc(cours.texte), ' aria-busy="true"');
+    const e = etatHorsLigne(s), lourde = serieLourde(s);
+    const dOffice = garde.etat.fini && !lourde;      // tout ce que la série contient est déjà gardé d’office
+    if (e.garde && e.partiel) return bouton("garder", icone.horsLigne, `Reprendre (${e.fait || 0} sur ${e.sur || pdfs.length} gardés)`);
+    if (e.garde && (e.aJour || dOffice)) return bouton("retirer", icone.coche, `Hors ligne · ${taille(e.o)} · Retirer`, ' aria-pressed="true"');
+    if (e.garde) return bouton("garder", icone.horsLigne, "Mettre à jour (hors ligne)");
+    if (dOffice) return `<span class="serie-outil serie-gardee">${icone.coche}<span>Lisible sans réseau</span></span>`;
+    // le poids annoncé : celui des documents à télécharger (le texte des études, lui, est léger)
+    return bouton("garder", icone.horsLigne, `Garder hors ligne${lourde ? ` (${taille(poidsDe(pdfs))})` : ""}`);
   }
-  async function garderHorsLigne(s, bouton) {
-    const docs = docsAvecTexte(s);
-    const etiquette = bouton.querySelector("span");
-    bouton.setAttribute("aria-busy", "true");
+  async function garderHorsLigne(s) {
+    if (gardesEnCours.has(s.id)) return;
+    const cours = { texte: "Préparation…", arret: new AbortController(), debut: Date.now() };
+    gardesEnCours.set(s.id, cours);
+    const { signal } = cours.arret;
+    const dire = (t) => {
+      cours.texte = t;
+      document.querySelectorAll(`.serie-hors-ligne[data-serie="${s.id}"] [data-hors-ligne] span`).forEach((x) => { x.textContent = t; });
+    };
+    majGarde();
+    const docs = docsAvecTexte(s), pdfs = docsSansTexte(s), besoin = poidsDe(pdfs), lourde = besoin > LOURD;
+    const ancien = horsLigne.lire()[s.id];
+    const gardees = [];
+    let octets = 0, fait = 0, verrou = null, c = null;
     try {
-      const c = await caches.open(CACHE_HORS_LIGNE);
+      if (lourde && navigator.storage && navigator.storage.estimate) {
+        const { quota, usage } = await navigator.storage.estimate();
+        if (quota && quota - (usage || 0) < besoin * 1.05) throw Object.assign(new Error("place"), { name: "QuotaExceededError" });
+      }
+      // un long téléchargement : l’écran reste allumé, sinon le téléphone se met en veille et le coupe
+      // (demandé sans attendre la réponse : rien ne doit retenir le téléchargement)
+      if (lourde && navigator.wakeLock) {
+        navigator.wakeLock.request("screen").then((v) => { if (gardesEnCours.get(s.id) === cours) verrou = v; else v.release().catch(() => {}); }).catch(() => {});
+      }
+      c = await caches.open(CACHE_HORS_LIGNE);
       const images = new Set([s.image, ...s.lecons.map((l) => l.image)].filter(Boolean).map((n) => `assets/images/${encodeURIComponent(n)}.webp`));
-      const gardees = [];
-      let octets = 0;
       for (let k = 0; k < docs.length; k++) {
-        etiquette.textContent = `Études : ${k + 1} sur ${docs.length}…`;
+        dire(`Études : ${k + 1} sur ${docs.length}…`);
         const u = adresseLecture(docs[k]);
-        const r = await fetch(u);
+        const r = await fetch(u, { signal });
         if (!r.ok) throw new Error(String(r.status));
         const h = await r.clone().text();
         await c.put(u, r);
@@ -6806,64 +6929,56 @@
       }
       const liste = [...images];
       for (let k = 0; k < liste.length; k++) {
-        etiquette.textContent = `Images : ${k + 1} sur ${liste.length}…`;
-        const r = await fetch(liste[k]).catch(() => null);
+        dire(`Images : ${k + 1} sur ${liste.length}…`);
+        const r = await fetch(liste[k], { signal }).catch((e) => { if (signal.aborted) throw e; return null; });
         if (!r || !r.ok) continue;
         octets += Number(r.headers.get("content-length")) || (await r.clone().blob()).size;
         await c.put(liste[k], r);
         gardees.push(liste[k]);
       }
-      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-      horsLigne.maj((o) => { o[s.id] = { v: VERSION_LECTURE, date: aujourdhui(), n: docs.length, o: octets, u: gardees }; });
-      bulle(`${s.titre} : disponible sans connexion`);
-    } catch (e) {
-      bulle("Pas tout gardé : vérifiez la connexion, puis réessayez.");
-    }
-    bouton.removeAttribute("aria-busy");
-  }
-  // ---------- toutes les études gardées d’avance, sans rien demander : texte et images du mode lecture ----------
-  // Tranquillement, 45 s après l’ouverture, une étude à la fois ; le service les range dans « mission-contenu ».
-  // Ce qui est déjà gardé n’est pas redemandé : fermer l’appli en route ne fait que remettre la suite à plus tard.
-  // Rien si le réseau est coupé, s’il rame, ou si le téléphone est en « économie de données ».
-  (function garderToutesLesEtudes() {
-    const CLE = "mission.lecture.gardee";
-    if (!("caches" in window) || !("serviceWorker" in navigator)) return;
-    try { if (localStorage.getItem(CLE) === VERSION_LECTURE) return; } catch (e) { return; }
-    const docs = Object.keys(TEXTES), images = new Set();
-    let k = 0, liste = null;
-    const possible = () => navigator.onLine !== false && !(navigator.connection && navigator.connection.saveData) && navigator.serviceWorker.controller;
-    const garder = async (u) => {
-      const deja = await caches.match(u);
-      if (deja) return { r: deja, neuf: false };
-      const r = await fetch(u, window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : undefined);
-      if (!r.ok) throw new Error(String(r.status));
-      return { r, neuf: true };
-    };
-    const suite = async () => {
-      if (!possible()) return;
-      let pause = 0;
-      try {
-        if (k < docs.length) {
-          const x = await garder(adresseLecture(docs[k]));
-          ((await x.r.clone().text()).match(/src="lecture\/[^"]+"/g) || []).forEach((m) => images.add(m.slice(5, -1)));
-          k += 1;
-          pause = x.neuf ? 120 : 0;
-        } else {
-          if (!liste) liste = [...images];
-          if (!liste.length) {
-            try { localStorage.setItem(CLE, VERSION_LECTURE); } catch (e) { /* tant pis */ }
-            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-            return;
+      // les documents sans mode lecture : leur PDF entier, et le lecteur PDF pour les ouvrir sans réseau
+      if (pdfs.length) {
+        dire("Lecteur de documents…");
+        await Promise.all(FICHIERS_LECTEUR.map((u) => prendre(u, signal).catch((e) => { if (signal.aborted) throw e; })));
+        let recus = 0, vu = 0;
+        const avance = () => (lourde ? `${taille(recus)} sur ${taille(besoin)} · Arrêter` : `Documents : ${Math.min(fait + 1, pdfs.length)} sur ${pdfs.length}…`);
+        for (const d of pdfs) {
+          const u = fichierPdf(d), avant = recus;
+          dire(avance());
+          if (!(await c.match(u))) {
+            await c.put(u, await telechargerFichier(u, signal, (n) => {
+              recus += n;
+              if (Date.now() - vu > 300) { vu = Date.now(); dire(avance()); }
+            }));
           }
-          const x = await garder(liste.pop()).catch((e) => (e && /^\d+$/.test(e.message) ? { neuf: false } : Promise.reject(e)));   // une image absente n’arrête pas tout
-          pause = x.neuf ? 120 : 0;
+          recus = avant + (d.o || 0);
+          gardees.push(u);
+          octets += d.o || 0;
+          fait += 1;
         }
-      } catch (e) { return; }   // pas de réseau : la suite à la prochaine ouverture
-      setTimeout(suite, pause);
-    };
-    setTimeout(suite, 45000);
-  })();
-
+      }
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      horsLigne.maj((o) => { o[s.id] = { v: VERSION_LECTURE, date: aujourdhui(), n: docs.length + pdfs.length, o: octets, u: gardees }; });
+      // les anciennes versions des textes de la série ne restent pas dans le cache (sauf ce qu’une autre série gardée utilise)
+      const utiles = new Set(Object.values(horsLigne.lire()).flatMap((y) => y.u || []));
+      await Promise.all(((ancien && ancien.u) || []).filter((u) => !utiles.has(u)).map((u) => c.delete(u)));
+      bulle(`${s.titre} : disponible sans réseau`);
+    } catch (e) {
+      // ce qui est arrivé reste gardé : « Reprendre » continue où le téléchargement s’est arrêté
+      if (pdfs.length && gardees.length) {
+        horsLigne.maj((o) => {
+          o[s.id] = { v: VERSION_LECTURE, date: aujourdhui(), n: gardees.length, o: octets, u: [...new Set([...((ancien && ancien.u) || []), ...gardees])],
+            partiel: true, fait, sur: pdfs.length };
+        });
+      }
+      bulle(signal.aborted ? "Téléchargement arrêté. Ce qui est arrivé reste gardé."
+        : e && e.name === "QuotaExceededError" ? "Il n’y a pas assez de place sur cet appareil pour tout garder."
+          : "Pas tout gardé : vérifiez la connexion, puis réessayez.");
+    }
+    if (verrou) verrou.release().catch(() => {});
+    gardesEnCours.delete(s.id);
+    majGarde();
+  }
   async function retirerHorsLigne(s) {
     const x = horsLigne.lire()[s.id];
     try {
@@ -6874,7 +6989,202 @@
     } catch (e) { /* rien */ }
     horsLigne.maj((o) => { delete o[s.id]; });
     bulle(`${s.titre} n’est plus gardée hors ligne`);
+    majGarde();
   }
+
+  // ---------- tout est gardé d’avance : les études se lisent sans réseau ----------
+  // Quelques secondes après l’ouverture de l’application installée (45 s dans un navigateur), puis à chaque retour du
+  // réseau : le texte de toutes les études (2,3 Mo à télécharger), la Bible, les index (recherche, versets), la vignette
+  // de chaque étude et de chaque short, le lecteur PDF, les images des textes et les documents courts sans mode
+  // lecture ; une vingtaine de Mo la première fois (22 Mo en décembre 2026). Quatre fichiers à la fois. Ce qui est
+  // déjà gardé n’est pas redemandé, et l’adresse d’un texte porte son empreinte (adresseLecture) : après une mise à jour,
+  // seuls les textes retouchés sont repris. Rien si le réseau est coupé ou si le téléphone est en « économie de
+  // données », sauf demande (« Tout garder maintenant », page L’application). L’état se lit sur l’accueil, sur la page
+  // L’application et sur chaque série (majGarde).
+  const garde = (() => {
+    const CLE = "mission.lecture.gardee";
+    const FORME = "2";      // ce que la garde contient ; à avancer si elle s’élargit, pour qu’elle repasse sur chaque appareil
+    const MARQUE = `${FORME}.${VERSION_LECTURE}`;
+    const textes = Object.keys(TEXTES).map(adresseLecture);
+    const pris = "caches" in window && "serviceWorker" in navigator && textes.length > 0;
+    const etat = { total: textes.length, faits: 0, reste: 0, resteFaits: 0, enCours: false, fini: false, erreur: false, econome: false };
+    etat.fini = pris && memoire.lire(CLE, "") === MARQUE;
+    if (etat.fini) etat.faits = etat.total;
+    const ecoute = new Set();
+    let dit = 0;
+    const dire = (tout) => {
+      if (!tout && Date.now() - dit < 250) return;
+      dit = Date.now();
+      ecoute.forEach((f) => { try { f(etat); } catch (e) { /* une page fermée entre-temps */ } });
+    };
+    // ce qui s’ajoute aux textes : la Bible, les index, la vignette de chaque étude et de chaque short, le lecteur PDF
+    const autres = async () => {
+      const noms = new Set();
+      B.niveaux.forEach((n) => { if (n.image) noms.add(n.image); });
+      B.series.forEach((s) => { if (s.image) noms.add(s.image); s.lecons.forEach((l) => { if (l.image) noms.add(l.image); }); });
+      (await chargerShorts().catch(() => [])).forEach((x) => { if (x.img) noms.add(x.img); });
+      return [
+        ...(window.Bible && Bible.fichiers ? Bible.fichiers() : []),
+        `donnees/recherche.json?v=${VERSION_RECHERCHE}`, `donnees/versets.json?v=${VERSION_VERSETS}`,
+        ...[...noms].map(imgPetit),
+        ...FICHIERS_LECTEUR,
+      ];
+    };
+    const petitsDocuments = () => B.series.filter((s) => !serieLourde(s)).flatMap(docsSansTexte);
+    let tache = null, reprises = 0;
+    function lancer(force) {
+      if (!pris || etat.fini) return Promise.resolve(etat.fini);
+      if (tache) return tache;
+      if (!navigator.serviceWorker.controller || navigator.onLine === false) return Promise.resolve(false);
+      etat.econome = !!(navigator.connection && navigator.connection.saveData);
+      if (etat.econome && !force) { dire(true); return Promise.resolve(false); }
+      Object.assign(etat, { enCours: true, erreur: false, faits: 0, reste: 0, resteFaits: 0 });
+      dire(true);
+      tache = (async () => {
+        let rates = 0;
+        // une file, quatre porteurs : chacun prend le fichier suivant
+        const porter = (file, un) => {
+          const porteur = async () => {
+            for (let x = file.shift(); x !== undefined; x = file.shift()) {
+              try { await un(x); } catch (e) {
+                const m = String((e && e.message) || "");
+                if (!/^4\d\d$/.test(m)) rates += 1;                                   // un fichier absent du site n’arrête rien
+                if (m === "ancienne" || navigator.onLine === false) file.length = 0;   // réseau coupé ou trop lent : la suite plus tard
+              }
+            }
+          };
+          return Promise.all([porteur(), porteur(), porteur(), porteur()]);
+        };
+        try {
+          // 1. les textes ; on y relève les images qu’ils contiennent
+          const images = new Set();
+          await porter([...textes], async (u) => {
+            ((await prendre(u, null, true)).match(/src="lecture\/[^"]+"/g) || []).forEach((m) => images.add(m.slice(5, -1)));
+            etat.faits += 1;
+            dire();
+          });
+          // 2. le reste, si les textes sont tous là
+          if (!rates) {
+            const reste = [...(await autres()), ...images], docs = petitsDocuments();
+            etat.reste = reste.length + docs.length;
+            dire(true);
+            await porter(reste, async (u) => { await prendre(u); etat.resteFaits += 1; dire(); });
+            if (!rates && docs.length) {
+              const c = await caches.open(CACHE_CONTENU);
+              await porter(docs, async (d) => {
+                const u = fichierPdf(d);
+                if (!(await caches.match(u))) await c.put(u, await telechargerFichier(u, delai(180000)));
+                etat.resteFaits += 1;
+                dire();
+              });
+            }
+          }
+          // 3. le service a-t-il bien tout rangé ? (une copie échoue si la place manque) : les textes et la Bible sont recomptés
+          if (!rates) {
+            await new Promise((ok) => setTimeout(ok, 1500));
+            const dus = [...textes, ...(window.Bible && Bible.fichiers ? Bible.fichiers() : [])];
+            rates += (await Promise.all(dus.map((u) => caches.match(u)))).filter((r) => !r).length;
+          }
+        } catch (e) { rates += 1; }
+        Object.assign(etat, { enCours: false, erreur: rates > 0 });
+        tache = null;
+        if (!rates) {
+          etat.fini = true;
+          etat.faits = etat.total;
+          memoire.ecrire(CLE, MARQUE);
+          if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+          // la première fois sur cet appareil, on le dit
+          if (!MODE_TODO && memoire.lire(`${CLE}.dit`, "") !== "1") {
+            memoire.ecrire(`${CLE}.dit`, "1");
+            bulle("Tout est gardé sur cet appareil : les études se lisent sans réseau.");
+          }
+        } else if (navigator.onLine !== false && reprises < 3) {
+          reprises += 1;
+          setTimeout(() => lancer(force), 60000);     // un fichier a manqué : nouvel essai dans une minute
+        }
+        dire(true);
+        return etat.fini;
+      })();
+      return tache;
+    }
+    if (pris) {
+      // dans un navigateur, on laisse au visiteur de passage le temps de repartir ; l’application installée commence tout de suite
+      const depart = Date.now() + (installee() ? 6000 : 45000);
+      const demarrer = () => { lancer(false); };
+      const bientot = () => setTimeout(demarrer, Math.max(3000, depart - Date.now()));
+      if (etat.fini) {
+        // gardé d’après la marque : coup d’œil pour s’en assurer (le navigateur a pu vider le cache)
+        setTimeout(async () => {
+          try {
+            const temoins = [textes[0], textes[textes.length >> 1], textes[textes.length - 1]];
+            if ((await Promise.all(temoins.map((u) => caches.match(u)))).every(Boolean)) return;
+          } catch (e) { return; }
+          Object.assign(etat, { fini: false, faits: 0 });
+          memoire.ecrire(CLE, "");
+          dire(true);
+          demarrer();
+        }, 4000);
+      } else setTimeout(demarrer, depart - Date.now());
+      window.addEventListener("online", bientot);
+      navigator.serviceWorker.addEventListener("controllerchange", bientot);
+    }
+    window.addEventListener("online", () => dire(true));
+    window.addEventListener("offline", () => dire(true));
+    return { etat, lancer, pris, suivre: (f) => { ecoute.add(f); } };
+  })();
+  // ce que l’on en dit : une ligne sur l’accueil ([data-garde]), le détail sur la page L’application, l’état de chaque série
+  const rendus = new WeakMap();      // zone d’une série → le bouton qu’elle montre
+  function majGarde() {
+    const e = garde.etat, coupe = navigator.onLine === false;
+    const part = Math.round(100 * (0.6 * (e.faits / Math.max(1, e.total)) + 0.4 * (e.reste ? e.resteFaits / e.reste : 0)));
+    const court = !garde.pris ? "" : e.fini ? "Toutes les études se lisent sans réseau"
+      : e.enCours ? `Préparation pour lire sans réseau : ${part} %…`
+        : coupe ? "Pas de réseau : seules les études déjà gardées s’ouvrent" : "";
+    document.querySelectorAll("[data-garde]").forEach((x) => {
+      if (x.dataset.dit === court) return;
+      x.dataset.dit = court;
+      x.hidden = !court;
+      x.classList.toggle("fini", e.fini);
+      x.innerHTML = court ? `${e.fini ? icone.coche : icone.horsLigne}<span>${court}</span>` : "";
+    });
+    document.querySelectorAll("[data-garde-detail]").forEach((x) => {
+      const zone = x.closest(".appli-garde"), barre = zone.querySelector(".garde-barre");
+      barre.hidden = !e.enCours;
+      barre.firstElementChild.style.width = `${part}%`;
+      zone.querySelector("[data-garde-lancer]").hidden = !garde.pris || e.fini || e.enCours;
+      x.textContent = !garde.pris ? "Ce navigateur ne sait pas garder les études : il faut une connexion pour les lire."
+        : e.fini ? "Tout est gardé sur cet appareil : les études, la Bible, la recherche, vos notes, vos versets et votre journal de prière s’ouvrent sans réseau."
+          : e.enCours ? `Préparation : ${part} %… Gardez l’application ouverte encore un instant.`
+            : coupe ? "Pas de réseau pour l’instant : ce qui est déjà gardé s’ouvre quand même. Le reste sera gardé au retour du réseau."
+              : e.erreur ? "Tout n’a pas pu être gardé : le réseau a manqué en route. Un nouvel essai se fera tout seul ; vous pouvez aussi le relancer."
+                : e.econome ? "Ce téléphone est en économie de données : rien n’est téléchargé d’office. Pour garder les études sur l’appareil (une vingtaine de Mo) :"
+                  : "Les études se gardent d’elles-mêmes sur l’appareil, peu après l’ouverture (une vingtaine de Mo la première fois). Pour le faire tout de suite :";
+    });
+    document.querySelectorAll(".serie-hors-ligne[data-serie]").forEach((x) => {
+      const s = B.series.find((y) => y.id === x.dataset.serie);
+      if (!s || (gardesEnCours.has(s.id) && x.querySelector("[aria-busy]"))) return;   // en cours : seul son texte change (garderHorsLigne)
+      const h = boutonHorsLigne(s);
+      if (rendus.get(x) !== h) { rendus.set(x, h); x.innerHTML = h; }
+    });
+  }
+  garde.suivre(majGarde);
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-garde-lancer]")) {
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) bulle("L’application finit de s’installer : réessayez dans un instant.");
+      else if (navigator.onLine === false) bulle("Pas de réseau : rien ne peut être gardé pour l’instant.");
+      else garde.lancer(true);
+      return;
+    }
+    const b = ev.target.closest("[data-hors-ligne]");
+    const zone = b && b.closest(".serie-hors-ligne");
+    const s = zone && B.series.find((y) => y.id === zone.dataset.serie);
+    if (!s) return;
+    const cours = gardesEnCours.get(s.id);
+    if (cours) { if (Date.now() - cours.debut > 1200) cours.arret.abort(); return; }   // un second appui (pas un double appui) arrête
+    if (b.dataset.horsLigne === "garder") garderHorsLigne(s);
+    else if (b.dataset.horsLigne !== "retirer") return;
+    else if (!serieLourde(s) || confirm(`Retirer « ${s.titre} » de cet appareil ? Il faudra une connexion pour la télécharger de nouveau.`)) retirerHorsLigne(s);
+  });
 
   // ---------- projeter une étude sur un écran (mode lecture) : une diapositive par idée, une par question ----------
   // touche → ou toucher la droite : suivante ; ← ou la gauche : précédente ; Échap : quitter ; une référence s’affiche en grand
@@ -7901,6 +8211,7 @@
     else if (page === "lire") { fermerLecteur(); fermerTexte(); if (aTexte(arg)) lireTexte(arg); else lire(arg); }
     else if (page === "original") { fermerLecteur(); fermerTexte(); lire(arg); }
     else introuvable();
+    majGarde();
     // retour d’un document : on retrouve sa place dans la liste
     const lienDoc = depuisDocument && app.querySelector(`a[href="#/lire/${CSS.escape(depuisDocument)}"]`);
     // lien rangé dans une liste « Leçons du jour » repliée : on la déplie

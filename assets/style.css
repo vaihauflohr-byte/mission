@@ -3831,3 +3831,42 @@ body.bible-choix-ouvert .bulle { bottom: calc(11.5rem + env(safe-area-inset-bott
   .lecteur .lecteur-actions .lecteur-bouton span { display: none; }
   .lecteur .lecteur-actions .lecteur-bouton { padding: 0; }
 }
+
+/* ---------- Sans réseau : ce qui est gardé sur l'appareil ---------- */
+/* accueil : une ligne discrète, qui mène à la page L'application */
+.accueil-garde {
+  display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; min-height: 1.75rem;
+  color: var(--brume); font-size: var(--t-petit); text-decoration: none;      /* sur le fond sombre de l'accueil */
+}
+.accueil-garde[hidden] { display: none; }
+.accueil-garde:hover span { text-decoration: underline; }
+.accueil-garde svg { flex: none; width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.accueil-garde svg { color: var(--recif); }
+/* page L'application */
+.appli-garde {
+  max-width: 40rem; margin: 1.5rem 0 1rem; padding: 1rem 1.2rem 0.6rem;
+  background: var(--surface); border: 1px solid var(--ligne); border-radius: 14px;
+}
+.appli-garde h2 { margin: 0 0 0.4rem; font-family: var(--serif); font-size: var(--t-2); font-weight: 600; color: var(--lagon); }
+.appli-garde h3 { margin: 1.1rem 0 0.5rem; font-size: var(--t-0); font-weight: 700; color: var(--lagon); }
+.appli-garde-etat { margin: 0 0 0.75rem; }
+.appli-garde-action { margin: 0 0 0.75rem; }
+.appli-garde-action:has([hidden]) { display: none; }
+.appli-garde .doc[hidden] { display: none; }
+.appli-garde .doc svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.garde-barre { height: 6px; margin: 0 0 0.9rem; border-radius: 999px; background: var(--ligne); overflow: hidden; }
+.garde-barre[hidden] { display: none; }
+.garde-barre span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--feuille); transition: width 0.3s ease; }
+@media (prefers-reduced-motion: reduce) { .garde-barre span { transition: none; } }
+.appli-lourdes { margin: 0 0 0.9rem; padding: 0; list-style: none; }
+.appli-lourdes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--ligne); }
+.appli-lourde-nom { flex: 1 1 14rem; min-width: 0; }
+.appli-lourde-nom a { font-weight: 700; color: var(--lagon); }
+.appli-lourde-nom small { display: block; color: var(--gris); font-size: var(--t-petit); }
+.appli-garde .appli-note { margin: 0 0 0.5rem; }
+/* une série que l'appareil garde déjà : un état, pas un bouton */
+.serie-outil.serie-gardee { padding-left: 0.2rem; border-color: transparent; background: none; color: var(--gris); font-weight: 400; cursor: default; }
+.serie-outil.serie-gardee:hover { background: none; border-color: transparent; }
+.serie-outil.serie-gardee svg { color: var(--feuille); stroke-width: 2.4; }
+/* un long téléchargement en cours : le bouton reste lisible (il sert aussi à l'arrêter) */
+.serie-outil[aria-busy="true"][data-hors-ligne="arreter"] { opacity: 1; cursor: pointer; border-color: var(--feuille); font-variant-numeric: tabular-nums; }
