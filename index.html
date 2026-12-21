@@ -64,7 +64,7 @@
   <link rel="resource" type="application/l10n" href="lecteur/locale/locale.json">
   <link rel="preload" href="assets/fonts/alegreya-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=46">
+  <link rel="stylesheet" href="assets/style.css?v=47">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -84,28 +84,32 @@
         <a href="#/niveau/murir" data-niveau="murir"><span class="nav-num">3</span>Mûrir</a>
         <a href="#/niveau/disciple" data-niveau="disciple"><span class="nav-num">3</span>Disciple</a>
       </nav>
-      <a class="entete-shorts" href="#/shorts" aria-label="Shorts : une idée clé et un verset clé par étude">
+      <a class="entete-shorts" title="Shorts" href="#/shorts" aria-label="Shorts : une idée clé et un verset clé par étude">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="3.5"/><path d="M10.3 8.9v6.2l5-3.1z"/></svg>
         <span>Shorts</span>
       </a>
-      <a class="entete-priere" href="#/priere" aria-label="Journal de prière">
+      <a class="entete-priere" title="Journal de prière" href="#/priere" aria-label="Journal de prière">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-1.6 1.1-2.7 3.4-3.2 5.9l-.9 4.2c-.3 1.4-1 2.6-2 3.6L4 19.1l2.9 1.4 2.4-2.2c1.7-1.6 2.7-3.8 2.7-6.1"/><path d="M12 3.5c1.6 1.1 2.7 3.4 3.2 5.9l.9 4.2c.3 1.4 1 2.6 2 3.6l1.9 1.9-2.9 1.4-2.4-2.2c-1.7-1.6-2.7-3.8-2.7-6.1"/><path d="M12 3.5v8.6"/></svg>
         <span>Prière</span>
       </a>
-      <a class="entete-versets" href="#/versets" aria-label="Mémoriser les versets">
+      <a class="entete-bible" title="La Bible" href="#/bible" aria-label="La Bible">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5H18a1 1 0 0 1 1 1v16H7.5a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5.5 18.5a2 2 0 0 1 2-2H19"/><path d="M12.25 6.5v6.25M9.9 8.9h4.7"/></svg>
+        <span>Bible</span>
+      </a>
+      <a class="entete-versets" title="Mémoriser les versets" href="#/versets" aria-label="Mémoriser les versets">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="12.5" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h9.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M7 12h5.5M7 15.5h3.5"/></svg>
         <span>Versets</span>
       </a>
-      <button type="button" class="entete-qr" data-partager-site aria-label="Partager le site : code QR">
+      <button type="button" class="entete-qr" title="Partager le site" data-partager-site aria-label="Partager le site : code QR">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19v1.5M19 14h1.5"/></svg>
         <span>Partager</span>
       </button>
-      <a class="entete-chercher" href="#/chercher" aria-label="Chercher une étude">
+      <a class="entete-chercher" title="Chercher" href="#/chercher" aria-label="Chercher une étude ou un verset">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         <span>Chercher</span>
       </a>
       <div class="entete-apparence">
-        <button type="button" class="entete-apparence-bouton" data-apparence-menu aria-haspopup="true" aria-expanded="false" aria-controls="menu-apparence" aria-label="Apparence : clair ou sombre">
+        <button type="button" class="entete-apparence-bouton" title="Apparence" data-apparence-menu aria-haspopup="true" aria-expanded="false" aria-controls="menu-apparence" aria-label="Apparence : clair ou sombre">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
         </button>
         <div class="menu-apparence" id="menu-apparence" role="group" aria-label="Apparence du site" hidden>
@@ -125,7 +129,7 @@
   <nav class="onglets" aria-label="Navigation principale">
     <a href="#/" data-onglet="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4.2l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>Accueil</a>
     <a href="#/shorts" data-onglet="shorts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="3.5"/><path d="M10.3 8.9v6.2l5-3.1z"/></svg>Shorts</a>
-    <a href="#/chercher" data-onglet="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Chercher</a>
+    <a href="#/bible" data-onglet="bible"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5H18a1 1 0 0 1 1 1v16H7.5a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5.5 18.5a2 2 0 0 1 2-2H19"/><path d="M12.25 6.5v6.25M9.9 8.9h4.7"/></svg>Bible</a>
     <a href="#/priere" data-onglet="priere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-1.6 1.1-2.7 3.4-3.2 5.9l-.9 4.2c-.3 1.4-1 2.6-2 3.6L4 19.1l2.9 1.4 2.4-2.2c1.7-1.6 2.7-3.8 2.7-6.1"/><path d="M12 3.5c1.6 1.1 2.7 3.4 3.2 5.9l.9 4.2c.3 1.4 1 2.6 2 3.6l1.9 1.9-2.9 1.4-2.4-2.2c-1.7-1.6-2.7-3.8-2.7-6.1"/><path d="M12 3.5v8.6"/></svg>Prière</a>
     <a href="#/versets" data-onglet="versets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="12.5" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h9.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M7 12h5.5M7 15.5h3.5"/></svg>Versets</a>
     <a href="#/" data-onglet="lecture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19.5"/></svg>Ma lecture</a>
@@ -149,6 +153,7 @@
         <a href="#/carnet">Mon carnet</a>
         <a href="#/priere">Journal de prière</a>
         <a href="#/versets">Mémoriser les versets</a>
+        <a href="#/bible">La Bible</a>
         <a href="#/chercher">Chercher une étude</a>
         <a href="#/application">L’application</a>
         <button type="button" class="pied-signaler" data-signaler>Signaler un problème</button>
@@ -203,8 +208,8 @@
   <script src="donnees/bibliotheque.js?v=25"></script>
   <script src="donnees/lecture.js?v=8"></script>
   <script src="donnees/palettes.js?v=1"></script>
-  <script src="assets/palette.js?v=1"></script>
-  <script src="assets/bible.js?v=7"></script>
-  <script src="assets/app.js?v=76"></script>
+  <script src="assets/palette.js?v=2"></script>
+  <script src="assets/bible.js?v=8"></script>
+  <script src="assets/app.js?v=77"></script>
 </body>
 </html>

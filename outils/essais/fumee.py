@@ -5,7 +5,9 @@ from playwright.sync_api import sync_playwright
 B = os.environ.get("MISSION_ESSAI", "http://localhost:8765/")
 ROUTES = ["#/", "#/shorts", "#/chercher", "#/chercher/grâce", "#/priere", "#/priere/exaucees", "#/versets", "#/versets/liste", "#/versets/etudes",
           "#/carnet", "#/inviter", "#/groupe", "#/commencer", "#/serie/sept-eglises", "#/serie/vivre-avec-jesus", "#/lire/vivre-avec-jesus/01-il-revient",
-          "#/lire/cep-sarment/01-demeurer-en-christ-et-dependre-de-lui-animateur", "#/bible", "#/bible/jean/3", "#/etape/rencontrer", "#/a-propos", "#/signaler", "#/page-inconnue"]
+          "#/lire/cep-sarment/01-demeurer-en-christ-et-dependre-de-lui-animateur", "#/bible", "#/bible/jean", "#/bible/jean/3", "#/bible/jude", "#/bible/psaumes/23/1-3",
+          "#/niveau/connaitre", "#/niveau/disciple", "#/serie/historacles", "#/application", "#/groupe/care", "#/groupe/fast",
+          "#/original/historacles/10-villes-de-cendres", "#/lire/secrets-prophetie/02-qui-dominera-le-monde", "#/page-inconnue"]
 with sync_playwright() as p:
     nav = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     soucis = []; n = 0
@@ -19,7 +21,8 @@ with sync_playwright() as p:
             errs.clear()
             pg.goto(B + mode + r); pg.wait_for_timeout(700); n += 1
             vide = pg.evaluate("(document.querySelector('#contenu') || document.body).innerText.trim().length < 20")
-            if errs or vide: soucis.append((mode + r, errs[:2] or "page vide"))
+            perdue = "inconnue" not in r and pg.evaluate("!!document.querySelector('h1') && /existe pas/.test(document.querySelector('h1').textContent)")
+            if errs or vide or perdue: soucis.append((mode + r, errs[:2] or ("page introuvable" if perdue else "page vide")))
         ctx.close()
     nav.close()
 print("pages ouvertes :", n, "| ERREURS :", soucis or "aucune")

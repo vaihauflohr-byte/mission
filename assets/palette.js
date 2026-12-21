@@ -64,6 +64,29 @@
     return `@media screen{.lecture.palette.fond-clair{${variables(c.clair)}}.lecture.palette.fond-nuit{${variables(c.nuit)}}}`;
   }
 
+  // La page d'une série prend aussi les couleurs de sa photo : on y remplace, pour son contenu seulement (pas
+  // l'en-tête ni la barre du bas), les couleurs du site par les mêmes rôles dans la teinte de la série.
+  const PAGE = {
+    clair: { lagon: [0.30, 0.06], lagonFond: [0.30, 0.06], lagonClair: [0.39, 0.065], feuille: [0.43, 0.115], feuilleFond: [0.43, 0.115],
+      recif: [0.84, 0.08], recifPale: [0.935, 0.048], ligne: [0.885, 0.032] },
+    nuit: { lagon: [0.90, 0.045], lagonFond: [0.30, 0.06], lagonClair: [0.37, 0.065], feuille: [0.82, 0.10], feuilleFond: [0.46, 0.09],
+      recif: [0.84, 0.08], recifPale: [0.265, 0.045], ligne: [0.31, 0.03] },
+  };
+  function couleursPage(teinte, force) {
+    const k = Math.min(100, Math.max(0, force)) / 100, r = {};
+    for (const mode of ["clair", "nuit"]) {
+      r[mode] = {};
+      for (const nom of Object.keys(PAGE[mode])) r[mode][nom] = hex(PAGE[mode][nom][0], PAGE[mode][nom][1] * k, teinte);
+    }
+    return r;
+  }
+  const variablesPage = (c) => `--lagon:${c.lagon};--lagon-fond:${c.lagonFond};--lagon-clair:${c.lagonClair};--feuille:${c.feuille};`
+    + `--feuille-fond:${c.feuilleFond};--recif:${c.recif};--recif-pale:${c.recifPale};--ligne:${c.ligne};`;
+  function cssPage(teinte, force) {
+    const c = couleursPage(teinte, force);
+    return `@media screen{html:not(.sombre) .page.palette{${variablesPage(c.clair)}}html.sombre .page.palette{${variablesPage(c.nuit)}}}`;
+  }
+
   // contraste de deux couleurs #rrggbb (WCAG) : pour la vérification
   function contraste(a, b) {
     const lum = (h) => {
@@ -74,7 +97,7 @@
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
 
-  const api = { couleurs, css, contraste, hex };
+  const api = { couleurs, css, couleursPage, cssPage, contraste, hex };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.MissionPalette = api;
 })();

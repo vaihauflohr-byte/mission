@@ -71,6 +71,7 @@
     livre: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg>',
     horsLigne: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18.5z"/><path d="M12 10v6m0 0-2.5-2.5M12 16l2.5-2.5"/></svg>',
     fermer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    bible: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5H18a1 1 0 0 1 1 1v16H7.5a2 2 0 0 1-2-2v-14a1 1 0 0 1 1-1z"/><path d="M5.5 18.5a2 2 0 0 1 2-2H19"/><path d="M12.25 6.5v6.25M9.9 8.9h4.7"/></svg>',
     retourner: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M17.5 3.5v3.4h-3.4M6.5 20.5v-3.4h3.4"/></svg>',
   };
   const chevronDroit = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
@@ -385,9 +386,10 @@
             <form class="recherche" role="search" action="#/chercher">
               <label class="cache" for="q-accueil">Chercher une étude par sujet, titre ou personnage</label>
               <div class="champ">${loupe}<input id="q-accueil" name="q" type="search" autocomplete="off"
-                placeholder="prière, sabbat, Daniel…" enterkeyhint="search"><button type="submit">Chercher</button></div>
+                placeholder="prière, sabbat, Jean 3:16…" enterkeyhint="search"><button type="submit">Chercher</button></div>
             </form>
             <a class="lien-commencer lien-commencer-court" href="#/commencer">${icone.boussole}<span>Par où commencer ?</span></a>
+            <a class="lien-bible" href="#/bible">${icone.bible}<span>La Bible</span></a>
           </div>
         </div>
         ${reprise()}
@@ -619,7 +621,7 @@
           </section>`;
     }
     app.innerHTML = `
-      <div class="page page-serie">
+      <div class="page page-serie${poserPalettePage(s.image) ? " palette" : ""}">
         ${fil([["Accueil", "#/"], [n.verbe, `#/niveau/${n.id}`], [s.titre]])}
         <div class="serie-mise">
           <div class="serie-cote">
@@ -868,7 +870,7 @@
     const verset = window.Bible && Bible.lireReference(q)
       ? `<section class="bible-carte" aria-labelledby="titre-verset">
           <div class="bible-carte-tete"><h2 id="titre-verset" class="bible-titre"></h2><p class="bible-version">Louis Segond 1910</p></div>
-          <div class="bible-outils"><button type="button" class="bible-tout" aria-pressed="false" hidden>Voir tout le chapitre</button><a class="bible-strong" href="https://www.lueur.org/bible/" target="_blank" rel="noopener" aria-label="Bible Strong : ce passage avec les mots hébreux et grecs, sur Lueur.org" hidden><span>Bible Strong</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg></a></div>
+          <div class="bible-outils"><button type="button" class="bible-tout" aria-pressed="false" hidden>Voir tout le chapitre</button><a class="bible-ouvrir" href="#/bible" hidden>Ouvrir dans la Bible</a><a class="bible-strong" href="https://www.lueur.org/bible/" target="_blank" rel="noopener" aria-label="Bible Strong : ce passage avec les mots hébreux et grecs, sur Lueur.org" hidden><span>Bible Strong</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg></a></div>
           <div class="bible-corps"><div class="bible-texte" aria-live="polite"></div><div class="bible-plus" hidden></div></div>
         </section>`
       : "";
@@ -1009,7 +1011,7 @@
           </div>
           <div class="lecteur-actions">
             ${aTexte(f) ? `<a class="lecteur-bouton" href="#/lire/${esc(f)}" aria-label="Mode lecture : le texte adapté à l’écran">${icone.lecture}<span>Mode lecture</span></a>` : ""}
-            ${estPresentation(d) ? `<button type="button" class="lecteur-bouton lecteur-projeter" aria-label="Projeter en plein écran, une diapositive à la fois" hidden>${icone.projeter}<span>Projeter</span></button>` : ""}
+            <button type="button" class="lecteur-bouton lecteur-projeter" aria-label="Projeter en plein écran, une ${estPresentation(d) ? "diapositive" : "page"} à la fois" hidden>${icone.projeter}<span>Projeter</span></button>
             <button type="button" class="lecteur-bouton" data-ouvrir="imprimer" aria-label="Imprimer">${icone.imprimer}<span>Imprimer</span></button>
             ${telecharger}
           </div>
@@ -1130,7 +1132,7 @@
       outils.hidden = false;
       total.textContent = viewer.pagesCount;
       if (viewer.pagesCount < 2) outils.classList.add("une-page");
-      if (projeter && document.fullscreenEnabled) projeter.hidden = false;
+      if (projeter) projeter.hidden = false;
     });
     eventBus.on("pagechanging", ({ pageNumber }) => { numero.textContent = pageNumber; });
 
@@ -1162,26 +1164,60 @@
     surveillance.observe(defile);
     signal.addEventListener("abort", () => surveillance.disconnect());
 
-    // projeter : plein écran, une diapositive à la fois
+    // projeter : une page (ou une diapositive) à la fois, en grand. Plein écran quand le navigateur le permet ;
+    // sinon (iPhone) la zone couvre toute la fenêtre. Toucher la droite ou → : page suivante ; la gauche ou ← :
+    // précédente ; glisser aussi ; Échap ou la croix : quitter.
     if (projeter) {
-      projeter.addEventListener("click", () => {
-        zone.requestFullscreen().then(() => zone.focus()).catch(() => {});
-      }, { signal });
+      let faux = false;              // sans plein écran : la zone couvre la fenêtre
+      const quitter = document.createElement("button");
+      quitter.type = "button";
+      quitter.className = "proj-quitter";
+      quitter.setAttribute("aria-label", "Quitter la projection");
+      quitter.innerHTML = icone.fermer;
+      quitter.hidden = true;
+      zone.append(quitter);
       zone.tabIndex = -1;
-      document.addEventListener("fullscreenchange", () => {
-        const actif = document.fullscreenElement === zone;
+      const basculer = (actif) => {
         zone.classList.toggle("projection", actif);
+        zone.classList.toggle("plein-fenetre", actif && faux);
+        corps.classList.toggle("en-projection", actif);
+        quitter.hidden = !actif;
         viewer.scrollMode = actif ? vue.ScrollMode.PAGE : vue.ScrollMode.VERTICAL;
-        if (!actif) auto = true;
+        garderEcran(actif);
+        if (!actif) { auto = true; zone.classList.remove("souris"); }
         requestAnimationFrame(() => requestAnimationFrame(ajuster));
+        if (actif) zone.focus({ preventScroll: true }); else projeter.focus({ preventScroll: true });
+      };
+      const sortir = () => {
+        if (document.fullscreenElement === zone) document.exitFullscreen().catch(() => {});
+        else if (faux) { faux = false; basculer(false); }
+      };
+      const sansPleinEcran = () => { faux = true; basculer(true); };
+      projeter.addEventListener("click", () => {
+        if (document.fullscreenEnabled && zone.requestFullscreen) zone.requestFullscreen().then(() => zone.focus()).catch(sansPleinEcran);
+        else sansPleinEcran();
       }, { signal });
+      quitter.addEventListener("click", (ev) => { ev.stopPropagation(); sortir(); }, { signal });
+      document.addEventListener("fullscreenchange", () => { if (!faux) basculer(document.fullscreenElement === zone); }, { signal });
+      signal.addEventListener("abort", () => { if (zone.classList.contains("projection")) { corps.classList.remove("en-projection"); garderEcran(false); } });
       zone.addEventListener("keydown", (ev) => {
         if (!zone.classList.contains("projection")) return;
-        if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(ev.key)) { ev.preventDefault(); viewer.nextPage(); }
+        if (ev.key === "Escape" && faux) { ev.preventDefault(); sortir(); }
+        else if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(ev.key)) { ev.preventDefault(); viewer.nextPage(); }
         else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(ev.key)) { ev.preventDefault(); viewer.previousPage(); }
       }, { signal });
+      let depart = null, glisse = false;
+      zone.addEventListener("pointerdown", (ev) => { depart = { x: ev.clientX, y: ev.clientY }; glisse = false; }, { signal });
+      zone.addEventListener("pointerup", (ev) => {
+        if (!depart || !zone.classList.contains("projection")) return;
+        const dx = ev.clientX - depart.x;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(ev.clientY - depart.y)) { glisse = true; if (dx < 0) viewer.nextPage(); else viewer.previousPage(); }
+        depart = null;
+      }, { signal });
       zone.addEventListener("click", (ev) => {
-        if (zone.classList.contains("projection") && !ev.target.closest("a, button")) viewer.nextPage();
+        if (!zone.classList.contains("projection") || ev.target.closest("a, button")) return;
+        if (glisse) { glisse = false; return; }
+        if (ev.clientX < window.innerWidth / 3) viewer.previousPage(); else viewer.nextPage();
       }, { signal });
       let repos = 0;
       zone.addEventListener("pointermove", () => {
@@ -1311,6 +1347,15 @@
     const c = window.MissionPalette.couleurs(p[0], p[1]);
     barrePalette = { clair: c.clair.barre, nuit: c.nuit.barre };
     majCouleurBarre();
+    return true;
+  };
+  // la page d'une série prend aussi les couleurs de sa photo (son contenu seulement : la classe « palette » sur .page)
+  let stylePage = null;
+  const poserPalettePage = (nom) => {
+    const p = nom && window.MissionPalette && window.MissionPalette.cssPage ? PALETTES[nom] : null;
+    if (!p) { if (stylePage) { stylePage.remove(); stylePage = null; } return false; }
+    if (!stylePage) { stylePage = document.createElement("style"); stylePage.id = "palette-page"; document.head.append(stylePage); }
+    stylePage.textContent = window.MissionPalette.cssPage(p[0], p[1]);
     return true;
   };
   appliquerTheme();
@@ -1472,7 +1517,7 @@
     return null;
   }
 
-  function panneauAffichage() {
+  function panneauAffichage(f) {
     return `<div class="panneau-lecture" id="panneau-affichage" role="dialog" aria-modal="true" aria-labelledby="titre-affichage" hidden>
       <div class="panneau-tete"><h2 id="titre-affichage">Affichage</h2><button type="button" class="panneau-fermer" data-fermer>Fermer</button></div>
       <div class="reglage"><span class="reglage-titre">Taille du texte</span>
@@ -1484,6 +1529,7 @@
       <div class="reglage"><span class="reglage-titre">Caractères</span>
         <div class="choix"><button type="button" data-choix="police:lisible">Très lisibles</button><button type="button" data-choix="police:livre" style="font-family: var(--serif)">De livre</button></div></div>
       <button type="button" class="lecture-action panneau-projeter" data-projeter><span>Projeter sur un écran<small>En grand, une idée ou une question à la fois : pour le groupe, sur une télé ou un vidéoprojecteur</small></span>${icone.projeter}</button>
+      ${f ? `<a class="lecture-action panneau-original" href="#/original/${esc(f)}"><span>Voir l’original (PDF)</span>${icone.original}</a>` : ""}
     </div>`;
   }
 
@@ -1730,9 +1776,9 @@
             <button type="button" class="lecteur-bouton" data-ouvrir="sommaire" aria-label="Sommaire" hidden>${icone.sommaire}<span>Sommaire</span></button>
             <button type="button" class="lecteur-bouton" data-ecouter aria-label="Écouter l’étude à voix haute" hidden>${icone.ecouter}<span>Écouter</span></button>
             <button type="button" class="lecteur-bouton" data-ouvrir="affichage" aria-label="Affichage : taille du texte, fond, façon de lire">${icone.affichage}<span>Affichage</span></button>
-            <button type="button" class="lecteur-bouton seulement-large" data-projeter aria-label="Projeter sur un écran">${icone.projeter}<span>Projeter</span></button>
+            <button type="button" class="lecteur-bouton" data-projeter aria-label="Projeter sur un écran">${icone.projeter}<span>Projeter</span></button>
             <button type="button" class="lecteur-bouton" data-ouvrir="imprimer" aria-label="Imprimer">${icone.imprimer}<span>Imprimer</span></button>
-            <a class="lecteur-bouton" href="#/original/${esc(f)}" aria-label="Voir l’original en PDF">${icone.original}<span>Original</span></a>
+            <a class="lecteur-bouton pas-etroit" href="#/original/${esc(f)}" aria-label="Voir l’original en PDF">${icone.original}<span>Original</span></a>
           </div>
         </div>
         <div class="lecture-progression" aria-hidden="true"><span></span></div>
@@ -1794,14 +1840,14 @@
           </div>
         </div>
         <div class="voile-lecture" hidden></div>
-        ${panneauAffichage()}
+        ${panneauAffichage(f)}
         <div class="panneau-lecture" id="panneau-sommaire" role="dialog" aria-modal="true" aria-labelledby="titre-sommaire" hidden>
           <div class="panneau-tete"><h2 id="titre-sommaire">Sommaire</h2><button type="button" class="panneau-fermer" data-fermer>Fermer</button></div>
           <ol class="sommaire-lecture"></ol>
         </div>
         <div class="panneau-lecture panneau-bible" id="panneau-bible" role="dialog" aria-modal="true" aria-labelledby="titre-bible" hidden>
           <div class="panneau-tete"><div><h2 id="titre-bible" class="bible-titre">Bible</h2><p class="bible-version">Louis Segond 1910</p></div><button type="button" class="panneau-fermer" data-fermer>Fermer</button></div>
-          <div class="bible-outils"><button type="button" class="bible-tout" aria-pressed="false" hidden>Voir tout le chapitre</button><a class="bible-strong" href="https://www.lueur.org/bible/" target="_blank" rel="noopener" aria-label="Bible Strong : ce passage avec les mots hébreux et grecs, sur Lueur.org" hidden><span>Bible Strong</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg></a></div>
+          <div class="bible-outils"><button type="button" class="bible-tout" aria-pressed="false" hidden>Voir tout le chapitre</button><a class="bible-ouvrir" href="#/bible" hidden>Ouvrir dans la Bible</a><a class="bible-strong" href="https://www.lueur.org/bible/" target="_blank" rel="noopener" aria-label="Bible Strong : ce passage avec les mots hébreux et grecs, sur Lueur.org" hidden><span>Bible Strong</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg></a></div>
           <div class="bible-corps"><div class="bible-texte" aria-live="polite"></div><div class="bible-plus" hidden></div></div>
         </div>
         ${panneauImpression(e, true)}
@@ -3327,7 +3373,7 @@
     document.addEventListener("focusout", () => setTimeout(voirClavier, 250));
   }
   function majOnglets(page) {
-    const actif = !page ? (MODE_TODO ? "journee" : "accueil") : ["shorts", "chercher", "priere", "versets", "etudes", "journee"].includes(page) ? page : "";
+    const actif = !page ? (MODE_TODO ? "journee" : "accueil") : ["shorts", "chercher", "priere", "versets", "etudes", "journee", "bible"].includes(page) ? page : "";
     document.querySelectorAll(".onglets a").forEach((a) => {
       if (a.dataset.onglet === actif) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -6902,14 +6948,15 @@
     garderEcran(false);
     if (p.retour && p.retour.isConnected) p.retour.focus({ preventScroll: true });
   }
-  function projeter(article, e, retour) {
+  function projeter(article, e, retour) { projeterDiapos(diaposDe(article, e), titreDoc(e), retour); }
+  // diapos : [{ type: "titre" | "texte" | "question" | "image" | "fin", html }] ; nom : ce qui est projeté
+  function projeterDiapos(diapos, nom, retour) {
     fermerProjection();
-    const diapos = diaposDe(article, e);
     const boite = document.createElement("div");
     boite.className = "projection";
     boite.setAttribute("role", "dialog");
     boite.setAttribute("aria-modal", "true");
-    boite.setAttribute("aria-label", `Projection : ${titreDoc(e)}`);
+    boite.setAttribute("aria-label", `Projection : ${nom}`);
     boite.innerHTML = `<div class="proj-diapo" tabindex="-1"></div>
       <div class="proj-verset" hidden><div class="proj-verset-boite">
         <h2 class="bible-titre"></h2>
@@ -7228,7 +7275,7 @@
   // pages lues : des totaux par jour et par page, sans cookie, sans identifiant, sans ce qu’on cherche ;
   // gardés sur l’appareil puis envoyés par paquets. Le bas de page permet de refuser.
   const statsRefusees = () => memoire.lire("mission.stats.non", "") === "1" || navigator.globalPrivacyControl === true;
-  const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", application: "L’application",
+  const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", application: "L’application", bible: "La Bible",
     commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami", priere: "Journal de prière" };
   function compterPage(page, arg) {
     if (MODE_TODO) return; // la Todolist est personnelle : pas même les pages vues
@@ -7480,6 +7527,338 @@
   const positions = new Map(); // défilement des pages quittées pour un document
   let premiere = true;
   let precedente = "";
+  // ---------- La Bible (#/bible) : les 66 livres, un chapitre à lire, un passage ouvert en tapant sa référence ----------
+  // Le texte (Louis Segond 1910, donnees/bible, voir assets/bible.js) est déjà dans l’application pour les versets des
+  // études : il se lit aussi sans réseau. #/bible/jean/3/16-18 ouvre Jean 3 et montre les versets 16 à 18.
+  // Toucher un verset le choisit : le copier, le partager, l’apprendre par cœur, le projeter ; les études qui le citent.
+  const titreChapitre = (l, c) => (l.chapitres === 1 ? l.nom : l.n === 19 ? `Psaume ${c}` : `${l.nom} ${c}`);
+  // l’adresse, dans le site, d’un passage lu par Bible.lireReference ou Bible.analyser
+  const lienBible = (brut) => {
+    if (!window.Bible || !brut || !brut.length) return "";
+    const a = brut[0], l = Bible.livres[a.livre - 1];
+    if (!l || a.c1 > l.chapitres) return "";
+    return `#/bible/${l.cle}/${a.c1}${a.v1 ? `/${a.v1}${a.c2 === a.c1 && a.v2 > a.v1 ? `-${a.v2}` : ""}` : ""}`;
+  };
+  const bibleIci = {      // le dernier chapitre ouvert, pour « Reprendre la lecture »
+    lire: () => lireJson("mission.bible.ici", null, (o) => !!o && typeof o === "object" && typeof o.cle === "string" && Number.isInteger(o.c)),
+    ecrire(cle, c) { memoire.ecrire("mission.bible.ici", JSON.stringify({ cle, c })); },
+  };
+  let bibleSession = null;
+  function fermerBible() {
+    if (!bibleSession) return;
+    bibleSession.abort();
+    bibleSession = null;
+    corps.classList.remove("bible-choix-ouvert");
+  }
+
+  function biblePage(arg) {
+    if (!window.Bible || !Bible.livres) return introuvable();
+    const [cle, chap, vers] = (arg || "").split("/");
+    if (!cle) return bibleAccueil();
+    const l = Bible.livreDeCle(cle);
+    if (!l) return introuvable();
+    if (!chap) {
+      if (l.chapitres === 1) { location.replace(`#/bible/${l.cle}/1`); return true; }
+      return bibleLivre(l);
+    }
+    const c = Number(chap);
+    if (!Number.isInteger(c) || c < 1 || c > l.chapitres) return introuvable();
+    return bibleChapitre(l, c, vers || "");
+  }
+
+  function bibleAccueil() {
+    document.title = "La Bible — Mission";
+    const ici = bibleIci.lire();
+    const li = ici && Bible.livreDeCle(ici.cle);
+    const liste = (de, a) => Bible.livres.slice(de, a)
+      .map((l) => `<li data-livre="${l.n}"><a href="#/bible/${l.cle}${l.chapitres === 1 ? "/1" : ""}">${esc(l.nom)}</a></li>`).join("");
+    app.innerHTML = `
+      <div class="page page-bible">
+        ${fil([["Accueil", "#/"], ["La Bible"]])}
+        <h1 class="titre-page" tabindex="-1">La Bible</h1>
+        <p class="chapeau">Louis Segond 1910. Tout le texte est dans l’application : il se lit aussi sans réseau.</p>
+        <form class="bible-aller" role="search">
+          <div class="champ">${loupe}<input id="ref" type="search" autocomplete="off" autocapitalize="words" enterkeyhint="go"
+            aria-label="Ouvrir un passage ou chercher un livre" placeholder="Jean 3:16, Psaume 23, Romains…"></div>
+          <button type="submit" class="doc principal">Ouvrir</button>
+        </form>
+        <p class="bible-aide" role="status"></p>
+        ${li && ici.c <= li.chapitres ? `<a class="bible-reprendre" href="#/bible/${li.cle}/${ici.c}">${icone.bible}
+          <span class="bible-reprendre-texte"><span>Reprendre la lecture</span><strong>${esc(titreChapitre(li, ici.c))}</strong></span>${chevronDroit}</a>` : ""}
+        <p class="bible-testaments" role="group" aria-label="Quel testament montrer"><button type="button" data-testament="at" aria-pressed="false">Ancien Testament</button><button type="button" data-testament="nt" aria-pressed="false">Nouveau Testament</button></p>
+        <section data-t="at" aria-labelledby="titre-at"><h2 class="section-titre cache-ecran" id="titre-at">Ancien Testament</h2><ul class="bible-livres">${liste(0, 39)}</ul></section>
+        <section data-t="nt" aria-labelledby="titre-nt"><h2 class="section-titre cache-ecran" id="titre-nt">Nouveau Testament</h2><ul class="bible-livres">${liste(39, 66)}</ul></section>
+        <p class="bible-vide" hidden>Aucun livre de ce nom. Essayez « Jean », « Ps 23 » ou « 1 Co 13 ».</p>
+      </div>`;
+    const champ = app.querySelector("#ref");
+    const aide = app.querySelector(".bible-aide");
+    const vide = app.querySelector(".bible-vide");
+    // un testament à la fois (celui du dernier livre ouvert, sinon le Nouveau) ; les deux quand on cherche un livre
+    const page = app.querySelector(".page-bible");
+    const testament = (t) => {
+      page.dataset.testament = t;
+      memoire.ecrire("mission.bible.testament", t);
+      app.querySelectorAll("[data-testament]").forEach((x) => { if (x !== page) x.setAttribute("aria-pressed", String(x.dataset.testament === t)); });
+    };
+    testament(li ? (li.n <= 39 ? "at" : "nt") : memoire.lire("mission.bible.testament", "nt") === "at" ? "at" : "nt");
+    // ce qui est tapé filtre la liste des livres ; une référence complète s’ouvre avec « Ouvrir » (ou Entrée)
+    const nomTape = (t) => t.replace(/[\s.]*\d[\d\s:.,–-]*$/, "").trim() || (/^[1-3]\s*$/.test(t) ? "" : t.trim());
+    const filtrer = () => {
+      const t = champ.value.trim();
+      const ref = t && Bible.lireReference(t);
+      const nom = nomTape(t);
+      const proches = nom && !/^\d+$/.test(nom) ? Bible.livresProches(nom) : null;
+      let vus = 0;
+      app.querySelectorAll(".bible-livres li").forEach((x) => { x.hidden = !!proches && !proches.includes(Number(x.dataset.livre)); if (!x.hidden) vus += 1; });
+      app.querySelectorAll(".page-bible section").forEach((x) => { x.hidden = !x.querySelector("li:not([hidden])"); });
+      app.querySelector(".bible-testaments").hidden = !!proches;
+      page.classList.toggle("bible-cherche", !!proches);
+      vide.hidden = vus > 0;
+      aide.textContent = ref && lienBible(ref) ? `Entrée ou « Ouvrir » : ${Bible.titre(ref)}` : "";
+    };
+    champ.addEventListener("input", filtrer);
+    app.querySelector(".bible-aller").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const t = champ.value.trim();
+      if (!t) { champ.focus(); return; }
+      const ref = Bible.lireReference(t);
+      const proches = Bible.livresProches(nomTape(t));
+      const n = Bible.trouverLivre(t) || (proches.length === 1 ? proches[0] : 0);
+      if (ref && lienBible(ref)) location.hash = lienBible(ref);
+      else if (n) location.hash = `#/bible/${Bible.livres[n - 1].cle}`;
+      else aide.textContent = "Cette référence n’est pas reconnue. Exemples : Jean 3:16, Ps 23, 1 Co 13.";
+    });
+    app.querySelector(".bible-testaments").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-testament]");
+      if (b) testament(b.dataset.testament);
+    });
+    return true;
+  }
+
+  function bibleLivre(l) {
+    document.title = `${l.nom} — La Bible — Mission`;
+    const avant = Bible.livres[l.n - 2];
+    const apres = Bible.livres[l.n];
+    const psaumes = l.n === 19;
+    app.innerHTML = `
+      <div class="page page-bible">
+        ${fil([["Accueil", "#/"], ["La Bible", "#/bible"], [l.nom]])}
+        <h1 class="titre-page" tabindex="-1">${esc(l.nom)}</h1>
+        <p class="compte">${pluriel(l.chapitres, psaumes ? "psaume" : "chapitre", psaumes ? "psaumes" : "chapitres")}</p>
+        <ol class="bible-chapitres">${Array.from({ length: l.chapitres }, (x, i) => `<li><a href="#/bible/${l.cle}/${i + 1}" aria-label="${esc(titreChapitre(l, i + 1))}">${i + 1}</a></li>`).join("")}</ol>
+        <nav class="bible-barre bible-barre-bas" aria-label="Livres voisins">
+          ${avant ? `<a class="doc bible-avant" href="#/bible/${avant.cle}${avant.chapitres === 1 ? "/1" : ""}">${chevron}<span>${esc(avant.nom)}</span></a>` : '<span class="bible-avant"></span>'}
+          <a class="doc bible-choisir" href="#/bible">Tous les livres</a>
+          ${apres ? `<a class="doc bible-apres" href="#/bible/${apres.cle}${apres.chapitres === 1 ? "/1" : ""}"><span>${esc(apres.nom)}</span>${chevronDroit}</a>` : '<span class="bible-apres"></span>'}
+        </nav>
+      </div>`;
+    return true;
+  }
+
+  function bibleChapitre(l, c, vers) {
+    const titre = titreChapitre(l, c);
+    document.title = `${titre} — La Bible — Mission`;
+    bibleIci.ecrire(l.cle, c);
+    // le chapitre voisin : au bout d’un livre, celui du livre d’à côté
+    const voisin = (sens) => {
+      if (sens < 0) { if (c > 1) return [l, c - 1]; const a = Bible.livres[l.n - 2]; return a ? [a, a.chapitres] : null; }
+      if (c < l.chapitres) return [l, c + 1];
+      const a = Bible.livres[l.n];
+      return a ? [a, 1] : null;
+    };
+    const lienVoisin = (sens) => {
+      const v = voisin(sens);
+      const cls = sens < 0 ? "bible-avant" : "bible-apres";
+      if (!v) return `<span class="${cls}"></span>`;
+      const t = esc(titreChapitre(v[0], v[1]));
+      const court = v[0] === l ? String(v[1]) : t;      // dans le même livre, le numéro suffit
+      return sens < 0
+        ? `<a class="doc ${cls}" href="#/bible/${v[0].cle}/${v[1]}" aria-label="Chapitre précédent : ${t}">${chevron}<span>${court}</span></a>`
+        : `<a class="doc ${cls}" href="#/bible/${v[0].cle}/${v[1]}" aria-label="Chapitre suivant : ${t}"><span>${court}</span>${chevronDroit}</a>`;
+    };
+    const m = /^(\d{1,3})(?:-(\d{1,3}))?$/.exec(vers);
+    const marques = new Set();
+    if (m) for (let v = Number(m[1]); v <= Number(m[2] || m[1]) && marques.size < 200; v++) marques.add(v);
+    const plusieurs = l.chapitres > 1;
+    app.innerHTML = `
+      <div class="page page-bible bible-lecture">
+        ${fil([["Accueil", "#/"], ["La Bible", "#/bible"], ...(plusieurs ? [[l.nom, `#/bible/${l.cle}`]] : []), [plusieurs ? (l.n === 19 ? `Psaume ${c}` : `Chapitre ${c}`) : l.nom]])}
+        <header class="bible-tete">
+          <h1 class="titre-page" tabindex="-1">${esc(titre)}</h1>
+          <p class="bible-version">Louis Segond 1910</p>
+        </header>
+        <nav class="bible-barre" aria-label="Changer de chapitre">
+          ${lienVoisin(-1)}
+          <a class="doc bible-choisir" href="#/bible${plusieurs ? `/${l.cle}` : ""}">${plusieurs ? (l.n === 19 ? "Psaumes" : "Chapitres") : "Livres"}</a>
+          ${lienVoisin(1)}
+        </nav>
+        <div class="bible-reglages">
+          <span class="bible-taille" role="group" aria-label="Taille du texte"><button type="button" data-bible-taille="-1" aria-label="Texte plus petit">A−</button><button type="button" data-bible-taille="1" aria-label="Texte plus grand">A+</button></span>
+          <button type="button" class="bible-kjv" aria-pressed="false" aria-label="Afficher aussi la King James, en anglais">King James</button>
+          <button type="button" class="bible-outil" data-bible-projeter aria-label="Projeter ce chapitre sur un écran">${icone.projeter}<span>Projeter</span></button>
+        </div>
+        <article class="bible-chapitre" aria-label="${esc(titre)}"><p class="bible-info">Ouverture du texte…</p></article>
+        <p class="bible-astuce" hidden>Touchez un verset pour le copier, le partager, l’apprendre par cœur ou le projeter.</p>
+        <nav class="bible-barre bible-barre-bas" aria-label="Changer de chapitre">${lienVoisin(-1)}<a class="doc bible-choisir" href="#/bible">Tous les livres</a>${lienVoisin(1)}</nav>
+        <section class="bible-plus bible-plus-page" hidden></section>
+        <div class="bible-choix" role="region" aria-label="Versets choisis" hidden>
+          <p class="bible-choix-ref" aria-live="polite"></p>
+          <div class="bible-choix-actions">
+            <button type="button" data-choix-v="copier">${icone.copier}<span>Copier</span></button>
+            <button type="button" data-choix-v="partager">${icone.partager}<span>Partager</span></button>
+            <button type="button" data-choix-v="apprendre">${icone.cartes}<span>Apprendre</span></button>
+            <button type="button" data-choix-v="projeter">${icone.projeter}<span>Projeter</span></button>
+            <button type="button" class="bible-choix-fermer" data-choix-v="fermer" aria-label="Ne plus choisir ces versets">${icone.fermer}</button>
+          </div>
+        </div>
+      </div>`;
+    const ac = (bibleSession = new AbortController());
+    const { signal } = ac;
+    const article = app.querySelector(".bible-chapitre");
+    const barre = app.querySelector(".bible-choix");
+    const plus = app.querySelector(".bible-plus-page");
+    const kjv = app.querySelector(".bible-kjv");
+    let liste = [];
+    const taille = () => { article.style.fontSize = `${reglages.taille}px`; };
+    taille();
+    app.querySelector(".bible-reglages").addEventListener("click", (ev) => {
+      const t = ev.target.closest("[data-bible-taille]");
+      if (!t) return;
+      const i = TAILLES.indexOf(reglages.taille) + Number(t.dataset.bibleTaille);
+      if (i < 0 || i >= TAILLES.length) return;
+      reglages.taille = TAILLES[i];
+      memoire.ecrire("mission.lecture.taille", String(reglages.taille));
+      taille();
+    }, { signal });
+
+    const choisis = () => [...article.querySelectorAll(".bible-v.choisi")].map((x) => Number(x.dataset.v));
+    const segDe = (vs) => {          // les versets qui se suivent font un seul passage
+      const seg = [];
+      vs.forEach((v) => { const d = seg[seg.length - 1]; if (d && d.v2 === v - 1) d.v2 = v; else seg.push({ livre: l.n, c1: c, v1: v, c2: c, v2: v }); });
+      return seg;
+    };
+    const texteDe = (vs) => vs.map((v) => (liste[v - 1] || "").replace(/\n/g, " ").trim()).join(" ");
+    const adresse = (vs) => `${SITE}#/bible/${l.cle}/${c}${vs.length ? `/${vs[0]}${vs.length > 1 && vs[vs.length - 1] - vs[0] === vs.length - 1 ? `-${vs[vs.length - 1]}` : ""}` : ""}`;
+    // les études qui citent le chapitre, ou les versets choisis
+    let jetonEtudes = null;
+    const majEtudes = (seg) => {
+      const jeton = (jetonEtudes = {});
+      chargerIndexVersets().then((ix) => {
+        if (jeton !== jetonEtudes || signal.aborted) return;
+        const trouvees = etudesDuPassage(ix, seg, null);
+        plus.hidden = !trouvees.length;
+        if (!trouvees.length) return;
+        const ligne = ([f, t, serie]) => `<li><a href="#/lire/${esc(f)}"><strong>${fr(t)}</strong><span>${fr(serie)}</span></a></li>`;
+        plus.innerHTML = `<h2 class="bible-etudes-titre">${seg[0].v1 ? `${esc(Bible.titre(seg))} dans les études` : "Ce chapitre dans les études"} <span>${trouvees.length}</span></h2>
+          <ul class="bible-etudes-liste">${trouvees.slice(0, 5).map(ligne).join("")}</ul>
+          ${trouvees.length > 5 ? `<button type="button" class="grp-lien" data-tout>Voir les ${trouvees.length} études</button>` : ""}`;
+        const tout = plus.querySelector("[data-tout]");
+        if (tout) tout.addEventListener("click", () => { plus.querySelector("ul").innerHTML = trouvees.map(ligne).join(""); tout.remove(); });
+      }).catch(() => {});
+    };
+    const majChoix = () => {
+      const vs = choisis();
+      barre.hidden = !vs.length;
+      corps.classList.toggle("bible-choix-ouvert", vs.length > 0);
+      if (vs.length) {
+        app.querySelector(".bible-choix-ref").textContent = Bible.titre(segDe(vs));
+        app.querySelector('[data-choix-v="apprendre"]').hidden = vs.length > 8;
+      }
+      majEtudes(vs.length ? segDe(vs) : [{ livre: l.n, c1: c, v1: 0, c2: c, v2: 0 }]);
+    };
+    const toutLacher = () => { article.querySelectorAll(".bible-v.choisi").forEach((x) => x.classList.remove("choisi")); majChoix(); };
+    article.addEventListener("click", (ev) => {
+      const v = ev.target.closest(".bible-v");
+      if (!v || String(window.getSelection && window.getSelection()).trim()) return;   // un texte sélectionné à la souris : on ne touche à rien
+      v.classList.toggle("choisi");
+      majChoix();
+    }, { signal });
+
+    // projeter : le chapitre entier, ou seulement les versets choisis
+    const diapos = (vs) => {
+      const tous = vs.length ? vs : liste.map((x, i) => i + 1);
+      const t = vs.length ? Bible.titre(segDe(vs)) : titre;
+      const lien = adresse(vs);
+      const d = [{ type: "titre", html: `<div class="proj-titre-texte"><p class="proj-serie">La Bible · Louis Segond 1910</p><h2>${esc(t)}</h2>
+        <div class="proj-qr"><span data-qr-proj="${esc(lien)}"></span><span>Suivre sur son téléphone :<br>${esc(adresseCourte(lien))}</span></div></div>` }];
+      let courante = null;
+      tous.forEach((v) => {
+        const tx = (liste[v - 1] || "").replace(/^\n/, "");
+        if (courante && courante.taille + tx.length > 420) { d.push(courante); courante = null; }
+        if (!courante) courante = { type: "texte", html: `<p class="proj-section">${esc(titre)}</p><p class="bible-passage">`, taille: 0 };
+        courante.html += `<span class="bible-v"><sup class="bible-n">${v}</sup>${esc(tx).replace(/\n/g, "<br>")}</span> `;
+        courante.taille += tx.length;
+      });
+      if (courante) d.push(courante);
+      d.forEach((x) => { if (x.type === "texte") x.html += "</p>"; });
+      d.push({ type: "fin", html: `<h2>${esc(t)}</h2><p class="proj-serie">La Bible · Louis Segond 1910</p>` });
+      return d;
+    };
+    app.querySelector("[data-bible-projeter]").addEventListener("click", (ev) => { if (liste.length) projeterDiapos(diapos(choisis()), titre, ev.currentTarget); }, { signal });
+    barre.addEventListener("click", async (ev) => {
+      const b = ev.target.closest("[data-choix-v]");
+      if (!b) return;
+      const vs = choisis();
+      const seg = segDe(vs);
+      const ref = vs.length ? Bible.titre(seg) : "";
+      const q = b.dataset.choixV;
+      if (q === "fermer") toutLacher();
+      else if (!vs.length) return;
+      else if (q === "copier") { await copierTexte(`${texteDe(vs)}\n${ref} (Louis Segond)`); bulle(`${ref} : copié`); }
+      else if (q === "partager") partagerLien(ref, `« ${texteDe(vs)} » ${ref}`, adresse(vs));
+      else if (q === "apprendre") bulle(apprendre(ref, texteDe(vs), "perso") ? `${ref} : à revoir dans « Mémoriser les versets »` : `${ref} est déjà dans vos versets à mémoriser`);
+      else if (q === "projeter") projeterDiapos(diapos(vs), ref, b);
+    }, { signal });
+
+    // la King James, à la suite du chapitre (le même réglage que dans le panneau des études)
+    const majKjv = () => {
+      const oui = Bible.kjvVoulue();
+      kjv.setAttribute("aria-pressed", String(oui));
+      let bloc = article.querySelector(".bible-anglais");
+      if (bloc) bloc.remove();
+      if (!oui || !liste.length) return;
+      bloc = document.createElement("div");
+      bloc.className = "bible-anglais";
+      bloc.lang = "en";
+      bloc.innerHTML = '<p class="bible-version bible-version-en" lang="fr">King James Version (anglais)</p><p class="bible-info" lang="fr">Ouverture du texte…</p>';
+      article.append(bloc);
+      Bible.chargerKjv(l.n).then((k) => {
+        if (!bloc.isConnected) return;
+        bloc.lastElementChild.outerHTML = `<p class="bible-passage">${(k.chapitres[c - 1] || [])
+          .map((t, i) => `<span class="bible-v-en"><sup class="bible-n">${i + 1}</sup>${esc(String(t).replace(/^\n/, "")).replace(/\n/g, "<br>")}</span> `).join("")}</p>`;
+      }).catch(() => { if (bloc.isConnected) bloc.lastElementChild.textContent = "La King James ne s’affiche pas (pas de connexion ?)."; });
+    };
+    kjv.addEventListener("click", () => { memoire.ecrire("mission.bible.kjv", Bible.kjvVoulue() ? "0" : "1"); majKjv(); }, { signal });
+
+    // ← et → : chapitre précédent, suivant
+    document.addEventListener("keydown", (ev) => {
+      if (projection || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.target.closest && ev.target.closest("input, textarea, select, [contenteditable]"))) return;
+      if (ev.key === "Escape" && choisis().length) { toutLacher(); return; }
+      const v = ev.key === "ArrowLeft" ? voisin(-1) : ev.key === "ArrowRight" ? voisin(1) : null;
+      if (v) location.hash = `#/bible/${v[0].cle}/${v[1]}`;
+    }, { signal });
+
+    Bible.charger(l.n).then((livre) => {
+      if (signal.aborted) return;
+      liste = livre.chapitres[c - 1] || [];
+      let h = '<p class="bible-passage">';
+      liste.forEach((t, i) => {
+        const v = i + 1;
+        h += `${t.startsWith("\n") && v > 1 ? "<br>" : ""}<span class="bible-v${marques.has(v) ? " choisi" : ""}" data-v="${v}"><sup class="bible-n">${v}</sup>${esc(t.replace(/^\n/, "")).replace(/\n/g, "<br>")}</span> `;
+      });
+      article.innerHTML = `${h}</p>`;
+      app.querySelector(".bible-astuce").hidden = false;
+      majKjv();
+      majChoix();
+      const premier = article.querySelector(".bible-v.choisi");
+      if (premier) requestAnimationFrame(() => premier.scrollIntoView({ block: "center" }));
+    }).catch(() => {
+      if (signal.aborted) return;
+      article.innerHTML = '<p class="bible-info">Le texte ne s’affiche pas : pas de connexion ? Il sera gardé dans l’application dès qu’il aura été ouvert une fois avec du réseau.</p>';
+    });
+    return true;
+  }
+
   function route() {
     nettoyerLivret();
     redessiner = null;
@@ -7494,6 +7873,8 @@
     if (page !== "lire" && page !== "original") { fermerLecteur(); fermerTexte(); }
     arreterParole();
     fermerFeuille();
+    fermerBible();
+    poserPalettePage(null);
     if (page !== "shorts") fermerShorts();
     if (page !== "groupe") fermerGroupe();
     if (page === "lire" || page === "original") retourShorts = precedente.startsWith("shorts") || retourShorts === arg ? arg : null;
@@ -7516,6 +7897,7 @@
     else if (page === "carnet") carnetPage();
     else if (page === "versets") versetsPage(arg);
     else if (page === "priere") prierePage(arg);
+    else if (page === "bible") biblePage(arg);
     else if (page === "lire") { fermerLecteur(); fermerTexte(); if (aTexte(arg)) lireTexte(arg); else lire(arg); }
     else if (page === "original") { fermerLecteur(); fermerTexte(); lire(arg); }
     else introuvable();
@@ -7586,7 +7968,7 @@
       if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
       if ([...document.querySelectorAll("video, audio")].some((m) => !m.paused && !m.ended)) return true;
       return !!document.fullscreenElement || document.body.classList.contains("en-shorts")
-        || !!document.querySelector(".vs-carte, .jp-temps, .proj-diapo, .rv-fil, .feuille");
+        || !!document.querySelector(".vs-carte, .jp-temps, .proj-diapo, .rv-fil, .feuille, .lecteur-zone.projection");
     };
     const recharger = () => {
       try {

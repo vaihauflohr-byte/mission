@@ -170,13 +170,13 @@ a { color: var(--feuille); text-underline-offset: 0.18em; }
   height: 1.4rem;
   border-radius: 50%;
   background: rgba(143, 201, 182, 0.2);
-  color: var(--recif);
+  color: #C6E7DA;
   font-family: var(--serif);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
 }
-.entete-nav a[aria-current] .nav-num { background: var(--recif); color: var(--lagon); }
+.entete-nav a[aria-current] .nav-num { background: var(--recif); color: #12302C; }   /* couleur fixe : la nuit, --lagon devient clair */
 .entete-nav a[aria-current] {
   color: var(--blanc);
   text-decoration: underline 2px var(--recif);
@@ -1070,7 +1070,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 
 /* projection : plein écran, une diapositive à la fois */
 .lecteur-zone.projection { background: #000; }
-.lecteur-zone.projection .pdfViewer { padding: 0; }
+.lecteur-zone.projection .pdfViewer { padding: 0; margin: auto; }
+.lecteur-zone.projection .lecteur-defile { display: flex; }   /* la page projetée est centrée, aussi sur un écran tenu debout */
 .lecteur-zone.projection .pdfViewer.removePageBorders .page { margin: 0 auto; box-shadow: none; }
 .lecteur-zone.projection { cursor: none; }
 .lecteur-zone.projection .lecteur-outils { opacity: 0; transition: opacity 0.3s; }
@@ -1482,6 +1483,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 }
 .bible-outils:not(:has(> :not([hidden]))) { display: none; }
 .bible-tout,
+.bible-ouvrir,
 .bible-strong {
   min-height: 36px;
   padding: 0 0.85rem;
@@ -1495,7 +1497,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 }
 .bible-tout[aria-pressed="true"] { background: var(--l-accent-pale); border-color: var(--l-accent-pale); }
 .bible-strong { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; }
-.bible-strong[hidden], .bible-tout[hidden] { display: none; }
+.bible-strong[hidden], .bible-tout[hidden], .bible-ouvrir[hidden] { display: none; }
+.bible-ouvrir { display: inline-flex; align-items: center; text-decoration: none; }
 .bible-strong svg { width: 0.85em; height: 0.85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bible-corps {
   flex: 1 1 auto;
@@ -1830,15 +1833,13 @@ body.clavier-ouvert .onglets { display: none; }
 body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
 body.en-lecture { padding-bottom: 0; }
 body.en-lecture .onglets { display: none; }
-.entete-shorts, .entete-priere, .entete-versets { display: none; }
-@media (max-width: 51.99rem) {
-  .entete-chercher { display: none; }
-}
+.entete-shorts, .entete-priere, .entete-versets, .entete-bible { display: none; }
 @media (min-width: 52rem) {
   .onglets { display: none; }
   body { padding-bottom: 0; }
   .entete-shorts,
   .entete-priere,
+  .entete-bible,
   .entete-versets {
     display: inline-flex;
     align-items: center;
@@ -1851,9 +1852,10 @@ body.en-lecture .onglets { display: none; }
     font-weight: 700;
     text-decoration: none;
   }
-  .entete-shorts:hover, .entete-priere:hover, .entete-versets:hover { background: var(--lagon-clair); }
+  .entete-shorts:hover, .entete-priere:hover, .entete-bible:hover, .entete-versets:hover { background: var(--lagon-clair); }
   .entete-shorts svg,
   .entete-priere svg,
+  .entete-bible svg,
   .entete-versets svg {
     width: 1.2rem;
     height: 1.2rem;
@@ -3139,6 +3141,21 @@ body.en-shorts .onglets a[aria-current] { color: var(--blanc); }
 /* ---------- Projeter une étude ---------- */
 .lecteur-bouton.seulement-large { display: none; }
 @media (min-width: 64rem) { .lecteur-bouton.seulement-large { display: inline-flex; } }
+/* téléphone : « Projeter » est dans la barre de toutes les études ; « Original » lui laisse la place (il reste
+   dans « Affichage » et à la fin de l'étude) */
+@media (max-width: 39.99rem) { .lecteur-actions .pas-etroit { display: none; } }
+.panneau-original { margin-top: 0.6rem; }
+/* lecteur PDF projeté sans plein écran (iPhone) : la zone couvre toute la fenêtre ; la croix pour en sortir */
+.lecteur-zone.plein-fenetre { position: fixed; inset: 0; z-index: 200; }
+.lecteur-zone.plein-fenetre .lecteur-defile { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.proj-quitter {
+  position: absolute; top: max(0.6rem, env(safe-area-inset-top)); right: max(0.6rem, env(safe-area-inset-right)); z-index: 5;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; opacity: 0.6;
+}
+.proj-quitter[hidden] { display: none; }
+.proj-quitter:hover, .proj-quitter:focus-visible { opacity: 1; }
+.proj-quitter svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .panneau-projeter { margin-top: 1rem; }
 .panneau-projeter span { display: grid; gap: 0.1rem; }
 .panneau-projeter small { color: var(--l-doux, var(--gris)); font-weight: 400; }
@@ -3417,18 +3434,10 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .jp-grand { margin: 0.4rem 0 0.6rem; color: var(--lagon); font-family: var(--serif); font-size: clamp(1.45rem, 1.2rem + 1.2vw, 2rem); font-weight: 600; line-height: 1.3; white-space: pre-line; overflow-wrap: anywhere; outline: none; }
 .jp-merci { margin: 0.5rem 0 0; padding-left: 1.2rem; }
 .jp-merci li { margin: 0.45rem 0; color: var(--encre); font-weight: 700; }
-/* « Versets » dans l’en-tête : seulement quand l’écran est assez large pour un lien de plus (ailleurs : barre du bas, carnet, pied de page) */
-@media (max-width: 89.99rem) { .entete-versets { display: none; } }
 .jp-merci li span { display: block; color: var(--gris); font-weight: 400; }
 .jp-arret { margin: 1rem 0 0; }
 /* la carte du journal tient toute la largeur de l’accueil sur grand écran */
 @media (min-width: 52rem) { .accueil-groupe .carte-priere { grid-column: 1 / -1; } }
-/* en-tête sur un écran moyen : « Shorts » et « Prière » en icônes seules (leur nom reste lu, aria-label), pour que tout tienne */
-@media (min-width: 52rem) and (max-width: 71.99rem) {
-  .entete-shorts span,
-  .entete-priere span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .entete-shorts,
-  .entete-priere { padding: 0 0.75rem; }
 }
 
 /* ---------- Ma journée (#/journee) : la todolist, accueil de l’application « Todolist » (?todo) ---------- */
@@ -3484,7 +3493,7 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .jn-ajout-ligne .doc { flex: 0 0 auto; }
 .jn-sabbat p { margin: 0.4rem 0 0; padding: 0.9rem 1rem; border-radius: 12px; background: var(--recif-pale); color: var(--lagon); }
 .jn-semaine .jn-info { margin-top: 0.6rem; }
-.jn-grille-cadre { overflow-x: auto; margin-top: 0.5rem; }
+.jn-grille-cadre { position: relative; overflow-x: auto; margin-top: 0.5rem; }   /* « relative » : les libellés cachés du tableau restent dans le cadre (ils élargissaient la page de 5 px sur un écran de 320 px) */
 .jn-grille { width: 100%; border-collapse: collapse; font-size: var(--t-petit); }
 .jn-grille th, .jn-grille td { padding: 0.35rem 0.2rem; border-bottom: 1px solid var(--ligne); text-align: center; }
 .jn-grille thead th { color: var(--gris); font-weight: 700; line-height: 1.2; }
@@ -3617,18 +3626,7 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .entete-qr { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 0.8rem; border-radius: 999px; border: 1.5px solid rgba(143, 201, 182, 0.55); background: none; color: var(--ecume); font: inherit; font-size: var(--t-0); font-weight: 700; cursor: pointer; margin-left: auto; }
 .entete-qr:hover { background: var(--lagon-clair); }
 .entete-qr svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* « Partager » : en icône seule à toutes les largeurs (son nom reste lu, aria-label), pour laisser sa place au bouton
-   « Apparence » ; sur un écran moyen, « Chercher » aussi ; sur un très grand écran (où « Versets » s'ajoute), l'en-tête s'élargit */
-.entete-qr span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.entete-qr { flex: none; padding: 0; width: 44px; justify-content: center; }
-@media (min-width: 52rem) and (max-width: 63.99rem) {
-  .entete-chercher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .entete-chercher { flex: none; padding: 0; width: 44px; justify-content: center; }
-  .entete-dedans { gap: 0.5rem; }
-}
-@media (min-width: 90rem) { .entete-dedans { max-width: 84rem; } }
-/* entre les deux, le sous-titre de la marque n'a plus sa place (il se pliait sur cinq lignes) : le nom seul */
-@media (min-width: 52rem) and (max-width: 89.99rem) { .marque-sous { display: none; } }
+
 .partage-site { place-items: center; }
 .partage-site .pret-impression-boite { justify-items: stretch; text-align: center; }
 .partage-site-qr { width: min(100%, 15rem); margin: 0.2rem auto 0; padding: 0.5rem; border-radius: 12px; background: #fff; }
@@ -3669,3 +3667,167 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .bible-kjv[aria-pressed="true"] { background: var(--l-accent-pale); border-color: var(--l-accent-pale); }
 .bible-anglais { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--l-ligne); }
 .bible-version-en { margin: 0 0 0.4rem; }
+
+/* ---------- En-tête : ce qui s'y montre selon la largeur (tout est mesuré par outils/essais/entete.py) ----------
+   Téléphone : la marque, puis « Chercher », « Partager » et « Apparence » en ronds (la Bible, les shorts, la prière
+   et les versets sont dans la barre du bas). Ordinateur : les étapes, puis Shorts, Prière, Bible et Versets en icônes
+   seules (leur nom reste lu : aria-label), avec leur nom à partir de 100rem ; le sous-titre de la marque aussi. */
+.marque-sous { display: none; }
+.entete-qr span,
+.entete-chercher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.entete-qr, .entete-chercher { flex: none; padding: 0; width: 44px; justify-content: center; }
+@media (max-width: 22.49rem) { .entete-dedans { gap: 0.5rem; } }
+@media (min-width: 52rem) {
+  .entete-shorts span, .entete-priere span, .entete-bible span, .entete-versets span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .entete-shorts, .entete-priere, .entete-bible, .entete-versets { flex: none; padding: 0 0.75rem; }
+}
+@media (min-width: 52rem) and (max-width: 63.99rem) {
+  .entete-dedans { gap: 0.5rem; }
+  .entete-qr, .entete-versets { display: none; }
+}
+@media (min-width: 64rem) and (max-width: 71.99rem) { .entete-versets { display: none; } }
+@media (min-width: 72rem) {
+  .entete-chercher span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .entete-chercher { width: auto; padding: 0 0.95rem; }
+}
+@media (min-width: 100rem) {
+  .entete-dedans { max-width: 92rem; }
+  .marque-sous { display: block; }
+  .entete-shorts span, .entete-priere span, .entete-bible span, .entete-versets span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .entete-shorts, .entete-priere, .entete-bible, .entete-versets { padding: 0 0.9rem; }
+}
+
+/* ---------- La Bible (#/bible) : les livres, les chapitres, un chapitre à lire ---------- */
+.page-bible {
+  --l-accent: var(--feuille); --l-accent-pale: var(--recif-pale); --l-texte: var(--encre); --l-doux: var(--gris);
+  --l-ligne: var(--ligne); --l-carte: var(--surface); --l-champ: var(--surface);
+}
+.bible-aller { display: flex; gap: 0.5rem; max-width: 34rem; margin: 1rem 0 0.35rem; }
+.bible-aller .champ { flex: 1; min-width: 0; }
+.bible-aller .champ input { min-width: 0; }
+.bible-aide { min-height: 1.45em; margin: 0 0 0.5rem; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; }
+.bible-reprendre {
+  display: flex; align-items: center; gap: 0.8rem; max-width: 34rem; margin: 0.25rem 0 1rem; padding: 0.8rem 1rem;
+  border-radius: 16px; background: var(--lagon-fond); color: var(--blanc); text-decoration: none;
+}
+.bible-reprendre:hover { background: var(--feuille-fond); }
+.bible-reprendre > svg:first-child { flex: none; width: 1.7rem; height: 1.7rem; fill: none; stroke: var(--recif); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bible-reprendre-texte { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.bible-reprendre-texte span { color: var(--recif); font-size: var(--t-petit); font-weight: 700; }
+.bible-reprendre-texte strong { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+.bible-reprendre .chevron { flex: none; width: 1rem; height: 1rem; }
+/* un testament à la fois : deux boutons accolés */
+.bible-testaments { display: grid; grid-template-columns: 1fr 1fr; max-width: 34rem; margin: 0.75rem 0 0.9rem; padding: 0.25rem; border-radius: 14px; background: var(--recif-pale); }
+.bible-testaments[hidden] { display: none; }
+.bible-testaments button {
+  min-height: 44px; padding: 0 0.5rem; border: 0; border-radius: 11px; background: transparent;
+  color: var(--lagon); font: inherit; font-size: var(--t-0); font-weight: 700; cursor: pointer;
+}
+.bible-testaments button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14); }
+.page-bible[data-testament="at"]:not(.bible-cherche) section[data-t="nt"],
+.page-bible[data-testament="nt"]:not(.bible-cherche) section[data-t="at"] { display: none; }
+.page-bible:not(.bible-cherche) .cache-ecran { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.page-bible.bible-cherche .section-titre { margin-top: 1rem; }
+.bible-livres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); gap: 0.45rem; }
+.bible-livres li[hidden], .page-bible section[hidden] { display: none; }
+.bible-livres a, .bible-chapitres a {
+  display: flex; align-items: center; min-height: 48px; padding: 0.4rem 0.8rem; border: 1px solid var(--ligne); border-radius: 12px;
+  background: var(--surface); color: var(--lagon); font-weight: 700; line-height: 1.2; text-decoration: none;
+}
+.bible-livres a:hover, .bible-chapitres a:hover { background: var(--recif-pale); }
+.bible-vide { max-width: 34rem; margin: 1rem 0 0; padding: 1rem 1.1rem; border-radius: 14px; background: var(--recif-pale); }
+.bible-vide[hidden] { display: none; }
+.bible-chapitres { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 0.45rem; max-width: 44rem; }
+.bible-chapitres a { justify-content: center; padding: 0; }
+.bible-tete { margin-bottom: 0.5rem; }
+.bible-tete .titre-page { margin-bottom: 0; }
+.bible-tete .bible-version { color: var(--gris); }
+.bible-barre { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5rem; max-width: 40rem; margin: 0.75rem 0; }
+.bible-barre .doc { min-width: 0; max-width: 100%; margin: 0; }
+.bible-barre .doc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bible-barre .chevron { flex: none; width: 0.9rem; height: 0.9rem; }
+.bible-avant { justify-self: start; }
+.bible-apres { justify-self: end; }
+.bible-barre-bas { margin-top: 1.5rem; }
+.bible-reglages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; max-width: 40rem; margin: 0 0 1.1rem; }
+.bible-taille { display: inline-flex; overflow: hidden; border: 1.5px solid var(--ligne); border-radius: 999px; }
+.bible-taille button { min-width: 46px; min-height: 36px; border: 0; background: transparent; color: var(--encre); font: inherit; font-weight: 700; cursor: pointer; }
+.bible-taille button + button { border-left: 1.5px solid var(--ligne); }
+.bible-outil {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 36px; padding: 0 0.85rem; border: 1.5px solid var(--ligne); border-radius: 999px;
+  background: transparent; color: var(--encre); font: inherit; font-size: var(--t-petit); font-weight: 700; cursor: pointer;
+}
+.bible-outil svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bible-taille button:hover, .bible-outil:hover { background: var(--recif-pale); }
+.bible-chapitre { max-width: 40rem; font-size: 18px; line-height: 1.7; color: var(--encre); }
+.bible-chapitre .bible-passage { margin: 0; }
+.bible-chapitre .bible-n { color: var(--feuille); }
+.bible-chapitre .bible-v { border-radius: 4px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .bible-chapitre .bible-v:hover { background: color-mix(in srgb, var(--recif-pale) 55%, transparent); } }
+.bible-chapitre .bible-v.choisi { background: var(--recif-pale); box-shadow: 0 0 0 3px var(--recif-pale); text-decoration: underline dotted var(--feuille); text-underline-offset: 0.25em; }
+.bible-astuce { max-width: 40rem; margin: 1rem 0 0; color: var(--gris); font-size: var(--t-petit); }
+.bible-astuce[hidden] { display: none; }
+.bible-plus-page { max-width: 40rem; margin-top: 1.5rem; }
+/* versets choisis : leur référence et ce qu'on peut en faire, au-dessus de la barre d'onglets */
+.bible-choix {
+  position: fixed; left: 0; right: 0; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 1px); z-index: 45;
+  display: grid; gap: 0.4rem; padding: 0.6rem var(--marge) 0.7rem; border-top: 1px solid var(--ligne); background: var(--surface);
+  box-shadow: 0 -10px 24px -14px rgba(0, 0, 0, 0.35);
+}
+.bible-choix[hidden] { display: none; }
+@media (min-width: 52rem) { .bible-choix { bottom: 0; padding-bottom: calc(0.7rem + env(safe-area-inset-bottom)); } }
+.bible-choix-ref { margin: 0; color: var(--lagon); font-family: var(--serif); font-size: 1.15rem; font-weight: 600; text-align: center; }
+.bible-choix-actions { display: flex; justify-content: center; gap: 0.4rem; }
+.bible-choix-actions button {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-width: 3.9rem; min-height: 50px;
+  padding: 0.3rem 0.45rem; border: 1px solid var(--ligne); border-radius: 12px; background: var(--surface); color: var(--encre);
+  font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+}
+.bible-choix-actions button[hidden] { display: none; }
+.bible-choix-actions button:hover { background: var(--recif-pale); }
+.bible-choix-actions svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bible-choix-actions .bible-choix-fermer { min-width: 48px; color: var(--gris); }
+body.bible-choix-ouvert .page-bible { padding-bottom: 11rem; }
+body.bible-choix-ouvert .bulle { bottom: calc(11.5rem + env(safe-area-inset-bottom)); }
+@media print { .bible-barre, .bible-reglages, .bible-choix, .bible-astuce, .bible-plus-page { display: none !important; } }
+/* accueil : « La Bible », à côté de « Par où commencer ? » */
+.lien-bible {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.35rem 1rem 0.35rem 0.8rem;
+  border: 1.5px solid rgba(143, 201, 182, 0.6); border-radius: 999px; color: var(--ecume); font-size: var(--t-0); font-weight: 700; text-decoration: none;
+}
+.lien-bible:hover { background: var(--lagon-clair); }
+.lien-bible svg { flex: none; width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Retouches d'apparence (déc. 2026) ---------- */
+/* liste des études d'une série : des boutons plus légers, pour que la liste se lise comme un sommaire */
+.etude-docs .doc.principal { background: var(--recif-pale); border-color: var(--recif-pale); color: var(--lagon); }
+.etude-docs .doc.principal:hover { background: var(--surface); border-color: var(--feuille); }
+/* barre du bas : l'onglet où l'on est porte une pastille */
+.onglets a { position: relative; z-index: 0; }
+.onglets a[aria-current]::before {
+  content: ""; position: absolute; top: 0.3rem; left: 50%; z-index: -1; width: 3.3rem; height: 2rem;
+  transform: translateX(-50%); border-radius: 999px; background: var(--recif-pale);
+}
+.onglets a[aria-current] { color: var(--lagon); }
+/* le champ de recherche se laisse rétrécir (il faisait déborder l'accueil sur un écran de 320 px) */
+.champ input { min-width: 0; }
+.accueil-outils .recherche { min-width: 0; }
+.accueil-haut { grid-template-columns: minmax(0, 1fr); }
+/* formulaires : sur un écran de 320 px, une liste déroulante ou un champ ne pousse plus la page hors de l'écran */
+.grp-form { grid-template-columns: minmax(0, 1fr); }
+.inviter-mise { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 22.49rem) { .doc { white-space: normal; max-width: 100%; } }   /* un long bouton passe à la ligne au lieu de dépasser */
+@media (min-width: 52rem) { .inviter-mise { grid-template-columns: minmax(0, 1fr) 20rem; } }
+.membre-ajout { grid-template-columns: minmax(0, 1fr) auto; }
+.grp-form select, .membre-ajout select { max-width: 100%; min-width: 0; }
+/* barre du mode lecture : six boutons depuis que « Projeter » y est partout. Leurs noms ne s'affichent que là où
+   ils tiennent avec le titre (à partir de 72rem) ; en dessous, les icônes seules (leur nom reste lu : aria-label) */
+@media (min-width: 40rem) and (max-width: 71.99rem) {
+  .lecture .lecteur-actions .lecteur-bouton span { display: none; }
+  .lecture .lecteur-actions .lecteur-bouton { padding: 0; }
+}
+/* lecteur PDF : quatre boutons depuis que « Projeter » y est pour tous les documents ; même règle, jusqu'à 60rem */
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+  .lecteur .lecteur-actions .lecteur-bouton span { display: none; }
+  .lecteur .lecteur-actions .lecteur-bouton { padding: 0; }
+}

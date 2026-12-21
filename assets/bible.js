@@ -42,6 +42,9 @@
     "philippiens", "colossiens", "1thessaloniciens", "2thessaloniciens", "1timothee", "2timothee", "tite",
     "philemon", "hebreux", "jacques", "1pierre", "2pierre", "1jean", "2jean", "3jean", "jude", "apocalypse",
   ];
+  // nombre de chapitres de chaque livre (compté dans donnees/bible/NN.json) : pour la page « La Bible » du site
+  const CHAPITRES = [50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3,
+    3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22];
   const NUMERO = new Map(ANGLAIS.map((n, i) => [n.toLowerCase(), i + 1]));
   NUMERO.set("psalm", 19);
   NUMERO.set("song of solomon", 22);
@@ -120,6 +123,19 @@
     if (cle.length - (chiffre ? 1 : 0) < 3) return 0;
     const possibles = ENTIERS.map((n, i) => (n.startsWith(cle) ? i + 1 : 0)).filter(Boolean);
     return possibles.length === 1 ? possibles[0] : 0;
+  }
+  // « jean », « 1 cor », « apocal » : le numéro du livre nommé seul (0 si l’on ne sait pas lequel)
+  function trouverLivre(texte) {
+    const m = /^\s*(?:([1-3])\s*(?:ère|ere|er|re|e)?\s*)?([A-Za-zÀ-ÿœŒ][A-Za-zÀ-ÿœŒ .’']*?)\s*\.?\s*$/.exec(String(texte || ""));
+    return m ? livreTape(m[1], m[2]) : 0;
+  }
+  // les livres dont le nom contient ce qui est tapé (pour filtrer la liste) : « cor » → 1 et 2 Corinthiens
+  function livresProches(texte) {
+    const t = sansAccent(String(texte || ""));
+    if (!t) return [];
+    const exact = trouverLivre(texte);
+    const liste = ENTIERS.map((n, i) => (n.includes(t) ? i + 1 : 0)).filter(Boolean);
+    return exact && !liste.includes(exact) ? [exact, ...liste] : liste;
   }
   function lireReference(texte) {
     const m = /^\s*(?:([1-3])\s*(?:ère|ere|er|re|e)?\s*)?([A-Za-zÀ-ÿœŒ][A-Za-zÀ-ÿœŒ .’']*?)\s*\.?\s*(\d{1,3})(?:\s*(?:[:.,]|\s)\s*(\d{1,3}))?(?:\s*[-–]\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3}))?)?\s*$/
@@ -343,6 +359,8 @@
     if (anglais) anglais.hidden = true;
     bouton.hidden = true;
     strong.hidden = true;
+    const ouvrir = panneau.querySelector(".bible-ouvrir");   // « Ouvrir dans la Bible » : le chapitre, dans la page #/bible du site
+    if (ouvrir) ouvrir.hidden = true;
     corps.scrollTop = 0;
     if (brut && brut.length && !href) href = adresseBibleGateway(brut);
     if (!brut || !brut.length) {
@@ -403,6 +421,11 @@
         };
       }
       strong.hidden = false;
+      if (ouvrir) {
+        const x = seg[0];
+        ouvrir.setAttribute("href", `#/bible/${LUEUR[x.livre - 1]}/${x.c1}${x.v1 ? `/${x.v1}${x.c2 === x.c1 && x.v2 > x.v1 ? `-${x.v2}` : ""}` : ""}`);
+        ouvrir.hidden = false;
+      }
       afficher();
       // le site peut ajouter ce qui va avec le passage (les études qui le citent, l’apprendre par cœur)
       panneau.dispatchEvent(new CustomEvent("passage", { detail: {
@@ -413,6 +436,11 @@
     });
   }
 
-  global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, lireReference, montrer, montrerPassage, texte };
+  // la page « La Bible » : les 66 livres (numéro, nom, clé d’adresse, nombre de chapitres), le chargement d’un livre
+  const livres = NOMS.map((nom, i) => ({ n: i + 1, nom, cle: LUEUR[i], chapitres: CHAPITRES[i] }));
+  const livreDeCle = (cle) => livres[LUEUR.indexOf(String(cle || "").toLowerCase())] || null;
+
+  global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, lireReference, montrer, montrerPassage, texte,
+    livres, livreDeCle, trouverLivre, livresProches, charger, chargerKjv, kjvVoulue };
   if (typeof module === "object" && module.exports) module.exports = global.Bible;
 })(typeof window !== "undefined" ? window : globalThis);
