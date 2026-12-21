@@ -1720,6 +1720,10 @@ def retoucher(f, texte):
 # reste en capitales). Une paire absente d’un document est normale (animateur et participant ne disent pas
 # toujours la même phrase) ; `--plan` n’en tient pas compte.
 TRADUCTIONS = {
+    # étude du pasteur (son propre document Word) : tournure signalée par un lecteur le 21 déc. 2026
+    "historacles/a-les-sept-derniers-fleaux-avant-le-retour-de-christ": [
+        ("ce trust mauvais qui a employé un boycottage économique", "cette coalition malfaisante qui a eu recours au boycott économique"),
+    ],
     "enfants/": [
         ("courons avec patience le défi d'élever des enfants qui nous est proposé", "courons avec persévérance la course qui nous est proposée : élever nos enfants"),
     ],
