@@ -1785,6 +1785,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .onglets a[hidden] { display: none; }
+/* clavier ouvert : la barre se range pour laisser la place au champ où l’on écrit */
+body.clavier-ouvert .onglets { display: none; }
 /* six onglets (avec « Ma lecture ») : les noms un peu plus petits, pour qu’aucun ne touche le bord */
 .onglets:has([data-onglet="lecture"]:not([hidden])) a { font-size: 0.68rem; text-align: center; }
 @media (max-width: 22.49rem) { .onglets:has([data-onglet="lecture"]:not([hidden])) a { font-size: 0.62rem; } }
@@ -3360,6 +3362,8 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .jp-libre { white-space: pre-line; }
 .jp-libre a { color: var(--feuille); font-weight: 700; }
 .jp-promesse-champ { min-height: 3.2em; resize: vertical; }
+/* « Pour qui ou pour quoi ? » : une ligne au départ, puis la zone grandit avec ce qu’on écrit */
+.grp-form textarea.jp-pour-champ { min-height: 48px; resize: vertical; }
 .jp-ref { margin-right: 0.2rem; color: var(--feuille); font-family: var(--sans); font-size: var(--t-petit); font-weight: 700; }
 .jp-reponse { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border-radius: 10px; background: #E3F3EA; color: var(--encre); white-space: pre-line; }
 .jp-notes { margin-top: 0.5rem; }

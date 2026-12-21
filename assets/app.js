@@ -3246,6 +3246,25 @@
   }
 
   // barre d’onglets, en bas sur téléphone
+  // Pendant qu’on écrit sur un téléphone, la barre d’onglets se range : sur iPhone elle venait se poser juste au-dessus
+  // du clavier, par-dessus le formulaire (capture du 21 déc. 2026). Le clavier est « ouvert » quand la partie visible de
+  // l’écran a perdu plus de 150 px alors qu’un champ de texte a la main ; un champ qui a la main sans clavier ne cache rien.
+  if (window.visualViewport) {
+    const champTexte = (el) => !!el && (el.tagName === "TEXTAREA" || el.isContentEditable
+      || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/.test(el.type)));
+    const vue = window.visualViewport;
+    let pleine = vue.height * vue.scale;
+    let largeurVue = vue.width * vue.scale;
+    const voirClavier = () => {
+      const h = vue.height * vue.scale, l = vue.width * vue.scale;
+      if (Math.abs(l - largeurVue) > 40) { largeurVue = l; pleine = h; }      // l’écran a tourné
+      if (h > pleine) pleine = h;
+      document.body.classList.toggle("clavier-ouvert", pleine - h > 150 && champTexte(document.activeElement));
+    };
+    vue.addEventListener("resize", voirClavier);
+    document.addEventListener("focusin", voirClavier);
+    document.addEventListener("focusout", () => setTimeout(voirClavier, 250));
+  }
   function majOnglets(page) {
     const actif = !page ? (MODE_TODO ? "journee" : "accueil") : ["shorts", "chercher", "priere", "versets", "etudes", "journee"].includes(page) ? page : "";
     document.querySelectorAll(".onglets a").forEach((a) => {
@@ -4979,9 +4998,9 @@
   }
   const formulaireRequete = (r) => `<form class="jp-form grp-form" data-jp-form="${r.id ? "modifier" : "ajouter"}">
       <label class="grp-champ"><span>${r.id ? "La requête" : "Ma requête"}</span>
-        <textarea name="texte" rows="3" maxlength="600" required placeholder="Que voulez-vous exactement que Dieu fasse ?">${esc(r.texte || "")}</textarea></label>
+        <textarea name="texte" rows="${Math.min(10, Math.max(3, Math.ceil((r.texte || "").length / 36)))}" maxlength="1500" required placeholder="Que voulez-vous exactement que Dieu fasse ?">${esc(r.texte || "")}</textarea></label>
       <label class="grp-champ"><span>Pour qui ou pour quoi ? <small>une personne, un projet ; facultatif</small></span>
-        <input name="pour" maxlength="60" autocomplete="off" placeholder="Une personne, un projet…" value="${esc(r.pour || "")}"></label>
+        <textarea name="pour" class="jp-pour-champ" rows="${Math.min(6, Math.max(1, Math.ceil((r.pour || "").length / 36)))}" maxlength="300" autocomplete="off" placeholder="Une personne, un projet…">${esc(r.pour || "")}</textarea></label>
       <label class="grp-champ"><span>Une promesse de la Bible <small>une référence, ou le verset en entier ; facultatif</small></span>
         <textarea name="promesse" class="jp-promesse-champ" rows="${Math.min(8, Math.max(2, Math.ceil(valeurPromesse(r).length / 36)))}" maxlength="${PROMESSE_MAX}"
           autocomplete="off" placeholder="Philippiens 4:19, ou le verset recopié en entier, avec ce que vous voulez y ajouter">${esc(valeurPromesse(r))}</textarea></label>
@@ -5152,8 +5171,8 @@
       ap.textContent = connue ? connue[2] : "";
     };
     page.addEventListener("input", (e) => {
-      if (e.target.name !== "promesse") return;
-      majApercu(e.target.form);
+      if (!e.target.closest(".jp-form") || !/^(texte|pour|promesse)$/.test(e.target.name)) return;
+      if (e.target.name === "promesse") majApercu(e.target.form);
       const t = e.target;                  // le champ grandit avec le texte
       t.style.height = "auto";
       t.style.height = `${Math.min(t.scrollHeight + 2, 340)}px`;
@@ -5248,7 +5267,7 @@
       if (!texte) return;
       const bouton = f.querySelector('[type="submit"]');
       bouton.disabled = true;
-      const v = { texte, pour: f.pour.value.trim(), urgente: f.urgente.checked, ...(await textePromesse(f.promesse.value)) };
+      const v = { texte, pour: f.pour.value.replace(/\s+/g, " ").trim(), urgente: f.urgente.checked, ...(await textePromesse(f.promesse.value)) };
       if (sorte === "ajouter") {
         journal.maj((o) => { o.requetes.push(nouvelleRequete(v)); });
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
