@@ -1222,7 +1222,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "9";
+  const VERSION_LECTURE = "10";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   const memoire = {
     lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v === null ? defaut : v; } catch (e) { return defaut; } },
@@ -1254,11 +1254,19 @@
     const f = fondEffectif(), sombre = f === "nuit";
     m.content = barrePalette && f !== "sepia" ? barrePalette[sombre ? "nuit" : "clair"] : sombre ? "#143531" : "#1E3D3A";
   };
-  const majApparence = () => {     // les boutons « Apparence » du pied de page
+  const majApparence = () => {     // le bouton « Apparence » de l'en-tête et ses trois choix
     document.querySelectorAll("[data-apparence]").forEach((x) => {
       const v = x.dataset.apparence;
       x.setAttribute("aria-pressed", String(v === reglages.fond || (v === "clair" && reglages.fond === "sepia")));
     });
+    const b = document.querySelector("[data-apparence-menu]");
+    if (b) b.setAttribute("aria-label", `Apparence : ${reglages.fond === "auto" ? "auto, sombre la nuit" : reglages.fond === "nuit" ? "sombre" : "clair"}. Changer`);
+  };
+  const menuApparence = (ouvert) => {
+    const m = document.getElementById("menu-apparence"), b = document.querySelector("[data-apparence-menu]");
+    if (!m || !b || m.hidden === !ouvert) return;
+    m.hidden = !ouvert;
+    b.setAttribute("aria-expanded", String(ouvert));
   };
   const appliquerTheme = () => {
     const sombre = fondEffectif() === "nuit";
@@ -1268,12 +1276,23 @@
     surTheme.forEach((f) => f());
   };
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-apparence-menu]")) { menuApparence(document.getElementById("menu-apparence").hidden); return; }
     const x = ev.target.closest("[data-apparence]");
-    if (!x) return;
-    reglages.fond = x.dataset.apparence;
-    memoire.ecrire("mission.lecture.fond", reglages.fond);
-    appliquerTheme();
+    if (x) {
+      reglages.fond = x.dataset.apparence;
+      memoire.ecrire("mission.lecture.fond", reglages.fond);
+      appliquerTheme();
+    }
+    menuApparence(false);          // un choix fait, ou un clic ailleurs : le menu se referme
+    if (x) { const b = document.querySelector("[data-apparence-menu]"); if (b) b.focus({ preventScroll: true }); }
   });
+  document.addEventListener("keydown", (ev) => {
+    const m = document.getElementById("menu-apparence");
+    if (ev.key !== "Escape" || !m || m.hidden) return;
+    menuApparence(false);
+    document.querySelector("[data-apparence-menu]").focus({ preventScroll: true });
+  });
+  window.addEventListener("hashchange", () => menuApparence(false));
 
   // palette de l'étude (assets/palette.js, donnees/palettes.js) : les couleurs du mode lecture suivent la photo de
   // l'étude — une forêt donne des verts, le désert des ocres. Une feuille de style posée le temps de la lecture.

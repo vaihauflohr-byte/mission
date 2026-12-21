@@ -31,7 +31,7 @@
   </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
-    // nuit et jour : sombre dès l'ouverture quand il fait nuit (sans éclair blanc). Réglage « Apparence » (pied de page)
+    // nuit et jour : sombre dès l'ouverture quand il fait nuit (sans éclair blanc). Réglage « Apparence » (en haut à droite)
     // ou « Fond » du mode lecture ; « auto », le choix par défaut, suit le soleil : sombre du coucher au lever.
     // window.__nuit : à Tahiti, les heures du soleil sont calculées (Mataiea, 17,77° S, 149,41° O) ; ailleurs, 18 h – 6 h.
     // app.js s'en sert ensuite pour tenir le thème à jour.
@@ -64,7 +64,7 @@
   <link rel="resource" type="application/l10n" href="lecteur/locale/locale.json">
   <link rel="preload" href="assets/fonts/alegreya-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=45">
+  <link rel="stylesheet" href="assets/style.css?v=46">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -104,6 +104,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         <span>Chercher</span>
       </a>
+      <div class="entete-apparence">
+        <button type="button" class="entete-apparence-bouton" data-apparence-menu aria-haspopup="true" aria-expanded="false" aria-controls="menu-apparence" aria-label="Apparence : clair ou sombre">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <div class="menu-apparence" id="menu-apparence" role="group" aria-label="Apparence du site" hidden>
+          <button type="button" data-apparence="auto" aria-pressed="false">Auto<small>sombre la nuit</small></button>
+          <button type="button" data-apparence="clair" aria-pressed="false">Clair</button>
+          <button type="button" data-apparence="nuit" aria-pressed="false">Sombre</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -143,12 +153,6 @@
         <a href="#/application">L’application</a>
         <button type="button" class="pied-signaler" data-signaler>Signaler un problème</button>
       </nav>
-      <div class="pied-apparence" role="group" aria-label="Apparence du site">
-        <span class="pied-apparence-titre">Apparence</span>
-        <button type="button" data-apparence="auto" aria-pressed="false">Auto<small>sombre la nuit</small></button>
-        <button type="button" data-apparence="clair" aria-pressed="false">Clair</button>
-        <button type="button" data-apparence="nuit" aria-pressed="false">Sombre</button>
-      </div>
       <p class="pied-note"><strong>Mission</strong> rassemble les études bibliques des petits groupes de l’église de Mataiea. Chaque document se lit directement sur le site et se télécharge en PDF pour être gardé ou imprimé. Les traductions françaises sont en cours de relecture. Photos des trois étapes : Simon Ray, Meredith Spencer et Priscilla Du Preez ; de « Devenir un disciple incroyable » : Amit Uikey, sur Unsplash. Photos de lieux et de nature : Wikimedia Commons (<a href="credits.html">auteurs et licences</a>).</p>
       <p class="pied-stats" data-pied-stats hidden></p>
     </div>
@@ -201,6 +205,6 @@
   <script src="donnees/palettes.js?v=1"></script>
   <script src="assets/palette.js?v=1"></script>
   <script src="assets/bible.js?v=7"></script>
-  <script src="assets/app.js?v=75"></script>
+  <script src="assets/app.js?v=76"></script>
 </body>
 </html>
