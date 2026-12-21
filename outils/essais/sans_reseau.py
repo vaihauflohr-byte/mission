@@ -2,6 +2,8 @@
 # Il faut Chrome et Playwright (Python). L'essai lance lui-même son serveur (outils/essais/serveur.py), puis l'arrête.
 #   python3 outils/essais/sans_reseau.py            tout l'essai (une série lourde comprise : 185 Mo lus en local)
 #   python3 outils/essais/sans_reseau.py --vite     sans la série lourde
+#   MISSION_PANNES=0.02 python3 outils/essais/sans_reseau.py --vite     avec un réseau capricieux (2 % des demandes coupées) :
+#       la garde doit quand même aller au bout du premier coup (le point 2, qui compte les demandes, peut alors en voir une de plus)
 import json
 import os
 import random
@@ -132,6 +134,7 @@ def essai(serveur, textes, lourdes, petits):
             pg.wait_for_timeout(250)
         duree = time.time() - debut
         note(t.startswith("Tout est gardé"), "la garde va au bout d'elle-même", f"{duree:.0f} s ; états vus : {sorted(vus)}")
+        note(not any(v.startswith("Tout n’a pas pu") for v in vus), "du premier coup, sans passer par « tout n'a pas pu être gardé »")
         note(any(v.startswith("Préparation") for v in vus), "l'avancement s'affiche pendant la garde")
         e = pg.evaluate(ETAT)
         c = e.get("mission-contenu", {})

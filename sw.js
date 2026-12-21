@@ -6,7 +6,7 @@
    Les documents (documents/*.pdf) viennent du réseau, lus par morceaux (requêtes partielles), sauf ceux que
    l'application a gardés sur l'appareil : les documents courts d'office (« mission-contenu »), une série lourde à la
    demande (bouton « Garder hors ligne » de la série, cache « mission-hors-ligne »). Ceux-là sont servis d'ici. */
-const CACHE = "mission-v94";
+const CACHE = "mission-v95";
 // ce qu'on a déjà ouvert (études du mode lecture, images, Bible, recherche) : gardé d'une version à l'autre,
 // sinon chaque mise à jour du site viderait ce qui se lisait sans réseau
 const CONTENU = "mission-contenu";
@@ -21,7 +21,7 @@ const COQUILLE = [
   "index.html",
   "assets/style.css?v=48",
   "assets/bible.js?v=9",
-  "assets/app.js?v=78",
+  "assets/app.js?v=79",
   "assets/pdf.js?v=1",
   "assets/palette.js?v=2",
   "donnees/palettes.js?v=1",

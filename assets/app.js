@@ -6831,20 +6831,49 @@
     ].map((f) => `lecteur/${f}`),
   ];
   const delai = (ms) => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+  const absent = (e) => /^(404|410)$/.test(String((e && e.message) || ""));      // le fichier n’est pas sur le site
+  // Une demande au réseau, refaite deux fois si elle échoue (connexion refermée en route, serveur qui fait patienter) :
+  // sur un millier de fichiers demandés d’affilée, il y en a toujours un ou deux. signal : pour arrêter (sinon 45 s d’attente au plus).
+  async function demander(u, signal, essais = 3) {
+    for (let k = 1; ; k++) {
+      try {
+        const r = await fetch(u, { signal: signal || delai(45000) });
+        if (r.ok || r.status === 404 || r.status === 410 || k >= essais) return r;
+      } catch (e) {
+        if (k >= essais || (signal && signal.aborted) || navigator.onLine === false) throw e;
+      }
+      await new Promise((ok) => setTimeout(ok, 1500 * k));
+    }
+  }
   // un fichier pris par le réseau s’il n’est pas déjà gardé, et lu jusqu’au bout : le service le range dans « mission-contenu »
   async function prendre(u, signal, commeTexte) {
     let r = await caches.match(u);
     if (r && !commeTexte) return null;
     if (!r) {
-      r = await fetch(u, { signal: signal || delai(45000) });
+      r = await demander(u, signal);
       if (!r.ok) throw new Error(String(r.status));
       // réseau trop lent : le service a répondu avec l’ancienne version du texte (sw.js) ; la nouvelle n’est pas encore là
       if (r.url && new URL(r.url).search !== new URL(u, document.baseURI).search) throw new Error("ancienne");
     }
     return commeTexte ? r.text() : r.arrayBuffer().then(() => null);
   }
-  // un document téléchargé en entier, en disant ce qui arrive (suivi : octets reçus) ; rendu prêt à ranger dans un cache
-  async function telechargerFichier(u, signal, suivi) {
+  // Un document téléchargé en entier, en disant ce qui arrive (suivi : octets reçus), rendu prêt à ranger dans un cache.
+  // Un téléchargement coupé en route repart du début, deux fois au plus (ce qui était arrivé est décompté du suivi).
+  // signal : un signal d’arrêt, ou une fonction qui en donne un neuf à chaque essai (délai d’attente).
+  async function telechargerFichier(u, signal, suivi, essais = 3) {
+    for (let k = 1; ; k++) {
+      const s = typeof signal === "function" ? signal() : signal;
+      let recus = 0;
+      try {
+        return await telechargerUneFois(u, s, (n) => { recus += n; if (suivi) suivi(n); });
+      } catch (e) {
+        if (k >= essais || absent(e) || (s && s.aborted && typeof signal !== "function") || navigator.onLine === false) throw e;
+        if (suivi) suivi(-recus);
+        await new Promise((ok) => setTimeout(ok, 2000 * k));
+      }
+    }
+  }
+  async function telechargerUneFois(u, signal, suivi) {
     const r = await fetch(u, { signal });
     if (!r.ok) throw new Error(String(r.status));
     const type = r.headers.get("content-type") || "application/pdf";
@@ -7047,9 +7076,8 @@
           const porteur = async () => {
             for (let x = file.shift(); x !== undefined; x = file.shift()) {
               try { await un(x); } catch (e) {
-                const m = String((e && e.message) || "");
-                if (!/^4\d\d$/.test(m)) rates += 1;                                   // un fichier absent du site n’arrête rien
-                if (m === "ancienne" || navigator.onLine === false) file.length = 0;   // réseau coupé ou trop lent : la suite plus tard
+                if (!absent(e)) rates += 1;                                             // un fichier absent du site n’arrête rien
+                if ((e && e.message) === "ancienne" || navigator.onLine === false) file.length = 0;   // réseau coupé ou trop lent : la suite plus tard
               }
             }
           };
@@ -7073,7 +7101,7 @@
               const c = await caches.open(CACHE_CONTENU);
               await porter(docs, async (d) => {
                 const u = fichierPdf(d);
-                if (!(await caches.match(u))) await c.put(u, await telechargerFichier(u, delai(180000)));
+                if (!(await caches.match(u))) await c.put(u, await telechargerFichier(u, () => delai(180000)));
                 etat.resteFaits += 1;
                 dire();
               });

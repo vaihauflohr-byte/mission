@@ -8,8 +8,11 @@ venir que de ce que l'application a gardé elle-même (service worker et ses cac
 
 MISSION_DEBIT=12 (Mo par seconde) ralentit l'envoi des documents (documents/*.pdf), pour essayer en local l'arrêt et
 la reprise d'un long téléchargement.
+MISSION_PANNES=0.02 coupe au hasard 2 % des demandes de textes, d'images, de Bible et de documents (la connexion se
+referme sans réponse), comme un réseau capricieux : l'application doit les redemander d'elle-même.
 """
 import os
+import random
 import re
 import sys
 import time
@@ -18,6 +21,8 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
 DEBIT = float(os.environ.get("MISSION_DEBIT", "0"))      # Mo par seconde pour les documents ; 0 : sans frein
+PANNES = float(os.environ.get("MISSION_PANNES", "0"))    # part des demandes coupées au hasard ; 0 : aucune
+FRAGILES = ("/lecture/", "/assets/images/", "/donnees/bible/", "/documents/", "/lecteur/")
 
 
 class Tranche:
@@ -60,6 +65,12 @@ class Page(SimpleHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
+
+    def do_GET(self):
+        if PANNES and any(x in self.path for x in FRAGILES) and random.random() < PANNES:
+            self.close_connection = True      # réseau capricieux : la connexion se referme sans réponse
+            return
+        super().do_GET()
 
     def send_head(self):
         plage = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
