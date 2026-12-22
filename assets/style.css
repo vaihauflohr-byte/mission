@@ -954,8 +954,9 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lecture-tete:not(.avec-image) .lecture-titre { color: var(--l-accent); }
 /* texte en continu : la tête prend toute la largeur de l'écran ; sur grand écran, le titre reste au-dessus du texte */
 @media screen {
-  .lecture:not(.livre) .lecture-defile { container-type: inline-size; }
-  .lecture:not(.livre) .lecture-tete.avec-image { margin-inline: calc(50% - 50cqw); }
+  .lecture:not(.livre) .lecture-contenu { display: grid; grid-template-columns: minmax(var(--marge), 1fr) minmax(0, calc(40rem - 2 * var(--marge))) minmax(var(--marge), 1fr); max-width: none; padding-inline: 0; }
+  .lecture:not(.livre) .lecture-contenu > * { grid-column: 2; min-width: 0; }
+  .lecture:not(.livre) .lecture-contenu > .lecture-tete.avec-image { grid-column: 1 / -1; margin-inline: 0; }
 }
 @media screen and (min-width: 40rem) and (max-width: 51.99rem) {
   .lecture:not(.livre) .lecture-tete.avec-image { min-height: 21rem; }
@@ -1178,6 +1179,12 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   overflow: hidden;
   padding: 1.1rem var(--marge) 0.4rem;
   touch-action: pan-y pinch-zoom;
+}
+/* sur grand écran, des lignes de la longueur d'un livre : une page au milieu, puis deux pages côte à côte (paginer(), app.js) */
+@media (min-width: 46rem) { .lecture.livre .lecture-defile { padding-inline: max(var(--marge), calc((100vw - 40rem) / 2)); } }
+@media (min-width: 64rem) {
+  .lecture.livre .lecture-defile { padding-inline: max(2.5rem, calc((100vw - 76rem) / 4)); }
+  .lecture.livre.deux-pages .lecture-zone::after { content: ""; position: absolute; inset: 0 auto 3.4rem 50%; width: 5rem; margin-left: -2.5rem; background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.045) 49%, rgb(0 0 0 / 0.09) 50%, rgb(0 0 0 / 0.045) 51%, transparent); pointer-events: none; }
 }
 .lecture.livre .lecture-contenu { max-width: none; height: 100%; margin: 0; padding: 0; column-fill: auto; will-change: transform; }
 .lecture.livre .lecture-tete { margin: 0 0 1rem; }

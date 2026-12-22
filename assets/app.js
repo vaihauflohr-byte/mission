@@ -2171,7 +2171,7 @@
         q.style.removeProperty("-webkit-column-break-before");
       });
       const base = contenu.getBoundingClientRect();
-      const colonne = (r) => Math.floor((r.left - base.left + 1) / session.pas);
+      const colonne = (r) => Math.floor((r.left - base.left + 1) / session.pasColonne);
       contenu.querySelectorAll(".lec-q").forEach((q) => {
         const suite = q.nextElementSibling;
         if (!suite || suite.classList.contains("lec-q")) return;
@@ -2186,10 +2186,14 @@
       const m = parseFloat(getComputedStyle(defile).paddingLeft) || 16;
       const largeur = defile.clientWidth - 2 * m;
       if (largeur <= 0) return;
+      // sur un écran large, deux pages côte à côte, comme un livre ouvert (la marge du milieu vaut les deux du bord)
+      const colonnes = defile.clientWidth >= 1000 ? 2 : 1;
+      racine.classList.toggle("deux-pages", colonnes === 2);
       contenu.style.width = `${largeur}px`;
-      contenu.style.columnWidth = `${largeur}px`;
+      contenu.style.columnWidth = `${(largeur - 2 * m * (colonnes - 1)) / colonnes}px`;
       contenu.style.columnGap = `${2 * m}px`;
       session.pas = largeur + 2 * m;
+      session.pasColonne = session.pas / colonnes;
       defile.scrollLeft = 0;
       garderQuestions();
       const fin = contenu.querySelector(".lecture-sentinelle");
