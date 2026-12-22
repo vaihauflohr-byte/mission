@@ -71,7 +71,8 @@ def ouvrir_etude(pg, f, attente=20000):
     """Ouvre une étude en mode lecture ; rend le nombre de signes affichés (0 : rien)."""
     pg.goto(B + "#/lire/" + f)
     try:
-        pg.wait_for_function("() => { const a = document.querySelector('.lecture article, article.lecture-texte, .lecture-texte'); return a && a.innerText.trim().length > 200; }", timeout=attente)
+        # le lien vers l'original dit de quelle étude il s'agit : la page change en fondu, l'ancienne reste là un instant
+        pg.wait_for_function("(f) => { const a = document.querySelector('.lecture-texte'); return a && document.querySelector(`.lecture a[href=\"#/original/${f}\"]`) && a.innerText.trim().length > 200; }", arg=f, timeout=attente)
     except Exception:  # noqa: BLE001
         pass
     return pg.evaluate("() => { const a = document.querySelector('.lecture article, article.lecture-texte, .lecture-texte'); return a ? a.innerText.trim().length : 0; }"), \
@@ -163,9 +164,11 @@ def essai(serveur, textes, lourdes, petits):
         pg.reload()
         pg.wait_for_function("() => /Tout est gardé/.test((document.querySelector('[data-garde-detail]') || {}).textContent || '')", timeout=120000)
         lus = [u for u in demandes if "/lecture/" in u and ".html" in u]
-        autres = [u for u in demandes if any(x in u for x in ("/donnees/bible/", "/assets/images/", "/documents/", "/lecteur/"))]
+        # les images de la page elle-même (la photo en tête) ne comptent pas : le service les rend de sa réserve
+        page = set(pg.evaluate("() => [...document.images].map((i) => i.currentSrc || i.src)"))
+        autres = [u for u in demandes if u not in page and any(x in u for x in ("/donnees/bible/", "/assets/images/", "/documents/", "/lecteur/"))]
         note(len(lus) == 1, "seul le texte manquant est redemandé", f"{len(lus)} texte(s), {len(autres)} autre(s) fichier(s)")
-        note(len(autres) == 0, "ni image, ni Bible, ni document redemandés")
+        note(len(autres) == 0, "ni image, ni Bible, ni document redemandés", ", ".join(u.split("/", 3)[-1] for u in autres[:4]))
 
         if lourdes:
             # avec du réseau, un document non gardé traverse le service tel quel, morceaux compris (comme chez l'hébergeur)
@@ -182,7 +185,7 @@ def essai(serveur, textes, lourdes, petits):
         pg.goto(B + "#/")
         pg.reload()
         pg.wait_for_timeout(1500)
-        note(pg.evaluate("() => !!document.querySelector('.accueil-titre')"), "l'accueil s'ouvre")
+        note(pg.evaluate("() => !!document.querySelector('.couv-jour .jour-idee')"), "l'accueil s'ouvre")
         haut = pg.evaluate("() => document.documentElement.scrollHeight")
         for y in range(0, haut, 500):
             pg.evaluate(f"window.scrollTo(0, {y})")
@@ -193,13 +196,9 @@ def essai(serveur, textes, lourdes, petits):
           : i.complete ? 'affichée' : 'en attente')""")
         note(images.count("affichée") > 15 and "absente" not in images, "aucune image de l'accueil ne manque (études et shorts)",
              f"{images.count('affichée')} affichées, {images.count('en attente')} hors de l'écran, {images.count('absente')} absentes")
-        fond = pg.evaluate("""() => new Promise((ok) => {
-          const f = document.querySelector('.du-jour-fond[data-fond]');
-          if (!f) return ok('sans photo');
-          const u = (f.style.backgroundImage.match(/url\\("(.+)"\\)/) || [])[1], i = new Image();
-          i.onload = () => ok('affichée : ' + u); i.onerror = () => ok('ABSENTE : ' + u); i.src = u;
-        })""")
-        note(not fond.startswith("ABSENTE"), "le short du jour a sa photo", fond[:80])
+        fond = pg.evaluate("""() => { const i = document.querySelector('.couv-jour img');
+          return !i ? 'sans photo' : i.complete && i.naturalWidth ? 'affichée : ' + (i.currentSrc || i.src).split('/assets/')[1] + ', ' + i.naturalWidth + ' px' : 'ABSENTE : ' + i.src; }""")
+        note(not fond.startswith("ABSENTE"), "l'étude du jour a sa photo", fond[:90])
         pg.goto(B + "#/shorts")
         pg.wait_for_timeout(3000)
         fonds = pg.evaluate("() => [...document.querySelectorAll('.short-fond[data-img]')].map((f) => f.style.backgroundImage).filter(Boolean)")

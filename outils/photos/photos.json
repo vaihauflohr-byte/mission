@@ -20,7 +20,12 @@
    "url": "https://images.unsplash.com/photo-1491439996916-067ed99cba60",
    "auteur": "Priscilla Du Preez",
    "page": "https://unsplash.com/fr/photos/mCXEsLd2sU",
-   "sujet": "La main d’un adulte et celle d’un enfant sur une Bible ouverte"
+   "sujet": "La main d’un adulte et celle d’un enfant sur une Bible ouverte",
+   "aussi": [
+    "disciple-incroyable-7",
+    "shorts/disciple-incroyable-7"
+   ],
+   "note": "Recadrée sur les deux mains et la Bible pour l’étude 7 de « Devenir un disciple incroyable » (l’ancienne photo montrait des tasses)."
   },
   {
    "nom": "serie-disciple-incroyable",
@@ -504,17 +509,6 @@
    "auteur": ".mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progr",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-   "noms": [
-    "disciple-incroyable-7",
-    "shorts/disciple-incroyable-7"
-   ],
-   "titre": "File:Bible study at a table.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Bible_study_at_a_table.jpg",
-   "auteur": "WELSTech Podcast",
-   "licence": "CC0",
-   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   },
   {
    "noms": [
@@ -1217,7 +1211,8 @@
    "page": "https://commons.wikimedia.org/wiki/File:Writing_in_a_notebook_with_a_feather_pen_while_enjoying_coffee_at_a_desk_surrounded_by_flowers.jpg",
    "auteur": "Shixart1985",
    "licence": "CC BY 2.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "note": "Recadrée : sans la tasse."
   },
   {
    "noms": [
@@ -2229,7 +2224,8 @@
    "page": "https://commons.wikimedia.org/wiki/File:Jacob%27s_Well_in_2013.jpg",
    "auteur": "Jeremiah K Garrett",
    "licence": "CC BY-SA 3.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "note": "Recadrée sur le puits et son seau : sans les icônes de l’église."
   },
   {
    "noms": [

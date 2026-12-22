@@ -6,7 +6,7 @@
    Les documents (documents/*.pdf) viennent du réseau, lus par morceaux (requêtes partielles), sauf ceux que
    l'application a gardés sur l'appareil : les documents courts d'office (« mission-contenu »), une série lourde à la
    demande (bouton « Garder hors ligne » de la série, cache « mission-hors-ligne »). Ceux-là sont servis d'ici. */
-const CACHE = "mission-v95";
+const CACHE = "mission-v96";
 // ce qu'on a déjà ouvert (études du mode lecture, images, Bible, recherche) : gardé d'une version à l'autre,
 // sinon chaque mise à jour du site viderait ce qui se lisait sans réseau
 const CONTENU = "mission-contenu";
@@ -19,20 +19,24 @@ let lentJusqua = 0;
 const COQUILLE = [
   "./",
   "index.html",
-  "assets/style.css?v=48",
+  "assets/style.css?v=49",
   "assets/bible.js?v=9",
-  "assets/app.js?v=79",
+  "assets/app.js?v=80",
   "assets/pdf.js?v=1",
   "assets/palette.js?v=2",
-  "donnees/palettes.js?v=1",
+  "donnees/palettes.js?v=2",
+  "donnees/couvertures.js?v=1",
   "assets/qr.js?v=1",
   "donnees/shorts.json?v=15",
   "donnees/bibliotheque.js?v=25",
-  "donnees/lecture.js?v=9",
+  "donnees/lecture.js?v=10",
   "assets/fonts/alegreya-latin-500-normal.woff2",
   "assets/fonts/alegreya-latin-600-normal.woff2",
   "assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2",
   "assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2",
+  "assets/fonts/mission-chiffres-400.woff2",
+  "assets/fonts/mission-chiffres-700.woff2",
+  "assets/fonts/alegreya-sc-latin-700-normal.woff2",
   "assets/icones/favicon.svg",
   "assets/icones/adventiste-blanc.svg",
   "assets/icones/adventiste-noir.svg",
@@ -50,9 +54,20 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE.map((u) => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting()));
 });
 
+// Des images refaites sans changer de nom : l'ancienne copie est oubliée, une seule fois par date, sinon elle resterait
+// affichée jusqu'à la deuxième visite. L'application les redemande aussitôt (« garde », assets/app.js).
+const REFAITES_LE = "2026-12-22";
+const REFAITES = /\/assets\/images\/(p\/)?(shorts\/)?(historacles-\d+|fast-leaders-1|rencontre-avec-jesus-6|disciple-incroyable-7)\.webp$/;
+async function oublierRefaites() {
+  const c = await caches.open(CONTENU), marque = new Request(`images-refaites-${REFAITES_LE}`);
+  if (await c.match(marque)) return;
+  for (const k of await c.keys()) if (REFAITES.test(new URL(k.url).pathname)) await c.delete(k);
+  await c.put(marque, new Response(REFAITES_LE));
+}
+
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
+    oublierRefaites().catch(() => {}).then(() => caches.keys())
       // « mission-hors-ligne » : les séries que l’on a choisi de garder (bouton « Garder hors ligne ») ; jamais effacé ici
       // seulement les caches de Mission : ceux de l'appli Dépenses (« depenses-… », /depenses/) ne sont pas à elle
       .then((cles) => Promise.all(cles.filter((k) => k.startsWith("mission-") && k !== CACHE && k !== CONTENU && k !== "mission-hors-ligne").map((k) => caches.delete(k))))

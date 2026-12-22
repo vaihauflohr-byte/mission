@@ -1,0 +1,167 @@
+{
+  "fiabilite-bible": {
+    "image": "serie-fiabilite-bible",
+    "x": 8,
+    "y": 22,
+    "zoom": 1.45,
+    "gy": 30
+  },
+  "prendre-vie": {
+    "image": "serie-prendre-vie",
+    "x": 52,
+    "y": 50,
+    "gy": 35
+  },
+  "vers-jesus": {
+    "image": "serie-vers-jesus",
+    "x": 78,
+    "y": 50,
+    "gy": 20
+  },
+  "quete-certitude": {
+    "image": "serie-quete-certitude",
+    "x": 26,
+    "y": 50,
+    "gy": 55
+  },
+  "explorateur": {
+    "image": "shorts/explorateur-4",
+    "x": 50,
+    "y": 62,
+    "gy": 60
+  },
+  "vivre-avec-jesus": {
+    "image": "serie-vivre-avec-jesus",
+    "x": 96,
+    "y": 50,
+    "gy": 50
+  },
+  "rencontre-avec-jesus": {
+    "image": "shorts/rencontre-avec-jesus-3",
+    "x": 50,
+    "y": 62,
+    "gy": 55
+  },
+  "cep-sarment": {
+    "image": "shorts/cep-sarment-2",
+    "x": 50,
+    "y": 38,
+    "gy": 45
+  },
+  "daniel": {
+    "image": "shorts/daniel-7",
+    "x": 50,
+    "y": 34,
+    "gy": 35
+  },
+  "sanctuaire": {
+    "image": "sanctuaire-4",
+    "x": 100,
+    "y": 50,
+    "gy": 40
+  },
+  "decouvrir": {
+    "image": "serie-decouvrir",
+    "x": 62,
+    "y": 50,
+    "titre": "Les trois anges et la perfection par la foi",
+    "gy": 60
+  },
+  "secrets-prophetie": {
+    "image": "daniel-9",
+    "x": 4,
+    "y": 50,
+    "gy": 50
+  },
+  "sept-eglises": {
+    "image": "shorts/sept-eglises-8",
+    "x": 50,
+    "y": 38,
+    "gy": 45
+  },
+  "historacles": {
+    "image": "@21",
+    "x": 50,
+    "y": 0,
+    "gy": 10
+  },
+  "excellence": {
+    "image": "shorts/excellence-1",
+    "x": 50,
+    "y": 30,
+    "gy": 40
+  },
+  "frequentations": {
+    "image": "serie-frequentations",
+    "x": 48,
+    "y": 50,
+    "gy": 75
+  },
+  "enfants": {
+    "image": "shorts/enfants-4",
+    "x": 50,
+    "y": 45,
+    "gy": 30
+  },
+  "homme-de-dieu": {
+    "image": "serie-homme-de-dieu",
+    "x": 72,
+    "y": 50,
+    "gy": 45
+  },
+  "convoitise": {
+    "image": "shorts/convoitise-6",
+    "x": 50,
+    "y": 45,
+    "gy": 50
+  },
+  "trinite": {
+    "image": "shorts/trinite-7",
+    "x": 50,
+    "y": 55,
+    "gy": 50
+  },
+  "fast-kit-de-survie": {
+    "image": "shorts/fast-tactiques-d-equipe-1",
+    "x": 50,
+    "y": 40,
+    "titre": "Kit de survie",
+    "marque": "FAST"
+  },
+  "fast-formation-de-base": {
+    "image": "shorts/prendre-vie-3",
+    "x": 50,
+    "y": 42,
+    "titre": "Formation de base",
+    "marque": "FAST"
+  },
+  "fast-tactiques-d-equipe": {
+    "image": "shorts/fast-formation-de-base-7",
+    "x": 50,
+    "y": 45,
+    "titre": "Tactiques d’équipe",
+    "marque": "FAST",
+    "gy": 45
+  },
+  "fast-cles-de-reveil": {
+    "image": "shorts/fast-cles-de-reveil-2",
+    "x": 50,
+    "y": 45,
+    "titre": "Clés de réveil",
+    "marque": "FAST"
+  },
+  "fast-leaders": {
+    "image": "fast-tactiques-d-equipe-6",
+    "x": 100,
+    "y": 50,
+    "titre": "Pour les leaders",
+    "marque": "FAST",
+    "gy": 30
+  },
+  "disciple-incroyable": {
+    "image": "serie-disciple-incroyable",
+    "x": 92,
+    "y": 50,
+    "gy": 60
+  }
+}

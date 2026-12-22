@@ -1484,7 +1484,8 @@ def rendu_html(blocs, f, dossier_img, doc, role, credits):
             nom = enregistrer_image(doc, x, dossier_img, n_img) if x else enregistrer_zone(doc, *r, dossier_img, n_img)
             if nom:
                 w, hh = nom[1]
-                out.append(f'<figure class="lec-img"><img src="lecture/{f}/{nom[0]}" alt="" width="{w}" height="{hh}" loading="lazy" decoding="async"></figure>')
+                classe = "lec-img gravure" if nom[0] == "gravure.webp" else "lec-img"
+                out.append(f'<figure class="{classe}"><img src="lecture/{f}/{nom[0]}" alt="" width="{w}" height="{hh}" loading="lazy" decoding="async"></figure>')
         elif g == "table":
             rangs = [[(c or "").strip() for c in rang] for rang in b.table]
             entete = rangs[0] if (len(rangs) >= 3 and all(rangs[0]) and max(len(c) for c in rangs[0]) <= 40) else None
@@ -1529,6 +1530,15 @@ def est_logo(im):
     return any(bin(h ^ l).count("1") <= 6 for l in LOGOS)
 
 
+# Historacles : le dessin du dépliant n'a que 187 pixels de large ; on prend sa version agrandie (outils/images/historacles.py)
+GRAVURES = Path(__file__).resolve().parents[1] / "images" / "historacles"
+
+
+def recoller(texte):
+    """La gravure d'Historacles tombe parfois au milieu d'une phrase : on recolle la phrase, le dessin passe après."""
+    return re.sub(r'([^.!?»):;…>])</p>\n(<figure class="lec-img gravure">.*?</figure>)\n<p>(.*?)</p>', r'\1 \3</p>\n\2', texte, flags=re.S)
+
+
 def enregistrer_image(doc, xref, dossier, n):
     try:
         pix = fitz.Pixmap(doc, xref)
@@ -1554,6 +1564,9 @@ def enregistrer_image(doc, xref, dossier, n):
         im = im.convert("RGB")
     dossier.mkdir(parents=True, exist_ok=True)
     nom = f"img-{n}.webp"
+    grande = GRAVURES / f"{dossier.name[:2]}.webp"
+    if n == 1 and dossier.parent.name == "historacles" and grande.exists():
+        im, nom = Image.open(grande).convert("L").convert("RGB"), "gravure.webp"
     im.save(dossier / nom, "WEBP", quality=72, method=6)
     return nom, (im.width, im.height)
 
@@ -1663,7 +1676,7 @@ def convertir(f, titres_connus, role, ecrire=True, plan=False):
         for vieux in dossier_img.glob("img-*.webp"):
             vieux.unlink()
     h, nq, ns = rendu_html(blocs, f, dossier_img, doc, role, credits)
-    h = retoucher(f, corriger_references(h, f))
+    h = retoucher(f, recoller(corriger_references(h, f)))
     h, traduits = traduire(f, h)
     if traduits:
         print(f"  {traduits} retouche(s) de traduction")

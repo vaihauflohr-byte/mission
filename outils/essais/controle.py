@@ -10,7 +10,7 @@ ROUTES = ["#/", "#/niveau/connaitre", "#/niveau/grandir", "#/niveau/murir", "#/n
           "#/serie/vivre-avec-jesus", "#/serie/secrets-prophetie", "#/serie/fast-kit-de-survie", "#/serie/decouvrir", "#/serie/excellence",
           "#/shorts", "#/chercher", "#/chercher/grâce", "#/chercher/Jean%203%3A16", "#/priere", "#/priere/exaucees", "#/versets", "#/versets/liste",
           "#/versets/etudes", "#/carnet", "#/inviter", "#/groupe", "#/groupe/care", "#/groupe/fast", "#/groupe/care/membres", "#/groupe/care/bilan",
-          "#/commencer", "#/application", "#/bible", "#/bible/psaumes", "#/bible/jean/3/16", "#/bible/psaumes/119",
+          "#/commencer", "#/pour", "#/pour/ami", "#/pour/bapteme", "#/application", "#/bible", "#/bible/psaumes", "#/bible/jean/3/16", "#/bible/psaumes/119",
           "#/lire/vivre-avec-jesus/01-il-revient", "#/lire/historacles/13-s-incliner-devant-babylone", "#/lire/quete-certitude/17-l-amour-de-dieu-dans-les-feux-de-l-enfer",
           "#/lire/cep-sarment/01-demeurer-en-christ-et-dependre-de-lui-animateur", "#/page-inconnue", "?todo#/journee", "?todo#/etudes"]
 LARGEURS = (390, 1280) if "--vite" in sys.argv else (320, 390, 768, 1280)
@@ -43,8 +43,8 @@ MESURE = r"""() => {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0 || r.width <= 1.5) continue;
     if (el.closest('[class*="cache"]') && r.width < 3) continue;
-    // une photo derrière le texte (titre posé sur une image) : on ne sait pas mesurer
-    if (el.closest('.lecture-tete, .short, .du-jour, .proj-titre, .etude-vignette, .accueil-image, .niveau-image')) continue;
+    // une photo derrière le texte (titre posé sur une image, en-tête posé sur la photo) : mesuré à part, par lisible.py
+    if (el.closest('.lecture-tete.avec-image, .short, .proj-titre, .etude-vignette, .couv, .livret-couv, .theme, body.a-couv .entete')) continue;
     const fond = fondDe(el), tx = lire(cs.color);
     if (!fond || !tx) continue;
     const coul = sur({ c: tx.c, a: tx.a * Number(cs.opacity || 1) }, fond);

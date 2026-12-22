@@ -9,7 +9,8 @@ document reçoit donc une petite page fixe, avec ses balises og: et son image, q
     p/inviter.html          ->  /                      image p/img/inviter.jpg
 
 La page renvoie au site par un script (sans « meta refresh » : l’aperçu de Facebook le suivrait jusqu’à
-l’accueil et prendrait son titre). Les images (1200 × 630) reprennent la peinture du short, ou la photo de la série, avec la phrase de l’étude.
+l’accueil et prendrait son titre). Les images (1200 × 630) ont l’allure des têtes de page du site : la photo à droite,
+qui se fond dans sa propre couleur sombre (donnees/palettes.js, donnees/couvertures.js), et la phrase de l’étude à gauche.
 Lancer après outils/shorts/construire_shorts.py et outils/generer_bibliotheque.py :
     python3 outils/partage/construire_partage.py          (ne refait que les images qui manquent)
     python3 outils/partage/construire_partage.py --tout   (refait toutes les images)
@@ -27,6 +28,8 @@ from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 RACINE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RACINE / "outils" / "images"))
+from historacles import rvb          # noqa: E402  (OKLCH → sRGB, comme assets/palette.js)
 SITE = "https://mission.ka-ilei.com"
 SORTIE = RACINE / "p"
 L, H = 1200, 630
@@ -44,6 +47,9 @@ def polices():
     for nom in ["alegreya-latin-600-normal", "atkinson-hyperlegible-latin-400-normal", "atkinson-hyperlegible-latin-700-normal"]:
         t = TTFont(RACINE / "assets/fonts" / f"{nom}.woff2")
         t.flavor = None
+        if nom.startswith("atkinson"):      # le zéro sans barre, comme sur le site (outils/polices/construire.py)
+            z = TTFont(RACINE / "assets/fonts" / f"mission-chiffres-{nom.split('-')[3]}.woff2")
+            t["glyf"]["zero"] = z["glyf"]["zero"]
         t.save(dossier / f"{nom}.ttf")
         sortie[nom] = str(dossier / f"{nom}.ttf")
     return dossier, sortie
@@ -70,31 +76,34 @@ def couper(d, texte, police, largeur):
     return lignes
 
 
-def fond(chemin, focus_y=0.38):
-    """La photo, recadrée pour remplir 1200 × 630, et assombrie à gauche pour le texte."""
+def couleur(L_, C, teinte):
+    """Une couleur du site (OKLCH) en (r, v, b) de 0 à 255."""
+    return tuple(int(x * 255 + 0.5) for x in rvb(np.array([L_]), np.array([C]), teinte)[0])
+
+
+def fond(chemin, teinte, x=50, y=40):
+    """La photo à droite, qui se fond dans sa couleur sombre : la même tête que sur le site, à l’ordinateur."""
+    h, force = teinte
+    sombre = np.array(couleur(0.262, 0.07 * force / 100, h), np.float32)
+    toile = np.empty((H, L, 3), np.float32)
+    toile[:] = sombre
     if chemin and chemin.exists():
         im = Image.open(chemin).convert("RGB")
-        k = max(L / im.width, H / im.height)
-        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-        x = (im.width - L) // 2
-        y = int(min(max(0, im.height * focus_y - H / 2), im.height - H))
-        im = im.crop((x, y, x + L, y + H))
-    else:
-        im = Image.new("RGB", (L, H), (30, 61, 58))
-    a = np.asarray(im).astype(np.float32)
-    xs = np.linspace(0, 1, L)[None, :, None]
-    ys = np.linspace(0, 1, H)[:, None, None]
-    voile = np.clip(0.95 - 0.95 * np.clip((xs - 0.38) / 0.55, 0, 1) ** 0.9, 0.18, 0.95)
-    voile = np.maximum(voile, 0.55 * np.clip((ys - 0.72) / 0.28, 0, 1))
-    teinte = np.array([10, 26, 24], np.float32)
-    a = a * (1 - voile) + teinte * voile
-    return Image.fromarray(a.astype(np.uint8))
+        l = round(L * 0.64)
+        k = max(l / im.width, H / im.height)
+        im = im.resize((max(l, round(im.width * k)), max(H, round(im.height * k))), Image.LANCZOS)
+        g, t = round((im.width - l) * x / 100), round((im.height - H) * y / 100)
+        a = np.asarray(im.crop((g, t, g + l, t + H))).astype(np.float32)
+        m = np.interp(np.linspace(0, 1, l), [0, 0.36, 0.68, 1], [0, 0.34, 1, 1])[None, :, None]
+        toile[:, L - l:] = a * m + toile[:, L - l:] * (1 - m)
+    return Image.fromarray(toile.clip(0, 255).astype(np.uint8))
 
 
-def image_partage(sortie, photo, haut, phrase, ref, P, focus_y=0.38):
-    im = fond(photo, focus_y)
+def image_partage(sortie, photo, haut, phrase, ref, P, teinte=(187, 60), cadre=(50, 40)):
+    im = fond(photo, teinte, *cadre)
     d = ImageDraw.Draw(im)
-    x, largeur = 70, 640
+    doux = couleur(0.88, 0.04 * teinte[1] / 100, teinte[0])
+    x, largeur = 70, 620
     petite = ImageFont.truetype(P["atkinson-hyperlegible-latin-700-normal"], 26)
     marque = ImageFont.truetype(P["atkinson-hyperlegible-latin-400-normal"], 24)
     marque_g = ImageFont.truetype(P["atkinson-hyperlegible-latin-700-normal"], 24)
@@ -110,7 +119,7 @@ def image_partage(sortie, photo, haut, phrase, ref, P, focus_y=0.38):
     total = len(haut_l) * 36 + 26 + len(lignes) * pas + (54 if ref else 0)
     y = max(56, (H - 70 - total) // 2)
     for t in haut_l:
-        d.text((x, y), t, font=petite, fill=(207, 231, 223))
+        d.text((x, y), t, font=petite, fill=doux)
         y += 36
     y += 26
     for t in lignes:
@@ -119,7 +128,7 @@ def image_partage(sortie, photo, haut, phrase, ref, P, focus_y=0.38):
     if ref:
         d.text((x, y + 18), insecables(ref), font=refp, fill=(240, 194, 75))
     d.text((x, H - 62), "Mission", font=marque_g, fill=(255, 255, 255))
-    d.text((x + d.textlength("Mission  ", font=marque_g), H - 62), "mission.ka-ilei.com", font=marque, fill=(214, 226, 222))
+    d.text((x + d.textlength("Mission  ", font=marque_g), H - 62), "mission.ka-ilei.com", font=marque, fill=doux)
     sortie.parent.mkdir(parents=True, exist_ok=True)
     im.save(sortie, "JPEG", quality=80, optimize=True, progressive=True)
 
@@ -160,6 +169,8 @@ def main():
     B = lire_js(RACINE / "donnees/bibliotheque.js")
     shorts = {x["f"]: x for x in json.loads((RACINE / "donnees/shorts.json").read_text(encoding="utf-8"))["shorts"]}
     niveaux = {n["id"]: n for n in B["niveaux"]}
+    palettes = lire_js(RACINE / "donnees/palettes.js")
+    couvertures = lire_js(RACINE / "donnees/couvertures.js")
     dossier, P = polices()
     faites = 0
     pages = 0
@@ -174,10 +185,13 @@ def main():
 
         for s in B["series"]:
             n = niveaux[s["niveau"]]
-            photo = RACINE / "assets/images" / f"{s['image']}.webp" if s.get("image") else None
+            c = couvertures[s["id"]]
+            photo_s = c["g"].replace("shorts/", "")
+            photo = RACINE / "assets/images" / f"{photo_s}.webp"
             nb = len(s["lecons"])
             compte = f"{nb} études" if nb > 1 else ("Une étude" if nb else "Documents pour l’animateur")
-            image_s = img(f"{s['id']}.jpg", photo, f"Étape {n['num']} · {n['verbe']}", s["titre"], compte, focus_y=0.5)
+            image_s = img(f"{s['id']}.jpg", photo, f"Étape {n['num']} · {n['verbe']}", s["titre"], compte,
+                          teinte=c["t"], cadre=(c.get("gx", 50), c.get("gy", 45)))
             page(SORTIE / f"{s['id']}.html", f"{s['titre']} — Mission", s["texte"], image_s,
                  f"/#/serie/{s['id']}", f"{SITE}/p/{s['id']}.html")
             pages += 1
@@ -204,12 +218,9 @@ def main():
                     titre = d.get("titre") or s["titre"]
                 x = shorts.get(f)
                 if x:
-                    peinture = RACINE / "assets/images/shorts" / f"{x['p']}.webp" if x.get("p") else None
-                    if not (peinture and peinture.exists()):
-                        nom = (l or {}).get("image") or s.get("image")
-                        peinture = RACINE / "assets/images" / f"{nom}.webp" if nom else None
+                    nom = (l or {}).get("image") or photo_s
                     haut = s["titre"] + (f" · étude {l['num']}" if l and l.get("num") else "")
-                    image_d = img(f"{f}.jpg", peinture, haut, x["i"], x["r"])
+                    image_d = img(f"{f}.jpg", RACINE / "assets/images" / f"{nom}.webp", haut, x["i"], x["r"], teinte=palettes.get(nom, c["t"]))
                     description = f"{x['i']} {x['r']}"
                 else:
                     image_d = image_s
@@ -220,7 +231,7 @@ def main():
         # la page « Inviter un ami » : le site entier
         image_i = img("inviter.jpg", RACINE / "assets/images/niveau-connaitre.webp", "Mission · études bibliques",
                       "Des études bibliques à lire sur son téléphone, seul ou en petit groupe.", "Rencontrer, grandir, mûrir en Jésus-Christ",
-                      focus_y=0.5)
+                      teinte=(187, 60), cadre=(50, 55))
         page(SORTIE / "inviter.html", "Mission — études bibliques pour les petits groupes",
              "Rencontrer, grandir, mûrir en Jésus-Christ : des études bibliques en français, à lire sur téléphone ou sur ordinateur.",
              image_i, "/", f"{SITE}/p/inviter.html")

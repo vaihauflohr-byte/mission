@@ -94,7 +94,7 @@
     const adresse = (img.getAttribute("src") || "").split("?")[0];
     const vignette = adresse.includes("assets/images/p/");
     const faits = (img.dataset.essais || "").split(" ");
-    const essai = (nom, src) => { img.dataset.essais = `${img.dataset.essais || ""} ${nom}`.trim(); img.removeAttribute("srcset"); img.src = src; };
+    const essai = (nom, src) => { if (img.parentElement && img.parentElement.tagName === "PICTURE") img.parentElement.querySelectorAll("source").forEach((x) => x.remove()); img.dataset.essais = `${img.dataset.essais || ""} ${nom}`.trim(); img.removeAttribute("srcset"); img.src = src; };
     // dans une liste, le navigateur a peut-être choisi la grande image (écran très net) : la vignette seule
     if (vignette && img.hasAttribute("srcset")) return essai("vignette", adresse);
     // vignette absente (image ajoutée sans relancer petites.py) : l’image entière prend sa place
@@ -127,6 +127,59 @@
     "Avec les réponses": "« Avec les réponses » ouvre la fiche déjà remplie, pour l’animateur",
     "Notes de présentation": "« Notes de présentation » donne ce que l’animateur peut dire",
   };
+
+  // ---------- la couverture d’une page : une photo qui se fond dans sa propre couleur ----------
+  // La teinte vient de la photo (donnees/palettes.js pour les études, donnees/couvertures.js pour les séries) ; la clarté
+  // est fixée par assets/palette.js, si bien que le texte blanc posé dessus garde toujours le même contraste.
+  const COUVERTURES = window.COUVERTURES || {};
+  const LAGON = [187, 60];      // la teinte du site, pour une page sans photo
+  const styleCouv = (t) => {
+    const M = window.MissionPalette;
+    if (!M) return "";
+    const [h, f] = t || LAGON, k = Math.min(100, Math.max(0, f)) / 100;
+    const fond = M.hex(0.262, 0.07 * k, h);
+    return `--cv-fond:${fond};--cv-rvb:${[1, 3, 5].map((i) => parseInt(fond.slice(i, i + 2), 16)).join(" ")};`
+      + `--cv-doux:${M.hex(0.885, 0.042 * k, h)};--cv-vif:${M.hex(0.84, 0.11 * k, h)}`;
+  };
+  const teinteDe = (nom) => (window.PALETTES && window.PALETTES[nom]) || null;
+  // photo : la photo (verticale de préférence), avec son cadrage ; large : celle des grands écrans, si elle diffère
+  const photoCouv = ({ photo, large, x = 50, y = 40, gx = 50, gy = 45 }) => (photo
+    ? `<picture>${large && large !== photo ? `<source media="(min-width: 52rem)" srcset="${imgShort(large)}">` : ""}<img class="couv-photo" src="${imgShort(photo)}" alt=""
+        style="--x:${x}%;--y:${y}%;--gx:${gx}%;--gy:${gy}%" fetchpriority="high" decoding="async" onerror="reessayer(this)"></picture>` : "");
+  // la tête d’une page : le fil et le titre posés sur la photo ; « mince » pour les outils (prière, Bible, versets…)
+  const tete = ({ photo, large, x, y, gx, gy, teinte, classe = "mince", etapes, titre, chapeau = "", suite = "" }) => `
+      <header class="couv ${classe}" style="${styleCouv(teinte || teinteDe(photo) || LAGON)}">
+        ${photoCouv({ photo, large, x, y, gx, gy })}
+        <div class="couv-dedans">
+          ${etapes ? fil(etapes) : ""}
+          <div class="couv-texte">
+            <h1 class="couv-titre" tabindex="-1">${titre}</h1>
+            ${chapeau ? `<p class="couv-chapeau">${chapeau}</p>` : ""}${suite}
+          </div>
+        </div>
+      </header>`;
+  // la couverture d’une série : sa teinte, sa grande photo et son cadrage
+  // la photo 4:3 de la couverture d’une série (tête d’un document sans image à lui, livret imprimé, étude suivante)
+  const photoSerie = (s) => couvSerie(s).g.replace("shorts/", "");
+  const couvSerie = (s) => COUVERTURES[s.id] || { t: teinteDe(s.image) || LAGON, g: s.image, x: 50, y: 40 };
+
+  // un livret : la couverture d’une série, sur une étagère
+  function livret(s, prioritaire) {
+    const c = couvSerie(s);
+    const titre = c.titre || s.titre;
+    const total = s.lecons.length;
+    const fait = total > 1 ? faites.nombre(s) : 0;
+    return `<a class="livret" href="#/serie/${s.id}">
+        <span class="livret-couv" style="${styleCouv(c.t)}">
+          <img src="assets/images/livrets/${s.id}.webp" alt="" width="480" height="640" ${prioritaire ? "" : 'loading="lazy" '}decoding="async" onerror="reessayer(this)">
+          ${fait && fait === total ? `<span class="livret-fini" aria-hidden="true">${icone.coche}</span>` : ""}
+          <span class="livret-titre${titre.length > 24 ? " long" : ""}">${c.marque ? `<span class="livret-label">${esc(c.marque)}</span>` : ""}${fr(titre)}</span>
+          ${fait && fait < total ? `<span class="livret-avance" aria-hidden="true"><span style="width:${Math.round((fait / total) * 100)}%"></span></span>` : ""}
+        </span>
+        ${s.resume ? `<span class="livret-resume">${fr(s.resume)}${s.note ? ` ${fr(s.note.charAt(0).toUpperCase() + s.note.slice(1))}.` : ""}</span>` : ""}
+        <span class="livret-compte">${compteSerie(s)}${fait ? ` · ${fait === total ? "terminée" : `${fait} faite${fait > 1 ? "s" : ""}`}` : ""}</span>
+      </a>`;
+  }
 
   // ---------- documents ----------
   // chaque document importé a un chemin (d.f) : documents/<d.f>.pdf, lu dans #/lire/<d.f>
@@ -166,41 +219,45 @@
   // sous le titre d’une étude : son résumé d’une ligne (sinon son sujet, pour les titres tirés d’une histoire)
   const sousTitre = (l) => (l.resume ? `<span class="cache"> — </span><span class="etude-resume">${fr(l.resume)}</span>`
     : l.sujet ? `<span class="cache"> — sujet : </span><span class="etude-sujet">${fr(l.sujet)}</span>` : "");
-  // une étude : un bouton par document (« Ouvrir » s’il n’y en a qu’un)
+  // une étude : toucher la ligne l’ouvre (la fiche du participant) ou déplie ses leçons du jour ; quand elle a plusieurs
+  // documents (animateur, réponses…), chacun a son bouton ; à droite, la coche « terminée »
   function etude(l, s) {
     const nomComplet = (l.num ? `Étude ${l.num} : ` : "") + l.titre;
     const num = l.num ? `<span class="etude-num" aria-hidden="true">${esc(l.num)}</span>` : "";
-    let boutons = l.docs.length === 1
-      ? bouton(l.docs[0], estPresentation(l.docs[0]) ? "Voir" : "Ouvrir", true, `${estPresentation(l.docs[0]) ? "Voir" : "Ouvrir"} : ${nomComplet}`)
-      : l.docs.map((d, i) => bouton(d, COURTS[d.libelle] || d.libelle, i === 0 && d.role !== "animateur", `${d.libelle} : ${nomComplet}`)).join("");
-    // étude découpée jour par jour : « Leçons du jour » déplie la liste des jours, la fiche de toute la semaine en dernier
+    const premier = l.docs.find((d) => d.role !== "animateur") || l.docs[0];
+    let titre = `<a class="etude-lien" ${cible(premier)}>${fr(l.titre)}</a>`;
+    let boutons = l.docs.length < 2 ? ""
+      : l.docs.map((d) => bouton(d, COURTS[d.libelle] || d.libelle, d === premier, `${d.libelle} : ${nomComplet}`)).join("");
+    // étude découpée jour par jour : la ligne déplie la liste des jours, la fiche de toute la semaine en dernier
     let jours = "";
     if (aDesJours(l)) {
       const id = `jours-${s.id}-${l.num}`;
       const ouvert = joursOuverts.has(id);
       const semaine = l.docs.find((d) => d.role === "participant");
-      boutons = `<button type="button" class="doc principal jours-bouton" aria-expanded="${ouvert}" aria-controls="${id}"
-          aria-label="Leçons du jour : ${esc(nomComplet)}">Leçons du jour${chevronBas}</button>`
+      titre = `<button type="button" class="etude-lien jours-bouton" aria-expanded="${ouvert}" aria-controls="${id}">${fr(l.titre)}</button>`;
+      boutons = `<span class="doc principal etude-deplier" aria-hidden="true">Leçons du jour${chevronBas}</span>`
         + l.docs.filter((d) => d !== semaine).map((d) => bouton(d, COURTS[d.libelle] || d.libelle, false, `${d.libelle} : ${nomComplet}`)).join("");
-      const ligne = (d, nom, titre, classe) => `<li><a class="jour${classe || ""}" ${cible(d)}>
-          <span class="jour-nom">${fr(nom)}</span>${titre ? `<span class="jour-titre">${fr(titre)}</span>` : ""}</a></li>`;
+      const ligne = (d, nom, t, classe) => `<li><a class="jour${classe || ""}" ${cible(d)}>
+          <span class="jour-nom">${fr(nom)}</span>${t ? `<span class="jour-titre">${fr(t)}</span>` : ""}</a></li>`;
       jours = `<ol class="jours" id="${id}" aria-label="Leçons du jour : ${esc(l.titre)}"${ouvert ? "" : " hidden"}>
           ${l.jours.map((j) => ligne(j.docs[0], j.nom, j.titre)).join("")}
           ${semaine ? ligne(semaine, "Toute la semaine", "la fiche du participant en un seul document", " jour-semaine") : ""}
         </ol>`;
     }
-    // coche « terminée », posée sur le coin de la vignette
     const cle = s.lecons.length > 1 && cleLecon(l);
     const fait = cle && faites.a(l);
     const coche = cle ? `<button type="button" class="etude-faite" data-faite="${esc(cle)}" aria-pressed="${!!fait}"
         aria-label="Étude terminée : ${esc(nomComplet)}">${icone.coche}</button>` : "";
     const vignette = l.image
-      ? `<span class="etude-vignette">${image(l.image, "", false, true)}${num}${coche}</span>`
-      : `<span class="etude-vignette sans-image">${picto(s.niveau, "fond-picto")}${num}${coche}</span>`;
+      ? `<span class="etude-vignette">${image(l.image, "", false, true)}${num}</span>`
+      : `<span class="etude-vignette sans-image">${picto(s.niveau, "fond-picto")}${num}</span>`;
     return `<li class="etude${jours ? " avec-jours" : ""}${fait ? " faite" : ""}">
       ${vignette}
-      <p class="etude-titre">${fr(l.titre)}${sousTitre(l)}</p>
-      <div class="etude-docs">${boutons}</div>
+      <div class="etude-corps">
+        <p class="etude-titre">${titre}${sousTitre(l)}</p>
+        ${boutons ? `<div class="etude-docs">${boutons}</div>` : ""}
+      </div>
+      ${coche}
       ${jours}
     </li>`;
   }
@@ -326,12 +383,11 @@
     const ordre = [appareil, ...["ios", "android", "ordinateur"].filter((a) => a !== appareil)];
     const lourdes = "caches" in window ? B.series.filter(serieLourde) : [];
     app.innerHTML = `
+      ${tete({ photo: "quete-certitude-8", x: 60, y: 40, gx: 60, gy: 45, etapes: [["Accueil", "#/"], ["L’application"]], titre: "L’application Mission",
+        chapeau: "Elle s’ouvre depuis son icône, en plein écran, se met à jour toute seule, et les études s’y lisent sans réseau." })}
       <div class="page page-appli">
-        ${fil([["Accueil", "#/"], ["L’application"]])}
         <div class="appli-mise">
           <div class="appli-texte">
-            <h1 class="titre-page" tabindex="-1">L’application Mission</h1>
-            <p class="chapeau">Installée sur le téléphone, Mission s’ouvre depuis son icône, en plein écran, comme une application. Elle se met à jour toute seule, et les études s’y lisent sans connexion.</p>
             ${installee()
               ? '<p class="appli-ok">L’application est installée sur cet appareil.</p>'
               : `<p class="appli-installer" data-invitation hidden><button type="button" class="doc principal" data-action-installer>${icone.appli}Installer l’application</button></p>`}
@@ -364,80 +420,41 @@
   // ---------- pages ----------
   function accueil() {
     document.title = "Mission — études bibliques pour les petits groupes";
-    const total = nbEtudes(B.series);
-    const etapes = B.niveaux
-      .map((n, rang) => {
-        const ss = seriesDe(n.id);
-        return `<li class="cep-niveau${n.parallele ? " cep-parallele" : ""}">
-          <a class="cep-lien" href="#/niveau/${n.id}">
-            <span class="cep-picto">${picto(n.id)}</span>
-            ${n.parallele ? `<span class="cep-parallele-note">${fr(n.parallele)}</span>` : ""}
-            <span class="cep-etape"><span class="num-etape" aria-hidden="true">${n.num}</span><span class="cep-verbe">${fr(n.titre)}</span></span>
-            <span class="cep-texte">${fr(n.texte)}</span>
-            ${n.invite ? `<strong class="cep-invite">${fr(n.invite)}</strong>` : ""}
-            <span class="cep-compte">${pluriel(ss.length, "série", "séries")}, ${pluriel(nbEtudes(ss), "étude", "études")}</span>
-          </a>
-          <ul class="cep-series" aria-label="Séries de l’étape ${n.num}">${ss.map((s, k) => {
-            const total = s.lecons.length;
-            const fait = total > 1 ? faites.nombre(s) : 0;
-            return `<li><a class="cep-serie" href="#/serie/${s.id}">
-              ${image(s.image, "cep-serie-image", rang === 0 && k < 2, true)}
-              <span class="cep-serie-corps">
-                <span class="cep-serie-titre">${fr(s.titre)}${s.note ? ` <span class="cep-serie-note">(${fr(s.note)})</span>` : ""}</span>
-                ${s.resume ? `<span class="cep-serie-resume">${fr(s.resume)}</span>` : ""}
-                <span class="cep-serie-compte">${compteSerie(s)}${fait ? ` · ${fait === total ? "terminée" : `${fait} faite${fait > 1 ? "s" : ""}`}` : ""}</span>
-                ${fait && fait < total ? `<span class="progression-barre" aria-hidden="true"><span style="width:${Math.round((fait / total) * 100)}%"></span></span>` : ""}
-              </span>
-              ${chevronDroit}
-            </a></li>`;
-          }).join("")}</ul>
-        </li>`;
-      })
-      .join("");
+    const etapes = B.niveaux.map((n, rang) => {
+      const ss = seriesDe(n.id);
+      return `<section class="etape etape-${n.id}${n.parallele ? " etape-parallele" : ""}" aria-labelledby="etape-${n.id}">
+          <header class="etape-tete">
+            <span class="etape-picto" aria-hidden="true">${picto(n.id)}</span>
+            <div>
+              <h2 class="etape-titre" id="etape-${n.id}"><a href="#/niveau/${n.id}">${n.num}. ${fr(n.titre)}</a></h2>
+              <p class="etape-texte">${n.parallele ? `<strong>${fr(n.parallele)}.</strong> ` : ""}${fr(n.texte)}${n.invite ? ` <strong>${fr(n.invite)}</strong>` : ""}</p>
+              <a class="etape-tout" href="#/niveau/${n.id}">${pluriel(ss.length, "série", "séries")}, ${pluriel(nbEtudes(ss), "étude", "études")}${chevronDroit}</a>
+            </div>
+          </header>
+          <ul class="rayon-livrets" aria-label="Séries de l’étape ${n.num}">${ss.map((s, k) => `<li>${livret(s, rang === 0 && k < 3)}</li>`).join("")}
+            <li class="rayon-fin"><a class="rayon-tout" href="#/niveau/${n.id}">${picto(n.id)}<span>Toute l’étape<small>${pluriel(ss.length, "série", "séries")}, ${pluriel(nbEtudes(ss), "étude", "études")}</small></span></a></li></ul>
+        </section>`;
+    }).join("");
     app.innerHTML = `
-      <section class="accueil" aria-labelledby="accueil-titre">
-        <div class="dedans accueil-haut">
-          <h1 id="accueil-titre" class="accueil-titre" tabindex="-1">Les études</h1>
-          <div class="accueil-outils">
-            <form class="recherche" role="search" action="#/chercher">
-              <label class="cache" for="q-accueil">Chercher une étude par sujet, titre ou personnage</label>
-              <div class="champ">${loupe}<input id="q-accueil" name="q" type="search" autocomplete="off"
-                placeholder="prière, sabbat, Jean 3:16…" enterkeyhint="search"><button type="submit">Chercher</button></div>
-            </form>
-            <a class="lien-commencer lien-commencer-court" href="#/commencer">${icone.boussole}<span>Par où commencer ?</span></a>
-            <a class="lien-bible" href="#/bible">${icone.bible}<span>La Bible</span></a>
-          </div>
-          <a class="accueil-garde" href="#/application" data-garde hidden></a>
+      <div class="accueil">
+        <h1 class="cache" tabindex="-1">Les études</h1>
+        <section class="couv couv-jour" data-du-jour aria-label="L’étude du jour" style="${styleCouv(LAGON)}">
+          <div class="couv-dedans"><div class="couv-texte" aria-hidden="true"><span class="jour-attente"></span><span class="jour-attente"></span></div></div>
+        </section>
+        <div class="dedans accueil-chercher">
+          <form class="recherche" role="search" action="#/chercher">
+            <label class="cache" for="q-accueil">Chercher une étude par sujet, titre ou personnage</label>
+            <div class="champ">${loupe}<input id="q-accueil" name="q" type="search" autocomplete="off"
+              placeholder="prière, sabbat, Jean 3:16…" enterkeyhint="search"><button type="submit">Chercher</button></div>
+          </form>
         </div>
         ${reprise()}
-        <div class="dedans cep" id="etudes">
-          <ol class="cep-liste" aria-label="Les ${total} études, en trois étapes">${etapes}</ol>
-        </div>
-        <section class="dedans du-jour" data-du-jour aria-labelledby="du-jour-titre" hidden></section>
+        ${rangeePourQui()}
+        <div class="dedans etapes" id="etudes">${etapes}</div>
         ${etagereShorts()}
-        <div class="dedans accueil-groupe">${carteJournal()}${carteCarnet()}${carteInviter()}${carteGroupe("care")}${carteGroupe("fast")}</div>
-        <p class="dedans accueil-appli" data-installer><a class="lien-appli" href="#/application" data-action-installer>${icone.appli}Installer l’application ${
-          appareil === "ordinateur" ? "sur cet ordinateur" : "sur ce téléphone"}</a></p>
-      </section>
-      <section class="mode" aria-labelledby="mode-titre">
-        <div class="dedans mode-dedans">
-          <h2 id="mode-titre" class="section-titre">Comment s’en servir</h2>
-          <dl class="mode-liste">
-            <div><dt>Une série, dans l’ordre</dt><dd>Chaque étape regroupe plusieurs séries. On suit une série dans l’ordre, une étude par rencontre.</dd></div>
-            <div><dt>La fiche du participant</dt><dd>Pour chacun : le texte de l’étude, les versets à lire et les questions.</dd></div>
-            <div><dt>Le guide de l’animateur</dt><dd>Pour celui qui conduit le groupe : les réponses, les questions à poser et le déroulement.</dd></div>
-            <div><dt>Lire comme dans l’appli</dt><dd>Chaque étude s’ouvre en mode lecture : le texte s’adapte à l’écran, on choisit la taille, le fond (clair, sépia, nuit), on fait défiler ou on tourne les pages comme dans un livre, et on écrit ses réponses sous les questions.</dd></div>
-            <div><dt>Imprimer, télécharger</dt><dd>Le bouton Imprimer est toujours là : le document d’origine, ou ce qu’on lit avec ses réponses. L’original reste disponible en PDF, à garder sur son téléphone.</dd></div>
-            <div><dt>Partager</dt><dd>Chaque série et chaque document ont leur propre lien : envoyez-le pour inviter quelqu’un.</dd></div>
-            <div><dt>Comme une application</dt><dd>Installée sur le téléphone, Mission s’ouvre depuis son icône, en plein écran. <a href="#/application">Voir comment l’installer</a>.</dd></div>
-          </dl>
-        </div>
-      </section>`;
-    const liste = app.querySelector(".cep-liste");
-    if (!sessionStorage.getItem("mission-vu")) {
-      liste.classList.add("pousse");
-      try { sessionStorage.setItem("mission-vu", "1"); } catch (e) { /* navigation privée */ }
-    }
+        ${outilsAccueil()}
+        ${aideAccueil()}
+      </div>`;
     app.querySelector(".recherche").addEventListener("submit", (e) => {
       e.preventDefault();
       location.hash = "#/chercher/" + encodeURIComponent(e.target.q.value.trim());
@@ -446,6 +463,43 @@
     majInstallation();
     return true;
   }
+
+  // les outils, en tuiles ; ce qui attend aujourd’hui est dit sur la tuile
+  function outilsAccueil() {
+    const enCours = enPriere(journal.lire()).length;
+    const dus = aRevoir(versets.lire()).length;
+    const seance = (p) => { const r = rencontre.lire(p); return r && !r.fin ? '<span class="signal">Rencontre en cours</span>' : ""; };
+    const tuiles = [
+      ["#/priere", icone.priere, "Journal de prière", enCours ? `<span class="signal">${pluriel(enCours, "requête", "requêtes")} en prière</span>` : "Vos requêtes, et les réponses de Dieu"],
+      ["#/versets", icone.cartes, "Mémoriser les versets", dus ? `<span class="signal">${pluriel(dus, "verset", "versets")} à revoir</span>` : "Par cœur, un peu chaque jour"],
+      ["#/bible", icone.bible, "La Bible", "Louis Segond 1910, et la King James"],
+      ["#/carnet", icone.carnet, "Mon carnet", "Vos réponses, vos notes, vos passages surlignés"],
+      ["#/groupe/care", icone.coeur, "Animer un Care group", seance(PROFILS.care) || "Avec des invités : le déroulé, le minuteur, le bilan"],
+      ["#/groupe/fast", icone.groupe, "Animer un groupe FAST", seance(PROFILS.fast) || "Les binômes, le minuteur, le bilan"],
+      ["#/inviter", icone.inviter, "Inviter un ami", "Un message, un code QR, des cartes à imprimer"],
+      ["#/application", icone.appli, "L’application", installee() ? "Installée sur cet appareil" : "À installer : elle marche sans réseau"],
+    ];
+    return `<section class="dedans outils" aria-labelledby="outils-titre">
+        <h2 class="bloc-titre" id="outils-titre">Prier, apprendre, partager</h2>
+        <ul class="outils-grille">${tuiles.map(([lien, ic, nom, texte]) => `<li><a class="outil-tuile" href="${lien}">${ic}<strong>${fr(nom)}</strong><span>${texte.startsWith("<") ? texte : fr(texte)}</span></a></li>`).join("")}</ul>
+        <div class="accueil-pied">
+          <a class="lien-appli" href="#/application" data-installer data-action-installer>${icone.appli}Installer l’application ${appareil === "ordinateur" ? "sur cet ordinateur" : "sur ce téléphone"}</a>
+          <a class="accueil-garde" href="#/application" data-garde hidden></a>
+        </div>
+      </section>`;
+  }
+
+  const AIDE_ACCUEIL = [
+    ["Une série, dans l’ordre", "Chaque étape regroupe plusieurs séries. On suit une série dans l’ordre, une étude par rencontre."],
+    ["Fiche du participant, guide de l’animateur", "La fiche du participant a le texte de l’étude, les versets à lire et les questions. Le guide de l’animateur ajoute les réponses, les questions à poser et le déroulement."],
+    ["Lire, écrire, surligner", "Le texte s’adapte à l’écran : on choisit la taille, le fond (clair, sépia, nuit), on fait défiler ou on tourne les pages. On écrit ses réponses sous les questions, on surligne, on note. Toucher une référence affiche le verset."],
+    ["Imprimer, télécharger", "Le bouton Imprimer est sur chaque étude : le document d’origine, ou ce qu’on lit avec ses réponses. L’original reste disponible en PDF."],
+    ["Partager", "Chaque série et chaque étude ont leur propre lien : envoyez-le pour inviter quelqu’un."],
+  ];
+  const aideAccueil = () => `<section class="dedans aide-bloc" aria-labelledby="aide-titre">
+        <h2 class="bloc-titre" id="aide-titre" style="margin-bottom:.7rem">Comment s’en servir</h2>
+        ${AIDE_ACCUEIL.map(([q, r]) => `<details><summary>${fr(q)}${chevronBas}</summary><p>${fr(r)}</p></details>`).join("")}
+      </section>`;
 
   // dernière étude lue en mode lecture : la reprendre où on s’était arrêté, ou passer à la suivante
   function cibleReprise() {
@@ -466,11 +520,11 @@
     const pct = Math.round(cible.pos * 100);
     return `<div class="dedans reprise">
       <a class="reprise-lien" href="#/lire/${esc(cible.f)}">
-        <span class="reprise-etiquette">${cible.etiquette}</span>
+        ${image((l && l.image) || photoSerie(s), "", false, true)}
+        <span class="reprise-etiquette">${cible.etiquette}${pct ? ` · ${pct} % lu` : ""}</span>
         <span class="reprise-titre">${fr(titreDoc(cible.e))}</span>
         <span class="reprise-ou">${esc(ou)}${fr(s.titre)}</span>
-        ${pct ? `<span class="reprise-barre" aria-hidden="true"><span style="width:${pct}%"></span></span><span class="reprise-pct">${pct} % lu</span>` : ""}
-        ${chevronDroit}
+        <span class="anneau" style="--pct:${pct}" aria-hidden="true">${chevronDroit}</span>
       </a>
     </div>`;
   }
@@ -514,8 +568,8 @@
       ? `<p class="progression-texte progression-fini">${icone.coche}Série terminée : les ${total} études</p>`
       : n ? `<p class="progression-texte"><strong>${n}</strong> sur ${total} études terminées</p>
           <span class="progression-barre" aria-hidden="true"><span style="width:${Math.round((n / total) * 100)}%"></span></span>` : "";
-    return `${etat}${d ? `<a class="progression-suite" ${cible(d)}><span class="progression-etiquette">${n ? "Continuer" : "Commencer"}</span>
-        <span class="progression-nom">${fr(nom)}</span>${chevronDroit}</a>` : ""}`;
+    return `${etat}${d ? `<p class="progression-suite"><a class="bt-or" ${cible(d)} aria-label="${n ? "Continuer" : "Commencer"} : ${esc(nom)}">${n ? "Continuer" : "Commencer"}${chevronDroit}</a>
+        <span class="progression-nom" aria-hidden="true">${fr(nom)}</span></p>` : ""}`;
   }
 
   function avanceSerie(s) {
@@ -552,45 +606,50 @@
     await copierTexte(`${texte}\n${lien}`);
   }
 
+  // photo de chaque étape, avec son cadrage sur téléphone (x, y) et sur grand écran (gx, gy)
+  const PHOTO_ETAPE = {
+    connaitre: { photo: "niveau-connaitre", x: 50, y: 60, gx: 50, gy: 62 },
+    grandir: { photo: "niveau-grandir", x: 52, y: 50, gx: 50, gy: 55 },
+    murir: { photo: "niveau-murir", x: 78, y: 40, gx: 50, gy: 40 },
+    disciple: { photo: "serie-disciple-incroyable", x: 92, y: 55, gx: 60, gy: 60 },
+  };
+  // une série en ligne : son livret à gauche, ce qu’elle contient à droite (« pourquoi » : dans un parcours, #/pour)
+  function ligneSerie(s, pourquoi, rang) {
+    const c = couvSerie(s);
+    return `<li><a class="serie-ligne" href="#/serie/${s.id}">
+        <span class="livret-couv" style="${styleCouv(c.t)}" aria-hidden="true"><img src="assets/images/livrets/${s.id}.webp" alt="" width="480" height="640" loading="lazy" decoding="async" onerror="reessayer(this)"></span>
+        <span class="serie-corps">
+          <span class="serie-titre">${rang ? `<span class="serie-rang" aria-hidden="true">${rang}</span>` : ""}${fr(s.titre)}</span>
+          <span class="serie-texte">${fr(pourquoi || s.texte)}</span>
+          <span class="serie-compte">${compteSerie(s)}${s.note && !pourquoi ? ` · ${fr(s.note)}` : ""}</span>
+          ${avanceSerie(s)}
+        </span>
+      </a></li>`;
+  }
+
   function niveau(id) {
     const n = niveaux[id];
     if (!n) return introuvable();
     const ss = seriesDe(id);
     document.title = `${n.titre} — Mission`;
     marquerNav(id);
+    const commencees = ss.filter((s) => s.lecons.length > 1 && faites.nombre(s) > 0 && faites.nombre(s) < s.lecons.length);
     app.innerHTML = `
-      <div class="page">
-        ${fil([["Accueil", "#/"], [n.verbe]])}
-        <header class="niveau-tete">
-          <div class="niveau-texte">
-            <h1 class="titre-page titre-niveau" tabindex="-1"><span class="num-etape" aria-hidden="true">${n.num}</span><span><span class="cache">Étape ${n.num} : </span>${fr(n.titre)}</span></h1>
-            <p class="chapeau">${fr(n.texte)}</p>
-            ${n.invite ? `<p class="niveau-invite">${fr(n.invite)}</p>` : ""}
-            ${n.parallele ? `<p class="niveau-parallele">${fr(n.parallele)}, <a href="#/niveau/murir">Mûrir en Jésus-Christ</a></p>` : ""}
-            <p class="compte">${pluriel(ss.length, "série", "séries")}, ${pluriel(nbEtudes(ss), "étude", "études")}</p>
-          </div>
-          ${image(n.image, "niveau-image", true)}
-        </header>
+      ${tete({ ...PHOTO_ETAPE[id], classe: "", etapes: [["Accueil", "#/"], [n.verbe]], titre: `${n.num}. ${fr(n.titre)}`,
+        chapeau: `${fr(n.texte)}${n.invite ? ` <strong>${fr(n.invite)}</strong>` : ""}${n.parallele ? ` <strong>${fr(n.parallele)}, <a href="#/niveau/murir">Mûrir en Jésus-Christ</a>.</strong>` : ""}`,
+        suite: `<p class="couv-compte">${pluriel(ss.length, "série", "séries")}, ${pluriel(nbEtudes(ss), "étude", "études")}</p>` })}
+      <div class="page page-niveau">
+        ${commencees.length ? `<h2 class="section-titre">En cours</h2><ul class="series-lignes">${commencees.map((s) => ligneSerie(s)).join("")}</ul>
+          <h2 class="section-titre">Toutes les séries</h2>` : '<h2 class="cache">Les séries</h2>'}
+        <ul class="series-lignes">${ss.filter((s) => !commencees.includes(s)).map((s) => ligneSerie(s)).join("")}</ul>
         ${id === "disciple" || id === "connaitre" ? `<div class="niveau-groupe">${carteGroupe(id === "disciple" ? "fast" : "care")}</div>` : ""}
-        <h2 class="section-titre">Les séries</h2>
-        <ul class="series-grille">
-          ${ss
-            .map(
-              (s) => `<li><a class="serie-carte" href="#/serie/${s.id}">
-                ${s.image ? image(s.image, "serie-image") : '<span class="serie-image sans-image"></span>'}
-                <span class="serie-corps">
-                  <span class="serie-titre">${fr(s.titre)}</span>
-                  <span class="serie-texte">${fr(s.texte)}</span>
-                  <span class="serie-compte">${compteSerie(s)}</span>
-                  ${avanceSerie(s)}
-                </span>
-              </a></li>`
-            )
-            .join("")}
-        </ul>
+        ${autresEtapes(id)}
       </div>`;
     return true;
   }
+  // en bas d’une étape : les trois autres
+  const autresEtapes = (id) => `<nav class="autres-etapes" aria-label="Les autres étapes">${B.niveaux.filter((n) => n.id !== id).map((n) =>
+    `<a class="etape-${n.id}" href="#/niveau/${n.id}"><span class="etape-picto" aria-hidden="true">${picto(n.id)}</span><span>${n.num}. ${fr(n.titre)}</span>${chevronDroit}</a>`).join("")}</nav>`;
 
   function serie(id) {
     const s = series[id];
@@ -598,22 +657,24 @@
     const n = niveaux[s.niveau];
     document.title = `${s.titre} — Mission`;
     marquerNav(n.id);
-    const titreRess = s.lecons.length ? "Pour bien commencer" : "Les documents";
-    const ressources = s.ressources.length
+    const c = couvSerie(s);
+    // un seul document dans la série : il s’ouvre depuis la photo
+    const seul = s.lecons.length === 1 && s.lecons[0].docs.length === 1 ? s.lecons[0].docs[0]
+      : !s.lecons.length && s.ressources.length === 1 ? s.ressources[0] : null;
+    const ressources = s.ressources.length && !(seul && !s.lecons.length)
       ? `<section class="ressources" aria-labelledby="ressources-titre">
-          <h2 id="ressources-titre">${titreRess}</h2>
-          <ul>${s.ressources.map((d, i) => `<li>${bouton(d, d.titre, !s.lecons.length && i === 0)}</li>`).join("")}</ul>
+          <h2 id="ressources-titre">${s.lecons.length ? "Pour bien commencer" : "Les documents"}</h2>
+          <ul>${s.ressources.map((d) => `<li>${bouton(d, d.titre, false)}</li>`).join("")}</ul>
         </section>`
       : "";
     let liste = "";
-    if (s.lecons.length) {
-      const plusieurs = s.lecons.some((l) => l.docs.length > 1);
+    if (s.lecons.length && !seul) {
       let legende = "";
-      if (plusieurs) {
-        // boutons affichés : une étude découpée jour par jour montre « Leçons du jour » à la place de « Participant »
-        const vus = new Set(s.lecons.flatMap((l) => (aDesJours(l) ? ["Leçons du jour"] : [])
+      if (s.lecons.some((l) => l.docs.length > 1)) {
+        // les boutons affichés : une étude découpée jour par jour montre « Leçons du jour » à la place de « Participant »
+        const vusIci = new Set(s.lecons.flatMap((l) => (aDesJours(l) ? ["Leçons du jour"] : [])
           .concat(l.docs.filter((d) => !(aDesJours(l) && d.role === "participant")).map((d) => COURTS[d.libelle] || d.libelle))));
-        const phrases = Object.keys(AIDE).filter((k) => vus.has(k)).map((k) => AIDE[k]);
+        const phrases = Object.keys(AIDE).filter((k) => vusIci.has(k)).map((k) => AIDE[k]);
         if (phrases.length) legende = `<p class="legende">${fr(phrases.join(" ; "))}.</p>`;
       }
       let groupe = null;
@@ -629,42 +690,44 @@
         liste += etude(l, s);
       });
       if (ouvert) liste += "</ol>";
-      const seul = s.lecons.length === 1 && s.lecons[0].docs.length === 1 ? s.lecons[0].docs[0] : null;
-      liste = seul
-        ? `<p class="ouvrir-seul">${bouton(seul, "Ouvrir l’étude", true)}</p>`
-        : `<section class="serie-etudes" aria-labelledby="etudes-titre">
+      liste = `<section class="serie-etudes" aria-labelledby="etudes-titre">
             <h2 id="etudes-titre" class="section-titre">${toutesPresentations(s) ? "Les présentations" : "Les études"}</h2>
             ${legende}${liste}
           </section>`;
     }
+    const voisines = seriesDe(n.id).filter((x) => x.id !== s.id);
     app.innerHTML = `
-      <div class="page page-serie${poserPalettePage(s.image) ? " palette" : ""}">
-        ${fil([["Accueil", "#/"], [n.verbe, `#/niveau/${n.id}`], [s.titre]])}
+      ${tete({ photo: c.g, large: c.g.replace("shorts/", ""), x: c.x, y: c.y, gx: c.gx, gy: c.gy, teinte: c.t, classe: "couv-serie",
+        etapes: [["Accueil", "#/"], [n.verbe, `#/niveau/${n.id}`], [s.titre]], titre: fr(s.titre),
+        suite: `<p class="couv-compte">${compteSerie(s)}${s.note ? ` · ${fr(s.note)}` : ""}</p>
+            ${seul ? `<div class="couv-actions"><a class="bt-or" ${cible(seul)}>${s.lecons.length ? "Lire l’étude" : "Ouvrir le document"}${chevronDroit}</a></div>` : ""}
+            <div class="serie-progression">${progressionSerie(s)}</div>` })}
+      <div class="page page-serie${poserPalettePage(c.t) ? " palette" : ""}">
         <div class="serie-mise">
+          <p class="chapeau serie-presentation">${fr(s.texte)}</p>
           <div class="serie-cote">
-            ${image(s.image, "serie-couverture", true)}
-            <h1 class="titre-page" tabindex="-1">${fr(s.titre)}</h1>
-            <p class="chapeau">${fr(s.texte)}</p>
-            <p class="compte">${compteSerie(s)}</p>
-            <div class="serie-progression">${progressionSerie(s)}</div>
             <div class="serie-outils">
-              <button type="button" class="serie-outil" data-partager-serie>${icone.partager}<span>Partager la série</span></button>
+              <button type="button" class="serie-outil" data-partager-serie>${icone.partager}<span>Partager</span></button>
               <a class="serie-outil" href="#/inviter/${s.id}">${icone.qr}<span>Inviter, code QR</span></a>
-              <span class="serie-hors-ligne" data-serie="${s.id}">${boutonHorsLigne(s)}</span>
-              ${docsLivret(s).length > 1 ? `<button type="button" class="serie-outil" data-livret="A4">${icone.imprimer}<span>Imprimer la série (A4)</span></button>
+              ${docsLivret(s).length > 1 ? `<button type="button" class="serie-outil" data-livret="A4">${icone.imprimer}<span>Imprimer (A4)</span></button>
                 <button type="button" class="serie-outil" data-livret="A5">${icone.livre}<span>Livret A5 à plier</span></button>` : ""}
+              <span class="serie-hors-ligne" data-serie="${s.id}">${boutonHorsLigne(s)}</span>
             </div>
             ${ressources}
           </div>
           ${liste}
         </div>
+        ${voisines.length ? `<section class="serie-voisines" aria-labelledby="voisines-titre">
+          <h2 class="section-titre" id="voisines-titre">Dans la même étape</h2>
+          <ul class="rayon-livrets">${voisines.map((x) => `<li>${livret(x)}</li>`).join("")}</ul>
+        </section>` : ""}
       </div>`;
     app.querySelector(".page-serie").addEventListener("click", (ev) => {
       if (ev.target.closest("[data-partager-serie]")) { partagerLien(s.titre, `${s.titre} : ${s.texte}`, lienPartage(s.id)); return; }
       const lv = ev.target.closest("[data-livret]");
       if (lv) {
         if (lv.getAttribute("aria-busy")) return;
-        imprimerLivret({ titre: s.titre, sousTitre: compteSerie(s), texte: s.texte, image: s.image, lien: `${SITE}#/serie/${s.id}`, docs: docsLivret(s),
+        imprimerLivret({ titre: s.titre, sousTitre: compteSerie(s), texte: s.texte, image: photoSerie(s), lien: `${SITE}#/serie/${s.id}`, docs: docsLivret(s),
           format: lv.dataset.livret === "A5" ? "A5" : "A4" }, lv);
         return;
       }
@@ -783,7 +846,138 @@
     return `${g > 0 ? "… " : ""}${marquer(brut.slice(g, d), re)}${d < brut.length ? " …" : ""}`;
   }
 
+  // ---------- pour qui ? quelle série proposer, selon la personne (#/pour, #/pour/<profil>) ----------
+  // Pour chaque profil, un parcours : les séries dans l’ordre où les suivre, et pourquoi celle-là. « groupe » montre la
+  // carte du Care group ou du groupe FAST ; « inviter », le lien pour envoyer l’invitation.
+  const POUR_QUI = [
+    { id: "decouvrir", court: "Je découvre", titre: "Je découvre la Bible", photo: "niveau-connaitre", y: 60,
+      texte: "Vous ouvrez la Bible pour la première fois, ou vous y revenez. Commencez par Jésus, une étude à la fois.",
+      series: [["prendre-vie", "Sept études simples pour les premiers pas : la prière, la Bible, la tentation."],
+        ["vers-jesus", "Un livre court et chaleureux, à lire avec ses fiches."],
+        ["fiabilite-bible", "Si vous vous demandez d’abord pourquoi faire confiance à ce livre."],
+        ["quete-certitude", "Ensuite, des réponses aux grandes questions : la mort, le mal, l’avenir."]] },
+    { id: "ami", court: "Avec un ami", titre: "J’étudie avec un ami", photo: "fast-formation-de-base-6", x: 60, y: 30, inviter: true, groupe: "care",
+      texte: "Un voisin, un collègue, quelqu’un de la famille : des séries qui conviennent à des invités.",
+      series: [["quete-certitude", "Trente études sur les grandes questions, une par rencontre."],
+        ["historacles", "Chaque leçon part d’une histoire de la Bible : c’est facile à raconter."],
+        ["rencontre-avec-jesus", "Nicodème, la femme au puits, Zachée : ceux que Jésus a rencontrés."],
+        ["vivre-avec-jesus", "Le retour de Jésus, la mort, le baptême, le sabbat."]] },
+    { id: "bapteme", court: "Le baptême", titre: "Je me prépare au baptême", photo: "explorateur-16", y: 40,
+      texte: "Les vérités essentielles, puis ce qui aide à tenir dans une vie nouvelle.",
+      series: [["explorateur", "Les bases de la foi en 18 études, de la Bible jusqu’au baptême."],
+        ["vivre-avec-jesus", "Une vie confiée au Seigneur : son temps, ses biens, son corps."],
+        ["cep-sarment", "Après le baptême : demeurer en Christ, jour après jour."]] },
+    { id: "jeunes", court: "Les jeunes", titre: "Jeunes et jeunes adultes", photo: "secrets-prophetie-23", y: 40,
+      texte: "Le moment des choix : ses objectifs, ses amitiés, celui ou celle avec qui l’on fera sa vie.",
+      series: [["excellence", "Ses objectifs, ses étapes, ses relations : une série surtout pour les jeunes adultes."],
+        ["frequentations", "Bien choisir son conjoint, et rester pur."],
+        ["fast-kit-de-survie", "Cinq études, et un verset à apprendre par cœur chaque semaine."]] },
+    { id: "couple", court: "Le couple", titre: "Fiancés et couples", photo: "serie-frequentations", y: 55,
+      texte: "Avant de s’engager, puis au fil des années.",
+      series: [["frequentations", "Trouver l’âme sœur, que rechercher chez un conjoint, pourquoi les relations se dégradent."],
+        ["homme-de-dieu", "Pour le mari : le but du mariage, la responsabilité, le prêtre du foyer."],
+        ["enfants", "Quand la famille s’agrandit."]] },
+    { id: "parents", court: "Les parents", titre: "Pour les parents", photo: "shorts/enfants-4", large: "enfants-4", y: 30, gy: 30,
+      texte: "Élever ses enfants dans la foi, du premier âge à l’école.",
+      series: [["enfants", "Douze études : l’amour et la confiance, la discipline, le culte de famille, le sabbat."],
+        ["homme-de-dieu", "Pour les pères : le prêtre du foyer."]] },
+    { id: "hommes", court: "Les hommes", titre: "Entre hommes", photo: "serie-homme-de-dieu", x: 62, y: 45, gx: 60,
+      texte: "Le mari, le père, le frère : devenir un homme de Dieu.",
+      series: [["homme-de-dieu", "Cinq études : le but du mariage, l’autorité, le prêtre du foyer."],
+        ["excellence", "Viser l’excellence avec Dieu, étape par étape."],
+        ["convoitise", "Du sanctuaire à la maîtrise de soi. À suivre avec un frère de confiance."]] },
+    { id: "victoire", court: "Un combat", titre: "Un combat à gagner", photo: "shorts/convoitise-6", large: "convoitise-6", y: 45,
+      texte: "Une habitude, une tentation qui revient : Jésus libère. Avancez avec quelqu’un de confiance, jamais seul.",
+      series: [["convoitise", "Sept études, du sanctuaire à la maîtrise de soi."],
+        ["fast-kit-de-survie", "« Tacler la tentation », et un verset à apprendre chaque semaine."],
+        ["cep-sarment", "Demeurer en Christ : c’est de là que vient le fruit."]] },
+    { id: "propheties", court: "Les prophéties", titre: "Les prophéties", photo: "daniel-9", x: 20, y: 50, gx: 40,
+      texte: "Daniel, l’Apocalypse, le sanctuaire : lire l’histoire à la lumière de la Bible.",
+      series: [["historacles", "Pour commencer : une histoire de la Bible ouvre chaque vérité, de Daniel 2 au retour de Jésus."],
+        ["daniel", "Le livre de Daniel, chapitre après chapitre."],
+        ["sept-eglises", "Apocalypse 1 à 3 : les lettres aux sept Églises."],
+        ["sanctuaire", "Le plan céleste, et la prophétie des 2300 jours."],
+        ["secrets-prophetie", "Des présentations à projeter, pour une série de soirées."]] },
+    { id: "approfondir", court: "J’approfondis", titre: "Membre depuis longtemps", photo: "quete-certitude-1", y: 40,
+      texte: "Vous connaissez les bases : creusez plus loin.",
+      series: [["sanctuaire", "Douze études, de l’autel des holocaustes à Jésus, notre souverain sacrificateur."],
+        ["cep-sarment", "Jean 15, en dix études : demeurer en Christ et porter du fruit."],
+        ["trinite", "Le Père, le Fils et le Saint-Esprit : études bibliques et articles."],
+        ["daniel", "Le livre de Daniel, verset par verset."]] },
+    { id: "servir", court: "Je veux servir", titre: "Former des disciples", photo: "serie-disciple-incroyable", x: 88, y: 60, gx: 60, gy: 60, groupe: "fast",
+      texte: "Gagner des âmes, accompagner les nouveaux croyants, former d’autres disciples.",
+      series: [["fast-kit-de-survie", "Le début du parcours FAST : cinq études."],
+        ["fast-formation-de-base", "La suite : la veille du matin, l’épée de l’Esprit, le témoignage."],
+        ["disciple-incroyable", "Treize semaines, une leçon par jour, avec le guide de l’animateur."],
+        ["fast-tactiques-d-equipe", "Lancer un groupe qui forme des disciples."]] },
+    { id: "animer", court: "J’anime", titre: "J’anime un petit groupe", photo: "fast-kit-de-survie-5", y: 60, groupe: "care", inviter: true,
+      texte: "Des séries qui ont un guide de l’animateur : les réponses, les questions à poser, le déroulement.",
+      series: [] },
+  ];
+  // « J’anime » : toutes les séries qui ont un guide de l’animateur, d’après le catalogue
+  const avecGuide = () => B.series.filter((s) => s.lecons.length && s.lecons.filter((l) => l.docs.some((d) => d.role === "animateur")).length > s.lecons.length / 2)
+    .map((s) => [s.id, s.resume || s.texte]);
+  const photoPour = (p) => { const nom = p.photo.replace("shorts/", ""); return `assets/images/p/${encodeURIComponent(nom)}.webp`; };
+  // sur l’accueil : les profils en photos rondes, à faire défiler
+  const rangeePourQui = () => `<nav class="dedans pour" aria-labelledby="pour-titre">
+        <h2 class="pour-titre" id="pour-titre">Une série pour chacun</h2>
+        <ul class="pour-liste">
+          <li class="pour-chercher"><a class="pour-lien outil-rond" href="#/chercher"><span class="pour-rond">${loupe}</span>Chercher</a></li>
+          <li><a class="pour-lien guide" href="#/commencer"><span class="pour-rond">${icone.boussole}</span>Par où commencer ?</a></li>
+          ${POUR_QUI.map((p) => `<li><a class="pour-lien" href="#/pour/${p.id}"><span class="pour-rond"><img src="${photoPour(p)}" alt="" width="288" height="216" loading="lazy" decoding="async"
+            style="object-position:${p.x ?? 50}% ${p.y ?? 50}%" onerror="reessayer(this)"></span>${fr(p.court)}</a></li>`).join("")}
+        </ul>
+      </nav>`;
+  function pourPage(arg) {
+    const p = POUR_QUI.find((x) => x.id === arg);
+    if (arg && !p) return introuvable();
+    if (!p) {
+      document.title = "Une série pour chacun — Mission";
+      app.innerHTML = `
+      ${tete({ photo: "disciple-incroyable-5", y: 50, etapes: [["Accueil", "#/"], ["Une série pour chacun"]], titre: "Une série pour chacun",
+        chapeau: "Pour vous, ou pour la personne que vous accompagnez : quelle série suivre, et dans quel ordre." })}
+      <div class="page page-pour">
+        <ul class="profils">${POUR_QUI.map((x) => `<li><a class="profil" href="#/pour/${x.id}"><img src="${photoPour(x)}" alt="" width="288" height="216" loading="lazy" decoding="async"
+            style="object-position:${x.x ?? 50}% ${x.y ?? 50}%" onerror="reessayer(this)"><span><strong>${fr(x.titre)}</strong><span>${fr(x.texte)}</span></span></a></li>`).join("")}</ul>
+        <p class="profils-guide"><a class="doc" href="#/commencer">${icone.boussole}Trouver avec trois questions</a></p>
+      </div>`;
+      return true;
+    }
+    document.title = `${p.titre} — Mission`;
+    const parcours = (p.series.length ? p.series : avecGuide()).map(([sid, pourquoi]) => [series[sid], pourquoi]).filter(([s]) => s);
+    const [premiere] = parcours[0];
+    const lecon = premiere.lecons.find((l) => !faites.a(l) && docLecon(l)) || premiere.lecons[0];
+    const d = lecon && docLecon(lecon);
+    const ordre = p.series.length > 1;
+    app.innerHTML = `
+      ${tete({ photo: p.photo, large: p.large, x: p.x, y: p.y, gx: p.gx, gy: p.gy, classe: "", teinte: teinteDe(p.large || p.photo),
+        etapes: [["Accueil", "#/"], ["Pour chacun", "#/pour"], [p.titre]], titre: fr(p.titre), chapeau: fr(p.texte),
+        suite: d && ordre ? `<div class="couv-actions"><a class="bt-or" ${cible(d)}>Commencer${chevronDroit}</a>
+            <span class="progression-nom">${fr(premiere.titre)}${lecon.num ? `, étude ${esc(lecon.num)}` : ""}</span></div>` : "" })}
+      <div class="page page-pour">
+        <h2 class="section-titre">${ordre ? "Dans cet ordre" : "Avec un guide de l’animateur"}</h2>
+        <ol class="series-lignes">${parcours.map(([s, pourquoi], i) => ligneSerie(s, pourquoi, ordre ? i + 1 : 0)).join("")}</ol>
+        <div class="pour-suite">${p.groupe ? carteGroupe(p.groupe) : ""}${p.inviter ? carteInviter() : ""}</div>
+        <h2 class="section-titre">Pour quelqu’un d’autre</h2>
+        <ul class="pour-liste">${POUR_QUI.filter((x) => x !== p).map((x) => `<li><a class="pour-lien" href="#/pour/${x.id}"><span class="pour-rond"><img src="${photoPour(x)}" alt="" width="288" height="216" loading="lazy" decoding="async"
+            style="object-position:${x.x ?? 50}% ${x.y ?? 50}%" onerror="reessayer(this)"></span>${fr(x.court)}</a></li>`).join("")}</ul>
+      </div>`;
+    return true;
+  }
+
   // ---------- recherche ----------
+  // sans rien de tapé : des thèmes à toucher, en photo ; chacun lance la recherche
+  const THEMES = [
+    ["le retour de Jésus", "retour de Jésus", "vivre-avec-jesus-1"], ["la prière", "prière", "fast-formation-de-base-2"], ["le sabbat", "sabbat", "vivre-avec-jesus-4"],
+    ["le baptême", "baptême", "explorateur-16"], ["la mort", "mort", "quete-certitude-16"], ["le pardon", "pardon", "explorateur-14"],
+    ["le sanctuaire", "sanctuaire", "sanctuaire-4"], ["la famille", "famille", "enfants-4"], ["le Saint-Esprit", "Saint-Esprit", "quete-certitude-24"],
+    ["la tentation", "tentation", "prendre-vie-2"], ["les prophéties", "prophétie", "daniel-9"], ["la santé", "santé", "quete-certitude-15"],
+  ];
+  const themesRecherche = () => `<section class="themes" aria-labelledby="themes-titre">
+      <h2 class="section-titre" id="themes-titre">Chercher par thème</h2>
+      <ul class="themes-grille">${THEMES.map(([nom, q, img]) => `<li><a class="theme" href="#/chercher/${encodeURIComponent(q)}" style="${styleCouv(teinteDe(img))}"><picture><source media="(min-width: 52rem)" srcset="assets/images/${img}.webp"><img src="assets/images/p/${img}.webp" alt="" width="288" height="216" loading="lazy" decoding="async" onerror="reessayer(this)"></picture><span>${fr(nom.charAt(0).toUpperCase() + nom.slice(1))}</span></a></li>`).join("")}</ul>
+      <p class="recherche-aide">Ou tapez un personnage (<em>Nicodème</em>), un mot, une référence : <em>Jean 3:16</em>.</p>
+    </section>`;
   let index = null;
   function construireIndex() {
     index = [];
@@ -827,7 +1021,7 @@
     };
     champ.addEventListener("input", () => {
       const texte = champ.value.trim();
-      history.replaceState(null, "", "#/chercher/" + encodeURIComponent(texte));
+      history.replaceState(history.state, "", "#/chercher/" + encodeURIComponent(texte));
       afficher(texte);
     });
     app.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); champ.blur(); });
@@ -842,9 +1036,12 @@
     return champ;
   }
 
+  // la photo de l’étude à gauche de chaque résultat (à défaut, la couverture de sa série)
+  const vignetteResultat = (s, l) => `<img class="resultat-img" src="${l && l.image ? imgPetit(l.image) : `assets/images/livrets/${s.id}.webp`}" alt="" width="288" height="216" loading="lazy" decoding="async" onerror="reessayer(this)">`;
+
   function resultats(q) {
     titresTrouves = new Set();
-    if (!q) return `<p class="recherche-aide">Tapez un mot : <em>baptême</em>, <em>prière</em>, <em>Nicodème</em>, <em>sanctuaire</em>… ou une référence : <em>Jean 3:16</em>.</p>`;
+    if (!q) return themesRecherche();
     if (!index) construireIndex();
     // les petits mots (« le », « dans ») trouveraient tout
     const mots = norm(q).split(/\s+/).filter((m) => /\d/.test(m) || (m.length > 2 && !VIDES.has(m)));
@@ -853,23 +1050,22 @@
     const lignes = trouves.slice(0, 60).map((e) => {
       const n = niveaux[e.s.niveau];
       if (e.type === "serie") {
-        return `<li class="resultat"><a class="resultat-titre" href="#/serie/${e.s.id}">${fr(e.s.titre)}</a>
+        return `<li class="resultat">${vignetteResultat(e.s)}<a class="resultat-titre" href="#/serie/${e.s.id}">${fr(e.s.titre)}</a>
           <span class="resultat-ou">Série de ${compteSerie(e.s)}, étape ${esc(n.verbe)}</span></li>`;
       }
       if (e.type === "jour") {
         const t = titreJour(e.j);
-        return `<li class="resultat"><p class="resultat-titre">${fr(t)}</p>
-          <span class="resultat-ou">Semaine ${esc(e.l.num)}, ${fr(e.l.titre)}, de <a href="#/serie/${e.s.id}">${fr(e.s.titre)}</a>, étape ${esc(n.verbe)}</span>
-          <div class="etude-docs">${bouton(e.j.docs[0], "Ouvrir", true, `Ouvrir : ${t}`)}</div></li>`;
+        return `<li class="resultat">${vignetteResultat(e.s, e.l)}<a class="resultat-titre" ${cible(e.j.docs[0])}>${fr(t)}</a>
+          <span class="resultat-ou">Semaine ${esc(e.l.num)}, ${fr(e.l.titre)}, de <a href="#/serie/${e.s.id}">${fr(e.s.titre)}</a>, étape ${esc(n.verbe)}</span></li>`;
       }
       const l = e.l;
       const nomComplet = (l.num ? `Étude ${l.num} : ` : "") + l.titre;
-      const boutons = l.docs.length === 1
-        ? bouton(l.docs[0], estPresentation(l.docs[0]) ? "Voir" : "Ouvrir", true, `${estPresentation(l.docs[0]) ? "Voir" : "Ouvrir"} : ${nomComplet}`)
-        : l.docs.map((d, i) => bouton(d, COURTS[d.libelle] || d.libelle, i === 0 && d.role !== "animateur", `${d.libelle} : ${nomComplet}`)).join("");
-      return `<li class="resultat"><p class="resultat-titre">${fr(l.titre)}${sousTitre(l)}</p>
+      // toute la ligne ouvre l’étude ; les boutons ne restent que s’il y a plusieurs documents (participant, animateur…)
+      const boutons = l.docs.length === 1 ? ""
+        : `<div class="etude-docs">${l.docs.map((d, i) => bouton(d, COURTS[d.libelle] || d.libelle, i === 0 && d.role !== "animateur", `${d.libelle} : ${nomComplet}`)).join("")}</div>`;
+      return `<li class="resultat">${vignetteResultat(e.s, l)}<a class="resultat-titre" ${cible(docLecon(l) || l.docs[0])}>${fr(l.titre)}${sousTitre(l)}</a>
         <span class="resultat-ou">${l.num ? `Étude ${esc(l.num)} de ` : ""}<a href="#/serie/${e.s.id}">${fr(e.s.titre)}</a>, étape ${esc(n.verbe)}</span>
-        <div class="etude-docs">${boutons}</div></li>`;
+        ${boutons}</li>`;
     });
     const plus = trouves.length > 60 ? `<p class="recherche-aide">Les 60 premiers résultats sur ${trouves.length}. Ajoutez un mot pour préciser.</p>` : "";
     const titres = trouves.length
@@ -928,7 +1124,7 @@
       const { d, s, l, j } = e;
       const ou = j ? `Semaine ${esc(l.num)}, ${fr(l.titre)}, de ` : l && l.num ? `Étude ${esc(l.num)} de ` : "";
       const genre = !j && l && l.docs.length > 1 ? ` · ${fr(d.libelle)}` : "";
-      return `<li class="resultat" data-f="${esc(f)}">
+      return `<li class="resultat" data-f="${esc(f)}">${vignetteResultat(s, l)}
         <a class="resultat-titre" href="#/lire/${esc(f)}" data-surligner="${esc(f)}">${fr(titreDoc(e))}</a>
         <span class="resultat-ou">${ou}<a href="#/serie/${s.id}">${fr(s.titre)}</a>${genre} · ${pluriel(n, "passage", "passages")}</span>
         <p class="resultat-extrait"></p></li>`;
@@ -952,11 +1148,10 @@
 
   function introuvable() {
     document.title = "Page introuvable — Mission";
-    app.innerHTML = `<div class="page">
-      ${fil([["Accueil", "#/"], ["Page introuvable"]])}
-      <h1 class="titre-page" tabindex="-1">Cette page n’existe pas</h1>
-      <p class="chapeau">Le lien est peut-être ancien. Toutes les études sont rangées dans les trois étapes de l’accueil.</p>
-      <p><a class="doc principal" href="#/">Revenir à l’accueil</a></p></div>`;
+    app.innerHTML = `${tete({ photo: "serie-excellence", x: 60, y: 45, gx: 60, gy: 40, etapes: [["Accueil", "#/"], ["Page introuvable"]], titre: "Cette page n’existe pas",
+        chapeau: "Le lien est peut-être ancien. Toutes les études sont rangées dans les étapes de l’accueil." })}
+      <div class="page page-perdue">
+        <p class="grp-boutons"><a class="doc principal" href="#/">Revenir à l’accueil</a><a class="doc" href="#/chercher">Chercher une étude</a></p></div>`;
     return true;
   }
 
@@ -1285,7 +1480,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "10";
+  const VERSION_LECTURE = "11";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -1312,13 +1507,15 @@
     return (typeof window.__nuit === "function" ? window.__nuit() : h >= 18 || h < 6) ? "nuit" : "clair";
   };
   const surTheme = new Set();      // le mode lecture ouvert y met de quoi changer son fond
-  // la couleur de la barre du navigateur : celle de la palette de l'étude ouverte, sinon le lagon
+  // la couleur de la barre du navigateur : celle de la palette de l'étude ouverte ou de la photo en tête, sinon le lagon
   let barrePalette = null;         // { clair, nuit } pendant qu'une étude à palette est ouverte
   const majCouleurBarre = () => {
     const m = document.querySelector('meta[name="theme-color"]');
     if (!m) return;
     const f = fondEffectif(), sombre = f === "nuit";
-    m.content = barrePalette && f !== "sepia" ? barrePalette[sombre ? "nuit" : "clair"] : sombre ? "#143531" : "#1E3D3A";
+    const couv = document.querySelector("#contenu .couv");
+    m.content = barrePalette && f !== "sepia" ? barrePalette[sombre ? "nuit" : "clair"]
+      : couv ? getComputedStyle(couv).getPropertyValue("--cv-fond").trim() || "#1E3D3A" : sombre ? "#143531" : "#1E3D3A";
   };
   const majApparence = () => {     // le bouton « Apparence » de l'en-tête et ses trois choix
     document.querySelectorAll("[data-apparence]").forEach((x) => {
@@ -1382,7 +1579,7 @@
   // la page d'une série prend aussi les couleurs de sa photo (son contenu seulement : la classe « palette » sur .page)
   let stylePage = null;
   const poserPalettePage = (nom) => {
-    const p = nom && window.MissionPalette && window.MissionPalette.cssPage ? PALETTES[nom] : null;
+    const p = nom && window.MissionPalette && window.MissionPalette.cssPage ? (Array.isArray(nom) ? nom : PALETTES[nom]) : null;
     if (!p) { if (stylePage) { stylePage.remove(); stylePage = null; } return false; }
     if (!stylePage) { stylePage = document.createElement("style"); stylePage.id = "palette-page"; document.head.append(stylePage); }
     stylePage.textContent = window.MissionPalette.cssPage(p[0], p[1]);
@@ -1789,7 +1986,7 @@
     // leçon suivante : « Semaine 2 — Introduction » quand elle ouvre une autre semaine
     const titreApres = !apres ? "" : !apres.j ? apres.l.titre
       : apres.l === l ? titreJour(apres.j) : `Semaine ${apres.l.num} — ${titreJour(apres.j)}`;
-    const img = (l && l.image) || s.image;
+    const img = (l && l.image) || photoSerie(s);
     const palette = poserPalette(img);
     // « J’ai terminé » : à la fin d’une étude, ou de la dernière leçon du jour d’une semaine
     const peutCocher = !!(l && cleLecon(l) && (!j || l.jours[l.jours.length - 1] === j));
@@ -1830,12 +2027,18 @@
                 ${peutCocher ? `<button type="button" class="lecture-action lecture-faite" data-faite-lecture aria-pressed="${faites.a(l)}">
                     <span class="si-non">J’ai terminé ${quoi}</span><span class="si-oui">${j ? "Semaine terminée" : "Étude terminée"}</span>${icone.coche}</button>` : ""}
                 ${apres
-                  ? `<a class="lecture-action principale" href="#/lire/${esc(apres.d.f)}"${peutCocher && apres.l !== l ? " data-terminer" : ""}><span>Suivante : ${fr(titreApres)}</span>${chevronDroit}</a>`
-                  : `<a class="lecture-action principale" href="#/serie/${s.id}"><span>Retour à la série</span>${chevronDroit}</a>`}
-                <button type="button" class="lecture-action" data-partager-etude><span>Partager l’étude</span>${icone.partager}</button>
-                <button type="button" class="lecture-action" data-ouvrir="imprimer"><span>Imprimer</span>${icone.imprimer}</button>
-                <a class="lecture-action" href="#/original/${esc(f)}"><span>Voir l’original (PDF)</span>${icone.original}</a>
-                <button type="button" class="lecture-action" data-signaler><span>Signaler un problème</span>${icone.note || ""}</button>
+                  ? `<a class="lecture-suite" href="#/lire/${esc(apres.d.f)}"${peutCocher && apres.l !== l ? " data-terminer" : ""}>
+                      ${image((apres.l && apres.l.image) || photoSerie(s), "", false, true)}
+                      <span><small>${apres.j ? "Leçon suivante" : "Étude suivante"}</small><strong>${fr(titreApres)}</strong></span>${chevronDroit}</a>`
+                  : `<a class="lecture-suite" href="#/serie/${s.id}">
+                      <img src="assets/images/livrets/${s.id}.webp" alt="" width="480" height="640" loading="lazy" decoding="async" onerror="reessayer(this)">
+                      <span><small>${fr(s.titre)}</small><strong>Retour à la série</strong></span>${chevronDroit}</a>`}
+                <div class="lecture-fin-outils">
+                  <button type="button" data-partager-etude>${icone.partager}<span>Partager</span></button>
+                  <button type="button" data-ouvrir="imprimer">${icone.imprimer}<span>Imprimer</span></button>
+                  <a href="#/original/${esc(f)}">${icone.original}<span>Original (PDF)</span></a>
+                  <button type="button" data-signaler>${icone.note || ""}<span>Signaler un problème</span></button>
+                </div>
               </footer>
               <span class="lecture-sentinelle" aria-hidden="true"></span>
             </div>
@@ -2731,18 +2934,18 @@
   // ---------- shorts des études : une idée clé et un verset clé par étude (donnees/shorts.json, outils/shorts/) ----------
   const VERSION_SHORTS = "15";
   let shortsCharges = null;
+  let shortsPrets = null;   // la liste, une fois lue : l’accueil se dessine alors d’un seul coup
   function chargerShorts() {
     if (!shortsCharges) {
       shortsCharges = fetch(`donnees/shorts.json?v=${VERSION_SHORTS}`)
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then((d) => d.shorts.map((x) => {
+        .then((d) => (shortsPrets = d.shorts.map((x) => {
           const s = series[x.s];
           const l = s && s.lecons[x.n];
-          // l’image peinte pour le short ; sinon celle de l’étude ; les couvertures des livrets FAST,
-          // des pages de titre, laissent la place à un fond de couleur
-          const img = x.p ? `shorts/${x.p}` : l.image || (s.id.startsWith("fast-") ? "" : s.image);
+          // l’image haute du short ; sinon celle de l’étude, ou la photo de couverture de la série
+          const img = x.p ? `shorts/${x.p}` : l.image || photoSerie(s);
           return s && l && aTexte(x.f) ? { ...x, id: x.f, serie: s, lecon: l, niveau: s.niveau, img } : null;
-        }).filter(Boolean));
+        }).filter(Boolean)));
       shortsCharges.catch(() => { shortsCharges = null; });
     }
     return shortsCharges;
@@ -2819,7 +3022,7 @@
     };
   };
   // le short du jour : le même pour tous ce jour-là, un autre le lendemain (ordre mélangé une fois pour toutes)
-  function shortDuJour(tous) {
+  function shortDuJour(tous, j = new Date()) {
     if (!tous.length) return null;
     const ordre = tous.slice().sort((a, b) => (a.id < b.id ? -1 : 1));
     const h = hasardDe(1984);
@@ -2827,32 +3030,49 @@
       const k = Math.floor(h() * (i + 1));
       [ordre[i], ordre[k]] = [ordre[k], ordre[i]];
     }
-    const j = new Date();
     return ordre[Math.floor(Date.UTC(j.getFullYear(), j.getMonth(), j.getDate()) / 86400000) % ordre.length];
   }
+  // la grande photo des études des huit prochains jours est prise d’avance (une centaine de Ko chacune) : l’accueil garde
+  // sa photo nette même sans réseau. Le service worker les range ; ici, on ne demande que celles qui manquent.
+  let photosPrises = "";
+  async function prendrePhotosDesJours() {
+    const jour = new Date().toDateString();
+    if (photosPrises === jour || !("caches" in window) || !(navigator.serviceWorker && navigator.serviceWorker.controller)
+      || navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+    photosPrises = jour;
+    try {
+      const tous = await chargerShorts();
+      for (let k = 0; k < 8; k++) {
+        const x = shortDuJour(tous, new Date(Date.now() + k * 86400000));
+        const u = x && x.img && `assets/images/${x.img}.webp`;
+        if (u && !(await caches.match(u))) await fetch(u);
+      }
+    } catch (e) { photosPrises = ""; }
+  }
+  setTimeout(prendrePhotosDesJours, 9000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(prendrePhotosDesJours, 4000); });
+  // le sabbat, du coucher du soleil du vendredi à celui du samedi (heures du soleil de __nuit, index.html)
+  const cestSabbat = (d = new Date()) => {
+    const soir = d.getHours() >= 12 && !!(window.__nuit && window.__nuit(d));
+    return d.getDay() === 5 ? soir : d.getDay() === 6 && !soir;
+  };
+  // en tête de l’accueil : l’étude du jour, par sa phrase la plus forte ; toute la photo mène à l’étude
   function carteDuJour(x) {
     const { serie: s, lecon: l } = x;
     const jour = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    return `<div class="du-jour-tete">
-        <h2 id="du-jour-titre" class="etagere-titre">${icone.shorts}Le short du jour</h2>
-        <span class="du-jour-date">${esc(jour.charAt(0).toUpperCase() + jour.slice(1))}</span>
-      </div>
-      <article class="du-jour-carte">
-        <a class="du-jour-lien" href="#/shorts/${esc(x.id)}" aria-label="Voir le short : ${esc(x.i)}">
-          ${x.img ? `<span class="du-jour-fond" aria-hidden="true" data-fond="${esc(x.img)}"></span>`
-            : `<span class="du-jour-fond sans-photo" data-niveau="${x.niveau}" aria-hidden="true">${picto(x.niveau, "fond-picto")}</span>`}
-          <span class="du-jour-contenu">
-            <span class="du-jour-idee">${fr(x.i)}</span>
-            <span class="du-jour-verset">${x.t.split("\n").map(fr).join("<br>")} <span class="du-jour-ref">${fr(x.r)}</span></span>
-            <span class="du-jour-source">${fr(s.titre)} · ${fr(ouShort(l))}</span>
-          </span>
-        </a>
-        <div class="du-jour-actions">
-          ${synthese ? `<button type="button" class="du-jour-bouton" data-ecouter-jour aria-pressed="false">${icone.ecouter}<span>Écouter</span></button>` : ""}
-          <button type="button" class="du-jour-bouton" data-partager-jour>${icone.partager}<span>Partager</span></button>
-          <a class="du-jour-bouton" href="#/lire/${esc(x.f)}">${icone.lecture}<span>L’étude</span></a>
+    const taille = x.i.length <= 64 ? " courte" : x.i.length > 118 ? " longue" : "";
+    return `${x.img ? photoCouv({ photo: x.img, large: l.image, x: 50, y: 22, gy: 40 }) : ""}
+      <div class="couv-dedans"><div class="couv-texte">
+        <p class="jour-quand">${cestSabbat() ? "Bon sabbat · " : ""}L’étude du jour, ${esc(jour)}</p>
+        <h2 class="jour-idee${taille}">${fr(x.i)}</h2>
+        <p class="jour-verset">${x.t.split("\n").map(fr).join("<br>")}<cite>${fr(x.r)}</cite></p>
+        <p class="jour-ou"><strong>${fr(l.titre)}</strong><br>${fr(s.titre)}${l.num ? `, étude ${esc(l.num)}` : ""}</p>
+        <div class="couv-actions">
+          <a class="bt-or jour-lien" href="#/lire/${esc(x.f)}" aria-label="Lire l’étude : ${esc(l.titre)}">Lire l’étude</a>
+          ${synthese ? `<button type="button" class="bt-verre rond" data-ecouter-jour aria-pressed="false" aria-label="Écouter la phrase et son verset">${icone.ecouter}</button>` : ""}
+          <button type="button" class="bt-verre rond" data-partager-jour aria-label="Partager">${icone.partager}</button>
         </div>
-      </article>`;
+      </div></div>`;
   }
 
   // sur l’accueil : une étagère des shorts du jour, comme sur les applications de vidéos
@@ -2860,22 +3080,22 @@
     return `<section class="dedans etagere" aria-labelledby="etagere-titre">
       <div class="etagere-tete">
         <h2 id="etagere-titre" class="etagere-titre">${icone.shorts}Shorts</h2>
-        <p class="etagere-sous">Une idée clé et un verset clé par étude. Faites défiler, touchez pour ouvrir l’étude.</p>
+        <p class="etagere-sous">Une idée clé et un verset clé par étude.</p>
         <a class="etagere-tout" href="#/shorts">Tout voir${chevronDroit}</a>
       </div>
       <ol class="etagere-liste" data-etagere aria-label="Shorts du jour">${'<li class="etagere-attente" aria-hidden="true"></li>'.repeat(6)}</ol>
     </section>`;
   }
   function remplirEtagere() {
-    chargerShorts().then((tous) => {
+    const remplir = (tous) => {
       const ol = app.querySelector("[data-etagere]");
       if (!ol) return;
       const x = shortDuJour(tous);
       const zone = app.querySelector("[data-du-jour]");
       if (zone && x) {
+        zone.setAttribute("style", styleCouv(teinteDe(x.lecon.image) || couvSerie(x.serie).t));
         zone.innerHTML = carteDuJour(x);
-        zone.querySelectorAll("[data-fond]").forEach((f) => poserFond(f, f.dataset.fond));
-        zone.hidden = false;
+        majCouleurBarre();
         zone.addEventListener("click", (ev) => {
           const ec = ev.target.closest("[data-ecouter-jour]");
           if (ec) {
@@ -2894,7 +3114,9 @@
           <span class="etagere-texte">${fr(x.i)}</span>
           <span class="etagere-ref">${fr(x.r)}</span>
         </a></li>`).join("");
-    }).catch(() => {
+    };
+    if (shortsPrets) { remplir(shortsPrets); return; }
+    chargerShorts().then(remplir).catch(() => {
       const s = app.querySelector(".etagere");
       if (s) s.hidden = true;
     });
@@ -2910,12 +3132,12 @@
           : `<span class="short-fond sans-photo" data-niveau="${x.niveau}" aria-hidden="true">${picto(x.niveau, "fond-picto")}</span>`}
         <span class="short-contenu">
           <span class="short-auteur">
-            <span class="short-avatar" aria-hidden="true" style="background-image:url('${imgPetit(s.image)}')"></span>
+            <span class="short-avatar" aria-hidden="true" style="background-image:url('assets/images/livrets/${s.id}.webp')"></span>
             <span class="short-qui"><strong>${fr(s.titre)}</strong><span>${fr(ouShort(l))}</span></span>
           </span>
           <span class="short-idee" id="short-${rang}">${fr(x.i)}</span>
           <span class="short-verset"><span class="short-verset-texte">${x.t.split("\n").map(fr).join("<br>")}</span><span class="short-ref">${fr(x.r)}</span></span>
-          <span class="short-ouvrir">Ouvrir l’étude${chevronDroit}</span>
+          <span class="short-ouvrir">Lire l’étude${chevronDroit}</span>
         </span>
       </a>
       <div class="short-actions">
@@ -2971,7 +3193,7 @@
     const voirCourant = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       const id = e.target.dataset.id;
-      if (location.hash !== `#/shorts/${id}`) history.replaceState(null, "", `#/shorts/${id}`);
+      if (location.hash !== `#/shorts/${id}`) history.replaceState(history.state, "", `#/shorts/${id}`);
       if (e.target !== flux.firstElementChild) cacherAstuce();
       // le short à l’écran : sa photo bouge doucement ; en lecture auto, il est lu
       flux.querySelectorAll(".short.actif").forEach((a) => { if (a !== e.target) a.classList.remove("actif"); });
@@ -3108,7 +3330,7 @@
       if (f) {
         choisir(f.dataset.filtre);
         remplir("");
-        history.replaceState(null, "", "#/shorts");
+        history.replaceState(history.state, "", "#/shorts");
         return;
       }
       if (ev.target.closest("[data-recharger]")) { shortsPage(cible); return; }
@@ -3239,19 +3461,19 @@
     g.textBaseline = "alphabetic";
     g.fillStyle = "#fff";
     // en haut : la série et l’étude
-    g.font = '700 32px "Atkinson Hyperlegible", sans-serif';
+    g.font = '700 32px "Mission Chiffres", "Atkinson Hyperlegible", sans-serif';
     g.fillText(couper(g, x.serie.titre, L - 2 * M)[0], M, HAUT + 28);
-    g.font = '400 29px "Atkinson Hyperlegible", sans-serif';
+    g.font = '400 29px "Mission Chiffres", "Atkinson Hyperlegible", sans-serif';
     g.globalAlpha = 0.82;
     g.fillText(couper(g, ouShort(x.lecon), L - 2 * M)[0], M, HAUT + 72);
     g.globalAlpha = 1;
     // en bas : la signature
     const bas = H - BAS;
     if (symbole) g.drawImage(symbole, M, bas - 38, 44, 40);
-    g.font = '700 30px "Atkinson Hyperlegible", sans-serif';
+    g.font = '700 30px "Mission Chiffres", "Atkinson Hyperlegible", sans-serif';
     g.fillText("Mission", M + 60, bas - 8);
     const lm = g.measureText("Mission  ").width;
-    g.font = '400 28px "Atkinson Hyperlegible", sans-serif';
+    g.font = '400 28px "Mission Chiffres", "Atkinson Hyperlegible", sans-serif';
     g.globalAlpha = 0.82;
     g.fillText("mission.ka-ilei.com", M + 60 + lm, bas - 8);
     g.globalAlpha = 1;
@@ -3261,7 +3483,7 @@
     for (let essai = 0; essai < 9; essai++, k *= 0.93) {
       g.font = `600 ${Math.round(62 * k)}px "Alegreya", serif`;
       idee = couper(g, x.i, large);
-      g.font = `400 ${Math.round(36 * k)}px "Atkinson Hyperlegible", sans-serif`;
+      g.font = `400 ${Math.round(36 * k)}px "Mission Chiffres", "Atkinson Hyperlegible", sans-serif`;
       vers = couper(g, x.t, large - 80);
       hIdee = idee.length * 72 * k;
       hVers = vers.length * 51 * k + 30 * k + 22 + 80;
@@ -3279,10 +3501,10 @@
     g.lineWidth = 2;
     g.stroke();
     g.fillStyle = "rgba(255,255,255,0.94)";
-    g.font = `400 ${Math.round(36 * k)}px "Atkinson Hyperlegible", sans-serif`;
+    g.font = `400 ${Math.round(36 * k)}px "Mission Chiffres", "Atkinson Hyperlegible", sans-serif`;
     vers.forEach((t, i) => g.fillText(t, M + 40, y + 40 + (i + 0.78) * 51 * k));
     g.fillStyle = "#f0c24b";
-    g.font = `700 ${Math.round(31 * k)}px "Atkinson Hyperlegible", sans-serif`;
+    g.font = `700 ${Math.round(31 * k)}px "Mission Chiffres", "Atkinson Hyperlegible", sans-serif`;
     g.fillText(insecables(x.r), M + 40, y + 40 + vers.length * 51 * k + 22 + 26 * k);
     return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("image"))), "image/jpeg", 0.9));
   }
@@ -3463,6 +3685,7 @@
       id: "care", nom: "Care group", du: "du Care group", cle: "mission.care", icone: icone.coeur,
       question: "Vous animez un Care group ?",
       carte: "Le groupe d’évangélisation, avec des invités : le déroulé avec un minuteur, les invités présents et le bilan en une minute.",
+      court: "Le groupe d’évangélisation, avec des invités.", photo: "niveau-grandir",
       chapeau: "Le groupe d’évangélisation, avec des invités : le déroulé de la rencontre avec un minuteur, les présents et les invités, le bilan à envoyer en une minute.",
       intro: "Une rencontre ouverte aux invités : on chante, on prie et on étudie la Bible ensemble. Réglez les durées si besoin, puis lancez le minuteur au début de la rencontre : l’écran reste allumé.",
       etapes: ETAPES_CARE,
@@ -3474,6 +3697,7 @@
       id: "fast", nom: "Groupe FAST", du: "du groupe FAST", cle: "mission.groupe", icone: icone.groupe,
       question: "Vous animez un groupe FAST ?",
       carte: "Pour se former et s’encourager à devenir disciples : le déroulé avec un minuteur, les binômes de la semaine et le bilan en une minute.",
+      court: "Pour se former et s’encourager à devenir disciples.", photo: "fast-kit-de-survie-5",
       chapeau: "Pour se former et s’encourager à devenir disciples : le déroulé de la rencontre avec un minuteur, les binômes de la semaine et le bilan à envoyer en une minute.",
       intro: "Le cadre : **45 min à 1 h**, un simple retour sur la semaine avec le fascicule. Réglez les durées si besoin, puis lancez le minuteur au début de la rencontre : l’écran reste allumé.",
       cadre: [45, 60],
@@ -4066,10 +4290,14 @@
   function choixGroupe() {
     document.title = "Animer un petit groupe — Mission";
     app.innerHTML = `
+      ${tete({ photo: "niveau-grandir", y: 45, gy: 45, etapes: [["Accueil", "#/"], ["Petit groupe"]], titre: "Animer un petit groupe",
+        chapeau: "Le déroulé de la rencontre avec un minuteur, les présents, et le bilan en une minute." })}
       <div class="page page-groupe">
-        ${fil([["Accueil", "#/"], ["Petit groupe"]])}
-        <h1 class="titre-page" tabindex="-1">Animer un petit groupe</h1>
-        <div class="grp-choix">${Object.keys(PROFILS).map((id) => carteGroupe(id, true)).join("")}</div>
+        <ul class="tuiles-larges">${Object.values(PROFILS).map((x) => {
+          const r = rencontre.lire(x);
+          return `<li><a class="tuile-photo" href="#/groupe/${x.id}">${image(x.photo, "")}
+              <span><strong>${fr(x.question)}</strong><small>${fr(x.carte)}</small>${r && !r.fin ? `<span class="carte-groupe-etat">${icone.horloge}Rencontre en cours</span>` : ""}</span></a></li>`;
+        }).join("")}</ul>
       </div>`;
     return true;
   }
@@ -4085,10 +4313,9 @@
     const enCours = r && !r.fin;
     document.title = `${P.nom} — Mission`;
     app.innerHTML = `
+      ${tete({ ...(P.id === "fast" ? { photo: "fast-kit-de-survie-5", y: 60, gy: 60 } : { photo: "niveau-grandir", y: 45, gy: 45 }),
+        etapes: [["Accueil", "#/"], ["Petit groupe", "#/groupe"], [P.nom]], titre: g.nom ? esc(g.nom) : P.nom, chapeau: enCours ? "" : fr(P.court) })}
       <div class="page page-groupe groupe-${P.id}">
-        ${fil([["Accueil", "#/"], ["Petit groupe", "#/groupe"], [P.nom]])}
-        <h1 class="titre-page" tabindex="-1">${g.nom ? esc(g.nom) : P.nom}</h1>
-        ${enCours ? "" : `<p class="chapeau grp-chapeau">${fr(P.chapeau)}</p>`}
         <nav class="grp-onglets" aria-label="${P.nom}">${P.onglets.map(([id, nom]) =>
           `<a href="${lienGroupe(id)}"${id === onglet ? ' aria-current="page"' : ""}>${nom}</a>`).join("")}</nav>
         ${enCours && onglet !== "rencontre" ? `<a class="grp-en-cours" href="${lienGroupe("rencontre")}">${icone.horloge}<span>Rencontre en cours : étape ${r.etape + 1}, ${fr(P.etapes[r.etape].nom)}</span>${chevronDroit}</a>` : ""}
@@ -4111,15 +4338,20 @@
   }
 
   // ---------- par où commencer ? trois questions pour trouver sa série (#/commencer) ----------
+  // chaque réponse : [identifiant, texte, précision, photo]
   const QUESTIONS_DEBUT = [
     { id: "bible", titre: "Où en êtes-vous avec la Bible ?", choix: [
-      ["decouvre", "Je la découvre"], ["un-peu", "Je la connais un peu"], ["souvent", "Je la lis depuis longtemps"]] },
+      ["decouvre", "Je la découvre", "", "niveau-connaitre"], ["un-peu", "Je la connais un peu", "", "prendre-vie-3"],
+      ["souvent", "Je la lis depuis longtemps", "", "quete-certitude-1"]] },
     { id: "envie", titre: "Qu’est-ce qui vous attire le plus ?", choix: [
-      ["jesus", "Mieux connaître Jésus"], ["questions", "Des réponses aux grandes questions", "La Bible, la mort, le mal, l’avenir"],
-      ["propheties", "Les prophéties", "Daniel, l’Apocalypse"], ["vie", "La vie de tous les jours", "Le couple, les enfants, les victoires"],
-      ["disciple", "Servir et former des disciples"]] },
+      ["jesus", "Mieux connaître Jésus", "", "rencontre-avec-jesus-3"],
+      ["questions", "Des réponses aux grandes questions", "La Bible, la mort, le mal, l’avenir", "quete-certitude-D"],
+      ["propheties", "Les prophéties", "Daniel, l’Apocalypse", "daniel-9"],
+      ["vie", "La vie de tous les jours", "Le couple, les enfants, les victoires", "enfants-4"],
+      ["disciple", "Servir et former des disciples", "", "serie-disciple-incroyable"]] },
     { id: "comment", titre: "Vous allez étudier…", choix: [
-      ["seul", "Seul, à mon rythme"], ["deux", "À deux", "Avec quelqu’un qui m’accompagne"], ["groupe", "En petit groupe", "Je l’anime, ou j’y participe"]] },
+      ["seul", "Seul, à mon rythme", "", "explorateur-4"], ["deux", "À deux", "Avec quelqu’un qui m’accompagne", "fast-formation-de-base-6"],
+      ["groupe", "En petit groupe", "Je l’anime, ou j’y participe", "fast-kit-de-survie-5"]] },
   ];
   // la série conseillée, puis une autre ; selon ce qu’on connaît de la Bible et ce qui attire
   const PARCOURS = {
@@ -4137,9 +4369,9 @@
     const rep = garde ? { ...garde } : {};
     let etape = garde ? QUESTIONS_DEBUT.length : 0;
     app.innerHTML = `
+      ${tete({ photo: "serie-excellence", x: 60, y: 45, gx: 60, gy: 40, etapes: [["Accueil", "#/"], ["Par où commencer ?"]], titre: "Par où commencer ?",
+        chapeau: "Trois questions, et une série pour vous." })}
       <div class="page page-commencer">
-        ${fil([["Accueil", "#/"], ["Par où commencer ?"]])}
-        <h1 class="titre-page" tabindex="-1">Par où commencer ?</h1>
         <div class="debut" aria-live="polite"></div>
       </div>`;
     const zone = app.querySelector(".debut");
@@ -4147,10 +4379,11 @@
       if (etape < QUESTIONS_DEBUT.length) {
         const q = QUESTIONS_DEBUT[etape];
         zone.innerHTML = `<p class="debut-etape">Question ${etape + 1} sur ${QUESTIONS_DEBUT.length}</p>
-          <span class="progression-barre" aria-hidden="true"><span style="width:${Math.round((etape / QUESTIONS_DEBUT.length) * 100)}%"></span></span>
+          <span class="progression-barre" aria-hidden="true"><span style="width:${Math.round(((etape + 1) / QUESTIONS_DEBUT.length) * 100)}%"></span></span>
           <h2 class="debut-question" tabindex="-1">${fr(q.titre)}</h2>
-          <div class="debut-choix">${q.choix.map(([id, nom, aide]) => `<button type="button" class="debut-bouton" data-rep="${id}"${rep[q.id] === id ? ' aria-pressed="true"' : ""}>
-              <span>${fr(nom)}</span>${aide ? `<small>${fr(aide)}</small>` : ""}</button>`).join("")}</div>
+          <div class="debut-choix">${q.choix.map(([id, nom, aide, photo]) => `<button type="button" class="tuile-photo" data-rep="${id}"${rep[q.id] === id ? ' aria-pressed="true"' : ""}>
+              <img src="assets/images/p/${photo}.webp" alt="" width="288" height="216" decoding="async" onerror="reessayer(this)">
+              <span><strong>${fr(nom)}</strong>${aide ? `<small>${fr(aide)}</small>` : ""}</span></button>`).join("")}</div>
           ${etape ? '<button type="button" class="grp-lien debut-retour" data-debut="retour">Question précédente</button>' : ""}`;
         const h = zone.querySelector(".debut-question");
         if (h && etape) h.focus({ preventScroll: true });
@@ -4169,24 +4402,25 @@
         deux: "Envoyez le lien de la série à la personne qui vous accompagne : vous lirez la même étude, chacun sur son téléphone.",
         groupe: "Chaque étude a sa fiche du participant, et souvent un guide pour l’animateur, avec les réponses.",
       }[rep.comment];
-      zone.innerHTML = `<p class="debut-etape">Pour vous</p>
-        <h2 class="debut-question" tabindex="-1">${fr(s1.titre)}</h2>
-        <a class="debut-serie" href="#/serie/${s1.id}">
-          ${image(s1.image, "debut-image")}
-          <span class="debut-serie-texte"><span>${fr(s1.texte)}</span><span class="compte">${compteSerie(s1)}</span></span>
-        </a>
-        <div class="grp-boutons">
-          ${d ? `<a class="doc principal grp-grand" ${cible(d)}>${icone.lecture}${faites.nombre(s1) ? "Continuer" : "Commencer"} : ${fr(premiere.num ? `Étude ${premiere.num}` : premiere.titre)}</a>` : ""}
-          <a class="doc" href="#/serie/${s1.id}">Voir la série</a>
+      zone.innerHTML = `<div class="debut-reponse">
+          <a class="debut-couv" href="#/serie/${s1.id}" tabindex="-1" aria-hidden="true"><span class="livret-couv" style="${styleCouv(couvSerie(s1).t)}"><img src="assets/images/livrets/${s1.id}.webp" alt="" width="480" height="640" decoding="async" onerror="reessayer(this)"></span></a>
+          <div class="debut-dit">
+            <p class="debut-etape">La série pour vous</p>
+            <h2 class="debut-question" tabindex="-1">${fr(s1.titre)}</h2>
+            <p class="debut-texte">${fr(s1.texte)}</p>
+            <div class="debut-boutons">
+              ${d ? `<a class="bt-or" ${cible(d)}>${faites.nombre(s1) ? "Continuer" : "Commencer"}${premiere.num ? ` : ${fr(`Étude ${premiere.num}`)}` : ""}${chevronDroit}</a>` : ""}
+              <a class="doc" href="#/serie/${s1.id}">Voir la série</a>
+              ${rep.comment === "deux" ? `<a class="doc" href="#/inviter/${s1.id}">${icone.inviter}Inviter la personne</a>` : ""}
+            </div>
+            <p class="debut-conseil">${fr(conseil)}</p>
+          </div>
         </div>
-        <p class="debut-conseil">${fr(conseil)}</p>
-        ${rep.comment === "deux" ? `<p><a class="doc" href="#/inviter/${s1.id}">${icone.inviter}Inviter la personne qui m’accompagne</a></p>` : ""}
         ${rep.comment === "groupe" ? `<div class="debut-groupe">${carteGroupe(rep.envie === "disciple" ? "fast" : "care")}</div>` : ""}
-        ${s2 ? `<h3 class="debut-aussi">Aussi pour vous</h3>
-          <a class="debut-autre" href="#/serie/${s2.id}"><strong>${fr(s2.titre)}</strong><span>${fr(s2.texte)}</span>${chevronDroit}</a>` : ""}
+        ${s2 ? `<h3 class="debut-aussi">Ou bien</h3><ul class="series-lignes">${ligneSerie(s2)}</ul>` : ""}
         ${autres.length ? `<h3 class="debut-aussi">Selon votre situation</h3>
-          <ul class="debut-liste">${autres.map((x) => `<li><a href="#/serie/${x.id}">${fr(x.titre)}</a>${x.note ? ` <span class="cep-serie-note">(${fr(x.note)})</span>` : ""}</li>`).join("")}</ul>` : ""}
-        <p><button type="button" class="grp-lien" data-debut="refaire">Refaire les trois questions</button></p>`;
+          <ul class="rayon-livrets">${autres.map((x) => `<li>${livret(x)}</li>`).join("")}</ul>` : ""}
+        <p class="debut-refaire"><button type="button" class="grp-lien" data-debut="refaire">Refaire les trois questions</button></p>`;
       const h = zone.querySelector(".debut-question");
       if (h && !premiereFois) h.focus({ preventScroll: true });
     };
@@ -4315,10 +4549,9 @@
     const total = docs.reduce((t, [, x]) => t + x.reponses + x.blancs, 0);
     const passages = docs.reduce((t, [, x]) => t + groupesSurl(x.surl).length, 0);
     app.innerHTML = `
+      ${tete({ photo: "trinite-8", y: 45, gy: 40, etapes: [["Accueil", "#/"], ["Mon carnet"]], titre: "Mon carnet",
+        chapeau: "Vos réponses, vos passages surlignés et vos notes, étude par étude. Tout reste sur ce téléphone." })}
       <div class="page page-carnet">
-        ${fil([["Accueil", "#/"], ["Mon carnet"]])}
-        <h1 class="titre-page" tabindex="-1">Mon carnet</h1>
-        <p class="chapeau">Vos réponses, les passages que vous avez surlignés et vos notes, étude par étude. Tout reste sur ce téléphone : rien n’est envoyé.</p>
         <ul class="carnet-chiffres">
           <li><strong>${docs.length}</strong> ${docs.length > 1 ? "études annotées" : "étude annotée"}</li>
           <li><strong>${total}</strong> ${total > 1 ? "réponses" : "réponse"}</li>
@@ -4408,12 +4641,6 @@
     });
     return true;
   }
-  const carteCarnet = () => `<a class="carte-groupe" href="#/carnet">
-      <span class="carte-groupe-icone">${icone.carnet}</span>
-      <span class="carte-groupe-texte"><span class="carte-groupe-titre">Mon carnet</span>
-        <span>Vos réponses, les passages surlignés et vos notes ; les versets à mémoriser.</span></span>
-      ${chevronDroit}
-    </a>`;
 
   // ---------- mémoriser les versets (#/versets) : lire, premières lettres, mots cachés, réciter ; révision espacée ----------
   // mission.versets = { appris: { <référence>: { r, t (texte), s (série d’où il vient, ou « perso »), b (boîte 1 à 5),
@@ -4614,10 +4841,9 @@
     const dansOnglet = (x) => (x.s === "perso") !== etudes;
     document.title = `${etudes ? "Versets des études" : "Ma liste de versets"} — Mémoriser les versets — Mission`;
     app.innerHTML = `
+      ${tete({ photo: "prendre-vie-3", y: 45, gy: 45, etapes: [["Accueil", "#/"], ["Mon carnet", "#/carnet"], ["Versets"]], titre: "Mémoriser les versets",
+        chapeau: "Lisez, cachez des mots, puis récitez à voix haute : le site vous corrige." })}
       <div class="page page-versets">
-        ${fil([["Accueil", "#/"], ["Mon carnet", "#/carnet"], ["Mémoriser les versets"]])}
-        <h1 class="titre-page" tabindex="-1">Mémoriser les versets</h1>
-        <p class="chapeau">Lisez le verset, cachez des mots, puis récitez-le à voix haute : le site vous corrige. Un verset su revient de moins en moins souvent : le lendemain, puis dans 3, 7, 14 et 30 jours.</p>
         <div class="vs-zone"></div>
       </div>`;
     const zone = app.querySelector(".vs-zone");
@@ -5232,17 +5458,22 @@
     const p = promesseDuJour();
     document.title = "Journal de prière — Mission";
     app.innerHTML = `
+      ${tete({ photo: "fast-formation-de-base-2", y: 40, gy: 45, etapes: [["Accueil", "#/"], ["Journal de prière"]], titre: "Journal de prière",
+        chapeau: "Vos requêtes, les promesses de Dieu et ses réponses. Tout reste sur ce téléphone." })}
       <div class="page page-priere">
-        ${fil([["Accueil", "#/"], ["Journal de prière"]])}
-        <h1 class="titre-page" tabindex="-1">Journal de prière</h1>
-        <p class="chapeau jp-chapeau">Vos requêtes, les promesses de Dieu et ses réponses. Tout reste sur ce téléphone et marche sans connexion.</p>
-        <figure class="jp-promesse"><blockquote>${fr(p[2])}</blockquote><figcaption>${fr(p[1])}</figcaption></figure>
-        <a class="doc principal grp-grand jp-prier" href="#/priere/prier" hidden>${icone.priere}Prier maintenant</a>
+        <div class="outil-mise">
+        <div class="outil-cote">
+          <figure class="jp-promesse"><blockquote>${fr(p[2])}</blockquote><figcaption>${fr(p[1])}</figcaption></figure>
+          <a class="doc principal grp-grand jp-prier" href="#/priere/prier" hidden>${icone.priere}Prier maintenant</a>
+        </div>
+        <div class="outil-principal">
         <nav class="grp-onglets" aria-label="Journal de prière">
           <a href="#/priere"${onglet === "requetes" ? ' aria-current="page"' : ""}>En prière <span class="grp-compte" data-compte="requetes"></span></a>
           <a href="#/priere/exaucees"${onglet === "exaucees" ? ' aria-current="page"' : ""}>Exaucées <span class="grp-compte" data-compte="exaucees"></span></a>
         </nav>
         <section class="jp-zone" aria-label="${onglet === "exaucees" ? "Prières exaucées" : "Requêtes en prière"}"></section>
+        </div>
+        </div>
         <section class="jp-garder" aria-labelledby="jp-garder-titre">
           <h2 class="grp-titre" id="jp-garder-titre">Garder son journal</h2>
           <p class="grp-note">Il reste sur ce téléphone. Pour ne pas le perdre (nouveau téléphone, données effacées), sauvegardez-le de temps en temps et gardez le fichier dans vos notes, vos e-mails ou votre Drive.</p>
@@ -5305,7 +5536,7 @@
     const apresChangement = (id, quoi) => {
       dessiner();
       const b = id && page.querySelector(`.jp-fiche[data-id="${CSS.escape(id)}"] [data-jp="${quoi}"]`);
-      (b || page.querySelector("h1")).focus({ preventScroll: !!b });
+      (b || app.querySelector("h1")).focus({ preventScroll: !!b });
     };
     // le choix d’une promesse : sa référence dans le champ, son texte en aperçu
     const majApercu = (f) => {
@@ -5432,7 +5663,7 @@
     // relier à la Todolist : caché aux membres de l’église ; cinq touchers rapides sur le titre le font paraître
     let touches = 0;
     let dernierToucher = 0;
-    page.querySelector("h1").addEventListener("click", () => {
+    app.querySelector("h1").addEventListener("click", () => {
       const t = Date.now();
       touches = t - dernierToucher < 1500 ? touches + 1 : 1;
       dernierToucher = t;
@@ -5553,19 +5784,6 @@
     dessiner(false);
     return true;
   }
-  // une carte vers le journal (accueil) : ce qu’il contient, s’il y a déjà des requêtes
-  const carteJournal = () => {
-    const o = journal.lire();
-    const n = enPriere(o).length;
-    const x = o.requetes.length - n;
-    return `<a class="carte-groupe carte-priere" href="#/priere">
-      <span class="carte-groupe-icone">${icone.priere}</span>
-      <span class="carte-groupe-texte"><span class="carte-groupe-titre">Journal de prière</span>
-        <span>${n || x ? `${pluriel(n, "requête", "requêtes")} en prière${x ? `, ${pluriel(x, "exaucée", "exaucées")}` : ""}. Prier maintenant, même sans connexion.`
-          : "Vos requêtes, les promesses de Dieu et ses réponses ; même sans connexion."}</span></span>
-      ${chevronDroit}
-    </a>`;
-  };
   // un sujet de prière du bilan d’un petit groupe, gardé dans le journal du leader
   function versJournal(texte, pour) {
     const t = String(texte || "").trim();
@@ -6944,7 +7162,7 @@
         navigator.wakeLock.request("screen").then((v) => { if (gardesEnCours.get(s.id) === cours) verrou = v; else v.release().catch(() => {}); }).catch(() => {});
       }
       c = await caches.open(CACHE_HORS_LIGNE);
-      const images = new Set([s.image, ...s.lecons.map((l) => l.image)].filter(Boolean).map((n) => `assets/images/${encodeURIComponent(n)}.webp`));
+      const images = new Set([photoSerie(s), ...s.lecons.map((l) => l.image)].filter(Boolean).map((n) => `assets/images/${encodeURIComponent(n)}.webp`));
       for (let k = 0; k < docs.length; k++) {
         dire(`Études : ${k + 1} sur ${docs.length}…`);
         const u = adresseLecture(docs[k]);
@@ -7032,7 +7250,7 @@
   // L’application et sur chaque série (majGarde).
   const garde = (() => {
     const CLE = "mission.lecture.gardee";
-    const FORME = "2";      // ce que la garde contient ; à avancer si elle s’élargit, pour qu’elle repasse sur chaque appareil
+    const FORME = "3";      // ce que la garde contient ; à avancer si elle s’élargit, pour qu’elle repasse sur chaque appareil
     const MARQUE = `${FORME}.${VERSION_LECTURE}`;
     const textes = Object.keys(TEXTES).map(adresseLecture);
     const pris = "caches" in window && "serviceWorker" in navigator && textes.length > 0;
@@ -7050,12 +7268,15 @@
     const autres = async () => {
       const noms = new Set();
       B.niveaux.forEach((n) => { if (n.image) noms.add(n.image); });
-      B.series.forEach((s) => { if (s.image) noms.add(s.image); s.lecons.forEach((l) => { if (l.image) noms.add(l.image); }); });
+      B.series.forEach((s) => { noms.add(photoSerie(s)); s.lecons.forEach((l) => { if (l.image) noms.add(l.image); }); });
       (await chargerShorts().catch(() => [])).forEach((x) => { if (x.img) noms.add(x.img); });
       return [
         ...(window.Bible && Bible.fichiers ? Bible.fichiers() : []),
         `donnees/recherche.json?v=${VERSION_RECHERCHE}`, `donnees/versets.json?v=${VERSION_VERSETS}`,
         ...[...noms].map(imgPetit),
+        // les couvertures des séries, et la grande photo en tête de chaque série et de chaque étape
+        ...B.series.map((s) => `assets/images/livrets/${s.id}.webp`),
+        ...[...new Set([...B.series.map((s) => couvSerie(s).g), ...Object.values(PHOTO_ETAPE).map((x) => x.photo)])].map((n) => `assets/images/${n}.webp`),
         ...FICHIERS_LECTEUR,
       ];
     };
@@ -7226,7 +7447,7 @@
     c.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
     const titre = titreDoc(e);
     const num = j ? `Semaine ${l.num}` : l && l.num ? `Étude ${l.num}` : "";
-    const img = (l && l.image) || s.image;
+    const img = (l && l.image) || photoSerie(s);
     const lien = `${SITE}#/lire/${d.f}`;
     const liste = [{ type: "titre", html: `${img ? `<img class="proj-fond" src="assets/images/${encodeURIComponent(img)}.webp" alt="">` : ""}
       <div class="proj-titre-texte"><p class="proj-serie">${fr(s.titre)}${num ? ` · ${esc(num)}` : ""}</p><h2>${fr(titre)}</h2>
@@ -7733,10 +7954,9 @@
         `<option value="${s.id}"${s.id === choisie ? " selected" : ""}>${esc(s.titre)}</option>`).join("")}</optgroup>` : "";
     }).join("");
     app.innerHTML = `
+      ${tete({ photo: "fast-formation-de-base-6", x: 60, y: 25, gy: 25, etapes: [["Accueil", "#/"], ["Inviter un ami"]], titre: "Inviter un ami",
+        chapeau: "Un message avec le lien, ou le code à scanner avec l’appareil photo." })}
       <div class="page page-inviter">
-        ${fil([["Accueil", "#/"], ["Inviter un ami"]])}
-        <h1 class="titre-page" tabindex="-1">Inviter un ami</h1>
-        <p class="chapeau">Envoyez un message avec le lien, ou montrez le code : on le scanne avec l’appareil photo du téléphone.</p>
         <div class="inviter-mise">
           <form class="grp-form inviter-form" autocomplete="off">
             <label class="grp-champ"><span>Inviter à</span><select name="quoi"><option value="">Mission, tout le site</option>${options}</select></label>
@@ -7779,7 +7999,7 @@
     f.addEventListener("input", (ev) => { if (ev.target.name === "message") modifie = true; maj(false); });
     f.addEventListener("change", (ev) => {
       if (ev.target.name !== "quoi") return;
-      history.replaceState(null, "", f.quoi.value ? `#/inviter/${f.quoi.value}` : "#/inviter");
+      history.replaceState(history.state, "", f.quoi.value ? `#/inviter/${f.quoi.value}` : "#/inviter");
       maj(false);
       majQr();
     });
@@ -7911,10 +8131,9 @@
     const liste = (de, a) => Bible.livres.slice(de, a)
       .map((l) => `<li data-livre="${l.n}"><a href="#/bible/${l.cle}${l.chapitres === 1 ? "/1" : ""}">${esc(l.nom)}</a></li>`).join("");
     app.innerHTML = `
+      ${tete({ photo: "quete-certitude-1", y: 40, gy: 45, etapes: [["Accueil", "#/"], ["La Bible"]], titre: "La Bible",
+        chapeau: "Louis Segond 1910, avec la King James à côté. Elle se lit aussi sans réseau." })}
       <div class="page page-bible">
-        ${fil([["Accueil", "#/"], ["La Bible"]])}
-        <h1 class="titre-page" tabindex="-1">La Bible</h1>
-        <p class="chapeau">Louis Segond 1910. Tout le texte est dans l’application : il se lit aussi sans réseau.</p>
         <form class="bible-aller" role="search">
           <div class="champ">${loupe}<input id="ref" type="search" autocomplete="off" autocapitalize="words" enterkeyhint="go"
             aria-label="Ouvrir un passage ou chercher un livre" placeholder="Jean 3:16, Psaume 23, Romains…"></div>
@@ -7979,10 +8198,9 @@
     const apres = Bible.livres[l.n];
     const psaumes = l.n === 19;
     app.innerHTML = `
+      ${tete({ photo: "quete-certitude-1", y: 40, gy: 45, etapes: [["Accueil", "#/"], ["La Bible", "#/bible"], [l.nom]], titre: esc(l.nom),
+        chapeau: pluriel(l.chapitres, psaumes ? "psaume" : "chapitre", psaumes ? "psaumes" : "chapitres") })}
       <div class="page page-bible">
-        ${fil([["Accueil", "#/"], ["La Bible", "#/bible"], [l.nom]])}
-        <h1 class="titre-page" tabindex="-1">${esc(l.nom)}</h1>
-        <p class="compte">${pluriel(l.chapitres, psaumes ? "psaume" : "chapitre", psaumes ? "psaumes" : "chapitres")}</p>
         <ol class="bible-chapitres">${Array.from({ length: l.chapitres }, (x, i) => `<li><a href="#/bible/${l.cle}/${i + 1}" aria-label="${esc(titreChapitre(l, i + 1))}">${i + 1}</a></li>`).join("")}</ol>
         <nav class="bible-barre bible-barre-bas" aria-label="Livres voisins">
           ${avant ? `<a class="doc bible-avant" href="#/bible/${avant.cle}${avant.chapitres === 1 ? "/1" : ""}">${chevron}<span>${esc(avant.nom)}</span></a>` : '<span class="bible-avant"></span>'}
@@ -8197,6 +8415,16 @@
     return true;
   }
 
+  // La place dans chaque page. Chaque page visitée a sa marque dans l’historique du navigateur : revenir en arrière
+  // (geste, bouton du navigateur) rend la page là où on l’avait laissée ; le fil (« ‹ Grandir ») aussi.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const places = new Map();       // marque de la visite → défilement
+  const placesPage = new Map();   // adresse de la page → son dernier défilement
+  let visite = null;
+  let parLeFil = false;
+  let visites = 0;
+  window.addEventListener("scroll", () => { if (visite) places.set(visite, window.scrollY); }, { passive: true });
+
   function route() {
     nettoyerLivret();
     redessiner = null;
@@ -8207,6 +8435,12 @@
     const estDoc = (h2) => h2.startsWith("lire/") || h2.startsWith("original/");
     const docDe = (h2) => (h2.startsWith("lire/") ? h2.slice(5) : h2.startsWith("original/") ? h2.slice(9) : null);
     if ((page === "lire" || page === "original") && precedente && !estDoc(precedente)) positions.set(precedente, window.scrollY);
+    if (visite) placesPage.set(precedente, places.get(visite) || 0);
+    const connue = history.state && history.state.visite;
+    visite = connue || `${Date.now().toString(36)}-${visites += 1}`;
+    if (!connue) { try { history.replaceState({ ...(history.state || {}), visite }, ""); } catch (e) { /* tant pis : la page s’ouvrira en haut */ } }
+    const placeRendue = premiere ? 0 : connue ? places.get(visite) : parLeFil ? placesPage.get(h) : 0;
+    parLeFil = false;
     const depuisDocument = docDe(precedente);
     if (page !== "lire" && page !== "original") { fermerLecteur(); fermerTexte(); }
     arreterParole();
@@ -8232,6 +8466,7 @@
     else if (page === "groupe") groupePage(arg);
     else if (page === "inviter") inviterPage(arg);
     else if (page === "commencer") commencerPage();
+    else if (page === "pour") pourPage(arg);
     else if (page === "carnet") carnetPage();
     else if (page === "versets") versetsPage(arg);
     else if (page === "priere") prierePage(arg);
@@ -8239,6 +8474,8 @@
     else if (page === "lire") { fermerLecteur(); fermerTexte(); if (aTexte(arg)) lireTexte(arg); else lire(arg); }
     else if (page === "original") { fermerLecteur(); fermerTexte(); lire(arg); }
     else introuvable();
+    corps.classList.toggle("a-couv", !!app.querySelector(".couv"));
+    majCouleurBarre();
     majGarde();
     // retour d’un document : on retrouve sa place dans la liste
     const lienDoc = depuisDocument && app.querySelector(`a[href="#/lire/${CSS.escape(depuisDocument)}"]`);
@@ -8254,7 +8491,7 @@
       if (r.top < 0 || r.bottom > window.innerHeight) lienDoc.scrollIntoView({ block: "center" });
       lienDoc.focus({ preventScroll: true });
     } else {
-      window.scrollTo(0, 0);
+      window.scrollTo(0, placeRendue || 0);
       if (!premiere) {
         if (champ && !arg) champ.focus();
         else (app.querySelector("h1[tabindex]") || app).focus({ preventScroll: true });
@@ -8265,7 +8502,36 @@
     compterPage(page, arg);
   }
 
-  window.addEventListener("hashchange", route);
+  // Passer d’une page à l’autre : la nouvelle arrive en fondu, et la couverture touchée grandit jusqu’en haut de la page
+  // suivante (View Transitions). Rien de cela si le navigateur ne sait pas faire, si l’on préfère moins d’animations,
+  // dans les shorts, ou quand le navigateur anime déjà le retour (glissement du doigt sur iPhone).
+  const moinsDAnimations = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let photoTouchee = null;
+  let retourAnime = false;
+  window.addEventListener("popstate", (ev) => { retourAnime = !!ev.hasUAVisualTransition; });
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href^="#/"]');
+    parLeFil = !!(a && a.closest(".fil"));
+    photoTouchee = a ? a.querySelector(".livret-couv, .etude-vignette, .pour-rond") || (a.closest(".couv-jour, .etude, .resultat") || a).querySelector(".etude-vignette, .resultat-img") || a.closest(".couv") : null;
+  }, true);
+  window.addEventListener("hashchange", () => {
+    const photo = photoTouchee;
+    photoTouchee = null;
+    const simple = !document.startViewTransition || moinsDAnimations.matches || retourAnime || document.hidden || corps.classList.contains("en-shorts") || location.hash.startsWith("#/shorts");
+    retourAnime = false;
+    if (simple) { route(); return; }
+    const NOM = "mission-photo";
+    if (photo && photo.isConnected) photo.style.viewTransitionName = NOM;
+    let arrivee = null;
+    const t = document.startViewTransition(() => {
+      route();
+      if (photo) photo.style.viewTransitionName = "";
+      arrivee = photo && app.querySelector(".couv, .lecture-tete.avec-image");
+      if (arrivee) arrivee.style.viewTransitionName = NOM;
+    });
+    t.ready.catch(() => {});
+    t.finished.catch(() => {}).then(() => { if (arrivee) arrivee.style.viewTransitionName = ""; });
+  });
   route();
   majPiedStats();
   viderEnvois();

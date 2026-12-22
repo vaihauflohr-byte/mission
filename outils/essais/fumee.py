@@ -6,7 +6,7 @@ B = os.environ.get("MISSION_ESSAI", "http://localhost:8765/")
 ROUTES = ["#/", "#/shorts", "#/chercher", "#/chercher/grâce", "#/priere", "#/priere/exaucees", "#/versets", "#/versets/liste", "#/versets/etudes",
           "#/carnet", "#/inviter", "#/groupe", "#/commencer", "#/serie/sept-eglises", "#/serie/vivre-avec-jesus", "#/lire/vivre-avec-jesus/01-il-revient",
           "#/lire/cep-sarment/01-demeurer-en-christ-et-dependre-de-lui-animateur", "#/bible", "#/bible/jean", "#/bible/jean/3", "#/bible/jude", "#/bible/psaumes/23/1-3",
-          "#/niveau/connaitre", "#/niveau/disciple", "#/serie/historacles", "#/application", "#/groupe/care", "#/groupe/fast",
+          "#/niveau/connaitre", "#/niveau/disciple", "#/pour", "#/pour/ami", "#/pour/parents", "#/serie/vers-jesus", "#/serie/decouvrir", "#/serie/historacles", "#/application", "#/groupe/care", "#/groupe/fast",
           "#/original/historacles/10-villes-de-cendres", "#/lire/secrets-prophetie/02-qui-dominera-le-monde", "#/page-inconnue"]
 with sync_playwright() as p:
     nav = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
