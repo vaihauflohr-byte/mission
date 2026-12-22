@@ -486,6 +486,17 @@
         for (const f of el.childNodes) {
           if (f.nodeType === 3) { if (visible) { cadreCourant = cadre; lireTexte(f, st); } } else if (f.nodeType === 1) lire(f, st.souligne, dessous, cadre);
         }
+        if (/^(P|LI|DD|BLOCKQUOTE)$/.test(nom) && mots.length > avantMots + 1 && !el.querySelector("p, li, div, table, textarea, input, img, svg")) {
+          // ni une première ligne seule en bas d’une page, ni une dernière ligne seule en haut de la suivante
+          const rangs = [];
+          for (let k = avantMots; k < mots.length; k++) {
+            const m = mots[k], d = rangs[rangs.length - 1];
+            if (!d || m.y > d[1] - 2) rangs.push([m.y, m.y + m.h]);
+            else { d[0] = Math.min(d[0], m.y); d[1] = Math.max(d[1], m.y + m.h); }
+          }
+          const n = rangs.length;
+          if (n > 1) { souples.push([rangs[0][0] + 0.5, rangs[1][1] - 0.5]); souples.push([rangs[n - 2][0] + 0.5, rangs[n - 1][1] - 0.5]); }
+        }
         if (el.__marque) {
           // la puce ou le numéro : à gauche du texte, sur la première ligne de l’élément
           const q = el.__marque, premier = mots[avantMots];
@@ -617,8 +628,8 @@
       const contenus = pages.map((pg, rang) => {
         const X = (x) => (mg + x) * PT;
         const Y = (y) => hPt - (mh + (y - pg.debut - pg.tete)) * PT;
-        // (le premier millimètre d'un trait qui commence tout en bas d'une page n'y laisse pas un point)
-        const dedans = (o) => { const m = Math.min(2, o.h * 0.4); return o.y < pg.fin - m && o.y + o.h > pg.debut + m; };
+        // (un filet ou un fond dont le texte commence page suivante ne laisse pas un point tout en bas de celle-ci)
+        const dedans = (o) => { const m = Math.min(o.h > 24 ? 6 : 2, o.h * 0.4); return o.y < pg.fin - m && o.y + o.h > pg.debut + m; };
         const ops = [];
         // rien ne déborde dans les marges du haut et du bas (les fonds et les traits qui continuent page suivante sont coupés net)
         ops.push("q", `0 ${n(hPt - (mh + (pg.fin - pg.debut - pg.tete)) * PT - 0.5)} ${n(lPt)} ${n((pg.fin - pg.debut - pg.tete) * PT + 1)} re W n`);

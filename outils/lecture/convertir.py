@@ -2318,9 +2318,9 @@ def main():
             stats["exclus"] += 1
             index.pop(f, None)
             continue
-        if (Path(__file__).resolve().parent / "textes" / f"{f}.txt").exists():
-            from fiches import fiche                    # texte remis en page à la main : il remplace la conversion
-            r = fiche(f)
+        from fiches import fiche
+        r = fiche(f)
+        if r:                                           # texte remis en page à la main : il remplace la conversion
             if plan:
                 print(r["html"])
                 continue

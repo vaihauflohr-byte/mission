@@ -990,6 +990,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   text-transform: lowercase;
 }
 .lecture-texte h3 { margin: 1.4em 0 0.5em; color: var(--l-accent); font-family: var(--serif); font-size: 1.22em; font-weight: 600; line-height: 1.22; }
+.lecture-texte h4 { margin: 1.25em 0 0.3em; font-family: var(--serif); font-size: 1.1em; font-weight: 600; line-height: 1.25; text-wrap: balance; break-after: avoid; }
 .lecture-texte > :first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .lecture-texte a { color: var(--l-accent); }
 .lecture-texte .ref {
@@ -1096,6 +1097,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-trou { display: inline-block; width: 5.2em; max-width: 45%; height: 0.95em; border-bottom: 1.5px solid var(--l-doux); vertical-align: baseline; }
 .lec-blanc:focus { outline: 2px solid var(--l-accent); outline-offset: 0; border-color: transparent; }
 .lec-liste { margin: 0 0 1em; padding-left: 1.35em; }
+ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-liste li { margin-bottom: 0.4em; padding-left: 0.15em; }
 .lec-liste li::marker { color: var(--l-accent); font-weight: 700; }
 /* plan détaillé (A. › 1. › i. › a. › 1)) : chaque point sur sa ligne, en retrait selon son niveau */
@@ -1224,6 +1226,31 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-consigne { color: var(--l-doux); }
 .lec-rep-titre { display: block; margin: 0.55em 0 0.3em; color: var(--l-accent); font-family: var(--capitales); font-size: 1.02em; font-weight: 700; letter-spacing: 0.03em; text-transform: lowercase; }
 .lec-etiquette { margin: -0.3em 0 0.45em !important; color: var(--l-accent); font-family: var(--capitales); font-size: 1.08em; font-weight: 700; letter-spacing: 0.03em; line-height: 1.3; text-transform: lowercase; }
+/* une phrase à compléter, un récit : dans le cadre de la question, sans le gras de l'énoncé */
+.lec-q-corps > .lec-phrase { margin: 0.6rem 0 0; font-weight: 400; }
+/* la réponse attendue (versions de l'animateur) : sous la question, après un filet */
+.lec-reponse { margin: 0.9rem 0 0; padding: 0.7rem 0 0; border-top: 1px solid var(--l-ligne); }
+.lecture-texte .lec-reponse .lec-etiquette { margin: 0 0 0.25em !important; }
+.lecture-texte .lec-reponse > p, .lecture-texte .lec-reponse > .lec-liste { margin-bottom: 0.55em; font-weight: 400; }
+.lecture-texte .lec-reponse > :last-child, .lecture-texte .lec-reponse > .lec-liste > li:last-child { margin-bottom: 0; }
+.lecture-texte > .lec-reponse, .lecture-texte section > .lec-reponse { margin: 0 0 1.3em; padding: 0.7rem 0 0.75rem; border-bottom: 1px solid var(--l-ligne); }
+.lec-rempli { color: var(--l-accent); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
+/* les mots proposés pour compléter une phrase */
+.lecture-texte .lec-mots { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
+.lec-mots span { padding: 0.12em 0.7em; border: 1px dashed var(--l-accent); border-radius: 999px; font-size: 0.94em; }
+/* une question en plusieurs conseils : chacun a son texte et sa case */
+.lec-volets { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.lec-volets > li { margin: 0; padding: 0.7rem 0; }
+.lec-volets > li + li { border-top: 1px solid var(--l-ligne); }
+.lec-volets > li:last-child { padding-bottom: 0; }
+.lecture-texte .lec-volets > li > p { margin: 0; font-weight: 400; }
+.lec-volets .lec-reponse { margin-top: 0.35rem; padding-top: 0; border-top: 0; }
+@media (max-width: 34rem) {
+  /* téléphone : ces longs textes passent sous le numéro de la question et prennent toute la largeur du cadre */
+  .lec-q > .lec-q-num:not(.lec-q-puce) + .lec-q-corps > :is(.lec-reponse, .lec-volets) { margin-left: calc(-1.365em - 0.7rem); }
+}
+/* d'où vient le texte, les livres cités en abrégé */
+.lecture-texte .lec-source { margin: 0 0 1.4em; color: var(--l-doux); font-size: 0.86em; line-height: 1.5; hyphens: manual; }
 /* « Suggestions pratiques », au-dessus du titre qu'il annonce */
 .lec-surtitre { display: block; margin-bottom: 0.1em; color: var(--l-doux); font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0; line-height: 1.35; text-transform: none; }
 /* une lettre signée, la devise de la semaine (cours FAST) */
@@ -1242,7 +1269,12 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   line-height: 1.4;
 }
 .lec-citation p { margin: 0; }
+.lecture-texte .lec-citation .ref { font-size: 0.76em; font-style: normal; }
 .lec-citation p + p { margin-top: 0.55em; }
+/* les extraits cités d'un livre : en retrait, dans le fil du texte, la source plus discrète */
+.lec-extrait { margin: 0 0 0.95em; padding-left: 0.95rem; border-left: 2px solid var(--l-ligne); }
+.lec-extrait p { margin: 0; }
+.lec-prov { color: var(--l-doux); font-size: 0.9em; }
 .lec-un { white-space: nowrap; }
 .lec-img { margin: 0 0 1.1em; }
 .lec-img img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 10px; }
@@ -1660,6 +1692,16 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   .lec-matrice td:first-child { width: 24mm; padding: 1.6mm; writing-mode: horizontal-tb; transform: none; white-space: normal; text-align: left; vertical-align: top; }
   body.impression-lecture .lec-quiz .lec-coches label:has(input:checked) { border-width: 1.5pt; }
   body.impression-lecture .lec-lignes .reponse-imprimee { min-height: 7mm; margin: 0; }
+  body.impression-lecture .lec-reponse, .livret-etude .lec-reponse { margin: 2mm 0 0; padding: 2mm 3mm; border: 0.6pt solid #8FC9B6; border-radius: 2mm; background: none; }
+  .livret-etude .lec-reponse > p, .livret-etude .lec-reponse > .lec-liste { margin: 0 0 1.5mm; }
+  .livret-etude .lec-reponse > :last-child { margin-bottom: 0; }
+  body.impression-lecture .lec-q:has(.lec-reponse), .livret-etude .lec-q:has(.lec-reponse) { break-inside: auto; }
+  body.impression-lecture .lec-etiquette, .livret-etude .lec-etiquette, .lec-q:has(.lec-reponse) .lec-q-corps > p:first-child { break-after: avoid; }
+  .livret-etude .lec-mots { display: flex; gap: 2mm; margin: 1.5mm 0 0; }
+  .livret-etude .lec-mots span { padding: 0.3mm 3mm; border: 0.6pt dashed #2F6B5E; border-radius: 4mm; }
+  .livret-etude .lec-volets { margin: 1mm 0 0; padding: 0; list-style: none; }
+  .livret-etude .lec-volets > li { margin: 0 0 2.5mm; }
+  .livret-etude .lec-source { color: #555; font-size: 0.84em; }
   @page { size: A4 portrait; margin: 1.4cm 1.3cm; }
 }
 .reponse-imprimee { display: none; }
@@ -3126,6 +3168,7 @@ body.en-projection { overflow: hidden; }
 .proj-diapo .lec-q { display: flex; gap: 0.6em; margin: 0; padding: 0; border: 0; background: none; }
 .proj-diapo .lec-q-num { flex: none; display: grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--pua); color: #1b2a28; font-weight: 700; font-size: 0.9em; }
 .proj-diapo .lec-q-corps > p { font-weight: 700; }
+.proj-diapo .lec-q-corps > .lec-phrase { margin-top: 0.5em; font-weight: 400; }
 .proj-question { font-size: calc(var(--k, 1) * clamp(22px, 3.2vw, 60px)); }
 .proj-blanc { display: inline-block; min-width: 3.5em; border-bottom: 2px solid var(--l-accent); }
 .proj-image { align-items: center; }
@@ -3192,15 +3235,19 @@ body.en-projection { overflow: hidden; }
   .livret-texte { margin: 0; font-size: 10pt; }
   .livret-qr { display: flex; align-items: center; gap: 4mm; margin-top: 3mm; font-size: 8.5pt; font-weight: 700; }
   .livret-qr svg { width: 26mm; height: 26mm; }
-  .livret-etude .livret-qr { margin-top: 8mm; padding-top: 4mm; border-top: 0.5pt solid #bbb; color: #333; }
+  .livret-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 6mm; margin: 0 0 3mm; }
+  .livret-tete > div:first-child { flex: 1; min-width: 0; }
+  .livret-tete .livret-qr { flex: none; flex-direction: column; gap: 0.6mm; margin: 0; color: #555; font-size: 6.5pt; font-weight: 400; }
   .livret-sommaire { break-after: page; }
-  .livret-sommaire h2, .livret-etude h2 { margin: 0 0 4mm; font-family: var(--serif); font-size: 17pt; line-height: 1.1; color: #1E3D3A; }
+  .livret-etude h2 { margin: 5mm 0 2mm; font-family: var(--serif); font-size: 14pt; line-height: 1.2; color: #1E3D3A; break-after: avoid; }
+  .livret-sommaire h2, .livret-etude .livret-ou + h2 { margin: 0 0 4mm; font-family: var(--serif); font-size: 17pt; line-height: 1.1; color: #1E3D3A; }
   .livret-sommaire ol { padding-left: 6mm; }
   .livret-sommaire li { margin-bottom: 1.5mm; }
   .livret-etude { break-before: page; }
   .livret-sommaire + .livret-etude, .livret-etude:first-child { break-before: auto; }
   .livret-ou { margin: 0 0 1mm; color: #2F6B5E; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
   .livret-etude h3 { margin: 5mm 0 2mm; font-size: 12pt; color: #1E3D3A; break-after: avoid; }
+  .livret-etude h4 { margin: 4mm 0 1mm; font-family: var(--serif); font-size: 1.08em; font-weight: 600; break-after: avoid; }
   .livret-etude p { margin: 0 0 2.5mm; }
   .livret-etude .lec-q { display: flex; gap: 2.5mm; margin: 0 0 4.5mm; padding: 0 0 0.5mm 3mm; border: 0 solid #8FC9B6; border-left-width: 1.5pt; border-radius: 0; background: none; break-inside: avoid; }
   .livret-etude .lec-q-libre { padding: 0; border: 0; }
@@ -3208,8 +3255,8 @@ body.en-projection { overflow: hidden; }
   .livret-etude .lec-signature { margin: 0 0 4mm; }
   .livret-etude .lec-q-corps { flex: 1; }
   .livret-etude img { max-width: 100%; max-height: 55mm; height: auto; }
-  .livret-etude .lec-galerie { display: flex; flex-wrap: wrap; gap: 2mm; }
-  .livret-etude .lec-galerie img { width: 25mm; height: 25mm; object-fit: cover; }
+  .livret-etude .lec-galerie { gap: 2mm; margin: 0 0 4mm; }            /* toutes sur une rangée, à la largeur de la page */
+  .livret-etude .lec-galerie img { width: 100%; height: auto; max-height: none; }
   .livret-lignes span { display: block; height: 7.5mm; border-bottom: 0.5pt solid #999; }
   .livret-etude .lec-lignes { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); gap: 1mm 3mm; align-items: end; margin: 1mm 0 0; }
   .livret-etude .lec-lignes.longues { grid-template-columns: minmax(0, 1fr); }
@@ -3233,11 +3280,12 @@ body.en-projection { overflow: hidden; }
   .livret-a4 .livret-couverture-texte { padding: 16mm 18mm 18mm; }
   .livret-a4 .livret-couverture h1 { font-size: 34pt; }
   .livret-a4 .livret-qr svg { width: 32mm; height: 32mm; }
-  .livret-a4 .livret-sommaire h2, .livret-a4 .livret-etude h2 { font-size: 22pt; }
+  #impression-livret .livret-tete .livret-qr svg { width: 21mm; height: 21mm; }
+  .livret-a4 .livret-etude h2 { margin: 6mm 0 2.5mm; font-size: 16.5pt; }
+  .livret-a4 .livret-sommaire h2, .livret-a4 .livret-etude .livret-ou + h2 { font-size: 22pt; }
   .livret-a4 .livret-etude h3 { font-size: 14pt; }
   .livret-a4 .livret-lignes span { height: 9mm; }
   .livret-a4 .livret-etude img { max-height: 80mm; }
-  .livret-a4 .livret-etude .lec-galerie img { width: 32mm; height: 32mm; }
 }
 
 /* ---------- Les études, mises en avant sur l’accueil ---------- */
@@ -3549,8 +3597,11 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .parties-bas { margin-top: 1.8rem; }
 .parties-ou { display: flex; align-items: baseline; gap: 0.6rem; margin: 0; color: var(--l-texte); font-size: 0.85em; }
 .parties-ou span { color: var(--l-doux); }
+.parties-chapitre { margin: -0.25rem 0 0; color: var(--l-accent); font-family: var(--serif); font-size: 1.05em; line-height: 1.3; }
 .parties-points { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .parties-points li { flex: 1 1 0; max-width: 3rem; height: 5px; border-radius: 3px; background: var(--l-accent-pale); }
+.parties-points.serres { gap: 1px; }
+.parties-points.serres li { border-radius: 0; }
 .parties-points li.lue { background: var(--l-accent); opacity: 0.55; }
 .parties-points li.ici { background: var(--l-accent); }
 .parties .lecture-action small { display: block; margin-top: 0.15rem; font-weight: 400; font-size: 0.82em; opacity: 0.9; }

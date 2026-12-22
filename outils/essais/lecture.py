@@ -32,6 +32,17 @@ with sync_playwright() as p:
     lire(d); verifier("elle est à la bonne taille au retour", abs(pg.locator(".lec-lignes textarea").first.evaluate("(x) => x.offsetHeight") - h1) <= 4)
     pg.evaluate("(d) => localStorage.setItem(`mission.rep.${d}.q99`, 'Une réponse dont la question a été reprise.')", d)
 
+    print("Leçon refaite : les anciennes réponses restent sous leur question")
+    # un blanc devenu une case (b4, b5), la case d'un guide de l'animateur numérotée par son rang (ql5), une ancienne case sans équivalent
+    e1, e2 = "enfants/12-l-education-de-l-enfant-participant", "enfants/03-les-premiers-pas-amour-et-confiance-reponses"
+    pg.evaluate("""([a, b]) => { localStorage.setItem(`mission.rep.${a}.b4`, 'mentales'); localStorage.setItem(`mission.rep.${a}.b5`, 'spirituelles'); localStorage.setItem(`mission.rep.${b}.ql5`, 'en les écoutant'); }""", [e1, e2])
+    sous = lambda t: pg.evaluate("(t) => { const z = [...document.querySelectorAll('.lec-q textarea')].find((x) => x.value === t); return z ? z.closest('.lec-q').textContent.replace(/\\s+/g, ' ') : ''; }", t)
+    lire(e1); verifier("deux blancs devenus des cases", "deux composantes" in sous("mentales") and "deux composantes" in sous("spirituelles"))
+    verifier("la réponse a pris son nouveau numéro", pg.evaluate("(d) => localStorage.getItem(`mission.rep.${d}.qb4`) === 'mentales' && localStorage.getItem(`mission.rep.${d}.b4`) === null", e1))
+    lire(e2); verifier("la case du guide de l'animateur", "témoigner notre AMOUR" in sous("en les écoutant"))
+    sans = pg.evaluate("document.querySelectorAll('.lecture-texte [data-avant]').length"); vus = pg.evaluate("document.querySelectorAll('.lecture-texte [data-avant] textarea').length")
+    verifier("les anciennes cases vides ne se montrent pas", sans == 0 or vus <= sans, f"{sans} questions, {vus} cases")
+
     print("Surlignages")
     # un passage surligné dans la version précédente de l'étude : son bloc n'a plus le même numéro
     d2 = "daniel/02-daniel-2-1re-partie"; lire(d2)
@@ -46,6 +57,20 @@ with sync_playwright() as p:
     c = pg.evaluate("document.querySelector('.page-carnet').innerText")
     verifier("la ligne remplie donne sa question et son intitulé", "Comment savons-nous que Jésus était vraiment homme" in c and "Jean 4:6" in c)
     verifier("une réponse dont la question a changé reste lisible", "Une réponse dont la question a été reprise." in c)
+
+    print("Un livre lu en parties")
+    ctx2 = nav.new_context(viewport={"width": 390, "height": 844}, locale="fr-FR", timezone_id="Pacific/Tahiti")
+    for m in ("**/script.google.com/**", "**/*.supabase.co/**", "**/accounts.google.com/**"): ctx2.route(m, lambda r: r.abort())
+    ctx2.add_init_script("try { localStorage.setItem('mission.stats.non','1'); } catch(e){}")
+    p2 = ctx2.new_page(); p2.on("pageerror", lambda e: erreurs.append(str(e)[:200]))
+    p2.goto(B + "#/lire/trinite/16-defendre-la-divinite-vance-ferrell"); p2.wait_for_selector(".parties-bas [data-parties=suite]"); p2.wait_for_timeout(400)
+    p2.click(".parties-bas [data-parties=suite]"); p2.wait_for_timeout(400)
+    haut = p2.evaluate("document.querySelector('.parties-haut').getBoundingClientRect().top - document.querySelector('.lecture-defile').getBoundingClientRect().top")
+    verifier("la suite s'ouvre sur « Partie 2 », sans repasser par l'image", 0 <= haut <= 40, round(haut))
+    verifier("elle rappelle le chapitre en cours", p2.evaluate("(document.querySelector('.parties-chapitre') || {}).textContent") == "1. Au commencement")
+    p2.click('[data-ouvrir="sommaire"]'); p2.wait_for_timeout(300); p2.click('.sommaire-lecture li:nth-child(8) button'); p2.wait_for_timeout(500)
+    verifier("un chapitre du sommaire ouvre sa partie", p2.evaluate("(() => { const h = [...document.querySelectorAll('.lecture-texte > :not(.hors-partie)')][0]; return h.matches('h2.lec-chapitre') && h.textContent.startsWith('8.'); })()"))
+    ctx2.close()
 
     print("Mise en page : aucun signe ajouté ni perdu")
     ecarts = airs = colles = 0

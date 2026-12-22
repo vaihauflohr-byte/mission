@@ -312,7 +312,7 @@
   let pdfMaison = null;
   const chargerPdfMaison = () => pdfMaison || (pdfMaison = new Promise((ok, non) => {
     const sc = document.createElement("script");
-    sc.src = "assets/pdf.js?v=2";
+    sc.src = "assets/pdf.js?v=3";
     sc.onload = () => (window.MissionPdf ? ok(window.MissionPdf) : non(new Error("pdf")));
     sc.onerror = () => { pdfMaison = null; sc.remove(); non(new Error("pdf")); };
     document.head.append(sc);
@@ -746,7 +746,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "3";
+  const VERSION_RECHERCHE = "4";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1480,7 +1480,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "13";
+  const VERSION_LECTURE = "14";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -2341,7 +2341,7 @@
       return t;
     };
     const blocsADire = () => [...article.querySelectorAll("h2, h3, h4, p, li, blockquote, figcaption, td, th, dt, dd")]
-      .filter((el) => !el.closest(".lec-credits, .lec-cache, .hors-partie, .lec-lignes.lettres") && !el.querySelector("p, li, h2, h3, h4, blockquote, td, th"))
+      .filter((el) => !el.closest(".lec-credits, .lec-source, .lec-cache, .hors-partie, .lec-lignes.lettres") && !el.querySelector("p, li, h2, h3, h4, blockquote, td, th"))
       .filter((el) => texteADire(el));
     const visible = (el) => {
       const r = el.getBoundingClientRect();
@@ -2589,18 +2589,21 @@
   function enParties(racine, article, f, signal, o) {
     const mots = (el) => (el.textContent.match(/\S+/g) || []).length;
     const enfants = [...article.children].filter((el) => !el.classList.contains("lec-credits"));
-    const total = enfants.reduce((n, el) => n + mots(el), 0);
+    const comptes = enfants.map(mots);
+    const total = comptes.reduce((n, x) => n + x, 0);
     if (total < 2500 || enfants.length < 6) return () => {};
     const titre = (el) => /^H[2-4]$/.test(el.tagName);
+    const chapitre = (el) => el.classList.contains("lec-chapitre");   // un livre : un chapitre commence toujours une partie
     const parties = [[]];
     let n = 0;
+    let reste = total;
     enfants.forEach((el, i) => {
-      const reste = enfants.slice(i).reduce((x, y) => x + mots(y), 0);
       const coupe = parties[parties.length - 1].length && reste > 350
-        && ((n >= MOTS_PARTIE * 0.6 && titre(el)) || (n >= MOTS_PARTIE * 1.3 && !titre(enfants[i - 1])));
+        && ((n >= MOTS_PARTIE * 0.6 && titre(el) && !titre(enfants[i - 1])) || (n >= MOTS_PARTIE * 1.3 && !titre(enfants[i - 1])) || (chapitre(el) && n >= MOTS_PARTIE * 0.15));
       if (coupe) { parties.push([]); n = 0; }
       parties[parties.length - 1].push(el);
-      n += mots(el);
+      n += comptes[i];
+      reste -= comptes[i];
     });
     if (parties.length < 2) return () => {};
     [...article.children].forEach((el) => { if (el.classList.contains("lec-credits")) parties[parties.length - 1].push(el); });
@@ -2608,6 +2611,13 @@
     parties.forEach((l, i) => l.forEach((el) => rang.set(el, i)));
     const nom = (i) => { const h = parties[i].find(titre); return h ? h.textContent.trim().replace(/\s+/g, " ").slice(0, 70) : ""; };
     const minutes = (i) => Math.max(1, Math.round(parties[i].reduce((x, el) => x + mots(el), 0) / 180));
+    // dans un livre, le chapitre où l'on est quand la partie ne s'ouvre pas sur son titre
+    let dernier = "";
+    const enCours = parties.map((l) => {
+      const avant = chapitre(l[0]) ? "" : dernier;
+      l.filter(chapitre).forEach((h) => { dernier = h.textContent.trim(); });
+      return avant;
+    });
     const haut = document.createElement("nav");
     haut.className = "parties parties-haut"; haut.setAttribute("aria-label", "Parties de l’étude");
     const bas = document.createElement("nav");
@@ -2626,7 +2636,8 @@
         bas.innerHTML = "";
       } else {
         haut.innerHTML = `<p class="parties-ou"><strong>Partie ${i + 1} sur ${parties.length}</strong><span>environ ${minutes(i)} min</span></p>
-          <ol class="parties-points" aria-hidden="true">${parties.map((x, k) => `<li class="${k < i ? "lue" : k === i ? "ici" : ""}"></li>`).join("")}</ol>`;
+          ${enCours[i] ? `<p class="parties-chapitre">${esc(enCours[i])}</p>` : ""}
+          <ol class="parties-points${parties.length > 24 ? " serres" : ""}" aria-hidden="true">${parties.map((x, k) => `<li class="${k < i ? "lue" : k === i ? "ici" : ""}"></li>`).join("")}</ol>`;
         bas.innerHTML = `${i < parties.length - 1 ? `<button type="button" class="lecture-action principale" data-parties="suite">
             <span>Continuer : partie ${i + 2} sur ${parties.length}${nom(i + 1) ? `<small>${esc(nom(i + 1))}</small>` : ""}</span>${chevronDroit}</button>` : ""}
           <div class="parties-autres">
@@ -2636,7 +2647,12 @@
         memoire.ecrire(`mission.partie.${f}`, String(i));
       }
       if (remonter) {
-        if (o.livre()) o.paginer(0); else { o.defile.scrollTop = 0; o.progression(); }
+        // la suite s'ouvre sur « Partie 2 sur 6 », sans repasser par l'image de couverture
+        if (o.livre()) o.paginer(0);
+        else {
+          o.defile.scrollTop = i ? o.defile.scrollTop + haut.getBoundingClientRect().top - o.defile.getBoundingClientRect().top - 14 : 0;
+          o.progression();
+        }
         o.retenir();
       } else if (o.livre()) o.paginer(0);
     };
@@ -2725,14 +2741,34 @@
   // « il n’y a pas de cadre pour répondre ») ; à l’impression il n’a pas de lignes, puisque les réponses y sont imprimées.
   function ajouterZonesReponse(article, f, impression) {
     const e = documents.get(f);
+    const garde = (k) => memoire.lire(`mission.rep.${f}.${k}`, "");
     if (!(impression && e && e.d && e.d.role === "animateur")) {
       article.querySelectorAll(".lec-q").forEach((q, i) => {
         const corps = q.querySelector(".lec-q-corps");
-        // une question à volets a ses cases dans les volets ; « data-rang » garde le numéro d’une question qui a changé de rang
-        if (!corps || q.matches(".lec-q-volets") || q.querySelector("textarea, input") || !corps.textContent.includes("?")) return;
+        // une question à volets a ses cases dans les volets ; « data-rang » garde le numéro d’une question qui a changé de rang ;
+        // « data-cle » le donne en entier (vide : pas de zone, la question est déjà remplie pour l’animateur)
+        const cle = q.dataset.cle;
+        if (!corps || q.matches(".lec-q-volets") || q.querySelector("textarea, input") || cle === "" || (!cle && !corps.textContent.includes("?"))) return;
         const num = (q.querySelector(".lec-q-num") || {}).textContent || String(i + 1);
-        corps.insertAdjacentHTML("beforeend", `<textarea data-q="l${q.dataset.rang || i + 1}" rows="2" placeholder="Votre réponse"
-          aria-label="Votre réponse à la question ${esc(num.trim())}"></textarea>`);
+        const zone = `<textarea data-q="${cle || `l${q.dataset.rang || i + 1}`}" rows="2" placeholder="Votre réponse"
+          aria-label="Votre réponse à la question ${esc(num.trim())}"></textarea>`;
+        const attendue = corps.querySelector(":scope > .lec-reponse");      // la réponse attendue vient après la sienne
+        if (attendue) attendue.insertAdjacentHTML("beforebegin", zone);
+        else corps.insertAdjacentHTML("beforeend", zone);
+      });
+      // une étude remise en page n’a plus toutes ses anciennes cases : celles où l’on avait écrit restent sous leur question
+      if (!impression) article.querySelectorAll(".lec-q[data-avant]").forEach((q) => {
+        q.dataset.avant.split(" ").forEach((n) => {
+          if (!garde(`q${n}`).trim() && !(/^b/.test(n) && garde(n).trim())) return;
+          q.querySelector(".lec-q-corps").insertAdjacentHTML("beforeend", `<textarea data-q="${esc(n)}" rows="2" aria-label="Ce que vous aviez écrit"></textarea>`);
+        });
+      });
+      // une ligne qui était un blanc (« b4 ») est devenue une case : ce qu’on y avait écrit la suit
+      article.querySelectorAll('textarea[data-q^="b"]').forEach((t) => {
+        const [avant, apres] = [`mission.rep.${f}.${t.dataset.q}`, `mission.rep.${f}.q${t.dataset.q}`];
+        if (!garde(t.dataset.q) || memoire.lire(apres, null) !== null) return;
+        memoire.ecrire(apres, garde(t.dataset.q));
+        if (memoire.lire(apres, null) !== null) try { localStorage.removeItem(avant); } catch (err) { /* rien */ }
       });
       // section « Votre réponse » en fin d’étude (Historacles) : sa question personnelle reçoit aussi une zone
       article.querySelectorAll("h2, h3").forEach((h, k) => {
@@ -7077,7 +7113,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "4";
+  const VERSION_VERSETS = "5";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {
@@ -7560,7 +7596,7 @@
   function diaposDe(article, e) {
     const { s, l, j, d } = e;
     const c = article.cloneNode(true);
-    c.querySelectorAll("textarea, .lec-cache, .lec-credits, .reponse-imprimee, label.lec-rep-titre, .lec-lignes.lettres, .lec-coches input").forEach((x) => x.remove());
+    c.querySelectorAll("textarea, .lec-cache, .lec-credits, .lec-source, .reponse-imprimee, label.lec-rep-titre, .lec-lignes.lettres, .lec-coches input").forEach((x) => x.remove());
     c.querySelectorAll(".lec-souffle").forEach((x) => x.remove());
     c.querySelectorAll(".insecable").forEach((x) => x.replaceWith(...x.childNodes));
     c.normalize();
@@ -7802,7 +7838,10 @@
         a.querySelectorAll("a.ref").forEach((r) => { const sp = document.createElement("span"); sp.className = "ref"; sp.textContent = r.textContent; r.replaceWith(sp); });
         const { l, j } = e;
         const ou = `${fr(e.s.titre)}${j ? ` · Semaine ${esc(l.num)}` : l && l.num ? ` · Étude ${esc(l.num)}` : ""}`;
-        return `<section class="livret-etude"><p class="livret-ou">${ou}</p><h2>${fr(titreDoc(e))}</h2>${a.innerHTML}${serie ? "" : qr}</section>`;
+        const titreEtude = `<p class="livret-ou">${ou}</p><h2>${fr(titreDoc(e))}</h2>`;
+        // une étude seule : son code en haut de la première feuille (à la fin, il demandait parfois une page de plus)
+        const code = window.qrcode ? `<div class="livret-qr">${svgQr(lien)}<span>${esc(adresseCourte(SITE))}</span></div>` : "";
+        return `<section class="livret-etude">${serie ? titreEtude : `<div class="livret-tete"><div>${titreEtude}</div>${code}</div>`}${a.innerHTML}</section>`;
       }).join("");
       zone.innerHTML = (serie ? `<section class="livret-couverture">
           ${img ? `<img src="assets/images/${encodeURIComponent(img)}.webp" alt="">` : ""}

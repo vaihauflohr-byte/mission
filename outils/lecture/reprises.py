@@ -1412,6 +1412,9 @@ def typo(h):
     """espaces insécables, guillemets, apostrophes, tirets et points de suspension, dans le texte seulement"""
     h = "\n".join(guillemets(b) for b in blocs(h))
     h = re.sub(r"(?<=[\d>])\u00ad(?=\d)", "-", h)                                  # un tiret que certains PDF cachent
+    h = h.replace("\u037e", ";").replace("\uf0e3", "©\u00a0")                         # point d'interrogation grec, © de la police Symbol
+    h = re.sub(r"(?<=</a>) (?=[;?!](?:\s|<|$))", "\u202f", h)                        # un lien suivi de « ; » : ils restent ensemble
+    h = re.sub(r"(?<=</a>) (?=:(?:\s|<|$))", "\u00a0", h)
 
     def f(t):
         t = html.unescape(t)
@@ -1433,6 +1436,10 @@ def typo(h):
         return html.escape(t, quote=False)
     h = re.sub(r">([^<]+)", lambda m: ">" + f(m.group(1)), h)
     h = re.sub(r'(?<!lec-un">)\bJ\.-C\.', '<span class="lec-un">J.-C.</span>', h)           # ne se coupe pas en fin de ligne
+    # un mot à compléter ne se sépare ni de son article élidé ni de la ponctuation qui le suit
+    h = re.sub(r'<span class="lec-un">([^<]*<input [^>]*>[^<]*)</span>', r"\1", h)
+    h = re.sub(r"""((?:\b(?:[ldnsjmtcLDNSJMTC]|[Qq]u|[Jj]usqu|[Ll]orsqu|[Pp]uisqu)’)|[«(]\u00a0?)?(<input class="lec-blanc" [^>]*>)((?:\u00a0»)?[.,)…]|\u00a0»|\u202f[;?!]|\u00a0:)?""",
+               lambda m: f'<span class="lec-un">{m.group(0)}</span>' if m.group(1) or m.group(3) else m.group(0), h)
 
     def suite(m):                                       # « Jean 16:7 » lié, « ,8 » resté dehors : le lien prend tous les versets
         v = re.sub(r"[\s\u00a0]", "", m.group(4))
@@ -1689,10 +1696,11 @@ def main():
     src = index.read_text(encoding="utf-8")
     donnees = json.loads(src[src.index("{"):src.rindex("}") + 1])
     faits = collections.Counter()
+    from fiches import source
     for f in sorted(donnees):
         if voulus and not any(f.startswith(v) for v in voulus):
             continue
-        if (Path(__file__).parent / "textes" / f"{f}.txt").exists():
+        if source(f):
             continue                                    # mise en page à la main (fiches.py)
         chemin = RACINE / "lecture" / f"{f}.html"
         h = chemin.read_text(encoding="utf-8")

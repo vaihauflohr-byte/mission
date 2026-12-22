@@ -24,10 +24,35 @@ il remplace la conversion du PDF (convertir.py l'appelle).
     =dessin abime | escalier           schéma redessiné (SVG, aux couleurs de l'étude)
     =numeros a | b | c                 liste numérotée courte
     =mentions © …                      pied de l'étude
-    **gras** et _italique_ dans une ligne ; les références bibliques deviennent des liens.
+    **gras** et _italique_ dans une ligne ; les références bibliques deviennent des liens ; [un titre](serie/etude) mène à
+    une autre étude.
+
+Une série a parfois deux versions de chaque leçon, « participant » et « réponses » : un seul texte, sans ce suffixe, donne
+les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). Ce qui suit « => » n'est que pour l'animateur :
+    =coches Objectifs de la semaine    intertitre, puis ses cases à cocher (☐ …)
+    =verset Jean 3:16 | « … »          le verset à mémoriser, puis l'intertitre « La leçon »
+    ? | La question ?                  question sans numéro
+    | « Faisons l'homme [[à notre image]] »   dans le cadre de la question : le blanc à remplir, ou la réponse écrite
+    =mots action | expérience          les mots proposés pour ces blancs
+    - Genèse 1:29 => La réponse        une ligne à remplir ; l'animateur lit la réponse à la place
+    + Tenez vos promesses… => La réponse      un volet : son texte est montré aux deux, avec sa case ou sa réponse
+    ☐ Une affirmation => Erreur        à cocher ; l'animateur lit le corrigé
+    => La réponse attendue             un paragraphe de la réponse (=> • … : une liste)
+    =animateur Une remarque            paragraphe réservé à l'animateur
+    ### Un titre                       petit intertitre ;  1. 2. 3. : liste numérotée
+    =styles                            le tableau des quatre styles parentaux
+    =source chap. 1, p. 7              d'où le texte est adapté (LIVRE_SOURCE, ou « titre | précision »)
+    =abreviations AH CG                les livres cités en abrégé
+
+Un livre entier (textes/trinite/16-….txt) :
+    =chapitre 3 | Un titre             un chapitre : l'étude est lue chapitre par chapitre (app.js, enParties)
+    >> « … » — Jésus-Christ, p. 530.   un extrait cité, en retrait, avec sa source
+    =note Un mot de service            en petit, comme les sources
 
 Les cases gardent les numéros qu'elles avaient (« numeros.json » : pour chaque question, dans l'ordre, ses anciens
-numéros), pour que les réponses déjà écrites sur les téléphones restent sous leur question.
+numéros ; ou bien {"cles": …, "blancs": …, "avant": …} : les numéros des cases et ceux des blancs dans l'ordre de la page,
+« b4 » étant une case qui était le blanc n° 4, et, pour un cadre, les anciennes cases qui n'existent plus), pour que les
+réponses déjà écrites sur les téléphones restent sous leur question.
 
     python3 outils/lecture/fiches.py            # refait toutes les fiches (puis empreintes.py)
 """
@@ -65,21 +90,69 @@ DESSINS = {
 }
 
 
+SUFFIXES = re.compile(r"-(participant|reponses|animateur)(-\d)?$")
+LIVRE_SOURCE = "Comment aider votre enfant à vraiment aimer Jésus"
+LIVRES = {
+    "AH": "_Le Foyer chrétien_ (The Adventist Home)", "CG": "_Child Guidance_ (« Guide de l’enfant »)", "DA": "_Jésus-Christ_ (The Desire of Ages)",
+    "PP": "_Patriarches et prophètes_", "Éd": "_Éducation_", "Te": "_Temperance_ (« Tempérance »)",
+    "CSW": "_Counsels on Sabbath School Work_ (« Conseils sur l’école du sabbat »)", "PaM": "_Pastoral Ministry_ (« Le ministère pastoral »)",
+    "PCP": "_Peter’s Counsel to Parents_ (« Les conseils de Pierre aux parents »)",
+}
+LIVRES_AUTRES = {"HH": "_Comment aider votre enfant à vraiment aimer Jésus_, de Donna J. Habenicht"}
+STYLES = [("Contrôle élevé", ("Démocratique", "Bienveillant et affectueux", "Fixe des limites", "Éduque en guidant", "Communication ouverte"),
+           ("Autoritaire", "Strict et inflexible", "Attentes élevées", "Punit plutôt qu’il n’éduque", "Mère « tigre »")),
+          ("Contrôle faible", ("Permissif", "Bienveillant et affectueux", "Limites rares ou incohérentes", "Joue le rôle d’un ami plutôt que celui d’un parent"),
+           ("Négligent, désengagé", "Détaché sur le plan affectif", "Centré sur lui-même", "Limites incohérentes ou absentes", "Peu d’échanges"))]
+
+
+SIGLES = "|".join(sorted(list(LIVRES) + list(LIVRES_AUTRES), key=len, reverse=True))
+RENVOI = re.compile(rf"\b({SIGLES}) (chap\. |p\. )?(\d[\d.]*(?:-\d[\d.]*)?(?:, (?:p\. )?\d[\d.]*(?:-\d[\d.]*)?)*)")
+
+
 def texte(t):
     """une ligne : gras, références liées"""
+    t = RENVOI.sub(lambda m: m.group(0).replace(m.group(1) + " ", m.group(1) + "\u00a0", 1).replace("chap. ", "chap.\u00a0").replace("p. ", "p.\u00a0"), t)
     h = html.escape(t.strip(), quote=False)
     h = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", h)
     h = re.sub(r"(?<![\w_])_([^_]+)_(?![\w_])", r"<em>\1</em>", h)
+    # [un titre](serie/etude) : lien vers une autre étude
+    h = re.sub(r"\[([^\]]+)\]\(([a-z-]+/[\w-]+)\)", r'<span class="lec-renvoi"><a href="#/lire/\2">\1</a></span>', h)
     return _lier(h)
 
 
 class Fiche:
-    def __init__(self, doc, numeros):
-        self.doc, self.numeros = doc, [list(v) for v in numeros]
-        self.suivant = max([n for v in numeros for n in v], default=0)
+    def __init__(self, doc, numeros, animateur=False):
+        self.doc, self.animateur = doc, animateur
         self.sortie, self.rang, self.titres, self.coches, self.blancs = [], -1, 0, 0, 0
+        self.cles = self.anciens_blancs = None
+        self.avant = numeros.get("avant", {}) if isinstance(numeros, dict) else {}
+        if isinstance(numeros, dict):
+            self.cles, self.anciens_blancs, self.numeros = list(numeros["cles"]), list(numeros["blancs"]), []
+            chiffres = [int(re.sub(r"\D", "", str(n))) for n in self.cles if n is not None and not str(n).startswith("b")]
+            self.suivant = max(chiffres + numeros.get("pris", []), default=0)
+            self.dernier_blanc = max([n for n in self.anciens_blancs if n] + numeros.get("blancs_pris", []), default=0)
+        else:
+            self.numeros = [list(v) for v in numeros]
+            self.suivant = max([n for v in numeros for n in v], default=0)
+
+    def blanc(self):
+        """le numéro du prochain mot à compléter"""
+        if self.anciens_blancs is None:
+            self.blancs += 1
+            return self.blancs
+        n = self.anciens_blancs.pop(0) if self.anciens_blancs else None
+        if n is None:
+            self.dernier_blanc += 1
+            n = self.dernier_blanc
+        return n
 
     def numero(self):
+        if self.cles is not None:
+            n = self.cles.pop(0) if self.cles else None
+            if n is None:
+                self.suivant += 1
+                n = self.suivant
+            return n
         l = self.numeros[self.rang] if 0 <= self.rang < len(self.numeros) else []
         if l:
             return l.pop(0)
@@ -108,6 +181,105 @@ class Fiche:
         classe = " lettres" if not any(items) else " longues" if max(len(x) for x in items) > 30 else ""
         return f'<ul class="lec-lignes{classe}">' + "".join(l) + "</ul>"
 
+    def a_completer(self, t):
+        """« [[réponse]] » : un mot à écrire pour le participant, la réponse écrite pour l'animateur"""
+        def trou(m):
+            if self.animateur:
+                return f'<strong class="lec-rempli">{m.group(1)}</strong>'
+            n = self.blanc()
+            return (f'<input class="lec-blanc" type="text" data-b="{n}" size="{max(8, min(22, len(m.group(1)) + 1))}" aria-label="Mot à compléter"'
+                    ' autocomplete="off" spellcheck="false">')
+        return re.sub(r"\[\[(.+?)\]\]", trou, texte(t))
+
+    def reponse(self, lignes, etiquette="Réponse"):
+        """le cadre de la réponse attendue ; « • » : une liste"""
+        l, puces = [f'<p class="lec-etiquette">{etiquette}</p>'], []
+        def vider():
+            if puces:
+                l.append('<ul class="lec-liste">' + "".join(f"<li>{texte(p)}</li>" for p in puces) + "</ul>")
+                puces.clear()
+        for x in lignes:
+            if isinstance(x, str) and x.startswith("• "):
+                puces.append(x[2:])
+                continue
+            vider()
+            l.append(x[0] if isinstance(x, tuple) else f"<p>{texte(x)}</p>")
+        vider()
+        return '<div class="lec-reponse">' + "".join(l) + "</div>"
+
+    def cadre(self, num, q, L, i):
+        """une question et tout ce qui lui appartient : phrases à compléter, lignes à remplir, volets, réponse attendue"""
+        corps = [f"<p><strong>{texte(q)}</strong></p>"]
+        pris = lambda signe: i < len(L) and (L[i].startswith(signe + " ") or L[i] == signe)
+        couper = lambda x: tuple(p.strip() for p in (x.split("=>", 1) if "=>" in x else (x, "")))
+        pose, reponse, blancs = False, [], False
+        while i < len(L):
+            if pris("|"):
+                phrase = f'<p class="lec-phrase">{self.a_completer(L[i][2:])}</p>'
+                if self.animateur and reponse:            # elle suivait les lignes à remplir : elle suit leurs réponses
+                    reponse.append((phrase,))
+                else:
+                    corps.append(phrase)
+                blancs = blancs or "[[" in L[i]
+                i += 1
+            elif L[i].startswith("=mots "):
+                if not self.animateur:
+                    corps.append('<p class="lec-mots">' + " ".join(f"<span>{texte(m)}</span>" for m in L[i][6:].split("|")) + "</p>")
+                i += 1
+            elif pris("-") or pris("+") or pris("☐"):
+                signe, items = L[i][0], []
+                while pris(signe):
+                    items.append(couper(L[i][1:].strip()))
+                    i += 1
+                pose = True
+                nommes = [a for a, _ in items if a]
+                if signe == "☐" and not self.animateur:
+                    corps.append(self.cocher([a for a, _ in items]))
+                elif signe == "☐":
+                    reponse.append(('<ul class="lec-liste">' + "".join(f"<li>{texte(a)} {texte(b)}</li>" for a, b in items) + "</ul>",))
+                elif signe == "-" and self.animateur:
+                    genre = "ul" if nommes else "ol"
+                    reponse.append((f'<{genre} class="lec-liste">' + "".join(f"<li>{texte(b)}</li>" for _, b in items if b) + f"</{genre}>",))
+                elif signe == "-":
+                    corps.append(self.lignes([a or ("Autre exemple" if nommes else "") for a, _ in items]))
+                elif self.animateur:
+                    corps.append('<ul class="lec-volets">' + "".join(f"<li><p>{texte(a)}</p>{self.reponse([b]) if b else ''}</li>" for a, b in items) + "</ul>")
+                else:
+                    v = []
+                    for a, b in items:
+                        n = self.numero() if b else 0
+                        v.append(f'<li><p>{texte(a)}</p>' + (f'<label class="lec-cache" for="q{n}">Votre réponse</label><textarea id="q{n}" data-q="{n}" rows="2" placeholder="Votre réponse"></textarea>' if b else "") + "</li>")
+                    corps.append('<ul class="lec-volets">' + "".join(v) + "</ul>")
+            elif pris("=>"):
+                reponse.append(L[i][3:].strip())
+                i += 1
+            else:
+                break
+        cle = ""
+        if self.animateur:
+            # sa case n'est posée qu'à l'écran (app.js, ajouterZonesReponse) ; une question déjà remplie n'en a pas
+            cle = ' data-cle=""' if blancs or any("lec-volets" in c for c in corps) else f' data-cle="{self.numero()}"'
+            if reponse:
+                corps.append(self.reponse(reponse))
+        elif not pose and not blancs:
+            corps.append(self.case())
+        if str(self.rang) in self.avant:                  # anciennes cases sans suite : montrées si on y avait écrit
+            cle += f' data-avant="{" ".join(map(str, self.avant[str(self.rang)]))}"'
+        puce = f'<span class="lec-q-num" aria-hidden="true">{num}</span>' if num else '<span class="lec-q-num lec-q-puce" aria-hidden="true"></span>'
+        self.sortie.append(f'<div class="lec-q"{cle}>{puce}<div class="lec-q-corps">{"".join(corps)}</div></div>')
+        return i
+
+    def extrait(self, t):
+        """une citation : sa source (« … » — Évangélisation, 615.) est écrite plus discrètement"""
+        k = t.rfind("» — ")
+        k = max(k, t.rfind("»** — "))
+        if k < 0:
+            return texte(t)
+        k = t.index("— ", k)
+        ou = texte("—\u00a0" + t[k + 2:])
+        un = " lec-un" if re.fullmatch(r'—\u00a0<a class="ref"[^>]*>[^<]{1,34}</a>\.?', ou) else ""      # le tiret ne quitte pas sa référence
+        return f'{texte(t[:k])} <span class="lec-prov{un}">{ou}</span>'
+
     def titre(self, t, niveau=3):
         self.titres += 1
         return f'<h{niveau} id="s{self.titres}">{texte(t)}</h{niveau}>'
@@ -121,6 +293,10 @@ class Fiche:
             if x.startswith("# "):
                 num, _, q = x[2:].partition("|")
                 S.append(f'<div class="lec-q lec-q-volets"><span class="lec-q-num" aria-hidden="true">{num.strip()}</span><div class="lec-q-corps"><p><strong>{texte(q)}</strong></p></div></div>')
+            elif x.startswith("? ") and self.cles is not None:
+                num, _, q = x[2:].partition("|")
+                self.rang += 1
+                i = self.cadre(num.strip(), q, L, i)
             elif x.startswith("? "):
                 num, _, q = x[2:].partition("|")
                 num, corps = num.strip(), [f"<p><strong>{texte(q)}</strong></p>"]
@@ -158,8 +334,7 @@ class Fiche:
                 if i < len(L) and L[i].startswith("=equation"):
                     blancs = []
                     for nom in ("Premier élément", "Second élément"):
-                        self.blancs += 1
-                        blancs.append(f'<input class="lec-blanc" type="text" data-b="{self.blancs}" size="12" aria-label="{nom}" autocomplete="off" spellcheck="false">')
+                        blancs.append(f'<input class="lec-blanc" type="text" data-b="{self.blanc()}" size="12" aria-label="{nom}" autocomplete="off" spellcheck="false">')
                     corps.append(f'<p class="lec-equation">{blancs[0]} <span>+</span> {blancs[1]} <span>=</span> <strong>{texte(L[i][9:])}</strong></p>')
                     i += 1
                     pose = True
@@ -173,8 +348,51 @@ class Fiche:
                 if not pose:
                     corps.append(self.case())
                 S.append(f'<div class="lec-q"><span class="lec-q-num" aria-hidden="true">{num}</span><div class="lec-q-corps">{"".join(corps)}</div></div>')
+            elif x.startswith("=coches "):
+                S.append(self.titre(x[8:]))
+                items = []
+                while i < len(L) and L[i].startswith("☐ "):
+                    items.append(L[i][2:])
+                    i += 1
+                S.append(self.cocher(items))
+            elif x.startswith("=verset "):
+                ref, _, verset = x[8:].partition("|")
+                S.append(self.titre("Versets à mémoriser" if re.search(r":\d+-", ref) else "Verset à mémoriser"))
+                S.append(f'<blockquote class="lec-citation"><p>{texte(verset)} {texte(ref)}</p></blockquote>')
+                if i < len(L) and not L[i].startswith("#"):
+                    S.append(self.titre("La leçon"))
+            elif x.startswith("=animateur "):
+                if self.animateur:
+                    S.append(self.reponse([x[11:]], "Pour l’animateur"))
+            elif x.startswith("=source "):
+                titre, _, ou = x[8:].partition("|") if "|" in x else (LIVRE_SOURCE, "", x[8:])
+                S.append(f'<p class="lec-source">D’après Donna J. Habenicht, <em>{texte(titre)}</em>, {texte(ou)}.</p>')
+            elif x.startswith("=note "):
+                S.append(f'<p class="lec-source">{texte(x[6:])}</p>')
+            elif x.startswith("=abreviations "):
+                noms = x[14:].split()
+                egw = ", ".join(f"<strong>{n}</strong> : {texte(LIVRES[n])}" for n in noms if n in LIVRES)
+                autres = "".join(f" <strong>{n}</strong> : {texte(LIVRES_AUTRES[n])}." for n in noms if n in LIVRES_AUTRES)
+                S.append(f'<p class="lec-source">{egw}, d’Ellen G. White. « {[n for n in noms if n in LIVRES][0]}\u00a0160.2 » : page 160, 2<sup>e</sup> paragraphe de l’édition anglaise.{autres}</p>')
+            elif x == "=styles":
+                S.append('<div class="lec-table lec-matrice"><table><tr><td></td><td>Soutien élevé</td><td>Soutien faible</td></tr>' + "".join(
+                    f"<tr><td>{nom}</td>" + "".join(f"<td><strong>{c[0]}</strong><ul>" + "".join(f"<li>{t}</li>" for t in c[1:]) + "</ul></td>" for c in (a, b)) + "</tr>"
+                    for nom, a, b in STYLES) + "</table></div>")
+            elif x.startswith("### "):
+                S.append(f"<h4>{texte(x[4:])}</h4>")
+            elif re.match(r"1\. ", x) and self.cles is not None:
+                items = [x[3:]]
+                while i < len(L) and L[i].startswith(f"{len(items) + 1}. "):
+                    items.append(L[i][len(str(len(items) + 1)) + 2:])
+                    i += 1
+                S.append('<ol class="lec-liste">' + "".join(f"<li>{texte(t)}</li>" for t in items) + "</ol>")
             elif x.startswith("=soustitre "):
                 S.append(f'<p class="lec-soustitre">{texte(x[11:])}</p>')
+            elif x.startswith("=chapitre "):
+                num, _, t = x[10:].partition("|")
+                S.append(self.titre(f"{num.strip()}. {t.strip()}", 2).replace("<h2 ", '<h2 class="lec-chapitre" ', 1))
+            elif x.startswith(">> "):
+                S.append(f'<blockquote class="lec-extrait"><p>{self.extrait(x[3:])}</p></blockquote>')
             elif x.startswith("> "):
                 S.append(f'<blockquote class="lec-citation"><p>{texte(x[2:])}</p></blockquote>')
             elif x.startswith("## "):
@@ -229,8 +447,12 @@ class Fiche:
 
 
 def source(doc):
-    f = TEXTES / f"{doc}.txt"
-    return f if f.exists() else None
+    """le texte d'un document : le sien, ou celui que se partagent « participant » et « réponses »"""
+    for nom in (doc, SUFFIXES.sub("", doc)):
+        f = TEXTES / f"{nom}.txt"
+        if f.exists():
+            return f
+    return None
 
 
 def fiche(doc):
@@ -239,7 +461,8 @@ def fiche(doc):
     if not f:
         return None
     numeros = json.loads((TEXTES / "numeros.json").read_text(encoding="utf-8")) if (TEXTES / "numeros.json").exists() else {}
-    x = Fiche(doc, numeros.get(doc, []))
+    m = SUFFIXES.search(doc)
+    x = Fiche(doc, numeros.get(doc, {"cles": [], "blancs": []} if f.parent.name != "quete-certitude" else []), bool(m) and m.group(1) != "participant")
     h = x.construire(f.read_text(encoding="utf-8"))
     h = "\n".join(tableaux(doc, blocs(h), None))
     return {"html": typo(h), "q": x.rang + 1, "s": x.titres}
@@ -249,11 +472,12 @@ def main():
     index = RACINE / "donnees" / "lecture.js"
     src = index.read_text(encoding="utf-8")
     donnees = json.loads(src[src.index("{"):src.rindex("}") + 1])
-    for f in sorted(TEXTES.rglob("*.txt")):
-        doc = str(f.relative_to(TEXTES))[:-4]
+    for doc in sorted(donnees):
         r = fiche(doc)
+        if not r:
+            continue
         (RACINE / "lecture" / f"{doc}.html").write_text(r["html"] + "\n", encoding="utf-8")
-        donnees.setdefault(doc, {}).update(q=r["q"], s=r["s"])
+        donnees[doc].update(q=r["q"], s=r["s"])
         print(doc, ":", r["q"], "cases,", r["s"], "titres")
     import empreintes
     empreintes.poser(donnees)
