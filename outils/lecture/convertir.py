@@ -59,6 +59,8 @@ def lier(h):
     return _lier(equilibrer(h))
 
 RACINE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from questions import reprendre          # noqa: E402
 DOCS = RACINE / "documents"
 SORTIE = RACINE / "lecture"
 INDEX = RACINE / "donnees" / "lecture.js"
@@ -1680,6 +1682,8 @@ def convertir(f, titres_connus, role, ecrire=True, plan=False):
     h, traduits = traduire(f, h)
     if traduits:
         print(f"  {traduits} retouche(s) de traduction")
+    h, oubliees, _ = reprendre(f, h)          # les questions restées dans une liste numérotée (questions.py)
+    nq += oubliees
     if ecrire:
         sortie = SORTIE / f"{f}.html"
         sortie.parent.mkdir(parents=True, exist_ok=True)
