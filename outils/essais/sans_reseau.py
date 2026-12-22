@@ -201,8 +201,10 @@ def essai(serveur, textes, lourdes, petits):
         note(not fond.startswith("ABSENTE"), "l'étude du jour a sa photo", fond[:90])
         pg.goto(B + "#/shorts")
         pg.wait_for_timeout(3000)
-        fonds = pg.evaluate("() => [...document.querySelectorAll('.short-fond[data-img]')].map((f) => f.style.backgroundImage).filter(Boolean)")
-        note(len(fonds) > 0 and all("/p/" in f for f in fonds), "les shorts montrent leur vignette", f"{len(fonds)} fonds posés")
+        # la grande image si elle a déjà été vue, sinon la vignette : dans les deux cas elle doit s'afficher
+        fonds = pg.evaluate("""() => Promise.all([...document.querySelectorAll('.short-fond[data-img]')].map((f) => f.style.backgroundImage.slice(5, -2)).filter(Boolean)
+          .map((u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = u; })))""")
+        note(len(fonds) > 0 and all(fonds), "les shorts montrent leur image ou leur vignette", f"{len(fonds)} fonds posés, {fonds.count(False)} manquants")
         # écran large et très net : le navigateur demande la grande image de chaque vignette, qui n'est pas gardée ; la vignette la remplace
         pg.set_viewport_size({"width": 1280, "height": 900})
         pg.goto(B + "#/niveau/grandir")

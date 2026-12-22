@@ -60,7 +60,7 @@ def lier(h):
 
 RACINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from questions import reprendre          # noqa: E402
+from reprises import reprendre          # noqa: E402
 DOCS = RACINE / "documents"
 SORTIE = RACINE / "lecture"
 INDEX = RACINE / "donnees" / "lecture.js"
@@ -1682,8 +1682,8 @@ def convertir(f, titres_connus, role, ecrire=True, plan=False):
     h, traduits = traduire(f, h)
     if traduits:
         print(f"  {traduits} retouche(s) de traduction")
-    h, oubliees, _ = reprendre(f, h)          # les questions restées dans une liste numérotée (questions.py)
-    nq += oubliees
+    h, nq, _ = reprendre(f, h)                # intertitres, quiz, cadres des questions… (reprises.py)
+    ns = len(re.findall(r"<h[23]\b", h))
     if ecrire:
         sortie = SORTIE / f"{f}.html"
         sortie.parent.mkdir(parents=True, exist_ok=True)
@@ -2317,6 +2317,16 @@ def main():
         if d.get("format") in EXCLUS_FORMATS or f in EXCLUS:
             stats["exclus"] += 1
             index.pop(f, None)
+            continue
+        if (Path(__file__).resolve().parent / "textes" / f"{f}.txt").exists():
+            from fiches import fiche                    # texte remis en page à la main : il remplace la conversion
+            r = fiche(f)
+            if plan:
+                print(r["html"])
+                continue
+            (SORTIE / f"{f}.html").write_text(r["html"] + "\n", encoding="utf-8")
+            index[f] = {"q": r["q"], "s": r["s"]}
+            stats["à la main"] += 1
             continue
         titres = ([s["titre"]] + ([l["titre"]] if l else []) + (l.get("autres_titres", []) if l else [])
                   + ([d.get("titre")] if d.get("titre") else [])

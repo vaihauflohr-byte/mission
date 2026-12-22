@@ -280,7 +280,9 @@
       const familles = new Map();
       doc.body.querySelectorAll("*").forEach((el) => {
         if (el.namespaceURI !== "http://www.w3.org/1999/xhtml") return;
-        const f = vue.getComputedStyle(el).fontFamily.toLowerCase();
+        const cs = vue.getComputedStyle(el), f = cs.fontFamily.toLowerCase();
+        // les petites capitales d’Alegreya SC se tapent en minuscules ; avec Times, le titre garde ses majuscules (« Mise en pratique »)
+        if (cs.textTransform === "lowercase" && f.includes("alegreya sc")) el.style.setProperty("text-transform", "none", "important");
         const premiere = f.split(",")[0].replace(/["']/g, "").trim();
         const sorte = /mono|courier|consolas|menlo/.test(premiere) ? "c"
           : /alegreya|serif$|georgia|times|palatino|iowan|garamond|cambria/.test(premiere) && !/sans/.test(premiere) ? "t" : "h";
@@ -523,7 +525,8 @@
           if (fin - debut < 24) fin = limite;                                    // une image plus haute que la page : coupe franche
         }
         // ce qui commence la page remonte en haut (comme une marge qui s’efface après un saut de page)
-        const hauts = [...mots, ...images].filter((o) => o.y >= debut - 0.5 && o.y < fin).map((o) => o.y);
+        // (le fond et le cadre comptent aussi : la première rangée d’un tableau garde son bord du haut)
+        const hauts = [...mots, ...images, ...formes].filter((o) => o.y >= debut - 0.5 && o.y < fin).map((o) => o.y);
         const tete = pages.length && hauts.length ? Math.max(0, Math.min(...hauts) - debut - 2) : 0;
         pages.push({ debut, fin, tete: Math.min(tete, 40 * MM) });
         debut = fin;
@@ -565,7 +568,10 @@
             clone.setAttribute("width", im.w); clone.setAttribute("height", im.h);
             clone.style.color = im.couleur;
             const source = new Image();
-            source.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+            // les couleurs du site (« var(--l-accent) ») n’existent pas dans une image à part : leur valeur prend leur place
+            const variables = vue.getComputedStyle(im.el);
+            const dessin = new XMLSerializer().serializeToString(clone).replace(/var\((--[\w-]+)[^)]*\)/g, (tout, nom) => variables.getPropertyValue(nom).trim() || "currentColor");
+            source.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(dessin)}`;
             await chargee(source);
             if (!source.naturalWidth) continue;
             const [c, ctx] = fondBlanc(im.w * 4, im.h * 4);
@@ -611,7 +617,8 @@
       const contenus = pages.map((pg, rang) => {
         const X = (x) => (mg + x) * PT;
         const Y = (y) => hPt - (mh + (y - pg.debut - pg.tete)) * PT;
-        const dedans = (o) => o.y < pg.fin - 0.25 && o.y + o.h > pg.debut + 0.25;
+        // (le premier millimètre d'un trait qui commence tout en bas d'une page n'y laisse pas un point)
+        const dedans = (o) => { const m = Math.min(2, o.h * 0.4); return o.y < pg.fin - m && o.y + o.h > pg.debut + m; };
         const ops = [];
         // rien ne déborde dans les marges du haut et du bas (les fonds et les traits qui continuent page suivante sont coupés net)
         ops.push("q", `0 ${n(hPt - (mh + (pg.fin - pg.debut - pg.tete)) * PT - 0.5)} ${n(lPt)} ${n((pg.fin - pg.debut - pg.tete) * PT + 1)} re W n`);

@@ -996,7 +996,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   display: inline-block;
   padding: 0 0.4em;
   margin: 0 0.05em;
-  border-radius: 999px;
+  max-width: 100%;          /* une longue référence (« Psaumes 119.16, 83, 93… ») se replie ; une courte passe entière à la ligne */
+  border-radius: 0.8em;
   background: var(--l-accent-pale);
   color: var(--l-accent);
   font-family: var(--sans);
@@ -1004,7 +1005,6 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   font-weight: 700;
   line-height: 1.5;
   text-decoration: none;
-  white-space: nowrap;
   text-indent: 0; /* sinon le retrait négatif des plans (lec-plan) décale le texte hors de la pastille */
 }
 .lecture-texte .ref:hover { text-decoration: underline; }
@@ -1037,6 +1037,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-q-puce { min-width: 0.55em; width: 0.55em; height: 0.55em; margin-top: 0.55em; padding: 0; }
 .lec-q-corps { flex: 1; min-width: 0; }
 .lec-q-corps > p { margin: 0; font-weight: 700; }
+.lec-q-corps > .lec-liste { margin: 0.6em 0 0.2em; }
+.lec-q-corps > .lec-liste > li:last-child { margin-bottom: 0; }
 .lecture-texte textarea,
 .lec-blanc {
   border: 1px solid var(--l-ligne);
@@ -1058,6 +1060,40 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-blanc { max-width: 100%; padding: 0 0.35em; font-size: 0.92em; line-height: 1.4; }
 .lecture-texte textarea::placeholder { color: var(--l-doux); opacity: 0.75; }
 .lecture-texte textarea:focus,
+.lec-table.sans-tete tr:first-child td { background: none; font-weight: 400; }
+.lec-table.sans-tete td:first-child { color: var(--l-accent); font-weight: 700; }
+.lec-table.sans-tete tr:first-child td:first-child { font-weight: 700; }
+.lec-nombres td { text-align: right; font-variant-numeric: tabular-nums; }
+/* une matrice (urgent, important) : les intitulés sur les côtés, une liste dans chaque case */
+.lec-matrice table { table-layout: fixed; }
+.lec-matrice td:first-child { width: 2.5rem; padding: 0.5rem 0; background: var(--l-accent-pale); font-weight: 700; text-align: center; vertical-align: middle; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.lec-matrice td { hyphens: auto; overflow-wrap: anywhere; }
+.lec-matrice strong { color: var(--l-accent); font-family: var(--serif); font-size: 1.25em; }
+.lec-matrice ul { margin: 0.2em 0 0; padding-left: 1em; }
+.lec-matrice li { margin: 0 0 0.25em; line-height: 1.35; }
+/* lexique : le mot, sa signification, les textes où le lire */
+.lec-lexique { margin: 0 0 1.4em; border-top: 1px solid var(--l-ligne); }
+.lec-lexique > div { display: grid; grid-template-columns: minmax(6.5rem, 26%) 1fr; gap: 0 1rem; padding: 0.7em 0; border-bottom: 1px solid var(--l-ligne); break-inside: avoid; }
+.lec-lexique dt { color: var(--l-accent); font-family: var(--serif); font-size: 1.08em; font-weight: 600; line-height: 1.35; }
+.lec-lexique dd { margin: 0; line-height: 1.45; }
+.lec-lexique dd > span { display: block; margin-top: 0.25em; color: var(--l-doux); font-size: 0.9em; line-height: 1.8; }
+.lec-notes { line-height: 1.75; }
+.lecture-texte sup, .livret-etude sup { font-size: 0.68em; line-height: 0; color: var(--l-accent); font-weight: 700; }
+.lec-mode { break-inside: avoid; display: flex; gap: 1.1rem; align-items: flex-start; margin: 0 0 1.3em; }
+.lec-mode-texte { flex: 1; min-width: 0; }
+.lec-mode h3 { margin-top: 0; }
+.lec-grille { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 4.6rem; margin-top: 0.25rem; }
+.lec-grille b { display: grid; place-items: center; height: 2.1rem; border: 1px solid var(--l-ligne); border-radius: 5px; color: var(--l-doux); font-family: var(--serif); font-size: 0.9rem; font-weight: 600; }
+.lec-grille b.ici { border-color: var(--l-accent); background: var(--l-accent); color: var(--l-carte); }
+/* longue liste de petites choses à cocher (versets, titres) : sur deux colonnes */
+.lec-coches.serrees { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0 1rem; }
+.lec-paires table { table-layout: fixed; }
+.lec-paires td { width: 39%; padding-inline: 0.3rem; }
+.lec-paires td:nth-child(2) { width: auto; color: var(--l-accent); font-weight: 700; text-align: center; }
+.lec-paires td:last-child { text-align: right; }
+.lec-table .lec-blanc { width: 100%; min-width: 4rem; margin: 0; }
+/* un mot laissé en blanc dans un guide : la réponse suit, il n'y a rien à écrire */
+.lec-trou { display: inline-block; width: 5.2em; max-width: 45%; height: 0.95em; border-bottom: 1.5px solid var(--l-doux); vertical-align: baseline; }
 .lec-blanc:focus { outline: 2px solid var(--l-accent); outline-offset: 0; border-color: transparent; }
 .lec-liste { margin: 0 0 1em; padding-left: 1.35em; }
 .lec-liste li { margin-bottom: 0.4em; padding-left: 0.15em; }
@@ -1069,12 +1105,132 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-plan.n4 { margin-left: 2.4em; }
 .lec-plan.n5 { margin-left: 3.1em; }
 .lec-marque { display: inline-block; min-width: 1.7em; text-indent: 0; color: var(--l-accent); font-family: var(--sans); font-size: 0.92em; }
-.lec-coches { margin: 0 0 1em; padding: 0; list-style: none; }
-.lec-coches li { margin-bottom: 0.45em; }
-.lec-coches label { display: flex; gap: 0.6rem; align-items: flex-start; cursor: pointer; }
-.lec-coches input { flex: none; width: 1.15em; height: 1.15em; margin-top: 0.25em; accent-color: var(--l-accent); }
+/* cases à cocher (objectifs de la semaine) : à la taille du doigt, dans la couleur de l'étude */
+.lec-coches { margin: 0 0 1.2em; padding: 0; list-style: none; }
+.lec-coches li { margin: 0; }
+.lec-coches label { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.28em 0; cursor: pointer; }
+.lec-coches input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 1.4em;
+  height: 1.4em;
+  margin: 0.12em 0 0;
+  border: 2px solid var(--l-accent);
+  border-radius: 0.42em;
+  background: var(--l-carte);
+  color: var(--l-carte);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.lec-coches input::before {
+  content: "";
+  width: 0.86em;
+  height: 0.86em;
+  background: currentColor;
+  clip-path: polygon(12% 48%, 0 62%, 38% 100%, 100% 22%, 86% 10%, 36% 72%);
+  transform: scale(0);
+  transition: transform 0.15s;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.lec-coches input:checked { background: var(--l-accent); }
+.lec-coches input:checked::before { transform: scale(1); }
+.lec-coches input:checked + span { color: var(--l-doux); }
+.lec-coches input:focus-visible { outline: 2px solid var(--l-accent); outline-offset: 3px; }
+/* guide de l'animateur : les mêmes points, sans case */
+.lec-coches li:not(:has(input)) { position: relative; margin-bottom: 0.45em; padding-left: 1.35em; }
+.lec-coches li:not(:has(input))::before { content: ""; position: absolute; left: 0.2em; top: 0.62em; width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--l-accent); }
+/* une lettre dans un rond : choix d'un quiz, ligne à remplir */
+.lec-lettre {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85em;
+  height: 1.85em;
+  border: 1.5px solid var(--l-accent);
+  border-radius: 50%;
+  color: var(--l-accent);
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1;
+}
+/* quiz : la question et ses choix dans un même cadre, chaque choix sur toute la largeur */
+.lec-quiz { margin: 0 0 1.1em; padding: 0.95rem 0.85rem 0.85rem; border: 1px solid var(--l-ligne); border-radius: 16px; background: var(--l-carte); break-inside: avoid; }
+.lecture-texte .lec-quiz-q { display: flex; gap: 0.7rem; margin: 0 0 0.75rem; font-weight: 700; }
+.lec-quiz-nb { display: block; margin-top: 0.15em; color: var(--l-doux); font-size: 0.9em; font-weight: 400; }
+.lec-quiz .lec-coches { display: grid; gap: 0.45rem; margin: 0; }
+.lec-quiz .lec-coches label, .lec-quiz .lec-coches li:not(:has(input)) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border: 1px solid var(--l-ligne);
+  border-radius: 12px;
+  background: var(--l-fond);
+  line-height: 1.42;
+}
+.lec-quiz .lec-coches li:not(:has(input))::before { content: none; }
+.lec-quiz .lec-coches input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; border-radius: inherit; background: none; opacity: 0; }
+.lec-quiz .lec-coches label:has(input:checked) { border-color: var(--l-accent); background: var(--l-accent-pale); }
+.lec-quiz .lec-coches label:has(input:focus-visible) { outline: 2px solid var(--l-accent); outline-offset: 2px; }
+.lec-quiz .lec-coches input:checked ~ .lec-lettre { background: var(--l-accent); color: var(--l-carte); }
+.lec-quiz .lec-coches input:checked ~ span { color: inherit; }
+.lec-quiz .lec-coches input:checked ~ .lec-lettre + span { font-weight: 700; }
+@media (hover: hover) { .lec-quiz .lec-coches label:hover { border-color: var(--l-accent); } }
+/* plusieurs courtes réponses sous une question : un intitulé et sa ligne */
+.lec-lignes { display: grid; grid-template-columns: fit-content(46%) minmax(0, 1fr); gap: 0.5rem 0.75rem; align-items: start; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.lec-lignes > li { display: contents; }
+.lec-lignes > li > label { padding-top: 0.32em; }
+.lec-lignes > li > label:has(> .lec-lettre:only-child) { padding-top: 0.2em; }
+.lecture-texte .lec-lignes textarea, .lec-lignes .lec-blanc { width: 100%; min-width: 0; min-height: 2.5rem; margin: 0; padding: 0.38rem 0.65rem; overflow: hidden; resize: none; }
+.lec-lignes.longues { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+.lec-lignes.longues > li > label { padding-top: 0.45em; }
+@media (max-width: 34rem) {
+  /* téléphone : l'intitulé au-dessus de sa ligne, qui garde toute la largeur (les lettres a, b, c restent à côté) */
+  .lec-lignes:not(.lettres) { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .lec-lignes:not(.lettres) > li:not(:first-child) > label { padding-top: 0.55em; }
+}
+.lec-souffle { display: none; }
+@media screen and (max-width: 40rem) { .lec-souffle { display: block; height: 0.75em; } }
+.lec-series { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.2rem 1.4rem; }
+.lecture-texte .lec-equation { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin: 0.7rem 0 0.2rem; }
+.lec-equation .lec-blanc { flex: 1 1 7rem; min-height: 2.6rem; padding: 0.35rem 0.6rem; }
+/* étapes l'une sous l'autre, reliées par un trait */
+.lec-frise { margin: 0.2em 0 1em; padding: 0; list-style: none; }
+.lec-frise li { position: relative; padding: 0 0 0.75em 1.9em; line-height: 1.4; break-inside: avoid; }
+.lec-frise li::before { content: ""; position: absolute; left: 0.35em; top: 0.38em; width: 0.68em; height: 0.68em; border-radius: 50%; background: var(--l-accent); }
+.lec-frise li:first-child::before, .lec-frise li:last-child::before { left: 0.22em; top: 0.25em; border: 3px solid var(--l-accent); background: var(--l-fond); }
+.lec-frise li:not(:last-child)::after { content: ""; position: absolute; left: 0.66em; top: 1.4em; bottom: -0.1em; border-left: 2px solid var(--l-ligne); }
+.lec-frise strong { display: block; }
+.lec-frise span { color: var(--l-doux); font-size: 0.94em; }
+.lecture-texte .lec-frise-titre { margin: 0.2em 0 0.7em !important; }
+.lecture-texte .lec-soustitre { margin: 0 0 1em; color: var(--l-accent); font-family: var(--serif); font-size: 1.32em; line-height: 1.3; }
+.lecture-texte .lec-rep-consigne { margin: 0.35rem 0 0; font-weight: 400; }
+.lec-q-corps > .lec-coches { margin: 0.45rem 0 0; }
+.lec-schema { margin: 0.4em 0 1.4em; }
+.lec-schema svg { display: block; width: 100%; max-width: 25rem; height: auto; margin: 0 auto; }
+.lec-courte { columns: 2; column-gap: 1.6rem; }
+.lec-courte li { break-inside: avoid; }
+/* l'engagement en fin d'étude */
+.lec-coches.lec-decision { padding: 0.8rem 1rem; border-radius: 16px; background: var(--l-accent-pale); }
+.lec-decision label { font-family: var(--serif); font-size: 1.14em; line-height: 1.42; }
+.lec-consigne { color: var(--l-doux); }
 .lec-rep-titre { display: block; margin: 0.55em 0 0.3em; color: var(--l-accent); font-family: var(--capitales); font-size: 1.02em; font-weight: 700; letter-spacing: 0.03em; text-transform: lowercase; }
 .lec-etiquette { margin: -0.3em 0 0.45em !important; color: var(--l-accent); font-family: var(--capitales); font-size: 1.08em; font-weight: 700; letter-spacing: 0.03em; line-height: 1.3; text-transform: lowercase; }
+/* « Suggestions pratiques », au-dessus du titre qu'il annonce */
+.lec-surtitre { display: block; margin-bottom: 0.1em; color: var(--l-doux); font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0; line-height: 1.35; text-transform: none; }
+/* une lettre signée, la devise de la semaine (cours FAST) */
+.lec-signature { margin: 0.4em 0 1.6em; color: var(--l-doux); font-family: var(--serif); font-style: italic; line-height: 1.4; text-align: right; }
+.lec-devise { max-width: 27em; margin: 1.4em auto 1.7em; color: var(--l-accent); font-family: var(--serif); font-size: 1.14em; font-style: italic; line-height: 1.42; text-align: center; text-wrap: balance; }
+.lec-renvoi a { color: var(--l-accent); font-weight: 600; text-underline-offset: 0.2em; }
+.lec-devise strong { font-family: var(--capitales); font-style: normal; letter-spacing: 0.08em; }
 .lec-citation {
   margin: 0 0 1.1em;
   padding: 0.2rem 0 0.2rem 1rem;
@@ -1086,6 +1242,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   line-height: 1.4;
 }
 .lec-citation p { margin: 0; }
+.lec-citation p + p { margin-top: 0.55em; }
+.lec-un { white-space: nowrap; }
 .lec-img { margin: 0 0 1.1em; }
 .lec-img img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 10px; }
 /* une image à fond blanc prend la couleur du papier */
@@ -1120,11 +1278,28 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   .lec-table.empile tr { position: relative; margin: 0 0 0.7rem; padding: 0.55rem 0.85rem 0.7rem; border: 1px solid var(--l-ligne); border-radius: 12px; background: var(--l-carte); }
   .lec-table.empile td { padding: 0.05rem 0; border: 0; }
   .lec-table.empile td[data-titre]::before { content: attr(data-titre); display: block; margin-top: 0.45rem; color: var(--l-doux); font-size: 0.72em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  /* « tete » : la première case donne le titre de la carte */
+  .lec-table.empile.tete td:first-child { color: var(--l-accent); font-family: var(--serif); font-size: 1.12em; font-weight: 600; line-height: 1.3; }
+  .lec-table.empile.tete td:empty { display: none; }
+  /* « court » : des cases de quelques mots, l'intitulé et la case sur la même ligne */
+  .lec-table.empile.court td[data-titre] { position: relative; min-height: 1.7em; padding-left: 7.1rem; }
+  .lec-table.empile.court td[data-titre]::before { position: absolute; top: 0.5em; left: 0; width: 6.7rem; margin: 0; line-height: 1.3; }
   .lec-table.empile td.lec-code { position: absolute; top: 0.45rem; right: 0.6rem; display: flex; align-items: center; gap: 0.35rem; }
   .lec-table.empile td.lec-code::before { margin: 0; }
   .lec-table.empile td.lec-code + td { padding-right: 6.5rem; }
   .lec-table.empile td.lec-code + td::before { margin-top: 0.1rem; }
 }
+@media (max-width: 30rem) {
+  .lec-table td { padding: 0.42rem 0.42rem; }
+  .lec-table .ref { padding-inline: 0.32em; font-size: 0.94em; }
+}
+/* petites cartes illustrées, côte à côte (les fêtes du sanctuaire) */
+.lec-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.6rem, 1fr)); gap: 0.8rem; margin: 0 0 1.3em; }
+.lec-carte { overflow: hidden; border: 1px solid var(--l-ligne); border-radius: 14px; background: var(--l-carte); break-inside: avoid; }
+.lec-carte img, .lec-carte-dessin { display: block; width: 100%; height: 7.2rem; margin: 0; border-radius: 0; object-fit: cover; }
+.lec-carte p { margin: 0 0.75rem 0.6rem !important; font-size: 0.88em; line-height: 1.55; hyphens: manual; }
+.lec-carte .lec-carte-titre { margin-top: 0.6rem !important; margin-bottom: 0.2rem !important; color: var(--l-accent); font-family: var(--serif); font-size: 1.1em; font-weight: 600; line-height: 1.25; }
+.lec-carte .lec-blanc { width: 100%; margin: 0; }
 .lec-credits { margin-top: 2em !important; color: var(--l-doux); font-size: 0.75em; line-height: 1.45; }
 .lec-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -1476,7 +1651,15 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
     white-space: pre-wrap;
     font-size: 0.95em;
   }
-  body.impression-lecture .lec-q { break-inside: avoid; }
+  body.impression-lecture .lec-q, body.impression-lecture .lec-quiz { break-inside: avoid; }
+  /* le numéro d'une question : un cercle et un chiffre à l'encre. Un chiffre blanc sur fond plein ne s'imprime pas (les navigateurs n'impriment pas les fonds) */
+  body.impression-lecture .lec-q-num, .livret-etude .lec-q-num { flex: none; min-width: 6.2mm; height: 6.2mm; margin: 0; padding: 0 1mm; border: 0.8pt solid #2F6B5E; background: none; color: #2F6B5E; font-size: 9.5pt; font-weight: 700; }
+  body.impression-lecture .lec-q-puce, .livret-etude .lec-q-puce { min-width: 0; width: 1.8mm; height: 1.8mm; margin: 2.2mm 1mm 0 0; padding: 0; background: none; }
+  body.impression-lecture .lec-quiz .lec-coches label { padding: 1.5mm 2mm; }
+  .lecture-texte .lec-carte img, .livret-etude .lec-carte img, .lec-carte-dessin { width: 100%; height: 26mm; object-fit: cover; }
+  .lec-matrice td:first-child { width: 24mm; padding: 1.6mm; writing-mode: horizontal-tb; transform: none; white-space: normal; text-align: left; vertical-align: top; }
+  body.impression-lecture .lec-quiz .lec-coches label:has(input:checked) { border-width: 1.5pt; }
+  body.impression-lecture .lec-lignes .reponse-imprimee { min-height: 7mm; margin: 0; }
   @page { size: A4 portrait; margin: 1.4cm 1.3cm; }
 }
 .reponse-imprimee { display: none; }
@@ -3019,13 +3202,25 @@ body.en-projection { overflow: hidden; }
   .livret-ou { margin: 0 0 1mm; color: #2F6B5E; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
   .livret-etude h3 { margin: 5mm 0 2mm; font-size: 12pt; color: #1E3D3A; break-after: avoid; }
   .livret-etude p { margin: 0 0 2.5mm; }
-  .livret-etude .lec-q { display: flex; gap: 2.5mm; margin: 0 0 3.5mm; padding: 2mm 0 0 2.5mm; border-left: 1.5pt solid #8FC9B6; break-inside: avoid; }
-  .livret-etude .lec-q-num { flex: none; min-width: 5mm; font-weight: 700; color: #2F6B5E; }
+  .livret-etude .lec-q { display: flex; gap: 2.5mm; margin: 0 0 4.5mm; padding: 0 0 0.5mm 3mm; border: 0 solid #8FC9B6; border-left-width: 1.5pt; border-radius: 0; background: none; break-inside: avoid; }
+  .livret-etude .lec-q-libre { padding: 0; border: 0; }
+  .livret-etude .lec-devise { max-width: none; margin: 4mm 0 5mm; }
+  .livret-etude .lec-signature { margin: 0 0 4mm; }
   .livret-etude .lec-q-corps { flex: 1; }
   .livret-etude img { max-width: 100%; max-height: 55mm; height: auto; }
   .livret-etude .lec-galerie { display: flex; flex-wrap: wrap; gap: 2mm; }
   .livret-etude .lec-galerie img { width: 25mm; height: 25mm; object-fit: cover; }
   .livret-lignes span { display: block; height: 7.5mm; border-bottom: 0.5pt solid #999; }
+  .livret-etude .lec-lignes { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); gap: 1mm 3mm; align-items: end; margin: 1mm 0 0; }
+  .livret-etude .lec-lignes.longues { grid-template-columns: minmax(0, 1fr); }
+  .livret-etude .lec-quiz { margin: 0 0 4mm; padding: 0; border: 0; break-inside: avoid; }
+  .livret-etude .lec-quiz-q { display: flex; gap: 2.5mm; font-weight: 700; }
+  .livret-etude .lec-quiz .lec-coches { display: block; margin-left: 7mm; }
+  .livret-etude .lec-quiz .lec-coches label, .livret-etude .lec-quiz .lec-coches li:not(:has(input)) { padding: 0.6mm 0; border: 0; background: none; }
+  .livret-etude .lec-lettre { width: 5.4mm; height: 5.4mm; font-size: 9pt; }
+  .livret-etude .lec-soustitre { font-size: 13pt; }
+  .livret-etude .lec-decision { padding: 3mm 4mm; border: 0.6pt solid #8FC9B6; background: none; }
+  .livret-etude .lec-coches input { width: 4.4mm; height: 4.4mm; border: 0.8pt solid #2F6B5E; border-radius: 1mm; }
   .livret-blanc { display: inline-block; height: 1em; border-bottom: 0.6pt solid #444; vertical-align: -0.15em; }
   .livret-etude .ref { font-weight: 700; color: #2F6B5E; }
   .livret-etude blockquote { margin: 0 0 3mm; padding-left: 3mm; border-left: 1pt solid #ccc; font-style: italic; }

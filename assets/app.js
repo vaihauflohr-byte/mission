@@ -312,7 +312,7 @@
   let pdfMaison = null;
   const chargerPdfMaison = () => pdfMaison || (pdfMaison = new Promise((ok, non) => {
     const sc = document.createElement("script");
-    sc.src = "assets/pdf.js?v=1";
+    sc.src = "assets/pdf.js?v=2";
     sc.onload = () => (window.MissionPdf ? ok(window.MissionPdf) : non(new Error("pdf")));
     sc.onerror = () => { pdfMaison = null; sc.remove(); non(new Error("pdf")); };
     document.head.append(sc);
@@ -746,7 +746,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "2";
+  const VERSION_RECHERCHE = "3";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1480,7 +1480,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "12";
+  const VERSION_LECTURE = "13";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -2341,7 +2341,7 @@
       return t;
     };
     const blocsADire = () => [...article.querySelectorAll("h2, h3, h4, p, li, blockquote, figcaption, td, th, dt, dd")]
-      .filter((el) => !el.closest(".lec-credits, .lec-cache, .hors-partie") && !el.querySelector("p, li, h2, h3, h4, blockquote, td, th"))
+      .filter((el) => !el.closest(".lec-credits, .lec-cache, .hors-partie, .lec-lignes.lettres") && !el.querySelector("p, li, h2, h3, h4, blockquote, td, th"))
       .filter((el) => texteADire(el));
     const visible = (el) => {
       const r = el.getBoundingClientRect();
@@ -2534,6 +2534,7 @@
             if (Bible.analyser(Bible.passageDuLien(a.getAttribute("href")))) a.dataset.ouvrir = "bible";
           });
         }
+        finirMiseEnPage(article);
         reponses(article, f, signal);
         brancherSurlignage(racine, article, f, signal);
         let demande = null;
@@ -2664,6 +2665,58 @@
     };
   }
 
+  // Deux retouches d’affichage, qui n’ajoutent ni n’enlèvent un seul signe (surlignages et recherche gardent leurs repères) :
+  // « ( » et « ) » restent collés à la référence qu’ils entourent ; un paragraphe de plus de 700 signes reçoit, sur
+  // téléphone, un peu d’air entre deux phrases, tous les 350 signes environ (.lec-souffle, sans effet sur grand écran).
+  function finirMiseEnPage(article) {
+    article.querySelectorAll("a.ref").forEach((a) => {
+      if (a.parentElement.closest(".insecable")) return;
+      const av = a.previousSibling, ap = a.nextSibling;
+      const g = av && av.nodeType === 3 && /(?:[\wÀ-ÿ]{1,2}[’'])?[(«“’'][\u00a0\u202f]?$/.exec(av.data);
+      const d = ap && ap.nodeType === 3 && /^[\u00a0\u202f]?[).,;:»”*]+/.exec(ap.data);
+      if (!g && !d) return;
+      const s = document.createElement("span");
+      s.className = "insecable";
+      a.before(s);
+      if (g) { av.data = av.data.slice(0, g.index); s.append(g[0]); }
+      s.append(a);
+      if (d) { s.append(d[0]); ap.data = ap.data.slice(d[0].length); }
+    });
+    article.querySelectorAll("p, li").forEach((bloc) => {
+      if (bloc.textContent.length < 700 || bloc.querySelector("p, li, input, textarea") || bloc.closest(".lec-credits, .lec-q")) return;
+      let depuis = 0;
+      const reste = () => bloc.textContent.length;
+      const total = reste();
+      let vu = 0, ouverts = 0;
+      const textes = [];
+      const w = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) textes.push(w.currentNode);
+      textes.forEach((noeud) => {
+        let n = noeud;
+        const direct = n.parentElement === bloc;
+        let k = 0;
+        while (k < n.data.length) {
+          const c = n.data[k];
+          if ("«“([".includes(c)) ouverts += 1;
+          else if ("»”)]".includes(c)) ouverts = Math.max(0, ouverts - 1);
+          vu += 1;
+          k += 1;
+          // une fin de phrase, hors guillemets et parenthèses, suivie d’une majuscule
+          if (direct && c === " " && ouverts === 0 && vu - depuis > 330 && total - vu > 200
+            && /[.!?…][»”)\u00a0\u202f]*$/.test(n.data.slice(Math.max(0, k - 5), k - 1)) && /^[A-ZÀ-Ý«“]/.test(n.data.slice(k))
+            && !/(?:^|\s)(?:[A-Z]|[Cc]f|[Vv]oir|p|pp|v|vs|ch|chap|vol|apr|av|M|Dr|St|J\.-C)\.$/.test(n.data.slice(0, k - 1))) {
+            const suite = n.splitText(k);
+            const air = document.createElement("span");
+            air.className = "lec-souffle";
+            suite.before(air);
+            n = suite;
+            k = 0;
+            depuis = vu;
+          }
+        }
+      });
+    });
+  }
   // réponses, mots à compléter et cases cochées : gardés sur l’appareil, par document
   // une question sans zone de réponse (études à compléter, comme Historacles) en reçoit une, comme dans
   // les autres études ; pas dans les fiches de l’animateur, qui donnent déjà les réponses.
@@ -2675,9 +2728,10 @@
     if (!(impression && e && e.d && e.d.role === "animateur")) {
       article.querySelectorAll(".lec-q").forEach((q, i) => {
         const corps = q.querySelector(".lec-q-corps");
-        if (!corps || q.querySelector("textarea, input") || !corps.textContent.includes("?")) return;
+        // une question à volets a ses cases dans les volets ; « data-rang » garde le numéro d’une question qui a changé de rang
+        if (!corps || q.matches(".lec-q-volets") || q.querySelector("textarea, input") || !corps.textContent.includes("?")) return;
         const num = (q.querySelector(".lec-q-num") || {}).textContent || String(i + 1);
-        corps.insertAdjacentHTML("beforeend", `<textarea data-q="l${i + 1}" rows="2" placeholder="Votre réponse"
+        corps.insertAdjacentHTML("beforeend", `<textarea data-q="l${q.dataset.rang || i + 1}" rows="2" placeholder="Votre réponse"
           aria-label="Votre réponse à la question ${esc(num.trim())}"></textarea>`);
       });
       // section « Votre réponse » en fin d’étude (Historacles) : sa question personnelle reçoit aussi une zone
@@ -2698,9 +2752,18 @@
   function reponses(article, f, signal) {
     const cle = (k) => `mission.rep.${f}.${k}`;
     ajouterZonesReponse(article, f);
+    // une case s’agrandit avec le texte : sur un téléphone, rien ne permet de l’étirer à la main
+    const grandir = (t) => {
+      if (!t.offsetParent) return;                                   // partie cachée : mesurée quand on y touche
+      if (!t.dataset.base) t.dataset.base = t.offsetHeight;
+      t.style.height = "auto";
+      t.style.height = `${Math.max(Number(t.dataset.base), t.scrollHeight + 3)}px`;
+    };
     article.querySelectorAll("textarea[data-q]").forEach((t) => {
       t.value = memoire.lire(cle(`q${t.dataset.q}`), "");
-      t.addEventListener("input", () => memoire.ecrire(cle(`q${t.dataset.q}`), t.value), { signal });
+      if (t.value) requestAnimationFrame(() => grandir(t));
+      t.addEventListener("focus", () => { if (t.value) grandir(t); }, { signal });
+      t.addEventListener("input", () => { memoire.ecrire(cle(`q${t.dataset.q}`), t.value); grandir(t); }, { signal });
     });
     // un mot à compléter s’élargit à mesure qu’on écrit : la réponse reste lisible en entier
     const elargir = (t) => { t.size = Math.min(30, Math.max(Number(t.dataset.taille), t.value.length + 1)); };
@@ -2716,6 +2779,26 @@
     article.querySelectorAll('input[type="checkbox"][data-c]').forEach((t) => {
       t.checked = memoire.lire(cle(`c${t.dataset.c}`), "") === "1";
       t.addEventListener("change", () => memoire.ecrire(cle(`c${t.dataset.c}`), t.checked ? "1" : ""), { signal });
+    });
+    // quiz : une seule réponse, ou autant que l’énoncé en demande (« Choisissez les 2 meilleures réponses ») ;
+    // un choix de trop remplace le plus ancien
+    article.querySelectorAll(".lec-quiz").forEach((z) => {
+      const voulu = z.querySelector(".lec-quiz-nb");
+      const max = Number(((voulu && voulu.textContent.match(/\d+/)) || [1])[0]) || 1;
+      const pris = [...z.querySelectorAll("input[data-c]:checked")];
+      z.addEventListener("change", (ev) => {
+        const t = ev.target.closest("input[data-c]");
+        if (!t) return;
+        const i = pris.indexOf(t);
+        if (i >= 0) pris.splice(i, 1);
+        if (!t.checked) return;
+        pris.push(t);
+        while (pris.length > max) {
+          const vieux = pris.shift();
+          vieux.checked = false;
+          memoire.ecrire(cle(`c${vieux.dataset.c}`), "");
+        }
+      }, { signal });
     });
   }
 
@@ -2743,6 +2826,28 @@
     return l;
   };
   const texteBloc = (bloc) => textesDe(bloc).map((t) => t.data).join("");
+  // Une étude reprise (intertitres, paragraphes recoupés, espaces insécables) déplace ses blocs : un passage se retrouve par
+  // son texte, espaces mis à part, dans le bloc le plus proche de l’ancien. Rend { b, d, f } ou null.
+  function retrouverPassage(blocs, h) {
+    const exact = blocs[h.b] && texteBloc(blocs[h.b]);
+    if (exact && exact.slice(h.d, h.f) === h.t) return { b: h.b, d: h.d, f: h.f };
+    // ni les espaces, ni la ponctuation, ni les capitales ne comptent : la typographie d’une étude peut être reprise
+    const blanc = /[^\p{L}\p{N}]/u;
+    const serre = (x) => [...x].filter((c) => !blanc.test(c)).map((c) => (c.toLowerCase().length === 1 ? c.toLowerCase() : c)).join("");
+    const cherche = serre(h.t);
+    if (!cherche) return null;
+    const ordre = blocs.map((_, i) => i).sort((a, b) => Math.abs(a - h.b) - Math.abs(b - h.b));
+    for (const b of ordre) {
+      const t = texteBloc(blocs[b]);
+      if (t.length < cherche.length) continue;
+      const i = serre(t).indexOf(cherche);
+      if (i < 0) continue;
+      const rangs = [];
+      for (let k = 0; k < t.length; k += 1) if (!blanc.test(t[k])) rangs.push(k);
+      return { b, d: rangs[i], f: rangs[i + cherche.length - 1] + 1 };
+    }
+    return null;
+  }
   // une position (nœud, décalage) dans un bloc → nombre de caractères du texte du bloc qui la précèdent
   function decalage(bloc, noeud, off) {
     const r = document.createRange();
@@ -2792,19 +2897,15 @@
       const blocs = blocsSurl(article);
       const liste = surl.lire(f);
       const parGroupe = new Map();
+      let deplace = false;
       liste.forEach((h) => {
-        const bloc = blocs[h.b];
-        if (!bloc) return;
-        let { d, f: fin } = h;
-        const texte = texteBloc(bloc);
-        if (texte.slice(d, fin) !== h.t) {
-          // le texte a bougé (étude corrigée) : on retrouve le passage dans son bloc
-          const k = texte.indexOf(h.t);
-          if (k < 0) return;
-          d = k;
-          fin = k + h.t.length;
+        const ou = retrouverPassage(blocs, h);
+        if (!ou) return;
+        if (ou.b !== h.b || ou.d !== h.d || ou.f !== h.f) {
+          Object.assign(h, ou, { t: texteBloc(blocs[ou.b]).slice(ou.d, ou.f) });
+          deplace = true;
         }
-        const marques = envelopper(bloc, d, fin, `surl c-${h.c}`, h.g);
+        const marques = envelopper(blocs[ou.b], ou.d, ou.f, `surl c-${h.c}`, h.g);
         if (!parGroupe.has(h.g)) parGroupe.set(h.g, { note: "", marques: [] });
         const x = parGroupe.get(h.g);
         x.marques.push(...marques);
@@ -2814,6 +2915,7 @@
         const der = marques[marques.length - 1];
         if (note && der) { der.classList.add("a-note"); der.dataset.note = note; }
       });
+      if (deplace) surl.ecrire(f, liste);
     };
     const cacher = () => {
       barre.hidden = true;
@@ -4500,15 +4602,29 @@
             c.querySelectorAll("textarea, .lec-cache, .lec-q-num, input").forEach((x) => x.remove());
             return c.textContent.replace(/\s+/g, " ").trim();
           };
+          const vues = new Set();
           const qr = [...a.querySelectorAll("textarea[data-q]")].map((t) => {
+            vues.add(`q${t.dataset.q}`);
             const v = memoire.lire(`mission.rep.${f}.q${t.dataset.q}`, "").trim();
             if (!v) return null;
             const q = t.closest(".lec-q");
             const num = q && q.querySelector(".lec-q-num");
-            let question = q ? propre(q.querySelector(".lec-q-corps") || q) : "";
+            const ligne = t.closest(".lec-lignes > li");
+            let question = "";
+            if (q) {
+              const c = (q.querySelector(".lec-q-corps") || q).cloneNode(true);
+              c.querySelectorAll(".lec-lignes, .lec-rep-titre, .lec-coches").forEach((x) => x.remove());
+              question = [propre(c), ligne ? propre(ligne) : ""].filter(Boolean).join(" · ");
+            }
             if (!question && t.previousElementSibling) question = propre(t.previousElementSibling);
-            return { num: num && /\d/.test(num.textContent) ? num.textContent.trim() : "", question, reponse: v };
+            return { num: num && /[\da-h]/.test(num.textContent) ? num.textContent.trim() : "", question, reponse: v };
           }).filter(Boolean);
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              const m = k.startsWith(`mission.rep.${f}.`) && /\.(q[\w-]+)$/.exec(k);
+              if (m && !vues.has(m[1]) && memoire.lire(k, "").trim()) qr.push({ num: "", question: "Autre note", reponse: memoire.lire(k, "").trim() });
+            });
+          } catch (e) { /* rien */ }
           // phrases à compléter : la phrase, avec les mots écrits
           const phrases = [];
           const vus = new Set();
@@ -6961,7 +7077,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "3";
+  const VERSION_VERSETS = "4";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {
@@ -7444,7 +7560,10 @@
   function diaposDe(article, e) {
     const { s, l, j, d } = e;
     const c = article.cloneNode(true);
-    c.querySelectorAll("textarea, .lec-cache, .lec-credits, .reponse-imprimee, .lec-rep-titre").forEach((x) => x.remove());
+    c.querySelectorAll("textarea, .lec-cache, .lec-credits, .reponse-imprimee, label.lec-rep-titre, .lec-lignes.lettres, .lec-coches input").forEach((x) => x.remove());
+    c.querySelectorAll(".lec-souffle").forEach((x) => x.remove());
+    c.querySelectorAll(".insecable").forEach((x) => x.replaceWith(...x.childNodes));
+    c.normalize();
     c.querySelectorAll("mark").forEach((m) => m.replaceWith(...m.childNodes));
     c.querySelectorAll("input.lec-blanc").forEach((x) => { const b = document.createElement("span"); b.className = "proj-blanc"; x.replaceWith(b); });
     c.querySelectorAll("img[loading]").forEach((i) => i.removeAttribute("loading"));
@@ -7479,11 +7598,11 @@
       if (etiquette && !el.matches("figure, .lec-galerie, .lec-table")) {
         const h = etiquette;
         etiquette = "";
-        if (el.matches(".lec-q")) { fermer(); liste.push({ type: "question", html: entete() + h + el.outerHTML }); return; }
+        if (el.matches(".lec-q, .lec-quiz, .lec-frise")) { fermer(); liste.push({ type: "question", html: entete() + h + el.outerHTML }); return; }
         if (courante) fermer();
         courante = { type: "texte", html: entete() + h, taille: 0 };
       }
-      if (el.matches(".lec-q")) { fermer(); liste.push({ type: "question", html: entete() + el.outerHTML }); return; }
+      if (el.matches(".lec-q, .lec-quiz, .lec-frise")) { fermer(); liste.push({ type: "question", html: entete() + el.outerHTML }); return; }
       if (el.matches("figure, .lec-galerie, .lec-table")) { fermer(); liste.push({ type: "image", html: entete() + el.outerHTML }); return; }
       if (!el.textContent.replace(/\s+/g, " ").trim() && !el.querySelector("img")) return;
       morceaux(el).forEach((h) => {
@@ -7668,7 +7787,7 @@
         a.querySelectorAll("textarea").forEach((t) => {
           const lignes = document.createElement("div");
           lignes.className = "livret-lignes";
-          lignes.innerHTML = "<span></span>".repeat(Math.max(2, Math.min(4, Number(t.getAttribute("rows")) || 3)));
+          lignes.innerHTML = "<span></span>".repeat(t.closest(".lec-lignes") ? 1 : Math.max(2, Math.min(4, Number(t.getAttribute("rows")) || 3)));
           t.replaceWith(lignes);
         });
         a.querySelectorAll("input.lec-blanc").forEach((x) => {
