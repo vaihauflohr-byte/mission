@@ -1451,6 +1451,135 @@ def typo(h):
     return re.sub(r'(<a class="ref" href="[^"]*?%3A[^"&]*)(&amp;[^>]*>)([^<]*)</a>((?:-\d{1,3}(?:, ?\d{1,3}(?:-\d{1,3})?)*)|(?:, ?\d{1,3}(?:-\d{1,3})?)+)(?![\d:.%])(?! ?[a-zà-ÿ])', suite, h)
 
 
+# ---------- une seule allure pour les références, les notes, les réponses ----------
+LIEN = re.compile(r'(<a class="ref" href="[^"]*?search=([^"&]*)[^"]*"[^>]*>)([^<]*)</a>(?=(.{0,4}))', re.S)
+
+
+def pastilles(h):
+    """« Jean 5.39 », « 1 Jean 1 : 9 », « Héb. 4.16 » : les références liées s'écrivent toutes « Jean 5:39 » (versets.ecrire)"""
+    from urllib.parse import unquote
+    from versets import ecrire
+
+    def f(m):
+        t, passage = html.unescape(m.group(3)), unquote(m.group(2))
+        en = re.match(r"((?:[123] )?[A-Za-z][A-Za-z ]*?) \d", passage)
+        livre = en and re.match(r"(?:[123](?:er|re|e)?[\s\u00a0\u202f]?)?[^\W\d]", t.strip())
+        neuf = ecrire(t, en.group(1) if livre else None)
+        # « Jean 18, 15-18 » : chapitre, versets (mais « Daniel 7, 8 et 9 » : trois chapitres)
+        if ":" in passage and ":" not in neuf and not re.match(r"[\s\u00a0]et", html.unescape(m.group(4))) and not re.match(r"Jude ", neuf):
+            neuf = re.sub(r"(\d), (?=\d)", r"\1:", neuf, count=1).replace(".", ", ")
+        return f"{m.group(1)}{html.escape(neuf, quote=False)}</a>"
+    h = LIEN.sub(f, h)
+    # deux références qui se suivent sans rien entre elles
+    return re.sub(r'(<a class="ref"[^>]*>[^<]*</a>)[\s\u00a0\u202f]+(?=<a class="ref")', "\\1\u202f; ", h)
+
+
+REMARQUE = re.compile(r"^((?:<(?:em|strong)>|\s)*)(?:Notes?|NOTES?|Remarques?|REMARQUES?)[\s\u00a0\u202f]*((?:</(?:em|strong)>|\s)*)[\u00a0\u202f ]*:[\s\u00a0]*((?:</(?:em|strong)>|\s)*)(?=\S)", re.S)
+
+
+def sans_italique(h):
+    """une remarque entière en italique (ou en gras) se lit mieux en romain ; un titre de livre garde le sien"""
+    for balise in ("em", "strong"):
+        dedans = sum(len(plat(x)) for x in re.findall(rf"<{balise}>(.*?)</{balise}>", h, re.S))
+        if dedans > 0.55 * max(1, len(plat(h))):
+            h = re.sub(rf"</?{balise}>", "", h)
+    return h
+
+
+def remarques(f, B, n):
+    """« Note : … », « Remarque : … » : l'intitulé est le même partout, « À noter », et le texte n'est plus en italique"""
+    sortie = []
+    for b in B:
+        m = REMARQUE.match(interieur(b)) if est(b, "p") and not genre(b)[1] else None
+        if not m or "<input" in b:
+            sortie.append(b)
+            continue
+        reste = interieur(b)[m.end():]
+        # les balises ouvertes avec l'intitulé se ferment plus loin : elles s'en vont ensemble
+        for balise in ("em", "strong"):
+            ouvertes = m.group(1).count(f"<{balise}>") - (m.group(2) + m.group(3)).count(f"</{balise}>")
+            if ouvertes > 0:
+                reste = re.sub(rf"</{balise}>", "", reste, count=ouvertes)
+        reste = sans_italique(reste).strip()
+        sortie.append(f'<p class="lec-remarque"><strong>À noter</strong> {reste[:1].upper() + reste[1:]}</p>')
+    return sortie
+
+
+def textes_bibliques(f, B, n):
+    """« … ? Texte biblique – Jean 4:7 » : la pastille de la référence se suffit"""
+    if not f.startswith("rencontre-avec-jesus/"):
+        return B
+    B = [re.sub(r'[\s\u00a0]*Textes?[\s\u00a0]+bibliques?[\s\u00a0]*(</strong>)?[\s\u00a0]*[–—:-]?[\s\u00a0]*(?=<a class="ref")', lambda m: (m.group(1) or "") + " ", b) if "biblique" in b else b for b in B]
+    return [b.replace("<strong></strong> ", "") for b in B]
+
+
+ATTENDUE = re.compile(r"[\s.]*(?:Réponses?|REPONSE|RÉPONSE)[ ]?:?$")
+
+
+def renvoi_seul(c):
+    """« A. Luc 17:11 Réponse : » : rien qu'une référence, sur sa ligne, avant la réponse → la référence (ou « » si la ligne est vide)"""
+    t = plat(c)
+    if not ATTENDUE.search(t) and not re.fullmatch(r'(?:\s*<a class="ref"[^>]*>[^<]*</a>[\s\u00a0\u202f;,.]*)+', c):
+        return None
+    reste = re.sub(r'<a class="ref".*?</a>', "", c, flags=re.S)
+    if re.sub(r"[\W\d_]|Réponses?|RÉPONSE", "", plat(reste)):
+        return None
+    return re.sub(r"[\s\u00a0.]*Réponses?[\s\u00a0]*:?[\s\u00a0]*$", "", re.sub(r"</?(?:strong|em)>", "", c)).strip()
+
+
+def attendues(f, B, n):
+    """guide de l'animateur : la réponse attendue (« Réponse : » et ce qui suit) va dans le cadre de sa question"""
+    if not re.match(r"rencontre-avec-jesus/.*-animateur$", f):
+        return B
+    sortie, k = [], 0
+    sans_numero = lambda b: est(b, "div", "lec-q") and "lec-q-puce" in b[:160] and "<textarea" not in b
+    dedans = lambda b: re.search(r'<div class="lec-q-corps">(.*)</div></div>$', b, re.S).group(1)
+    while k < len(B):
+        b, k = B[k], k + 1
+        if est(b, "div", "lec-q") and not {"lec-q-libre", "lec-q-volets"} & set(genre(b)[1]) and "lec-reponse" not in b and not sans_numero(b):
+            corps, renvois = [], []
+            while k < len(B):
+                x, (t, c) = B[k], genre(B[k])
+                if sans_numero(x):                       # la suite de la question, ou un point de la réponse, pris pour une question
+                    x = dedans(x)
+                    if not corps and not renvois:
+                        b = re.sub(r"</p>(?=</div></div>$)", lambda m: " " + re.sub(r"^<p>|</p>$", "", x) + "</p>", b)
+                    else:
+                        corps.append('<ul class="lec-liste"><li>' + re.sub(r"^<p>|</p>$", "", x) + "</li></ul>")
+                elif t in ("p", "ul", "ol") and not set(c) & {"lec-credits", "lec-source"} and not re.match(r"Résumé|RENCONTRE \d", plat(x)):
+                    if t == "p":
+                        r = renvoi_seul(interieur(x))
+                        if r is None:
+                            corps.append(x)
+                        elif r:
+                            renvois.append(r)
+                    else:
+                        points = re.findall(r"<li\b[^>]*>.*?</li>", x, re.S) if x.count("<li") == x.count("</li>") and "<ul" not in x[4:] and "<ol" not in x[4:] else []
+                        gardes = []
+                        for y in points:
+                            r = renvoi_seul(interieur(y)) if not corps else None
+                            if r is None:
+                                gardes.append(y)
+                            elif r:
+                                renvois.append(r)
+                        if points and len(gardes) < len(points):
+                            if gardes:
+                                corps.append(('<ul class="lec-liste">' if t == "ol" and len(gardes) == 1 else re.match(r"<[^>]+>", x).group(0)) + "".join(re.sub(r'<li value="\d+">', "<li>", y) for y in gardes) + ("</ul>" if len(gardes) == 1 or t == "ul" else "</ol>"))
+                        else:
+                            corps.append(x)
+                else:
+                    break
+                k += 1
+            question = re.search(r'<div class="lec-q-corps"><p>(.*?)</p>', b, re.S)
+            for r in renvois:
+                if question and plat(r) not in plat(question.group(1)):
+                    b = re.sub(r"</p>(?=</div></div>$)", lambda m: " " + r + "</p>", b)
+            if corps:
+                b = re.sub(r"</div></div>$", '<div class="lec-reponse"><p class="lec-etiquette">Réponse</p>' + "".join(corps) + "</div></div></div>", b)
+        sortie.append(b)
+    return sortie
+
+
 # ---------- retouches à la main ----------
 # document → [(texte HTML à remplacer, texte juste)] ; appliquées avant tout le reste, les liens de versets écrits [Jean 3:16]
 #   {"avant": …, "apres": …}                 un texte pour un autre
@@ -1616,7 +1745,9 @@ def rangs(avant, apres):
     """Une question sans case en reçoit une à l'affichage, numérotée par le rang du cadre dans la page (app.js,
     ajouterZonesReponse). Quand une reprise change ces rangs, la question garde l'ancien dans data-rang : sinon une
     réponse déjà écrite passerait sous la question voisine."""
-    cle = lambda h: re.sub(r"[^a-z0-9à-ÿ]", "", re.sub(r"\d+$", "", plat(h)).lower())[:70]
+    # la question seule : ni la réponse attendue, ni « Texte biblique – », ni ses références
+    seule = lambda h: re.sub(r'<div class="lec-reponse">.*|<a class="ref".*?</a>', " ", h, flags=re.S)
+    cle = lambda h: re.sub(r"[^a-z0-9à-ÿ]", "", re.sub(r"\d+$|Textes? bibliques?(?= ?[–:-]? ?[;,. ]*$)", "", plat(seule(h))).lower())[:70]
     libre = lambda h: "?" in plat(h) and not re.search(r"<textarea|<input", h) and "lec-q-volets" not in genre(h)[1]
     A = [(i + 1 if r is None else r, avant[d:f]) for i, (d, _, f, r) in enumerate(cadres_de(avant))]
     N = cadres_de(apres)
@@ -1638,7 +1769,12 @@ def rangs(avant, apres):
             if notes and max(notes)[0] > 0.75:
                 trouve[i] = max(notes)[1]
                 pris.add(trouve[i])
-    if all(trouve.get(i) == i + 1 for i, _ in Z):
+    avant_de = {}
+    for r, _c in anciens:                               # un cadre fondu dans un autre : l'ancienne case se montre sous celui qui le précède
+        if r not in pris and [x for x in trouve.values() if x < r]:
+            i = max((x, i) for i, x in trouve.items() if x < r)[1]
+            avant_de.setdefault(i, []).append(f"l{r}")
+    if not avant_de and all(trouve.get(i) == i + 1 for i, _ in Z):
         return re.sub(r' data-rang="\d+"', "", apres)
     neuf = max([r for r, _ in A] + [len(N)])
     for i, _ in Z:
@@ -1649,6 +1785,10 @@ def rangs(avant, apres):
         balise = re.sub(r' data-rang="\d+"', "", apres[d:f])
         if i in trouve:
             balise = balise[:-1] + f' data-rang="{trouve[i]}">'
+        if i in avant_de:
+            deja = re.search(r' data-avant="([^"]*)"', balise)
+            balise = re.sub(r' data-avant="[^"]*"', "", balise)[:-1] + f' data-avant="{" ".join((deja.group(1).split() if deja else []) + avant_de[i])}">'
+        balise = re.sub(r'( data-avant="[^"]*")( data-rang="\d+")', r"\2\1", balise)
         apres = apres[:d] + balise + apres[f:]
     return apres
 
@@ -1661,19 +1801,24 @@ def questions(f, B, n):
 
 
 ETAPES = [fast, en_tete, titres_courants, coupures, puces, intertitres, questions, bible_repond, decision, quiz, lignes, references, blancs, numeros, versets, phrases, appels, alineas,
-          enumerations, plans, phrases, titres, tableaux, trous]
+          enumerations, plans, phrases, titres, tableaux, trous, remarques, textes_bibliques, attendues]
 
 
 def compter(h):
-    """le nombre de questions annoncé en tête de l'étude : les cadres où l'on écrit, hors notes libres"""
-    return sum(1 for b in blocs(h) if est(b, "div", "lec-q") and "lec-q-libre" not in genre(b)[1] and ("<textarea" in b or "lec-blanc" in b))
+    """le nombre de questions annoncé en tête de l'étude : les cadres où l'on écrit (dans un guide de l'animateur, la case
+    n'est posée qu'à l'écran) et les quiz ; -1 pour une feuille qui n'a que des cases « Vos notes »"""
+    B = [b for b in blocs(h) if est(b, "div", "lec-q") and "lec-q-volets" not in genre(b)[1]]
+    libres = [b for b in B if "lec-q-libre" in genre(b)[1]]
+    n = sum(1 for b in B if b not in libres and ("<textarea" in b or "lec-blanc" in b or 'type="checkbox"' in b or "?" in plat(b)))
+    n += len(re.findall(r'<div class="lec-quiz[" ]', h))
+    return -1 if len(libres) > 1 and n < 2 else n
 
 
 def reprendre(f, h):
     """Rend (page reprise, nombre de questions, étapes qui ont changé quelque chose)."""
     if f.split("/")[0] in SANS:
-        h2 = typo("\n".join(trous(f, tableaux(f, titres(f, blocs(h), None), None), None)))
-        return h2, len(re.findall("<textarea", h2)), ["titres"] if h2 != h else []
+        h2 = pastilles(typo("\n".join(trous(f, tableaux(f, titres(f, blocs(h), None), None), None))))
+        return h2, compter(h2), ["titres"] if h2 != h else []
     fait = REPRIS.match(h)
     publie = REPRIS.sub("", h)
     h = retoucher(f, re.sub(r' data-rang="\d+"', "", publie), int(fait.group(1)) if fait else 0)
@@ -1687,13 +1832,13 @@ def reprendre(f, h):
                 dits.append(etape.__name__)
         if "\n".join(B) == debut:
             break
-    h2 = typo("\n".join(B))
+    h2 = pastilles(typo("\n".join(B)))
     if h2 != "\n".join(B):
         dits.append("typo")
     h2 = rangs(publie, h2)
     if RETOUCHES.get(f):
         h2 = f"<!-- repris {len(RETOUCHES[f])} -->\n{h2}"
-    return h2, len(re.findall("<textarea", h2)), dits
+    return h2, compter(h2), dits
 
 
 def main():
@@ -1712,6 +1857,9 @@ def main():
         chemin = RACINE / "lecture" / f"{f}.html"
         h = chemin.read_text(encoding="utf-8")
         neuf, q, dits = reprendre(f, h)
+        if donnees[f].get("q", 0) != q:
+            donnees[f]["q"] = q
+            faits["comptes"] += 1
         if neuf.strip() == h.strip():
             continue
         faits["documents"] += 1
@@ -1720,7 +1868,6 @@ def main():
             print(f, ":", ", ".join(dits))
         if ecrire:
             chemin.write_text(neuf.strip() + "\n", encoding="utf-8")
-            donnees[f]["q"] = q
             donnees[f]["s"] = len(re.findall(r"<h[23]\b", neuf))
     if ecrire:
         sys.path.insert(0, str(Path(__file__).resolve().parent))

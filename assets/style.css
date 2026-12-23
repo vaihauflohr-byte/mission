@@ -726,12 +726,6 @@ body.en-lecture main { display: flex; flex-direction: column; min-height: 0; }
   text-overflow: ellipsis;
 }
 .lecteur-actions { display: flex; align-items: center; gap: 0.5rem; }
-@media (max-width: 26rem) {
-  /* téléphone : six boutons, on resserre pour laisser de la place au titre */
-  .lecteur-barre { gap: 0.4rem; }
-  .lecteur-actions { gap: 0.25rem; }
-  .lecteur-actions .lecteur-bouton { min-width: 42px; min-height: 42px; padding: 0; }
-}
 .lecteur-bouton {
   display: inline-flex;
   align-items: center;
@@ -765,6 +759,21 @@ body.en-lecture main { display: flex; flex-direction: column; min-height: 0; }
 .lecteur-bouton span { display: none; }
 .lecteur-bouton[hidden] { display: none; }
 summary.lecteur-bouton::-webkit-details-marker { display: none; }
+@media (max-width: 39.99rem) {
+  /* téléphone : des icônes nues, comme dans une application ; la place gagnée va au titre, sur deux lignes */
+  .lecteur-barre { gap: 0.15rem; padding-inline: max(0.25rem, env(safe-area-inset-left)) max(0.35rem, env(safe-area-inset-right)); }
+  .lecteur-retour { min-width: 40px; }
+  .lecteur-actions { gap: 0; }
+  .lecteur-actions .lecteur-bouton { min-width: 40px; padding: 0; border-color: transparent; }
+  .lecteur-actions .lecteur-bouton:active { background: rgba(255, 255, 255, 0.14); }
+  .lecteur-titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 0.875rem; line-height: 1.2; white-space: normal; text-wrap: balance; }
+  .lecteur-titres:has(.lecteur-detail) .lecteur-titre { -webkit-line-clamp: 1; }
+  .lecteur-detail { font-size: 0.75rem; }
+  /* en haut de l'étude, son titre est déjà en grand sur la photo : celui de la barre arrive quand on descend */
+  .lecteur-titres { transition: opacity 0.2s; }
+  .lecture.en-tete .lecteur-titres { opacity: 0; }
+}
+@media (max-width: 22rem) { .lecteur-actions .lecteur-bouton { min-width: 36px; } }
 .menu-telecharger { position: relative; }
 .menu {
   position: absolute;
@@ -1281,6 +1290,9 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-citation p { margin: 0; }
 .lecture-texte .lec-citation .ref { font-size: 0.76em; font-style: normal; }
 .lec-citation p + p { margin-top: 0.55em; }
+/* « À noter » : la remarque de l'auteur, tenue à part par un trait dans la couleur de l'étude */
+.lecture-texte .lec-remarque { margin: 0 0 1.2em; padding: 0.05em 0 0.05em 0.95rem; border-left: 3px solid var(--l-accent-pale); }
+.lec-remarque > strong:first-child { margin-right: 0.3em; color: var(--l-accent); font-family: var(--capitales); font-size: 1.08em; letter-spacing: 0.03em; text-transform: lowercase; }
 /* les extraits cités d'un livre : en retrait, dans le fil du texte, la source plus discrète */
 .lec-extrait { margin: 0 0 0.95em; padding-left: 0.95rem; border-left: 2px solid var(--l-ligne); }
 .lec-extrait p { margin: 0; }
@@ -2852,12 +2864,13 @@ html.sombre .grp-onglets a[aria-current] { background: var(--lagon-clair); }
 
 /* ---------- Inviter un ami ---------- */
 .inviter-mise { display: grid; gap: 2rem; margin-top: 1.25rem; align-items: start; }
-@media (min-width: 52rem) { .inviter-mise { grid-template-columns: minmax(0, 1fr) 20rem; } }
+@media (min-width: 52rem) { .inviter-mise { grid-template-columns: minmax(0, 1fr) 22rem; } }
 .inviter-form { max-width: 34rem; }
 .inviter-qr { display: grid; justify-items: center; gap: 0.8rem; margin: 0; padding: 1.25rem; border: 1px solid var(--ligne); border-radius: 18px; background: var(--surface); text-align: center; }
 .qr-cadre { width: min(15rem, 70vw); aspect-ratio: 1; display: grid; place-items: center; }
 .qr-cadre svg { width: 100%; height: 100%; }
 .inviter-qr figcaption { display: grid; gap: 0.15rem; }
+.inviter-qr .doc { max-width: 100%; }
 .inviter-qr figcaption strong { color: var(--lagon); font-family: var(--serif); font-size: var(--t-2); }
 .inviter-qr figcaption span { color: var(--gris); font-size: var(--t-petit); overflow-wrap: anywhere; }
 #impression-cartes { display: none; }
@@ -3093,6 +3106,14 @@ html.sombre .grp-onglets a[aria-current] { background: var(--lagon-clair); }
 .vs-serie ul { list-style: none; margin: 0; padding: 0 1rem; display: grid; gap: 0.6rem; }
 .vs-serie li { display: grid; grid-template-columns: 1fr auto; gap: 0.7rem; align-items: center; padding-top: 0.6rem; border-top: 1px solid var(--ligne); }
 .vs-serie > p { padding: 0 1rem 0.5rem; }
+@media (min-width: 62rem) {
+  /* grand écran : les deux longues listes sur deux colonnes */
+  .vs-zone:has(.vs-section) { max-width: none; }
+  .vs-zone > :is(.vs-onglets, .vs-revoir) { max-width: 42rem; }
+  .vs-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .vs-section:has(> .vs-serie) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.8rem; align-items: start; }
+  .vs-section:has(> .vs-serie) > :not(.vs-serie) { grid-column: 1 / -1; }
+}
 .vs-cle { color: var(--gris); font-size: var(--t-0); }
 .vs-cle strong { color: var(--lagon); }
 .vs-deja { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--feuille); font-size: var(--t-petit); font-weight: 700; }
@@ -3771,6 +3792,23 @@ html.sombre .bible-testaments button[aria-pressed="true"] { background: var(--la
 .bible-astuce { max-width: 40rem; margin: 1rem 0 0; color: var(--gris); font-size: var(--t-petit); }
 .bible-astuce[hidden] { display: none; }
 .bible-plus-page { max-width: 40rem; margin-top: 1.5rem; }
+/* un paragraphe commence : un peu d'air, sans saut de ligne entier */
+.bible-alinea { display: block; height: 0.5em; }
+/* grand écran : les chapitres du livre à côté du texte, toujours sous la main */
+.bible-cote { display: none; }
+@media (min-width: 62rem) {
+  .bible-lecture { display: grid; grid-template-columns: minmax(0, 40rem) minmax(15rem, 21rem); column-gap: 4rem; justify-content: space-between; align-items: start; }
+  .bible-lecture > * { grid-column: 1; min-width: 0; }
+  .bible-cote {
+    display: block; grid-column: 2; grid-row: 2 / span 7; position: sticky; top: 1.25rem; max-height: calc(100vh - 2.5rem); overflow: auto;
+    padding: 1.1rem 1.15rem 1.2rem; border-radius: 18px; background: var(--surface); box-shadow: 0 8px 26px -18px rgba(0, 0, 0, 0.45);
+  }
+  .bible-cote-titre { margin: 0 0 0.7rem; color: var(--lagon); font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+  .bible-cote .bible-chapitres { grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 0.35rem; margin: 0; }
+  .bible-cote .bible-chapitres a { min-height: 2.5rem; border-radius: 10px; }
+  .bible-cote .bible-chapitres a[aria-current] { border-color: var(--lagon-fond); background: var(--lagon-fond); color: var(--blanc); }
+  .bible-lecture > .bible-barre:not(.bible-barre-bas) { display: none; }      /* le côté fait ce travail */
+}
 /* versets choisis : leur référence et ce qu'on peut en faire, au-dessus de la barre d'onglets */
 .bible-choix {
   position: fixed; left: 0; right: 0; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 1px); z-index: 45;
@@ -3792,7 +3830,7 @@ html.sombre .bible-testaments button[aria-pressed="true"] { background: var(--la
 .bible-choix-actions .bible-choix-fermer { min-width: 48px; color: var(--gris); }
 body.bible-choix-ouvert .page-bible { padding-bottom: 11rem; }
 body.bible-choix-ouvert .bulle { bottom: calc(11.5rem + env(safe-area-inset-bottom)); }
-@media print { .bible-barre, .bible-reglages, .bible-choix, .bible-astuce, .bible-plus-page { display: none !important; } }
+@media print { .bible-barre, .bible-cote, .bible-reglages, .bible-choix, .bible-astuce, .bible-plus-page { display: none !important; } }
 
 /* ---------- Retouches d'apparence (déc. 2026) ---------- */
 /* liste des études d'une série : des boutons plus légers, pour que la liste se lise comme un sommaire */
@@ -3811,7 +3849,7 @@ body.bible-choix-ouvert .bulle { bottom: calc(11.5rem + env(safe-area-inset-bott
 .grp-form { grid-template-columns: minmax(0, 1fr); }
 .inviter-mise { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 22.49rem) { .doc { white-space: normal; max-width: 100%; } }   /* un long bouton passe à la ligne au lieu de dépasser */
-@media (min-width: 52rem) { .inviter-mise { grid-template-columns: minmax(0, 1fr) 20rem; } }
+@media (min-width: 52rem) { .inviter-mise { grid-template-columns: minmax(0, 1fr) 22rem; } }
 .membre-ajout { grid-template-columns: minmax(0, 1fr) auto; }
 .grp-form select, .membre-ajout select { max-width: 100%; min-width: 0; }
 /* barre du mode lecture : six boutons depuis que « Projeter » y est partout. Leurs noms ne s'affichent que là où

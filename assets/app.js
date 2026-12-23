@@ -16,7 +16,11 @@
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // typographie française : espace insécable avant : ? ! ; et dans les guillemets
-  const fr = (s) => esc(s).replace(/ ([:?!;»])/g, " $1").replace(/« /g, "« ")
+  // (les versets de 1910 collent « ; ! ? : » au mot : la même espace y est ajoutée ; « &amp; » n’est pas un point-virgule)
+  const fr = (s) => esc(s).replace(/ ([:?!;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0")
+    .replace(/(&#?\w+;)|([^\s\u00a0\u202f?!;:(&])([;!?])(?=[\s\u00a0\u202f»”)<]|$)/g, (m, entite, a, b) => entite || `${a}\u202f${b}`)
+    .replace(/([^\s\u00a0\u202f(]):(?=\s|$)/g, "$1\u00a0:")
+    .replace(/\bPsaumes (?=\d+:\d)/g, "Psaume ")
     .replace(/Jésus-Christ/g, '<span class="insecable">Jésus-Christ</span>');
   const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ").toLowerCase();
   const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
@@ -121,11 +125,11 @@
     "Avec les réponses (version 2)": "Réponses, version 2",
   };
   const AIDE = {
-    "Leçons du jour": "« Leçons du jour » déplie la leçon de chaque jour, puis toute la semaine en un document",
-    "Participant": "« Participant » ouvre la fiche du participant",
-    "Animateur": "« Animateur » ouvre le guide de l’animateur",
-    "Avec les réponses": "« Avec les réponses » ouvre la fiche déjà remplie, pour l’animateur",
-    "Notes de présentation": "« Notes de présentation » donne ce que l’animateur peut dire",
+    "Leçons du jour": "« Leçons du jour » déplie la leçon de chaque jour, puis toute la semaine en un document",
+    "Participant": "« Participant » ouvre la fiche du participant",
+    "Animateur": "« Animateur » ouvre le guide de l’animateur",
+    "Avec les réponses": "« Avec les réponses » ouvre la fiche déjà remplie, pour l’animateur",
+    "Notes de présentation": "« Notes de présentation » donne ce que l’animateur peut dire",
   };
 
   // ---------- la couverture d’une page : une photo qui se fond dans sa propre couleur ----------
@@ -363,7 +367,7 @@
       if (navigator.share) {
         navigator.share({ title: "Mission", text: "Études bibliques pour les petits groupes", url: lien }).catch(() => {});
       } else {
-        try { await navigator.clipboard.writeText(lien); p.textContent = "Lien copié"; } catch (err) { prompt("Lien à copier :", lien); }
+        try { await navigator.clipboard.writeText(lien); p.textContent = "Lien copié"; } catch (err) { prompt("Lien à copier :", lien); }
       }
     }
   });
@@ -405,7 +409,7 @@
                 <span class="appli-lourde-nom"><a href="#/serie/${x.id}">${fr(x.titre)}</a>
                   <small>${compteSerie(x)}, ${taille(poidsDe(docsSansTexte(x)))} : trop lourd pour être pris d’office</small></span>
                 <span class="serie-hors-ligne" data-serie="${x.id}">${boutonHorsLigne(x)}</span></li>`).join("")}</ul>` : ""}
-              <p class="appli-note">Dans un document, « Télécharger » en met une copie dans les fichiers du téléphone.</p>
+              <p class="appli-note">Dans un document, « Télécharger » en met une copie dans les fichiers du téléphone.</p>
             </section>
           </div>
           <aside class="appli-partage" aria-labelledby="partage-titre">
@@ -749,7 +753,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "8";
+  const VERSION_RECHERCHE = "9";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -892,7 +896,7 @@
     { id: "victoire", court: "Un combat", titre: "Un combat à gagner", photo: "shorts/convoitise-6", large: "convoitise-6", y: 45,
       texte: "Une habitude, une tentation qui revient : Jésus libère. Avancez avec quelqu’un de confiance, jamais seul.",
       series: [["convoitise", "Sept études, du sanctuaire à la maîtrise de soi."],
-        ["fast-kit-de-survie", "« Tacler la tentation », et un verset à apprendre chaque semaine."],
+        ["fast-kit-de-survie", "« Tacler la tentation », et un verset à apprendre chaque semaine."],
         ["cep-sarment", "Demeurer en Christ : c’est de là que vient le fruit."]] },
     { id: "propheties", court: "Les prophéties", titre: "Les prophéties", photo: "daniel-9", x: 20, y: 50, gx: 40,
       texte: "Daniel, l’Apocalypse, le sanctuaire : lire l’histoire à la lumière de la Bible.",
@@ -926,7 +930,7 @@
         <h2 class="pour-titre" id="pour-titre">Une série pour chacun</h2>
         <ul class="pour-liste">
           <li class="pour-chercher"><a class="pour-lien outil-rond" href="#/chercher"><span class="pour-rond">${loupe}</span>Chercher</a></li>
-          <li><a class="pour-lien guide" href="#/commencer"><span class="pour-rond">${icone.boussole}</span>Par où commencer ?</a></li>
+          <li><a class="pour-lien guide" href="#/commencer"><span class="pour-rond">${icone.boussole}</span>Par où commencer ?</a></li>
           ${POUR_QUI.map((p) => `<li><a class="pour-lien" href="#/pour/${p.id}"><span class="pour-rond"><img src="${photoPour(p)}" alt="" width="288" height="216" loading="lazy" decoding="async"
             style="object-position:${p.x ?? 50}% ${p.y ?? 50}%" onerror="reessayer(this)"></span>${fr(p.court)}</a></li>`).join("")}
         </ul>
@@ -1090,7 +1094,7 @@
     const section = zone.querySelector(".recherche-texte");
     if (!section) return;
     const mots = motsCherches(q);
-    const aucun = `<p class="vide">Aucune étude ne contient « ${esc(q)} ». Essayez un autre mot, ou parcourez les trois étapes depuis l’accueil.</p>`;
+    const aucun = `<p class="vide">Aucune étude ne contient « ${esc(q)} ». Essayez un autre mot, ou parcourez les trois étapes depuis l’accueil.</p>`;
     const sansTitre = section.dataset.titres === "0";
     if (!q || zone.querySelector(".bible-carte")) return; // une référence : le passage suffit
     if (!mots.length) {
@@ -1279,7 +1283,7 @@
             Le texte de l’étude, lui, se lit sans réseau.
             <span class="lecteur-echec-actions"><a class="doc principal" href="#/lire/${esc(d.f)}">Lire l’étude</a></span>`
           : `<strong>Pas de réseau : ce document n’est pas gardé sur cet appareil.</strong>
-            Avec une connexion, ouvrez sa série et touchez « Garder hors ligne » : il s’ouvrira ensuite sans réseau.
+            Avec une connexion, ouvrez sa série et touchez « Garder hors ligne » : il s’ouvrira ensuite sans réseau.
             <span class="lecteur-echec-actions">${e.s ? `<a class="doc principal" href="#/serie/${esc(e.s.id)}">Voir la série</a>` : ""}
             <button type="button" class="doc" data-reessayer>Réessayer</button></span>`;
         const encore = etat.querySelector("[data-reessayer]");
@@ -1483,7 +1487,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "18";
+  const VERSION_LECTURE = "19";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -1632,7 +1636,7 @@
     .replace(/\{[A-Za-z0-9]{1,6}\s+\d[\d.,:\s-]*\}/g, " ")
     .replace(/\((?:LSG|KJV|NKJV|NIV|NLT|ESV|NASB|RSV|CEV|TLB|MSG|AMP|GEB|S21|NEG|BDS|PDV|TOB|Darby|Segond(?: 1910| 21)?)\)/gi, " ")
     .replace(/_{3,}/g, " … ")
-    .replace(/\bN\.?\s?B\.?\s?:/g, "Nota bene :")
+    .replace(/\bN\.?\s?B\.?\s?:/g, "Nota bene :")
     .replace(/\bcf\.\s*/gi, "voir ")
     .replace(/\bvv\.\s*(?=\d)/g, "versets ")
     .replace(/\bv\.\s*(?=\d)/g, "verset ")
@@ -1767,12 +1771,12 @@
     const { d } = e;
     return `<div class="panneau-lecture" id="panneau-imprimer" role="dialog" aria-modal="true" aria-labelledby="titre-imprimer" hidden>
       <div class="panneau-tete"><h2 id="titre-imprimer">Imprimer</h2><button type="button" class="panneau-fermer" data-fermer>Fermer</button></div>
-      ${SANS_IMPRESSION ? '<p class="impression-note">Sur l’iPhone, l’impression passe par la feuille de partage : choisissez-y « Imprimer ».</p>' : ""}
+      ${SANS_IMPRESSION ? '<p class="impression-note">Sur l’iPhone, l’impression passe par la feuille de partage : choisissez-y « Imprimer ».</p>' : ""}
       <div class="impression-choix">
         <button type="button" class="lecture-action" data-imprimer="original"><span>Le document d’origine<small>La mise en page du PDF, avec ses images et ses lignes pour écrire</small></span>${icone.imprimer}</button>
         ${avecLecture ? `<button type="button" class="lecture-action" data-imprimer="lecture"><span>Ce que je lis, avec mes réponses<small>Le texte de cette page et ce que vous avez écrit</small></span>${icone.imprimer}</button>
           <button type="button" class="lecture-action" data-imprimer="livret"><span>Avec des lignes pour écrire<small>Feuilles A4, avec de la place pour les réponses</small></span>${icone.imprimer}</button>
-          <button type="button" class="lecture-action" data-imprimer="livret-a5"><span>${SANS_IMPRESSION ? "Petit format A5" : "Livret A5 à plier"}<small>${SANS_IMPRESSION ? "Les mêmes feuilles à lignes, en pages A5" : "Petit format : sur ordinateur, choisissez « Livret » dans la fenêtre d’impression"}</small></span>${icone.livre}</button>` : ""}
+          <button type="button" class="lecture-action" data-imprimer="livret-a5"><span>${SANS_IMPRESSION ? "Petit format A5" : "Livret A5 à plier"}<small>${SANS_IMPRESSION ? "Les mêmes feuilles à lignes, en pages A5" : "Petit format : sur ordinateur, choisissez « Livret » dans la fenêtre d’impression"}</small></span>${icone.livre}</button>` : ""}
         ${SANS_IMPRESSION ? `<button type="button" class="lecture-action" data-imprimer="enregistrer"><span>Enregistrer ou envoyer le PDF<small>Fichiers, AirDrop, Mail… (${taille(d.o)})</small></span>${icone.telecharger}</button>`
           : `<a class="lecture-action" href="${fichierPdf(d)}" download="${esc(nomFichier(e))}"><span>Télécharger le PDF<small>Pour l’imprimer plus tard (${taille(d.o)})</small></span>${icone.telecharger}</a>`}
       </div>
@@ -1843,10 +1847,10 @@
       .catch((err) => { origine = null; throw err; }));
     const partager = async (fichier) => {
       dernier = fichier;
-      montrer("Dans la feuille qui s’ouvre, choisissez « Imprimer » (ou « Enregistrer dans Fichiers »).");
+      montrer("Dans la feuille qui s’ouvre, choisissez « Imprimer » (ou « Enregistrer dans Fichiers »).");
       const r = await partagerFichier(fichier, titreDoc(e));
       if (signal.aborted) return;
-      if (r === "refus") { montrer("Le PDF est prêt. Touchez « Imprimer maintenant »."); maintenant.hidden = false; }
+      if (r === "refus") { montrer("Le PDF est prêt. Touchez « Imprimer maintenant »."); maintenant.hidden = false; }
       else if (r === "impossible") montrer(PAS_DE_PARTAGE);
       else { etat.hidden = true; maintenant.hidden = true; }
     };
@@ -1891,7 +1895,7 @@
           if (!signal.aborted) partager(fichier);
         } catch (err) {
           console.error("pdf", err);
-          if (!signal.aborted) montrer(quoi === "original" || quoi === "enregistrer" ? "Le PDF ne se charge pas : vérifiez la connexion." : "Le PDF n’a pas pu être préparé. Essayez « Le document d’origine ».");
+          if (!signal.aborted) montrer(quoi === "original" || quoi === "enregistrer" ? "Le PDF ne se charge pas : vérifiez la connexion." : "Le PDF n’a pas pu être préparé. Essayez « Le document d’origine ».");
         } finally { occupe = false; b.removeAttribute("aria-busy"); }
         return;
       }
@@ -1956,7 +1960,7 @@
         document.body.append(zone);
         await Promise.all([...zone.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));
         tache.pret = true;
-        montrer("Prêt. Si la fenêtre d’impression ne s’ouvre pas, touchez « Imprimer maintenant ».");
+        montrer("Prêt. Si la fenêtre d’impression ne s’ouvre pas, touchez « Imprimer maintenant ».");
         maintenant.hidden = false;
         imprimerPdf();
       } catch (err) {
@@ -1995,7 +1999,7 @@
     const peutCocher = !!(l && cleLecon(l) && (!j || l.jours[l.jours.length - 1] === j));
     const quoi = j ? "la semaine" : "cette étude";
     app.innerHTML = `
-      <div class="lecture${palette ? " palette" : ""}">
+      <div class="lecture en-tete${palette ? " palette" : ""}">
         <div class="lecteur-barre">
           ${lienRetour(s, f)}
           <div class="lecteur-titres">
@@ -2023,7 +2027,8 @@
                   ${sous ? `<p class="lecture-sous">${fr(sous)}</p>` : ""}
                 </div>
               </header>
-              ${info.q ? `<p class="lecture-meta">${pluriel(info.q, "question", "questions")}. Vos réponses restent sur cet appareil.</p>` : ""}
+              ${info.q > 0 ? `<p class="lecture-meta">${pluriel(info.q, "question", "questions")}. Vos réponses restent sur cet appareil.</p>`
+                : info.q ? `<p class="lecture-meta">Vos notes restent sur cet appareil.</p>` : ""}
               <article class="lecture-texte"><p class="lecture-attente">Ouverture de l’étude…</p></article>
               <footer class="lecture-fin">
                 <p class="lecture-fin-titre">Fin ${j ? "de la leçon" : l ? "de l’étude" : "du document"}</p>
@@ -2109,6 +2114,10 @@
     const { signal } = session.ac;
     const fermerPanneaux = brancherPanneaux(racine, signal);
     brancherImpression(racine, e, signal);
+    // téléphone : le titre de la barre s’efface tant que le grand titre est à l’écran
+    const grandTitre = new IntersectionObserver((es) => racine.classList.toggle("en-tete", es[es.length - 1].isIntersecting), { root: defile });
+    grandTitre.observe(racine.querySelector(".lecture-titre"));
+    signal.addEventListener("abort", () => grandTitre.disconnect());
     // fin de l’étude : la cocher, ou passer à la suivante (ce qui la coche aussi)
     racine.querySelector(".lecture-fin").addEventListener("click", (ev) => {
       if (ev.target.closest("[data-partager-etude]")) {
@@ -2318,7 +2327,7 @@
         t.replaceWith(morceaux);
       });
       if (!marques.length) return;
-      barreTrouve.querySelector(".trouve-mot").textContent = `« ${q} »`;
+      barreTrouve.querySelector(".trouve-mot").textContent = `« ${q} »`;
       barreTrouve.hidden = false;
     };
 
@@ -2434,7 +2443,7 @@
             memoire.ecrire("mission.voix.nom", suivante.name);
             // sur iPhone et iPad, les voix naturelles se téléchargent dans les réglages : on le dit tant qu’il n’y en a pas
             bulle(appareilApple && !v.some(voixSoignee)
-              ? `Voix : ${suivante.name}. Plus naturelle : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis téléchargez une voix « améliorée ».`
+              ? `Voix : ${suivante.name}. Plus naturelle : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis téléchargez une voix « améliorée ».`
               : `Voix : ${suivante.name}`);
             if (!ecoute.pause) { ecoute.u = null; apresAnnulation(dire); }
           }
@@ -3430,7 +3439,7 @@
       rendus = 0;
       flux.setAttribute("aria-busy", "false");
       if (!liste.length) {
-        flux.innerHTML = `<div class="shorts-vide">${icone.coeur}<p>Touchez « J’aime » sur un short pour le retrouver ici.</p>
+        flux.innerHTML = `<div class="shorts-vide">${icone.coeur}<p>Touchez « J’aime » sur un short pour le retrouver ici.</p>
           <button type="button" class="shorts-bouton" data-filtre="tout">Voir tous les shorts</button></div>`;
         return;
       }
@@ -3830,7 +3839,7 @@
   const PROFILS = {
     care: {
       id: "care", nom: "Care group", du: "du Care group", cle: "mission.care", icone: icone.coeur,
-      question: "Vous animez un Care group ?",
+      question: "Vous animez un Care group ?",
       carte: "Le groupe d’évangélisation, avec des invités : le déroulé avec un minuteur, les invités présents et le bilan en une minute.",
       court: "Le groupe d’évangélisation, avec des invités.", photo: "niveau-grandir",
       chapeau: "Le groupe d’évangélisation, avec des invités : le déroulé de la rencontre avec un minuteur, les présents et les invités, le bilan à envoyer en une minute.",
@@ -4217,7 +4226,7 @@
         </form>
         <h2 class="grp-titre">${care ? "Les participants" : "Les membres"} <span class="grp-compte">${membres.length}</span></h2>
         <p class="grp-note">${care ? "Notez les membres de l’église et les invités : le bilan compte les invités présents."
-          : "Ajoutez-vous aussi si vous faites partie des binômes."} Les noms restent sur ce téléphone.</p>
+          : "Ajoutez-vous aussi si vous faites partie des binômes."} Les noms restent sur cet appareil.</p>
         ${membres.length ? `<ul class="membres">${membres.map((m, k) => `<li class="membre">
             <span class="membre-nom">${esc(m.nom)}</span><span class="membre-genre ${CLASSE_STATUT[m.s]}">${nomStatut(m.s)}</span>
             <button type="button" class="membre-retirer" data-retirer="${k}" aria-label="Retirer ${esc(m.nom)} du groupe">${icone.moins}</button>
@@ -4487,10 +4496,10 @@
   // ---------- par où commencer ? trois questions pour trouver sa série (#/commencer) ----------
   // chaque réponse : [identifiant, texte, précision, photo]
   const QUESTIONS_DEBUT = [
-    { id: "bible", titre: "Où en êtes-vous avec la Bible ?", choix: [
+    { id: "bible", titre: "Où en êtes-vous avec la Bible ?", choix: [
       ["decouvre", "Je la découvre", "", "niveau-connaitre"], ["un-peu", "Je la connais un peu", "", "prendre-vie-3"],
       ["souvent", "Je la lis depuis longtemps", "", "quete-certitude-1"]] },
-    { id: "envie", titre: "Qu’est-ce qui vous attire le plus ?", choix: [
+    { id: "envie", titre: "Qu’est-ce qui vous attire le plus ?", choix: [
       ["jesus", "Mieux connaître Jésus", "", "rencontre-avec-jesus-3"],
       ["questions", "Des réponses aux grandes questions", "La Bible, la mort, le mal, l’avenir", "quete-certitude-D"],
       ["propheties", "Les prophéties", "Daniel, l’Apocalypse", "daniel-9"],
@@ -4516,7 +4525,7 @@
     const rep = garde ? { ...garde } : {};
     let etape = garde ? QUESTIONS_DEBUT.length : 0;
     app.innerHTML = `
-      ${tete({ photo: "serie-excellence", x: 60, y: 45, gx: 60, gy: 40, etapes: [["Accueil", "#/"], ["Par où commencer ?"]], titre: "Par où commencer ?",
+      ${tete({ photo: "serie-excellence", x: 60, y: 45, gx: 60, gy: 40, etapes: [["Accueil", "#/"], ["Par où commencer ?"]], titre: "Par où commencer ?",
         chapeau: "Trois questions, et une série pour vous." })}
       <div class="page page-commencer">
         <div class="debut" aria-live="polite"></div>
@@ -4711,7 +4720,7 @@
     const passages = docs.reduce((t, [, x]) => t + groupesSurl(x.surl).length, 0);
     app.innerHTML = `
       ${tete({ photo: "trinite-8", y: 45, gy: 40, etapes: [["Accueil", "#/"], ["Mon carnet"]], titre: "Mon carnet",
-        chapeau: "Vos réponses, vos passages surlignés et vos notes, étude par étude. Tout reste sur ce téléphone." })}
+        chapeau: "Vos réponses, vos passages surlignés et vos notes, étude par étude. Tout reste sur cet appareil." })}
       <div class="page page-carnet">
         <ul class="carnet-chiffres">
           <li><strong>${docs.length}</strong> ${docs.length > 1 ? "études annotées" : "étude annotée"}</li>
@@ -4736,7 +4745,7 @@
           </details>`;
         }).join("")}</div>`
         : `<div class="carnet-vide">${icone.carnet}<p>Rien pour l’instant. Dans une étude, écrivez sous les questions, ou choisissez quelques mots du texte pour les surligner et y ajouter une note : tout se retrouvera ici.</p>
-            <a class="doc principal" href="#/commencer">${icone.boussole}Par où commencer ?</a></div>`}
+            <a class="doc principal" href="#/commencer">${icone.boussole}Par où commencer ?</a></div>`}
       </div>`;
     const remplir = async (det) => {
       const f = det.dataset.f;
@@ -4770,7 +4779,7 @@
           qr.forEach((r) => morceaux.push(`${r.num ? `${r.num}. ` : ""}${r.question}`, `→ ${r.reponse}`, ""));
           phrases.forEach((h) => morceaux.push(`• ${h.replace(/<\/?strong>/g, "")}`));
         } catch (er) { /* sans connexion : les passages seulement */ }
-        groupesSurl(x.surl).forEach((g) => morceaux.push(`« ${g.t.join(" … ")} »${g.n ? `\n  Note : ${g.n}` : ""}`));
+        groupesSurl(x.surl).forEach((g) => morceaux.push(`« ${g.t.join(" … ")} »${g.n ? `\n  Note : ${g.n}` : ""}`));
         morceaux.push("");
       }
       return morceaux.join("\n").trim();
@@ -4788,7 +4797,7 @@
           b.setAttribute("aria-busy", "true");
           try {
             const fichier = await pdfDeLImpression("Mon carnet");
-            proposerImpression("Le carnet est prêt : choisissez « Imprimer » dans la feuille qui s’ouvre.", "Feuilles A4 (PDF)", () => {}, () => partagerPret(fichier, "Mon carnet"));
+            proposerImpression("Le carnet est prêt : choisissez « Imprimer » dans la feuille qui s’ouvre.", "Feuilles A4 (PDF)", () => {}, () => partagerPret(fichier, "Mon carnet"));
           } catch (err) { console.error("pdf", err); bulle("Le PDF du carnet n’a pas pu être préparé."); }
           b.removeAttribute("aria-busy");
         } else if (charger && TACTILE_IOS) proposerImpression("Le carnet est prêt à imprimer.", "Feuilles A4", () => {});
@@ -4987,8 +4996,8 @@
     if (a.nombres[0] === 1 && nb.length && nb[0] !== 1 && nb[0] === a.nombres[1]) nb = [1, ...nb];   // « Jude 24 » : un seul chapitre
     const chapitre = nb[0] === a.nombres[0], debut = chapitre && nb[1] === a.nombres[1];
     const tout = debut && a.nombres.length === nb.length && a.nombres.every((n, k) => n === nb[k]);
-    if (memeLivre && tout) return { niveau: "parfait", titre: "Juste !", message: `C’est bien ${ref}.` };
-    if (memeLivre && debut) return { niveau: "parfait", titre: "Juste !", message: `Le passage entier : ${ref}.` };
+    if (memeLivre && tout) return { niveau: "parfait", titre: "Juste !", message: `C’est bien ${ref}.` };
+    if (memeLivre && debut) return { niveau: "parfait", titre: "Juste !", message: `Le passage entier : ${ref}.` };
     if (memeLivre && chapitre) return { niveau: "presque", titre: "Presque", message: `Bon livre et bon chapitre, pas le bon verset : c’était ${ref}.` };
     if (memeLivre) return { niveau: "presque", titre: "Presque", message: `Bon livre, pas le bon chapitre : c’était ${ref}.` };
     return { niveau: "revoir", titre: "Pas cette fois", message: `C’était ${ref}.` };
@@ -5086,7 +5095,7 @@
             <div class="vs-ajout-ligne"><input id="vs-ref" name="ref" placeholder="Jean 3:16, Ps 23:1-3…" enterkeyhint="done"><button type="submit" class="doc principal">Ajouter</button></div>
             <p class="grp-note vs-ajout-etat" role="status"></p>
           </form>
-          ${listeAppris || '<p class="grp-note">Les versets clés des séries sont à part, dans l’onglet « Des études ».</p>'}
+          ${listeAppris || '<p class="grp-note">Les versets clés des séries sont à part, dans l’onglet « Des études ».</p>'}
         </section>`}`;
       const ajout = zone.querySelector(".vs-ajout");
       if (ajout) ajout.addEventListener("submit", async (ev) => {
@@ -5095,7 +5104,7 @@
         // « ma liste », écrit ici, importe la liste personnelle d’Olivier même sans compte connecté sur ce téléphone
         if (/^(ma|mes) (liste|versets)$/.test(sansAccents(ev.target.ref.value).toLowerCase().replace(/\s+/g, " ").trim())) { importerPerso(ev.target.querySelector("button")); return; }
         const brut = Bible.lireReference(ev.target.ref.value);
-        if (!brut) { etat.textContent = "Référence non reconnue : écrivez par exemple « Jean 3:16 » ou « Psaume 23:1-3 »."; return; }
+        if (!brut) { etat.textContent = "Référence non reconnue : écrivez par exemple « Jean 3:16 » ou « Psaume 23:1-3 »."; return; }
         try {
           const x = await Bible.texte(brut);
           if (x.versets > 8) { etat.textContent = `${x.titre} : ${x.versets} versets, c’est beaucoup. Choisissez-en au plus 8.`; return; }
@@ -5165,16 +5174,16 @@
       const parfait = justes === r.total && !r.enTrop.length;
       boite.hidden = false;
       boite.innerHTML = `
-        <p class="vs-note" data-niveau="${parfait ? "parfait" : pc >= 90 ? "presque" : "revoir"}"><strong>${parfait ? "Parfait, mot pour mot !" : `${pc} %`}</strong>
+        <p class="vs-note" data-niveau="${parfait ? "parfait" : pc >= 90 ? "presque" : "revoir"}"><strong>${parfait ? "Parfait, mot pour mot !" : `${pc} %`}</strong>
           ${parfait ? "" : `<span>${justes} ${justes > 1 ? "mots justes" : "mot juste"} sur ${r.total}</span>`}</p>
         <p class="vs-corrige">${r.mots.map((m, k) => {
           const e = r.etat[k];
           return e.entendu ? `<span class="vs-entendu">${esc(m)}<small>entendu : ${esc(e.dit.join(" "))}</small></span>`
             : e.ok ? esc(m) : e.dit.length ? `<span class="vs-faux">${esc(m)}<small>dit : ${esc(e.dit.join(" "))}</small></span>` : `<span class="vs-manque">${esc(m)}</span>`;
         }).join(" ")}</p>
-        ${justes === r.total ? "" : '<p class="grp-note">En rouge souligné : mot oublié. En rouge avec « dit » : un autre mot à la place.</p>'}
-        ${r.enTrop.length ? `<p class="grp-note">En trop : « ${esc(r.enTrop.join(" "))} »</p>` : ""}
-        <p class="grp-note">Entendu : « ${esc(dit)} »</p>
+        ${justes === r.total ? "" : '<p class="grp-note">En rouge souligné : mot oublié. En rouge avec « dit » : un autre mot à la place.</p>'}
+        ${r.enTrop.length ? `<p class="grp-note">En trop : « ${esc(r.enTrop.join(" "))} »</p>` : ""}
+        <p class="grp-note">Entendu : « ${esc(dit)} »</p>
         ${coach || ""}`;
       const su = zone.querySelector('[data-vs="su"]');
       if (su) su.classList.toggle("conseille", parfait || pc >= 95);
@@ -5217,7 +5226,7 @@
       const h = zone.querySelector(".vs-ref");
       if (h) h.innerHTML = fr(x.r);
       boite.hidden = false;
-      boite.innerHTML = `<p class="vs-note" data-niveau="${v.niveau}"><strong>${v.titre}</strong><span>${esc(v.message)}</span></p><p class="grp-note">Entendu : « ${esc(dit)} »</p>`;
+      boite.innerHTML = `<p class="vs-note" data-niveau="${v.niveau}"><strong>${v.titre}</strong><span>${esc(v.message)}</span></p><p class="grp-note">Entendu : « ${esc(dit)} »</p>`;
       const su = zone.querySelector('[data-vs="su"]');
       if (su) su.classList.toggle("conseille", v.niveau === "parfait");
       boite.scrollIntoView({ block: "nearest", behavior: mouvementReduit() ? "auto" : "smooth" });
@@ -5277,7 +5286,7 @@
       }
       zone.innerHTML = `<section class="vs-carte" aria-live="polite">
         <p class="vs-compte">${revue.seul ? "Entraînement" : `Verset ${revue.i + 1} sur ${revue.liste.length}`} · boîte ${x.b} sur 5</p>
-        <h2 class="vs-ref">${revue.mode === "reference" && !revue.refVue ? "Quel passage ?" : fr(x.r)}</h2>
+        <h2 class="vs-ref">${revue.mode === "reference" && !revue.refVue ? "Quel passage ?" : fr(x.r)}</h2>
         <div class="vs-modes" role="group" aria-label="Façon de s’entraîner">${[["lire", "Lire"], ["lettres", "Premières lettres"], ["trous", "Mots cachés"], ["reciter", "Réciter"], ["reference", "Trouver la référence"]]
           .map(([id, nom]) => `<button type="button" data-vs-mode="${id}" aria-pressed="${revue.mode === id}">${nom}</button>`).join("")}</div>
         <div class="vs-texte" data-vs="montrer">${texteSelon()}</div>
@@ -5429,7 +5438,7 @@
   // sur la fiche : chaque jour de prière s’inscrit (« J’ai prié », ou « Amen » dans Prier maintenant)
   const blocJours = (r) => {
     const j = prieesDe(r);
-    if (!j.length) return r.exaucee ? "" : '<p class="jp-jours jp-jours-vide">Touchez « J’ai prié » : la date s’inscrit ici, chaque jour où vous priez.</p>';
+    if (!j.length) return r.exaucee ? "" : '<p class="jp-jours jp-jours-vide">Touchez « J’ai prié » : la date s’inscrit ici, chaque jour où vous priez.</p>';
     return j.length <= 12
       ? `<p class="jp-jours">${icone.coche}<span>Priée ${phraseJours(j)}</span></p>`
       : `<details class="jp-jours"><summary>${icone.coche}<span>Priée ${j.length} fois, du ${dateCourte(j[0])} au ${dateCourte(j[j.length - 1])}</span></summary>
@@ -5515,7 +5524,7 @@
       <p class="jp-infos">${infos}</p>
       ${blocJours(r)}
       ${versetRequete(r)}
-      ${r.exaucee && r.reponse ? `<p class="jp-reponse"><strong>La réponse de Dieu :</strong> ${fr(r.reponse)}</p>` : ""}
+      ${r.exaucee && r.reponse ? `<p class="jp-reponse"><strong>La réponse de Dieu :</strong> ${fr(r.reponse)}</p>` : ""}
       ${notes.length ? `<details class="jp-notes"><summary>${notes.length === 1 ? "Ce que Dieu a fait : 1 note" : `Ce que Dieu a fait : ${notes.length} notes`}</summary>
         <ul>${notes.map((n) => `<li><span class="jp-date">${dateCourte(n.d)}</span> ${fr(n.t)}</li>`).join("")}</ul></details>` : ""}
       <div class="jp-actions">${r.exaucee
@@ -5530,7 +5539,7 @@
   }
   const formulaireRequete = (r) => `<form class="jp-form grp-form" data-jp-form="${r.id ? "modifier" : "ajouter"}">
       <label class="grp-champ"><span>${r.id ? "La requête" : "Ma requête"}</span>
-        <textarea name="texte" rows="${Math.min(10, Math.max(3, Math.ceil((r.texte || "").length / 36)))}" maxlength="1500" required placeholder="Que voulez-vous exactement que Dieu fasse ?">${esc(r.texte || "")}</textarea></label>
+        <textarea name="texte" rows="${Math.min(10, Math.max(3, Math.ceil((r.texte || "").length / 36)))}" maxlength="1500" required placeholder="Que voulez-vous exactement que Dieu fasse ?">${esc(r.texte || "")}</textarea></label>
       <label class="grp-champ"><span>Pour qui ou pour quoi ? <small>une personne, un projet ; facultatif</small></span>
         <textarea name="pour" class="jp-pour-champ" rows="${Math.min(6, Math.max(1, Math.ceil((r.pour || "").length / 36)))}" maxlength="300" autocomplete="off" placeholder="Une personne, un projet…">${esc(r.pour || "")}</textarea></label>
       <label class="grp-champ"><span>Une promesse de la Bible <small>une référence, ou le verset en entier ; facultatif</small></span>
@@ -5568,7 +5577,7 @@
       lignes.push(`  ${r.pour ? `Pour ${r.pour} · ` : ""}demandée le ${dateCourte(r.date)}${r.exaucee ? ` · exaucée le ${dateCourte(r.exaucee)}` : ""}`);
       if (prieesDe(r).length) lignes.push(`  Priée ${phraseJours(prieesDe(r))}`);
       if (r.promesseLibre && r.promesseTexte) lignes.push(`  Promesse : ${r.promesseTexte.replace(/\n/g, "\n    ")}`);
-      else if (r.promesse) lignes.push(`  Promesse : ${r.promesse}${r.promesseTexte ? ` — « ${r.promesseTexte} »` : ""}`);
+      else if (r.promesse) lignes.push(`  Promesse : ${r.promesse}${r.promesseTexte ? ` — « ${r.promesseTexte} »` : ""}`);
       notesDe(r).forEach((x) => lignes.push(`  ${dateCourte(x.d)} : ${x.t}`));
       if (r.reponse) lignes.push(`  La réponse de Dieu : ${r.reponse}`);
       lignes.push("");
@@ -5620,7 +5629,7 @@
     document.title = "Journal de prière — Mission";
     app.innerHTML = `
       ${tete({ photo: "fast-formation-de-base-2", y: 40, gy: 45, etapes: [["Accueil", "#/"], ["Journal de prière"]], titre: "Journal de prière",
-        chapeau: "Vos requêtes, les promesses de Dieu et ses réponses. Tout reste sur ce téléphone." })}
+        chapeau: "Vos requêtes, les promesses de Dieu et ses réponses. Tout reste sur cet appareil." })}
       <div class="page page-priere">
         <div class="outil-mise">
         <div class="outil-cote">
@@ -5637,7 +5646,7 @@
         </div>
         <section class="jp-garder" aria-labelledby="jp-garder-titre">
           <h2 class="grp-titre" id="jp-garder-titre">Garder son journal</h2>
-          <p class="grp-note">Il reste sur ce téléphone. Pour ne pas le perdre (nouveau téléphone, données effacées), sauvegardez-le de temps en temps et gardez le fichier dans vos notes, vos e-mails ou votre Drive.</p>
+          <p class="grp-note">Il reste sur cet appareil. Pour ne pas le perdre (nouveau téléphone, données effacées), sauvegardez-le de temps en temps et gardez le fichier dans vos notes, vos e-mails ou votre Drive.</p>
           <div class="grp-boutons">
             <button type="button" class="doc" data-jp="sauver">${icone.telecharger}Sauvegarder</button>
             <label class="doc jp-restaurer">Restaurer une sauvegarde<input type="file" accept=".txt,text/plain" class="cache" data-jp-fichier></label>
@@ -5657,7 +5666,7 @@
       if (onglet === "exaucees") {
         zone.innerHTML = faites.length
           ? `<p class="grp-note">Gardez la trace des réponses de Dieu : elles fortifient la foi.</p><ul class="jp-liste">${faites.map(ficheRequete).join("")}</ul>`
-          : '<p class="jp-vide">Quand Dieu répond à une requête, touchez « Exaucée » : elle vient ici, avec sa réponse.</p>';
+          : '<p class="jp-vide">Quand Dieu répond à une requête, touchez « Exaucée » : elle vient ici, avec sa réponse.</p>';
         return;
       }
       const urgentes = actives.filter((r) => r.urgente);
@@ -5796,7 +5805,7 @@
           if (sorte === "noter") r.notes = [...notesDe(r), { d: aujourdhui(), t }].slice(-100);
           else { r.exaucee = aujourdhui(); r.reponse = t; }
         });
-        bulle(sorte === "noter" ? "Noté dans le journal" : "Gloire à Dieu ! La requête est dans « Exaucées ».");
+        bulle(sorte === "noter" ? "Noté dans le journal" : "Gloire à Dieu ! La requête est dans « Exaucées ».");
         apresChangement(sorte === "noter" ? id : null, "noter");
         return;
       }
@@ -6874,7 +6883,7 @@
           <button type="submit" class="doc principal">Enregistrer</button>
           <p class="compte-erreur" role="alert" hidden></p>
         </form>
-        ${stravaUrl ? `<p class="jn-strava-aller"><strong>Dernière étape :</strong> <a class="doc principal" href="${esc(stravaUrl)}" target="_blank" rel="noopener">Autoriser dans Strava</a>
+        ${stravaUrl ? `<p class="jn-strava-aller"><strong>Dernière étape :</strong> <a class="doc principal" href="${esc(stravaUrl)}" target="_blank" rel="noopener">Autoriser dans Strava</a>
             Laisse cochées les cases qui donnent accès à tes activités, puis reviens ici.</p>`
           : st.appli ? '<p class="jn-info">Ton application Strava est déjà enregistrée : <button type="button" class="grp-lien" data-jn-strava="autoriser">l’autoriser à nouveau</button>.</p>' : ""}
       </details>`;
@@ -7056,7 +7065,7 @@
       if (!k) return;
       const v = Math.max(0, Math.min(100, Number(String(k.value).replace(",", ".")) || 0));
       todo.maj((o) => { const j = o.jours[iso] = jourTodo(o, iso); j.km = Math.round(v * 10) / 10; });
-      if (v >= OBJECTIF_KM) bulle(`${String(v).replace(".", ",")} km : objectif atteint !`);
+      if (v >= OBJECTIF_KM) bulle(`${String(v).replace(".", ",")} km : objectif atteint !`);
       dessiner();
     });
     page.addEventListener("submit", (e) => {
@@ -7161,7 +7170,7 @@
         apprendre(t, tx, "perso");
         b.disabled = true;
         b.querySelector("span").textContent = "Dans mes versets à mémoriser";
-        bulle(`${t} : à revoir dans « Mémoriser les versets »`);
+        bulle(`${t} : à revoir dans « Mémoriser les versets »`);
       });
       chargerIndexVersets().then((ix) => {
         if (plus.jeton !== jeton) return;
@@ -7567,8 +7576,8 @@
           : e.enCours ? `Préparation : ${part} %… Gardez l’application ouverte encore un instant.`
             : coupe ? "Pas de réseau pour l’instant : ce qui est déjà gardé s’ouvre quand même. Le reste sera gardé au retour du réseau."
               : e.erreur ? "Tout n’a pas pu être gardé : le réseau a manqué en route. Un nouvel essai se fera tout seul ; vous pouvez aussi le relancer."
-                : e.econome ? "Ce téléphone est en économie de données : rien n’est téléchargé d’office. Pour garder les études sur l’appareil (une vingtaine de Mo) :"
-                  : "Les études se gardent d’elles-mêmes sur l’appareil, peu après l’ouverture (une vingtaine de Mo la première fois). Pour le faire tout de suite :";
+                : e.econome ? "Ce téléphone est en économie de données : rien n’est téléchargé d’office. Pour garder les études sur l’appareil (une vingtaine de Mo) :"
+                  : "Les études se gardent d’elles-mêmes sur l’appareil, peu après l’ouverture (une vingtaine de Mo la première fois). Pour le faire tout de suite :";
     });
     document.querySelectorAll(".serie-hors-ligne[data-serie]").forEach((x) => {
       const s = B.series.find((y) => y.id === x.dataset.serie);
@@ -7593,7 +7602,7 @@
     if (cours) { if (Date.now() - cours.debut > 1200) cours.arret.abort(); return; }   // un second appui (pas un double appui) arrête
     if (b.dataset.horsLigne === "garder") garderHorsLigne(s);
     else if (b.dataset.horsLigne !== "retirer") return;
-    else if (!serieLourde(s) || confirm(`Retirer « ${s.titre} » de cet appareil ? Il faudra une connexion pour la télécharger de nouveau.`)) retirerHorsLigne(s);
+    else if (!serieLourde(s) || confirm(`Retirer « ${s.titre} » de cet appareil ? Il faudra une connexion pour la télécharger de nouveau.`)) retirerHorsLigne(s);
   });
 
   // ---------- projeter une étude sur un écran (mode lecture) : une diapositive par idée, une par question ----------
@@ -7616,7 +7625,7 @@
     const lien = `${SITE}#/lire/${d.f}`;
     const liste = [{ type: "titre", html: `${img ? `<img class="proj-fond" src="assets/images/${encodeURIComponent(img)}.webp" alt="">` : ""}
       <div class="proj-titre-texte"><p class="proj-serie">${fr(s.titre)}${num ? ` · ${esc(num)}` : ""}</p><h2>${fr(titre)}</h2>
-      <div class="proj-qr"><span data-qr-proj="${esc(lien)}"></span><span>Suivre sur son téléphone :<br>${esc(adresseCourte(lien))}</span></div></div>` }];
+      <div class="proj-qr"><span data-qr-proj="${esc(lien)}"></span><span>Suivre sur son téléphone :<br>${esc(adresseCourte(lien))}</span></div></div>` }];
     let section = "";
     let courante = null;
     const fermer = () => { if (courante) liste.push(courante); courante = null; };
@@ -7657,7 +7666,7 @@
     });
     fermer();
     liste.push({ type: "fin", html: `<h2>Fin ${j ? "de la leçon" : "de l’étude"}</h2><p class="proj-serie">${fr(titre)}</p>
-      <div class="proj-qr"><span data-qr-proj="${esc(lien)}"></span><span>Pour la relire chez soi :<br>${esc(adresseCourte(lien))}</span></div>` });
+      <div class="proj-qr"><span data-qr-proj="${esc(lien)}"></span><span>Pour la relire chez soi :<br>${esc(adresseCourte(lien))}</span></div>` });
     return liste;
   }
   let projection = null;
@@ -7965,7 +7974,7 @@
         // pas de fenêtre d’impression : le PDF du livret, puis la feuille de partage au toucher du bouton
         let fichier;
         try { fichier = await pdfDeLImpression(`${options.titre}${a5 ? " – livret A5" : ""}`); } finally { nettoyerLivret(); }
-        proposerImpression(serie ? "La série est prête : choisissez « Imprimer » dans la feuille qui s’ouvre." : "L’étude est prête : choisissez « Imprimer » dans la feuille qui s’ouvre.",
+        proposerImpression(serie ? "La série est prête : choisissez « Imprimer » dans la feuille qui s’ouvre." : "L’étude est prête : choisissez « Imprimer » dans la feuille qui s’ouvre.",
           a5 ? "Livret A5 (PDF)" : "Feuilles A4 (PDF)", () => {}, () => partagerPret(fichier, options.titre));
         return;
       }
@@ -8046,7 +8055,7 @@
     d.innerHTML = `<form class="pret-impression-boite">
         <p id="signalement-titre">Signaler un problème</p>
         <p class="pret-impression-format">Sur cette page : ${fr(titre)}. Votre message part sans votre nom.</p>
-        <label class="signalement-champ"><span>De quoi s’agit-il ?</span>
+        <label class="signalement-champ"><span>De quoi s’agit-il ?</span>
           <select name="sujet">${SUJETS_SIGNALEMENT.map((x) => `<option>${x}</option>`).join("")}</select></label>
         <label class="signalement-champ"><span>Expliquez en quelques mots</span>
           <textarea name="message" rows="4" maxlength="1500" required placeholder="Par exemple : l’image de l’étude 3 ne va pas avec le sujet."></textarea></label>
@@ -8089,7 +8098,7 @@
   // gardés sur l’appareil puis envoyés par paquets. Le bas de page permet de refuser.
   const statsRefusees = () => memoire.lire("mission.stats.non", "") === "1" || navigator.globalPrivacyControl === true;
   const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", application: "L’application", bible: "La Bible",
-    commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami", priere: "Journal de prière" };
+    commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami", priere: "Journal de prière" };
   function compterPage(page, arg) {
     if (MODE_TODO) return; // la Todolist est personnelle : pas même les pages vues
     if (!SCRIPT_MISSION || statsRefusees()) return;
@@ -8196,7 +8205,7 @@
   // ---------- inviter un ami (#/inviter, #/inviter/<série>) : un message avec le lien, un code QR à scanner, des cartes à imprimer ----------
   function messageInvitation(s, lien) {
     return s
-      ? `Bonjour ! Je te propose la série « ${s.titre} » : ${s.texte.replace(/\s*$/, "")} Ça se lit sur le téléphone, seul ou en petit groupe : ${lien}`
+      ? `Bonjour ! Je te propose la série « ${s.titre} » : ${s.texte.replace(/\s*$/, "")} Ça se lit sur le téléphone, seul ou en petit groupe : ${lien}`
       : `Bonjour ! Je voulais te partager Mission : des études bibliques à lire sur le téléphone, seul ou en petit groupe. Tu peux commencer ici : ${lien}`;
   }
   function inviterPage(arg) {
@@ -8290,7 +8299,7 @@
       if (SANS_IMPRESSION) {
         try {
           const fichier = await pdfDeLImpression("Cartes d’invitation").finally(fin);
-          proposerImpression("Les cartes sont prêtes : choisissez « Imprimer » dans la feuille qui s’ouvre.", "8 cartes sur une feuille A4 (PDF)", () => {}, () => partagerPret(fichier, "Cartes d’invitation"));
+          proposerImpression("Les cartes sont prêtes : choisissez « Imprimer » dans la feuille qui s’ouvre.", "8 cartes sur une feuille A4 (PDF)", () => {}, () => partagerPret(fichier, "Cartes d’invitation"));
         } catch (err) { console.error("pdf", err); bulle("Le PDF des cartes n’a pas pu être préparé."); }
         return;
       }
@@ -8390,7 +8399,7 @@
       <div class="page page-bible">
         <form class="bible-aller" role="search">
           <div class="champ">${loupe}<input id="ref" type="search" autocomplete="off" autocapitalize="words" enterkeyhint="go"
-            aria-label="Ouvrir un passage ou chercher un livre" placeholder="Jean 3:16, Psaume 23, Romains…"></div>
+            aria-label="Ouvrir un passage ou chercher un livre" placeholder="Jean 3:16, Psaume 23…"></div>
           <button type="submit" class="doc principal">Ouvrir</button>
         </form>
         <p class="bible-aide" role="status"></p>
@@ -8399,7 +8408,7 @@
         <p class="bible-testaments" role="group" aria-label="Quel testament montrer"><button type="button" data-testament="at" aria-pressed="false">Ancien Testament</button><button type="button" data-testament="nt" aria-pressed="false">Nouveau Testament</button></p>
         <section data-t="at" aria-labelledby="titre-at"><h2 class="section-titre cache-ecran" id="titre-at">Ancien Testament</h2><ul class="bible-livres">${liste(0, 39)}</ul></section>
         <section data-t="nt" aria-labelledby="titre-nt"><h2 class="section-titre cache-ecran" id="titre-nt">Nouveau Testament</h2><ul class="bible-livres">${liste(39, 66)}</ul></section>
-        <p class="bible-vide" hidden>Aucun livre de ce nom. Essayez « Jean », « Ps 23 » ou « 1 Co 13 ».</p>
+        <p class="bible-vide" hidden>Aucun livre de ce nom. Essayez « Jean », « Ps 23 » ou « 1 Co 13 ».</p>
       </div>`;
     const champ = app.querySelector("#ref");
     const aide = app.querySelector(".bible-aide");
@@ -8425,7 +8434,7 @@
       app.querySelector(".bible-testaments").hidden = !!proches;
       page.classList.toggle("bible-cherche", !!proches);
       vide.hidden = vus > 0;
-      aide.textContent = ref && lienBible(ref) ? `Entrée ou « Ouvrir » : ${Bible.titre(ref)}` : "";
+      aide.textContent = ref && lienBible(ref) ? `Entrée ou « Ouvrir » : ${Bible.titre(ref)}` : "";
     };
     champ.addEventListener("input", filtrer);
     app.querySelector(".bible-aller").addEventListener("submit", (ev) => {
@@ -8507,6 +8516,10 @@
           <button type="button" class="bible-kjv" aria-pressed="false" aria-label="Afficher aussi la King James, en anglais">King James</button>
           <button type="button" class="bible-outil" data-bible-projeter aria-label="Projeter ce chapitre sur un écran">${icone.projeter}<span>Projeter</span></button>
         </div>
+        ${plusieurs ? `<nav class="bible-cote" aria-label="${l.n === 19 ? "Les psaumes" : `Les chapitres : ${esc(l.nom)}`}">
+          <p class="bible-cote-titre">${esc(l.nom)}</p>
+          <ol class="bible-chapitres">${Array.from({ length: l.chapitres }, (x, i) => `<li><a href="#/bible/${l.cle}/${i + 1}"${i + 1 === c ? ' aria-current="page"' : ""} aria-label="${esc(titreChapitre(l, i + 1))}">${i + 1}</a></li>`).join("")}</ol>
+        </nav>` : ""}
         <article class="bible-chapitre" aria-label="${esc(titre)}"><p class="bible-info">Ouverture du texte…</p></article>
         <p class="bible-astuce" hidden>Touchez un verset pour le copier, le partager, l’apprendre par cœur ou le projeter.</p>
         <nav class="bible-barre bible-barre-bas" aria-label="Changer de chapitre">${lienVoisin(-1)}<a class="doc bible-choisir" href="#/bible">Tous les livres</a>${lienVoisin(1)}</nav>
@@ -8547,7 +8560,7 @@
       vs.forEach((v) => { const d = seg[seg.length - 1]; if (d && d.v2 === v - 1) d.v2 = v; else seg.push({ livre: l.n, c1: c, v1: v, c2: c, v2: v }); });
       return seg;
     };
-    const texteDe = (vs) => vs.map((v) => (liste[v - 1] || "").replace(/\n/g, " ").trim()).join(" ");
+    const texteDe = (vs) => Bible.typo(vs.map((v) => (liste[v - 1] || "").replace(/\n/g, " ").trim()).join(" "));
     const adresse = (vs) => `${SITE}#/bible/${l.cle}/${c}${vs.length ? `/${vs[0]}${vs.length > 1 && vs[vs.length - 1] - vs[0] === vs.length - 1 ? `-${vs[vs.length - 1]}` : ""}` : ""}`;
     // les études qui citent le chapitre, ou les versets choisis
     let jetonEtudes = null;
@@ -8590,13 +8603,13 @@
       const t = vs.length ? Bible.titre(segDe(vs)) : titre;
       const lien = adresse(vs);
       const d = [{ type: "titre", html: `<div class="proj-titre-texte"><p class="proj-serie">La Bible · Louis Segond 1910</p><h2>${esc(t)}</h2>
-        <div class="proj-qr"><span data-qr-proj="${esc(lien)}"></span><span>Suivre sur son téléphone :<br>${esc(adresseCourte(lien))}</span></div></div>` }];
+        <div class="proj-qr"><span data-qr-proj="${esc(lien)}"></span><span>Suivre sur son téléphone :<br>${esc(adresseCourte(lien))}</span></div></div>` }];
       let courante = null;
       tous.forEach((v) => {
         const tx = (liste[v - 1] || "").replace(/^\n/, "");
         if (courante && courante.taille + tx.length > 420) { d.push(courante); courante = null; }
         if (!courante) courante = { type: "texte", html: `<p class="proj-section">${esc(titre)}</p><p class="bible-passage">`, taille: 0 };
-        courante.html += `<span class="bible-v"><sup class="bible-n">${v}</sup>${esc(tx).replace(/\n/g, "<br>")}</span> `;
+        courante.html += `<span class="bible-v"><sup class="bible-n">${v}</sup>${esc(Bible.typo(tx)).replace(/\n/g, "<br>")}</span> `;
         courante.taille += tx.length;
       });
       if (courante) d.push(courante);
@@ -8615,8 +8628,8 @@
       if (q === "fermer") toutLacher();
       else if (!vs.length) return;
       else if (q === "copier") { await copierTexte(`${texteDe(vs)}\n${ref} (Louis Segond)`); bulle(`${ref} : copié`); }
-      else if (q === "partager") partagerLien(ref, `« ${texteDe(vs)} » ${ref}`, adresse(vs));
-      else if (q === "apprendre") bulle(apprendre(ref, texteDe(vs), "perso") ? `${ref} : à revoir dans « Mémoriser les versets »` : `${ref} est déjà dans vos versets à mémoriser`);
+      else if (q === "partager") partagerLien(ref, `« ${texteDe(vs)} » ${ref}`, adresse(vs));
+      else if (q === "apprendre") bulle(apprendre(ref, texteDe(vs), "perso") ? `${ref} : à revoir dans « Mémoriser les versets »` : `${ref} est déjà dans vos versets à mémoriser`);
       else if (q === "projeter") projeterDiapos(diapos(vs), ref, b);
     }, { signal });
 
@@ -8654,7 +8667,7 @@
       let h = '<p class="bible-passage">';
       liste.forEach((t, i) => {
         const v = i + 1;
-        h += `${t.startsWith("\n") && v > 1 ? "<br>" : ""}<span class="bible-v${marques.has(v) ? " choisi" : ""}" data-v="${v}"><sup class="bible-n">${v}</sup>${esc(t.replace(/^\n/, "")).replace(/\n/g, "<br>")}</span> `;
+        h += `${t.startsWith("\n") && v > 1 ? Bible.ALINEA : ""}<span class="bible-v${marques.has(v) ? " choisi" : ""}" data-v="${v}"><sup class="bible-n">${v}</sup>${esc(Bible.typo(t.replace(/^\n/, ""))).replace(/\n/g, "<br>")}</span> `;
       });
       article.innerHTML = `${h}</p>`;
       app.querySelector(".bible-astuce").hidden = false;

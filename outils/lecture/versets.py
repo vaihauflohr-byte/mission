@@ -52,6 +52,34 @@ ABREGES = {
     "Jer": "Jeremiah", "Heb": "Hebrews", "Act": "Acts", "Jas": "James", "Rev": "Revelation",
 }
 
+# comment un livre s'écrit dans une référence liée : son nom entier, « Psaume » pour un psaume
+NOMS = {}
+for _fr, _en in LIVRES.items():
+    NOMS.setdefault(_en, _fr)
+NOMS["Psalms"] = "Psaume"
+
+
+def ecrire(t, en=None):
+    """Une seule façon d'écrire les références : « Héb. 4.16 », « 1 Jean 1 : 9 », « Jean 14,31 » → « Hébreux 4:16 »,
+    « 1 Jean 1:9 », « Jean 14:31 ». « en » : le livre, en anglais ; sans lui, une suite (« 8:6 »). Relancer ne change rien."""
+    x = re.sub(r"[\s\u00a0\u202f]+", " ", t).strip()
+    m = re.fullmatch(r"((?:[123](?:er|re|e)? ?)?[^\d]+?\.?) ?(\d.*)", x) if en else None
+    if en and not m:
+        return t
+    livre, reste = (NOMS.get(en, m.group(1)), m.group(2)) if m else ("", x)
+    reste = re.sub(r" ?[–—-] ?(?=\d)", "-", reste)
+    reste = re.sub(r"^(\d{1,3}) ?(?:[:.] ?|,)(?=\d)", r"\1:", reste)           # chapitre:verset
+    reste = re.sub(r"(?<=-)(\d{1,3})[.:](?=\d)", r"\1:", reste)                 # « 4:29-5:19 »
+    if ":" in reste:
+        a, z = reste.split(":", 1)
+        reste = a + ":" + re.sub(r"(?<=[\da-c]) ?[.,] ?(?=\d)", ", ", z)
+    else:
+        reste = re.sub(r"(?<=\d) ?, ?(?=\d)", ", ", reste)
+    if en == "Psalms" and ":" not in reste and re.search(r"\D", reste):
+        livre = "Psaumes"
+    return f"{livre} {reste}".strip()
+
+
 _ESP = r"[   ]"
 _PREFIXE = r"(?:(?P<num>[123])(?:er|re|e)?" + _ESP + r"?)?"
 
@@ -114,7 +142,7 @@ def lier_suites(h):
         v = re.sub(r"(\d)[a-c]", r"\1", v)
         url = "https://www.biblegateway.com/passage/?search=" + quote(f"{unquote(m.group('livre'))} {m.group('chap')}:{v}") + "&version=LSG"
         return (f'{m.group("avant")}{m.group("sep")}<a class="ref" href="{url.replace("&", "&amp;")}" target="_blank" '
-                f'rel="noopener">{m.group("suite")}</a>')
+                f'rel="noopener">{ecrire(m.group("suite"))}</a>')
     avant = None
     while avant != h:
         avant, h = h, _SUITE.sub(f, h)
@@ -128,7 +156,7 @@ def lier(html_echappe):
             url = adresse(m, table)
             if not url:
                 return m.group(0)
-            return f'<a class="ref" href="{url.replace("&", "&amp;")}" target="_blank" rel="noopener">{m.group(0)}</a>'
+            return f'<a class="ref" href="{url.replace("&", "&amp;")}" target="_blank" rel="noopener">{ecrire(m.group(0), _anglais(m, table))}</a>'
         return f
 
     # on ne touche pas l'intérieur des balises déjà posées (<strong>, <em>…)

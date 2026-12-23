@@ -258,8 +258,15 @@
   }
   const kjvVoulue = () => { try { return localStorage.getItem("mission.bible.kjv") === "1"; } catch (e) { return false; } };
 
-  // versets v1..v2 des chapitres c1..c2 (0 : tout le chapitre) ; marque(c, v) : verset du passage
-  function versets(chapitres, c1, v1, c2, v2, marque) {
+  // l’édition de 1910 colle « ; : ! ? » au mot : une espace insécable avant, comme dans tout le reste du site
+  // et elle écrit « A cause de » sans accent (sauf le verbe : « A été pris dans leurs fosses »)
+  const typo = (t) => String(t).replace(/([^\s\u00a0\u202f])([;!?])/g, "$1\u202f$2").replace(/([^\s\u00a0\u202f]):(?=\s|$)/g, "$1\u00a0:")
+    .replace(/(^|[^\wÀ-ÿ])A (?=[A-Za-zÀ-ÿ])(?!(?:signalé|écrasé|été|fait|vu|levé)(?![a-zà-ÿ]))/g, "$1À ");
+  // un alinéa : le verset qui ouvre un paragraphe passe à la ligne, avec un peu d’air au-dessus
+  const ALINEA = '<span class="bible-alinea"></span>';
+
+  // versets v1..v2 des chapitres c1..c2 (0 : tout le chapitre) ; marque(c, v) : verset du passage ; langue « en » : tel quel
+  function versets(chapitres, c1, v1, c2, v2, marque, langue) {
     let h = "";
     for (let c = c1; c <= c2; c++) {
       const liste = chapitres[c - 1] || [];
@@ -269,8 +276,8 @@
       h += '<p class="bible-passage">';
       for (let v = de; v <= a; v++) {
         const t = liste[v - 1] || "";
-        const ligne = t.startsWith("\n") && v > de ? "<br>" : "";
-        const texte = esc(t.replace(/^\n/, "")).replace(/\n/g, "<br>");
+        const ligne = t.startsWith("\n") && v > de ? ALINEA : "";
+        const texte = esc((langue === "en" ? String : typo)(t.replace(/^\n/, ""))).replace(/\n/g, "<br>");
         const m = marque && marque(c, v) ? " bible-marque" : "";
         h += `${ligne}<span class="bible-v${m}"><sup class="bible-n">${v}</sup>${texte}</span> `;
       }
@@ -279,11 +286,11 @@
     return h;
   }
 
-  function passage(chapitres, seg) {
+  function passage(chapitres, seg, langue) {
     return seg.map((s, i) => {
       const avant = seg[i - 1];
       const suite = avant && s.v1 && avant.v2 && s.c1 === avant.c2 && s.v1 === avant.v2 + 1;
-      return (i && !suite ? '<p class="bible-saut" aria-hidden="true">…</p>' : "") + versets(chapitres, s.c1, s.v1, s.c2, s.v2);
+      return (i && !suite ? '<p class="bible-saut" aria-hidden="true">…</p>' : "") + versets(chapitres, s.c1, s.v1, s.c2, s.v2, null, langue);
     }).join("");
   }
 
@@ -390,7 +397,7 @@
             zone.append(bloc);
             chargerKjv(brut[0].livre).then((kjv) => {
               if (panneau.jeton !== jeton || !bloc.isConnected) return;
-              bloc.lastElementChild.outerHTML = passage(kjv.chapitres, seg);
+              bloc.lastElementChild.outerHTML = passage(kjv.chapitres, seg, "en");
             }).catch(() => { if (bloc.isConnected) bloc.lastElementChild.textContent = "La King James ne s’affiche pas (pas de connexion ?)."; });
           }
         }
@@ -428,6 +435,6 @@
   const livreDeCle = (cle) => livres[LUEUR.indexOf(String(cle || "").toLowerCase())] || null;
 
   global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, lireReference, montrer, montrerPassage, texte,
-    livres, livreDeCle, trouverLivre, livresProches, charger, chargerKjv, kjvVoulue, fichiers };
+    livres, livreDeCle, trouverLivre, livresProches, charger, chargerKjv, kjvVoulue, fichiers, typo, ALINEA };
   if (typeof module === "object" && module.exports) module.exports = global.Bible;
 })(typeof window !== "undefined" ? window : globalThis);

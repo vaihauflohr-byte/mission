@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mission" id="titre-appli">
   <script>
-    // mission.ka-ilei.com/?todo : la « Todolist », une application à part sur le même site (son manifeste, son nom, son icône)
+    // mission.ka-ilei.com/?todo : la « Todolist », une application à part sur le même site (son manifeste, son nom, son icône)
     if (/[?&]todo\b/.test(location.search)) {
       document.getElementById("manifeste").href = "todo.webmanifest";
       document.getElementById("titre-appli").content = "Todolist";
@@ -31,8 +31,8 @@
   </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
-    // nuit et jour : sombre dès l'ouverture quand il fait nuit (sans éclair blanc). Réglage « Apparence » (en haut à droite)
-    // ou « Fond » du mode lecture ; « auto », le choix par défaut, suit le soleil : sombre du coucher au lever.
+    // nuit et jour : sombre dès l'ouverture quand il fait nuit (sans éclair blanc). Réglage « Apparence » (en haut à droite)
+    // ou « Fond » du mode lecture ; « auto », le choix par défaut, suit le soleil : sombre du coucher au lever.
     // window.__nuit : à Tahiti, les heures du soleil sont calculées (Mataiea, 17,77° S, 149,41° O) ; ailleurs, 18 h – 6 h.
     // app.js s'en sert ensuite pour tenir le thème à jour.
     window.__nuit = function (d) {
@@ -64,7 +64,7 @@
   <link rel="resource" type="application/l10n" href="lecteur/locale/locale.json">
   <link rel="preload" href="assets/fonts/alegreya-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=56">
+  <link rel="stylesheet" href="assets/style.css?v=57">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -152,7 +152,7 @@
         </div>
         <div>
           <h2>Trouver la sienne</h2>
-          <a href="#/commencer">Par où commencer ?</a>
+          <a href="#/commencer">Par où commencer ?</a>
           <a href="#/pour">Une série pour chacun</a>
           <a href="#/chercher">Chercher une étude</a>
         </div>
@@ -171,7 +171,7 @@
           <button type="button" class="pied-signaler" data-signaler>Signaler un problème</button>
         </div>
       </nav>
-      <p class="pied-note"><strong>Mission</strong> rassemble les études bibliques des petits groupes de l’église de Mataiea. Chaque document se lit directement sur le site et se télécharge en PDF pour être gardé ou imprimé. Les traductions françaises sont en cours de relecture. Photos des trois étapes : Simon Ray, Meredith Spencer et Priscilla Du Preez ; de « Devenir un disciple incroyable » : Amit Uikey, sur Unsplash. Photos de lieux et de nature : Wikimedia Commons (<a href="credits.html">auteurs et licences</a>).</p>
+      <p class="pied-note"><strong>Mission</strong> rassemble les études bibliques des petits groupes de l’église de Mataiea. Chaque document se lit directement sur le site et se télécharge en PDF pour être gardé ou imprimé. Les traductions françaises sont en cours de relecture. Photos des trois étapes : Simon Ray, Meredith Spencer et Priscilla Du Preez ; de « Devenir un disciple incroyable » : Amit Uikey, sur Unsplash. Photos de lieux et de nature : Wikimedia Commons (<a href="credits.html">auteurs et licences</a>).</p>
       <p class="pied-stats" data-pied-stats hidden></p>
     </div>
   </footer>
@@ -219,11 +219,11 @@
   </svg>
 
   <script src="donnees/bibliotheque.js?v=25"></script>
-  <script src="donnees/lecture.js?v=17"></script>
+  <script src="donnees/lecture.js?v=18"></script>
   <script src="donnees/palettes.js?v=2"></script>
   <script src="donnees/couvertures.js?v=1"></script>
   <script src="assets/palette.js?v=2"></script>
-  <script src="assets/bible.js?v=9"></script>
-  <script src="assets/app.js?v=88"></script>
+  <script src="assets/bible.js?v=10"></script>
+  <script src="assets/app.js?v=89"></script>
 </body>
 </html>

@@ -59,6 +59,7 @@ Un livre entier (textes/trinite/16-….txt) :
     =chapitre 3 | Un titre             un chapitre : l'étude est lue chapitre par chapitre (app.js, enParties)
     >> « … » — Jésus-Christ, p. 530.   un extrait cité, en retrait, avec sa source
     =note Un mot de service            en petit, comme les sources
+    **À noter** — Une remarque         une remarque de l'auteur, tenue à part par un trait (de même dans les textes convertis)
 
 Les cases gardent les numéros qu'elles avaient (« numeros.json » : pour chaque question, dans l'ordre, ses anciens
 numéros ; ou bien {"cles": …, "blancs": …, "avant": …} : les numéros des cases et ceux des blancs dans l'ordre de la page,
@@ -528,6 +529,9 @@ class Fiche:
                 S.append('<p class="lec-credits">' + "<br>".join(html.escape(t, quote=False) for t in x[10:].split("\\n")) + "</p>")
             elif x.startswith("="):
                 raise ValueError(f"{self.doc} : balise inconnue « {x} »")
+            elif re.match(r"\*\*À noter\*\*[\s\u00a0]*[—:]?[\s\u00a0]*", x):
+                t = re.sub(r"^\*\*À noter\*\*[\s\u00a0]*[—:]?[\s\u00a0]*", "", x)
+                S.append(f'<p class="lec-remarque"><strong>À noter</strong> {texte(t)}</p>')
             else:
                 S.append(f"<p>{texte(x)}</p>")
         return "\n".join(S)
