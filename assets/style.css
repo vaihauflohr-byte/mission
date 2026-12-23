@@ -999,6 +999,9 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   line-height: 1.22;
   text-transform: lowercase;
 }
+/* les grandes parties d'un guide (la leçon de la semaine, le plan de leçon, le quiz) */
+.lecture-texte h2.lec-partie { margin-top: 2.5em; padding-top: 1.25em; border-top: 3px solid var(--l-accent-pale); font-family: var(--serif); font-size: 1.6em; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.lecture-texte h2.lec-partie + h2 { margin-top: 0.9em; padding-top: 0; border-top: 0; }
 .lecture-texte h3 { margin: 1.4em 0 0.5em; color: var(--l-accent); font-family: var(--serif); font-size: 1.22em; font-weight: 600; line-height: 1.22; }
 .lecture-texte h4 { margin: 1.25em 0 0.3em; font-family: var(--serif); font-size: 1.1em; font-weight: 600; line-height: 1.25; text-wrap: balance; break-after: avoid; }
 .lecture-texte > :first-child { margin-top: 0; border-top: 0; padding-top: 0; }
@@ -1092,6 +1095,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-lexique dd { margin: 0; line-height: 1.45; }
 .lec-lexique dd > span { display: block; margin-top: 0.25em; color: var(--l-doux); font-size: 0.9em; line-height: 1.8; }
 .lec-notes { line-height: 1.75; }
+sup.ord { font-size: 0.64em; line-height: 0; }
 .lecture-texte sup, .livret-etude sup { font-size: 0.68em; line-height: 0; color: var(--l-accent); font-weight: 700; }
 .lecture-texte sup.lec-ord, .livret-etude sup.lec-ord { color: inherit; font-weight: inherit; }        /* 1er, XVIe : la fin d'un nombre, pas un appel de note */
 .lec-mode { break-inside: avoid; display: flex; gap: 1.1rem; align-items: flex-start; margin: 0 0 1.3em; }
@@ -1253,6 +1257,8 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-etiquette { margin: -0.3em 0 0.45em !important; color: var(--l-accent); font-family: var(--capitales); font-size: 1.08em; font-weight: 700; letter-spacing: 0.03em; line-height: 1.3; text-transform: lowercase; }
 /* une phrase à compléter, un récit : dans le cadre de la question, sans le gras de l'énoncé */
 .lec-q-corps > .lec-phrase { margin: 0.6rem 0 0; font-weight: 400; }
+.lec-q-corps > .lec-etiquette + .lec-phrase { margin-top: 0; }
+.lec-q-corps > .lec-phrase + p:not([class]) { margin-top: 0.75rem; }
 /* la réponse attendue (versions de l'animateur) : sous la question, après un filet */
 .lec-reponse { margin: 0.9rem 0 0; padding: 0.7rem 0 0; border-top: 1px solid var(--l-ligne); }
 .lecture-texte .lec-reponse .lec-etiquette { margin: 0 0 0.25em !important; }
@@ -1304,6 +1310,25 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-extrait p { margin: 0; }
 .lecture-texte .lec-extrait p + p { margin-top: 0.75em; }
 .lec-prov { color: var(--l-doux); font-size: 0.9em; hyphens: none; -webkit-hyphens: none; }
+/* « Des paroles pour vivre » : des citations à retenir, l'auteur sur sa ligne */
+.lec-parole { margin: 0 0 1.7em; padding-left: 1rem; border-left: 3px solid var(--pua); }
+.lecture-texte .lec-parole > p { font-family: var(--serif); font-size: 1.13em; line-height: 1.48; }
+.lecture-texte .lec-parole > .lec-prov { margin-top: 0.45em; font-family: var(--sans); font-size: 0.88em; line-height: 1.4; }
+/* « Lecture » : le passage à lire ouvre une partie de la leçon du jour */
+.lecture-texte .lec-lire { margin: 2.3em 0 0.95em; padding-top: 1.15em; border-top: 1px solid var(--l-ligne); line-height: 1.8; break-after: avoid; clear: both; }
+.lecture-texte > .lec-lire:first-child, .lecture-texte :is(h2, h3) + .lec-lire { margin-top: 0; padding-top: 0; border-top: 0; }
+.lec-lire > strong:first-child { margin-right: 0.45em; color: var(--l-accent); font-family: var(--capitales); font-size: 1.08em; letter-spacing: 0.03em; text-transform: lowercase; }
+.lec-lire > strong:first-child::before { content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.4em; background: currentColor; vertical-align: -0.24em; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  -webkit-mask: var(--livre-ouvert) center / contain no-repeat; mask: var(--livre-ouvert) center / contain no-repeat;
+  --livre-ouvert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.4 3.5 4.6v13.2c3.5-.2 6.5.4 8.5 1.9 2-1.5 5-2.1 8.5-1.9V4.6C17 4.4 14 5 12 6.5zM12 6.5v13.2'/%3E%3C/svg%3E"); }
+/* les passages de la semaine, à toucher */
+.lec-refs { display: flex; flex-wrap: wrap; gap: 0.5rem 0.35rem; margin: 0 0 1.4em; padding: 0; list-style: none; }
+.lecture-texte .lec-refs .ref { padding: 0.16em 0.75em; font-size: 0.93em; }
+/* un point, et ce qui l'explique */
+.lec-points > li { margin-bottom: 1em; }
+.lecture-texte .lec-points > li > p { margin-bottom: 0.4em; }
+.lecture-texte .lec-points > li > :last-child { margin-bottom: 0; }
+.lec-points > li > .lec-liste > li:last-child { margin-bottom: 0; }
 .lec-un { white-space: nowrap; }
 .lec-img { margin: 0 0 1.1em; }
 .lec-img img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 10px; }
@@ -3224,6 +3249,8 @@ body.en-projection { overflow: hidden; }
 .proj-diapo .lec-q-num { flex: none; display: grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--pua); color: #1b2a28; font-weight: 700; font-size: 0.9em; }
 .proj-diapo .lec-q-corps > p { font-weight: 700; }
 .proj-diapo .lec-q-corps > .lec-phrase { margin-top: 0.5em; font-weight: 400; }
+.proj-diapo > .lec-lire { margin: 0 0 0.9em; padding: 0; border: 0; }
+.proj-diapo .lec-parole .lec-prov { margin-top: 0.4em; font-size: 0.72em; }
 .proj-question { font-size: calc(var(--k, 1) * clamp(22px, 3.2vw, 60px)); }
 /* un quiz projeté : la question, puis ses choix, chacun dans son cadre ; toutes les mesures suivent la taille du texte */
 .proj-diapo .lec-quiz { margin: 0; padding: 0; border: 0; background: none; }
@@ -3355,6 +3382,21 @@ body.en-projection { overflow: hidden; }
   .livret-etude blockquote { margin: 0 0 3mm; padding-left: 3mm; border-left: 1pt solid #ccc; font-style: italic; }
   .livret-etude .lec-extrait { font-style: normal; }
   .livret-etude .lec-extrait p + p { margin-top: 2mm; }
+  /* « Devenir un disciple incroyable » : la lecture, ses questions, les citations à retenir */
+  .lec-lire > strong:first-child::before { content: none; }
+  .livret-etude .lec-lire { margin: 5.5mm 0 2.5mm; break-after: avoid; }
+  .livret-etude :is(h2, h3) + .lec-lire { margin-top: 0; }
+  .livret-etude .lec-q-corps > .lec-etiquette:first-child { margin-top: 0 !important; }
+  .livret-etude p + .lec-q:has(.lec-etiquette:first-child) { margin-top: 3.5mm; }
+  .livret-etude .lec-lire + .lec-q:has(.lec-etiquette:first-child) { margin-top: 0; }
+  .livret-etude .lec-refs { display: flex; flex-wrap: wrap; gap: 1mm 6mm; margin: 0 0 4mm; padding: 0; list-style: none; }
+  .livret-etude .lec-points > li { margin-bottom: 3mm; }
+  .livret-etude .lec-points > li > p { margin-bottom: 1mm; }
+  .livret-etude .lec-parole { margin-bottom: 4.5mm; break-inside: avoid; }
+  .livret-etude .lec-parole p { margin: 0; }
+  .livret-etude .lec-parole .lec-prov { margin-top: 1mm; color: #555; font-size: 0.86em; }
+  .livret-etude h2.lec-partie { margin-top: 10mm; font-size: 18pt; }
+  .livret-etude h2.lec-partie + h2 { margin-top: 0; }
   /* en A4 (le format par défaut) : tout un peu plus grand */
   body.impression-livret #impression-livret.livret-a4 { font-size: 12pt; line-height: 1.5; }
   .livret-a4 .livret-couverture { height: 297mm; }

@@ -17,7 +17,8 @@ il remplace la conversion du PDF (convertir.py l'appelle).
     ## Un titre                        intertitre
     MA DÉCISION                        l'engagement qui suit reçoit sa case (MA PRIÈRE : une citation)
     =image img-1.webp                  image déjà rangée dans lecture/<document>/
-    =tableau … =fin                    tableau, colonnes séparées par « | » (première ligne : les titres)
+    =tableau … =fin                    tableau, colonnes séparées par « | » (première ligne : les titres ; une première colonne
+                                       « Code » se remplit : ses rangées sont « | Cause | Effet »)
     =frise Titre … =fin                étapes l'une sous l'autre : intitulé | précision
     =serie Série 1                     groupe de lignes à remplir (les groupes se placent côte à côte)
     =equation Être vivant              … + … = Être vivant, à compléter
@@ -64,6 +65,10 @@ Un livre entier (textes/trinite/16-….txt) :
     =chapitre 3 | Un titre             un chapitre : l'étude est lue chapitre par chapitre (app.js, enParties)
     >> « … » — Jésus-Christ, p. 530.   un extrait cité, en retrait, avec sa source ; « >>> … » : son paragraphe suivant
     =note Un mot de service            en petit, comme les sources
+    =signature L'éditeur, | caché en Christ   une lettre signée
+    =lire Genèse 22:1-19               le récit à lire avant l'étude
+    =lexique … =fin                    un glossaire : « Agneau | Jésus / sacrifice | Jean 1:29 »
+    =paires … =fin                     deux colonnes de références autour d'un mot : « Luc 18:19 | bon | Romains 7:12 »
     **À noter** — Une remarque         une remarque de l'auteur, tenue à part par un trait (de même dans les textes convertis)
 
 Les cases gardent les numéros qu'elles avaient (« numeros.json » : pour chaque question, dans l'ordre, ses anciens
@@ -257,7 +262,8 @@ class Fiche:
             if pris("|") and L[i].startswith("| • "):     # une liste, dans le cadre
                 items = []
                 while i < len(L) and L[i].startswith("| • "):
-                    items.append(f"<li>{texte(L[i][4:])}</li>")
+                    blancs = blancs or "[[" in L[i]
+                    items.append(f"<li>{self.a_completer(L[i][4:])}</li>")
                     i += 1
                 corps.append('<ul class="lec-liste">' + "".join(items) + "</ul>")
             elif pris("|"):
@@ -467,7 +473,8 @@ class Fiche:
             elif x == "=notes":
                 n = self.numero()
                 S.append(self.titre("Mes notes"))
-                S.append(f'<div class="lec-q lec-q-libre"><div class="lec-q-corps"><label class="lec-cache" for="q{n}">Mes notes</label><textarea id="q{n}" data-q="{n}" rows="5" placeholder="Mes notes"></textarea></div></div>')
+                avant = f' data-avant="{" ".join(map(str, self.avant["notes"]))}"' if "notes" in self.avant else ""
+                S.append(f'<div class="lec-q lec-q-libre"{avant}><div class="lec-q-corps"><label class="lec-cache" for="q{n}">Mes notes</label><textarea id="q{n}" data-q="{n}" rows="5" placeholder="Mes notes"></textarea></div></div>')
             elif x.startswith("=partie "):
                 S.append(self.titre(x[8:], 2))
             elif x.startswith("=score "):
@@ -493,6 +500,20 @@ class Fiche:
                     items.append(L[i][len(str(len(items) + 1)) + 2:])
                     i += 1
                 S.append('<ol class="lec-liste">' + "".join(f"<li>{texte(t)}</li>" for t in items) + "</ol>")
+            elif x.startswith("=lire "):
+                S.append(f'<p class="lec-lire"><strong>À lire</strong> {texte(x[6:])}</p>')
+            elif x in ("=lexique", "=paires"):
+                rangs = []
+                while L[i] != "=fin":
+                    rangs.append([texte(c) for c in L[i].split("|")])
+                    i += 1
+                i += 1
+                if x == "=lexique":
+                    S.append('<dl class="lec-lexique">' + "".join(f"<div><dt>{a}</dt><dd>{b}<span>{c}</span></dd></div>" for a, b, c in rangs) + "</dl>")
+                else:
+                    S.append('<div class="lec-table lec-paires"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in g) + "</tr>" for g in rangs) + "</table></div>")
+            elif x.startswith("=signature "):
+                S.append('<p class="lec-signature">' + "<br>".join(texte(c) for c in x[11:].split("|")) + "</p>")
             elif x.startswith("=soustitre "):
                 S.append(f'<p class="lec-soustitre">{texte(x[11:])}</p>')
             elif x.startswith("=chapitre "):
@@ -530,7 +551,7 @@ class Fiche:
                 from PIL import Image
                 nom = x[7:].split()[0]
                 l, h = Image.open(RACINE / "lecture" / self.doc / nom).size
-                S.append(f'<figure class="lec-img"><img src="lecture/{self.doc}/{nom}" alt="" width="{l}" height="{h}" loading="lazy" decoding="async"></figure>')
+                S.append(f'<figure class="lec-img{" gravure" if nom.startswith("gravure") else ""}"><img src="lecture/{self.doc}/{nom}" alt="" width="{l}" height="{h}" loading="lazy" decoding="async"></figure>')
             elif x.startswith("=dessin "):
                 titre, svg = DESSINS[x[8:].strip()]
                 S.append(f'<figure class="lec-schema">{re.sub(chr(10), "", svg.format(titre=titre))}</figure>')
@@ -563,6 +584,13 @@ class Fiche:
                     nom = x[6:].strip()
                     S.append((f'<p class="lec-etiquette lec-frise-titre">{texte(nom)}</p>\n' if nom else "") + '<ol class="lec-frise">'
                              + "".join(f"<li><strong>{r[0]}</strong>" + (f" <span>{r[1]}</span>" if len(r) > 1 and r[1].strip() else "") + "</li>" for r in rangs) + "</ol>")
+                elif rangs[0][0] == "Code":        # la première colonne se remplit (« N », « S », « ✓ »…) ; sur téléphone, une carte par rangée
+                    T = ["<tr>" + "".join(f"<td>{c}</td>" for c in rangs[0]) + "</tr>"]
+                    for r in rangs[1:]:
+                        n = self.blanc()
+                        T.append(f'<tr><td class="lec-code" data-titre="Code"><input class="lec-blanc lec-code-saisie" type="text" data-b="{n}" size="2" maxlength="3" aria-label="Code : {html.escape(r[1], quote=True)}"'
+                                 ' autocomplete="off" autocapitalize="characters" spellcheck="false"></td>' + "".join(f'<td data-titre="{t}">{c}</td>' for t, c in zip(rangs[0][1:], r[1:])) + "</tr>")
+                    S.append('<div class="lec-table empile"><table>' + "".join(T) + "</table></div>")
                 else:
                     S.append('<div class="lec-table"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rangs) + "</table></div>")
             elif x.startswith("=matrice "):

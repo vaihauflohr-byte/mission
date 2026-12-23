@@ -1812,6 +1812,12 @@ def rangs(avant, apres):
 
 
 # ---------- l'ensemble ----------
+def disciple(f, B, n):
+    """« Devenir un disciple incroyable » : la mise en page de la série (disciple.py)"""
+    from disciple import disciple as regles
+    return regles(f, B, n)
+
+
 def questions(f, B, n):
     h, _, dits = cadres(f, "\n".join(B))
     n.q = max(n.q, max((int(x) for x in re.findall(r'data-q="(\d+)"', h)), default=0))
@@ -1819,7 +1825,7 @@ def questions(f, B, n):
 
 
 ETAPES = [fast, en_tete, titres_courants, coupures, puces, intertitres, questions, bible_repond, decision, quiz, lignes, references, blancs, numeros, versets, phrases, appels, alineas,
-          enumerations, plans, phrases, titres, tableaux, trous, remarques, textes_bibliques, attendues]
+          enumerations, plans, phrases, titres, tableaux, trous, remarques, textes_bibliques, attendues, disciple]
 
 
 def compter(h):

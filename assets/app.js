@@ -21,7 +21,8 @@
     .replace(/(&#?\w+;)|([^\s\u00a0\u202f?!;:(&])([;!?])(?=[\s\u00a0\u202f»”)<]|$)/g, (m, entite, a, b) => entite || `${a}\u202f${b}`)
     .replace(/([^\s\u00a0\u202f(]):(?=\s|$)/g, "$1\u00a0:")
     .replace(/\bPsaumes (?=\d+:\d)/g, "Psaume ")
-    .replace(/Jésus-Christ/g, '<span class="insecable">Jésus-Christ</span>');
+    .replace(/Jésus-Christ/g, '<span class="insecable">Jésus-Christ</span>')
+    .replace(/\b(\d{1,2})(re|e) partie\b/g, '$1<sup class="ord">$2</sup>\u00a0partie');
   const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ").toLowerCase();
   const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
   const taille = (o) =>
@@ -199,7 +200,7 @@
       if (d.f) documents.set(d.f, { d, s, l: null });
     });
   });
-  const titreJour = (j) => (j.titre ? `${j.nom} : ${j.titre}` : j.nom);
+  const titreJour = (j) => (j.titre ? `${j.nom}${/ : /.test(j.titre) ? " —" : " :"} ${j.titre}` : j.nom);      // « Jour 1 — Phase un : se lier d’amitié… »
   const fichierPdf = (d) => `documents/${d.f}.pdf`;
   // document pas encore importé : lien de secours vers le Drive
   const cible = (d) =>
@@ -753,7 +754,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "13";
+  const VERSION_RECHERCHE = "14";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1487,7 +1488,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "23";
+  const VERSION_LECTURE = "24";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -2693,7 +2694,10 @@
     };
   }
 
-  // Deux retouches d’affichage, qui n’ajoutent ni n’enlèvent un seul signe (surlignages et recherche gardent leurs repères) :
+  // un nombre ne quitte pas son unité au bout d’une ligne : « 8 ans », « 10 minutes », « 4 volumes »
+  const RE_UNITE = /(\d) (?=(?:ans?|jours?|semaines?|mois|années?|siècles?|heures?|minutes?|min|secondes?|fois|versets?|chapitres?|personnes?|volumes?|pages?|étapes?|leçons?|études?|points?|kg|km|cm|m|%|€)(?![\wÀ-ÿ]))/g;
+
+  // Trois retouches d’affichage, qui n’ajoutent ni n’enlèvent un seul signe (surlignages et recherche gardent leurs repères) :
   // « ( » et « ) » restent collés à la référence qu’ils entourent ; un paragraphe de plus de 700 signes reçoit, sur
   // téléphone, un peu d’air entre deux phrases, tous les 350 signes environ (.lec-souffle, sans effet sur grand écran).
   function finirMiseEnPage(article) {
@@ -2711,6 +2715,11 @@
       s.append(a);
       if (d) { s.append(d[0]); ap.data = ap.data.slice(d[0].length); }
     });
+    const mots = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+    while (mots.nextNode()) {
+      const t = mots.currentNode;
+      if (/\d /.test(t.data)) { const x = t.data.replace(RE_UNITE, "$1\u00a0"); if (x !== t.data) t.data = x; }
+    }
     article.querySelectorAll("p, li").forEach((bloc) => {
       if (bloc.textContent.length < 700 || bloc.querySelector("p, li, input, textarea") || bloc.closest(".lec-credits, .lec-q")) return;
       let depuis = 0;
@@ -7127,7 +7136,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "13";
+  const VERSION_VERSETS = "14";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {
@@ -7644,7 +7653,8 @@
     };
     let etiquette = ""; // petite ligne au-dessus d’un passage : elle suit le passage, jamais seule à l’écran
     [...c.children].forEach((el) => {
-      if (el.matches(".lec-etiquette")) { etiquette += el.outerHTML; return; }
+      // « Lecture Luc 19:1-10 » : le passage s’affiche au-dessus de sa question
+      if (el.matches(".lec-etiquette") || (el.matches(".lec-lire") && el.nextElementSibling && el.nextElementSibling.matches(".lec-q"))) { etiquette += el.outerHTML; return; }
       if (el.matches("h2, h3, h4")) { fermer(); section = el.textContent.trim(); return; }
       if (etiquette && !el.matches("figure, .lec-galerie, .lec-table")) {
         const h = etiquette;
