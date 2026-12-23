@@ -1186,6 +1186,16 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-quiz .lec-coches input:checked ~ span { color: inherit; }
 .lec-quiz .lec-coches input:checked ~ .lec-lettre + span { font-weight: 700; }
 @media (hover: hover) { .lec-quiz .lec-coches label:hover { border-color: var(--l-accent); } }
+/* vrai ou faux : les deux choix côte à côte ; dans le guide de l'animateur, le bon est marqué */
+.lec-vf .lec-coches { grid-template-columns: 1fr 1fr; }
+.lec-vf .lec-coches label, .lec-vf .lec-coches li:not(:has(input)) { justify-content: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.4rem 0.6rem; }
+.lec-vf .lec-coches label:has(input:checked), .lec-vf .lec-coches .lec-juste { font-weight: 700; }
+.lec-vf .lec-coches label:has(input:checked)::before, .lec-vf .lec-coches .lec-juste:not(:has(input))::before { content: "✓"; position: static; width: auto; height: auto; border-radius: 0; background: none; color: var(--l-accent); }
+.lec-vf .lec-coches .lec-juste { border-color: var(--l-accent); background: var(--l-accent-pale); }
+.lec-vf .lec-coches li:not(:has(input)):not(.lec-juste) { color: var(--l-doux); }
+/* un poème : une strophe par paragraphe */
+.lecture-texte .lec-poeme p { margin: 0 0 0.75em; }
+.lecture-texte .lec-poeme p:last-child { margin-bottom: 0; }
 /* plusieurs courtes réponses sous une question : un intitulé et sa ligne */
 .lec-lignes { display: grid; grid-template-columns: fit-content(46%) minmax(0, 1fr); gap: 0.5rem 0.75rem; align-items: start; margin: 0.6rem 0 0; padding: 0; list-style: none; }
 .lec-lignes > li { display: contents; }
@@ -3295,6 +3305,11 @@ body.en-projection { overflow: hidden; }
   .livret-etude .lec-quiz-q { display: flex; gap: 2.5mm; font-weight: 700; }
   .livret-etude .lec-quiz .lec-coches { display: block; margin-left: 7mm; }
   .livret-etude .lec-quiz .lec-coches label, .livret-etude .lec-quiz .lec-coches li:not(:has(input)) { padding: 0.6mm 0; border: 0; background: none; }
+  /* vrai ou faux, sur le papier : deux cases sur une même ligne */
+  .livret-etude .lec-vf .lec-coches { display: flex; gap: 16mm; margin-left: 9mm; }
+  .livret-etude .lec-vf .lec-coches label, .livret-etude .lec-vf .lec-coches li:not(:has(input)) { justify-content: flex-start; gap: 2.5mm; min-height: 0; padding: 0; }
+  .livret-etude .lec-vf .lec-coches input { position: static; flex: none; width: 4.4mm; height: 4.4mm; opacity: 1; }
+  .livret-etude .lec-vf .lec-coches label:has(input:checked)::before { content: none; }
   .livret-etude .lec-lettre { width: 5.4mm; height: 5.4mm; font-size: 9pt; }
   .livret-etude .lec-soustitre { font-size: 13pt; }
   .livret-etude .lec-decision { padding: 3mm 4mm; border: 0.6pt solid #8FC9B6; background: none; }

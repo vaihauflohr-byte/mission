@@ -43,6 +43,8 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
     =animateur Une remarque            paragraphe réservé à l'animateur
     ### Un titre                       petit intertitre ;  1. 2. 3. : liste numérotée
     =styles                            le tableau des quatre styles parentaux
+    =vf 7 | Une affirmation => Faux    vrai ou faux : deux choix ; l'animateur voit le bon
+    =poeme … =fin                      un poème : une strophe par ligne, « / » entre deux vers
     =classer                           puis « - Tite 2:6 | « … » => 3, 7 » : des versets à classer sous les questions de l'étude
     =source chap. 1, p. 7              d'où le texte est adapté (LIVRE_SOURCE, ou « titre | précision »)
     =abreviations AH CG                les livres cités en abrégé
@@ -93,7 +95,7 @@ DESSINS = {
 }
 
 
-SUFFIXES = re.compile(r"-(participant|reponses|animateur)(-\d)?$")
+SUFFIXES = re.compile(r"(?:-fiche-du|-guide-de-l)?-(participant|reponses|animateur)(-\d)?$")
 LIVRE_SOURCE = "Comment aider votre enfant à vraiment aimer Jésus"
 LIVRES = {
     "AH": "_Le Foyer chrétien_ (The Adventist Home)", "CG": "_Child Guidance_ (« Guide de l’enfant »)", "DA": "_Jésus-Christ_ (The Desire of Ages)",
@@ -129,6 +131,7 @@ class Fiche:
         self.sortie, self.rang, self.titres, self.coches, self.blancs = [], -1, 0, 0, 0
         self.cles = self.anciens_blancs = None
         self.avant = numeros.get("avant", {}) if isinstance(numeros, dict) else {}
+        self.vf = numeros.get("vf", {}) if isinstance(numeros, dict) else {}
         if isinstance(numeros, dict):
             self.cles, self.anciens_blancs, self.numeros = list(numeros["cles"]), list(numeros["blancs"]), []
             chiffres = [int(re.sub(r"\D", "", str(n))) for n in self.cles if n is not None and not str(n).startswith("b")]
@@ -174,6 +177,19 @@ class Fiche:
             self.coches += 1
             l.append(f'<li><label><input type="checkbox" data-c="{self.coches}"><span>{texte(t)}</span></label></li>')
         return f'<ul class="lec-coches{classe}">' + "".join(l) + "</ul>"
+
+    def vrai_faux(self, num, q, juste):
+        """une affirmation à juger ; « vf » garde les blancs qu'avaient « Vrai » et « Faux » avant la remise en page"""
+        l = []
+        for k, mot in enumerate(("Vrai", "Faux")):
+            if self.animateur:
+                l.append(f'<li class="lec-juste"><span class="lec-cache">Bonne réponse : </span>{mot}</li>' if mot == juste else f"<li>{mot}</li>")
+                continue
+            self.coches += 1
+            avant = f' data-avant="b{self.vf[num][k]}"' if num in self.vf else ""
+            l.append(f'<li><label><input type="checkbox" data-c="{self.coches}"{avant}><span>{mot}</span></label></li>')
+        return (f'<div class="lec-quiz lec-vf"><p class="lec-quiz-q"><span class="lec-q-num" aria-hidden="true">{num}</span><span>{texte(q)}</span></p>'
+                f'<ul class="lec-coches">{"".join(l)}</ul></div>')
 
     def lignes(self, items):
         l = []
@@ -400,6 +416,17 @@ class Fiche:
                                 f'aria-label="Questions : {html.escape(ref.strip(), quote=True)}" autocomplete="off" spellcheck="false">')
                     S[-1] += f'<tr><td class="lec-code" data-titre="Questions">{case}</td><td class="lec-classer-ref">{texte(ref)}</td><td>{texte(verset)}</td></tr>'
                 S[-1] += "</table></div>"
+            elif x.startswith("=vf "):
+                num, _, q = x[4:].partition("|")
+                q, _, juste = q.partition("=>")
+                S.append(self.vrai_faux(num.strip(), q, juste.strip()))
+            elif x == "=poeme":
+                strophes = []
+                while L[i] != "=fin":
+                    strophes.append("<p>" + "<br>".join(texte(v) for v in L[i].split(" / ")) + "</p>")
+                    i += 1
+                i += 1
+                S.append('<blockquote class="lec-citation lec-poeme">' + "".join(strophes) + "</blockquote>")
             elif x == "=styles":
                 S.append('<div class="lec-table lec-matrice"><table><tr><td></td><td>Soutien élevé</td><td>Soutien faible</td></tr>' + "".join(
                     f"<tr><td>{nom}</td>" + "".join(f"<td><strong>{c[0]}</strong><ul>" + "".join(f"<li>{t}</li>" for t in c[1:]) + "</ul></td>" for c in (a, b)) + "</tr>"
