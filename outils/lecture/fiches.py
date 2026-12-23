@@ -118,7 +118,8 @@ def texte(t):
     h = re.sub(r"(?<![\w_])_([^_]+)_(?![\w_])", r"<em>\1</em>", h)
     # [un titre](serie/etude) : lien vers une autre étude
     h = re.sub(r"\[([^\]]+)\]\(([a-z-]+/[\w-]+)\)", r'<span class="lec-renvoi"><a href="#/lire/\2">\1</a></span>', h)
-    return _lier(h)
+    # dans le nom d'une étude (« Daniel 1 »), pas de lien vers la Bible
+    return "".join(x if x.startswith('<span class="lec-renvoi">') else _lier(x) for x in re.split(r'(<span class="lec-renvoi">.*?</span>)', h))
 
 
 class Fiche:

@@ -3329,6 +3329,7 @@ body.en-projection { overflow: hidden; }
   .livret-etude .lec-signature { margin: 0 0 4mm; }
   .livret-etude .lec-q-corps { flex: 1; }
   .livret-etude img { max-width: 100%; max-height: 55mm; height: auto; }
+  .livret-etude .lec-schema svg { max-height: 80mm; }                 /* un dessin en hauteur (la statue de Daniel 2) tient au bas d'une page */
   .livret-etude .lec-galerie { gap: 2mm; margin: 0 0 4mm; }            /* toutes sur une rangée, à la largeur de la page */
   .livret-etude .lec-galerie img { width: 100%; height: auto; max-height: none; }
   .livret-lignes span { display: block; height: 7.5mm; border-bottom: 0.5pt solid #999; }

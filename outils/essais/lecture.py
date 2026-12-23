@@ -46,7 +46,7 @@ with sync_playwright() as p:
     print("Surlignages")
     # un passage surligné dans la version précédente de l'étude : son bloc n'a plus le même numéro
     d2 = "daniel/02-daniel-2-1re-partie"; lire(d2)
-    mot = "Vous souvenez-vous" if False else pg.evaluate("""() => { const l = [...document.querySelectorAll('.lecture-texte p')].filter((x) => x.textContent.length > 120 && !x.querySelector('*')); return l[Math.floor(l.length / 2)].textContent.trim().split(/\\s+/).slice(3, 9).join(' '); }""")
+    mot = "Vous souvenez-vous" if False else pg.evaluate("""() => { const l = [...document.querySelectorAll('.lecture-texte p')].filter((x) => x.textContent.length > 120 && !x.querySelector('*')); return l[Math.floor(l.length / 2)].textContent.trim().split(/\\s+/).slice(3, 9).join(' ').replace(/[\\s:;?!.,«»]+$/, ''); }""")
     pg.evaluate("([d, t]) => localStorage.setItem(`mission.surl.${d}`, JSON.stringify([{ id: 'x', g: 'g1', b: 3, d: 5, f: 5 + t.length, t, c: 'vert', n: 'ma note', date: '2026-12-01' }]))", [d2, mot])
     lire(d2); r = pg.evaluate("[...document.querySelectorAll('mark.surl')].map((m) => m.textContent).join('')")
     verifier("un passage dont le bloc a bougé est retrouvé", re.sub(r"\s", "", r) == re.sub(r"\s", "", mot), r)
