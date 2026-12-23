@@ -44,8 +44,8 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
                                        il lit aussi l'intitulé)
     + Tenez vos promesses… => La réponse      un volet : son texte est montré aux deux, avec sa case ou sa réponse
     ☐ Une affirmation => Erreur        à cocher ; l'animateur lit le corrigé
-    => La réponse attendue             un paragraphe de la réponse (=> • … : une liste)
-    =animateur Une remarque            paragraphe réservé à l'animateur
+    => La réponse attendue             un paragraphe de la réponse (=> • … : une liste ; => 1. … => 2. … : une liste numérotée)
+    =animateur Une remarque            réservé à l'animateur (plusieurs lignes de suite : un seul cadre ; « • … », « 1. … » : des listes)
     ### Un titre                       petit intertitre ;  1. 2. 3. : liste numérotée
     =styles                            le tableau des quatre styles parentaux
     =vf 7 | Une affirmation => Faux    vrai ou faux : deux choix ; l'animateur voit le bon
@@ -223,15 +223,23 @@ class Fiche:
         return f"{a} {texte(reponse[2:])}" if seule else f"<strong>{a}</strong>{' : ' if court else '<br>'}{texte(reponse[2:])}"
 
     def reponse(self, lignes, etiquette="Réponse"):
-        """le cadre de la réponse attendue ; « • » : une liste"""
-        l, puces = [f'<p class="lec-etiquette">{etiquette}</p>'], []
+        """le cadre de la réponse attendue ; « • » : une liste ; « 1. », « 2. »… : une liste numérotée"""
+        l, puces, rangs = [f'<p class="lec-etiquette">{etiquette}</p>'], [], []
         def vider():
-            if puces:
-                l.append('<ul class="lec-liste">' + "".join(f"<li>{texte(p)}</li>" for p in puces) + "</ul>")
-                puces.clear()
+            for genre, liste in (("ul", puces), ("ol", rangs)):
+                if liste:
+                    l.append(f'<{genre} class="lec-liste">' + "".join(f"<li>{texte(p)}</li>" for p in liste) + f"</{genre}>")
+                    liste.clear()
         for x in lignes:
             if isinstance(x, str) and x.startswith("• "):
+                if rangs:
+                    vider()
                 puces.append(x[2:])
+                continue
+            if isinstance(x, str) and x.startswith(f"{len(rangs) + 1}. ") and (rangs or f"{x[:1]}" == "1" and any(isinstance(y, str) and y.startswith("2. ") for y in lignes)):
+                if puces:
+                    vider()
+                rangs.append(x[len(str(len(rangs) + 1)) + 2:])
                 continue
             vider()
             l.append(x[0] if isinstance(x, tuple) else f"<p>{texte(x)}</p>")
@@ -411,8 +419,12 @@ class Fiche:
                 if i < len(L) and not L[i].startswith("#"):
                     S.append(self.titre("La leçon"))
             elif x.startswith("=animateur "):
+                paras = [x[11:]]
+                while i < len(L) and L[i].startswith("=animateur "):
+                    paras.append(L[i][11:])
+                    i += 1
                 if self.animateur:
-                    S.append(self.reponse([x[11:]], "Pour l’animateur"))
+                    S.append(self.reponse(paras, "Pour l’animateur"))
             elif x.startswith("=source "):
                 titre, _, ou = x[8:].partition("|") if "|" in x else (LIVRE_SOURCE, "", x[8:])
                 S.append(f'<p class="lec-source">D’après Donna J. Habenicht, <em>{texte(titre)}</em>, {texte(ou)}.</p>')
