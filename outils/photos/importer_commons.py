@@ -26,6 +26,12 @@ for nom, b in d["images"].items():
 p = RACINE / "outils/photos/photos.json"
 photos = json.load(open(p, encoding="utf-8"))
 anciens = {c["titre"]: c for c in photos.get("commons", [])}
+# une image qui change de photo quitte le crédit de l’ancienne (sinon cinq photos étaient créditées deux fois)
+for titre, noms in [(c["titre"], set(c["noms"])) for c in d["credits"]]:
+    for autre in [k for k in anciens if k != titre]:
+        anciens[autre]["noms"] = [n for n in anciens[autre]["noms"] if n not in noms]
+        if not anciens[autre]["noms"]:
+            del anciens[autre]
 for c in d["credits"]:
     c = {k: c[k] for k in ("noms", "titre", "page", "auteur", "licence", "licenceUrl")}
     if c["titre"] in anciens:  # la même photo sert à d’autres images : on garde tous les noms
@@ -40,9 +46,22 @@ for nom in placees:
         gen.pop(nom[7:], None)
 p.write_text(json.dumps(gen, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 e = html.escape
+
+
+def auteur(a):
+    """« Unknown authorUnknown author », ou le style de la page ramassé avec le nom : Commons les donne ainsi"""
+    a = (a or "").strip()
+    assert "mw-parser" not in a and "{" not in a, f"auteur à écrire à la main dans photos.json : {a}"
+    return "auteur inconnu" if re.fullmatch(r"(Unknown author)*", a) else re.sub(r"^Anonymous(Unknown author)?$", "anonyme", a)
+
+
+def licence(l):
+    return "domaine public" if l == "Public domain" else l
+
+
 lignes = "\n".join(
-    f'<li><a href="{e(c["page"])}">{e(c["titre"].replace("File:", ""))}</a>, {e(c["auteur"] or "auteur inconnu")}, '
-    + (f'<a href="{e(c["licenceUrl"])}">{e(c["licence"])}</a>' if c.get("licenceUrl") else e(c["licence"])) + "</li>"
+    f'<li><a href="{e(c["page"])}">{e(c["titre"].replace("File:", ""))}</a>, {e(auteur(c["auteur"]))}, '
+    + (f'<a href="{e(c["licenceUrl"])}">{e(licence(c["licence"]))}</a>' if c.get("licenceUrl") else e(licence(c["licence"]))) + "</li>"
     for c in photos["commons"])
 (RACINE / "credits.html").write_text(f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

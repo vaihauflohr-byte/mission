@@ -138,7 +138,8 @@ function ecrireSignalement(d) {
 }
 
 // à exécuter une fois : onglets, en-têtes, et le résumé qui se calcule tout seul
-// (dans Apps Script, les formules s’écrivent toujours avec des virgules, quelle que soit la langue du tableau)
+// (les arguments des formules se séparent par des points-virgules : un tableau réglé en français refuse les virgules
+//  et affiche #ERROR!, alors que le point-virgule est accepté dans toutes les langues)
 function installer() {
   onglet("Bilans");
   onglet("Visites");
@@ -148,18 +149,18 @@ function installer() {
   r.getRange("A1").setValue("Résumé").setFontSize(14).setFontWeight("bold");
   r.getRange("A3:B6").setValues([
     ["Bilans reçus", "=COUNTA(Bilans!B2:B)"],
-    ["Dernier bilan reçu le", '=IF(B3=0,"",MAX(Bilans!A2:A))'],
-    ["Présents en moyenne par rencontre", "=IF(B3=0,0,AVERAGE(Bilans!H2:H))"],
+    ["Dernier bilan reçu le", '=IF(B3=0;"";MAX(Bilans!A2:A))'],
+    ["Présents en moyenne par rencontre", "=IF(B3=0;0;AVERAGE(Bilans!H2:H))"],
     ["Pages lues sur le site (comptées sans donnée personnelle)", "=SUM(Visites!D2:D)"],
   ]);
   r.getRange("B4").setNumberFormat("dd/MM/yyyy HH:mm");
   r.getRange("B5").setNumberFormat("0.0");
   r.getRange("A8").setValue("Bilans par groupe").setFontWeight("bold");
-  r.getRange("A9").setFormula('=IFERROR(QUERY(Bilans!A1:P,"select C, count(B), avg(H), max(B) where C is not null group by C ' +
-    'label C \'Groupe\', count(B) \'Bilans\', avg(H) \'Présents en moyenne\', max(B) \'Dernière rencontre\'",1),"Pas encore de bilan")');
+  r.getRange("A9").setFormula('=IFERROR(QUERY(Bilans!A1:P;"select C, count(B), avg(H), max(B) where C is not null group by C ' +
+    'label C \'Groupe\', count(B) \'Bilans\', avg(H) \'Présents en moyenne\', max(B) \'Dernière rencontre\'";1);"Pas encore de bilan")');
   r.getRange("F8").setValue("Les plus lues, 30 derniers jours").setFontWeight("bold");
-  r.getRange("F9").setFormula('=IFERROR(QUERY(Visites!A1:D,"select C, sum(D) where A >= date \'"&TEXT(TODAY()-30,"yyyy-mm-dd")&"\' ' +
-    'and C is not null group by C order by sum(D) desc limit 30 label C \'Page\', sum(D) \'Lectures\'",1),"Pas encore de visite comptée")');
+  r.getRange("F9").setFormula('=IFERROR(QUERY(Visites!A1:D;"select C, sum(D) where A >= date \'"&TEXT(TODAY()-30;"yyyy-mm-dd")&"\' ' +
+    'and C is not null group by C order by sum(D) desc limit 30 label C \'Page\', sum(D) \'Lectures\'";1);"Pas encore de visite comptée")');
   r.setColumnWidth(1, 300);
   r.setColumnWidth(6, 420);
   SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(r);

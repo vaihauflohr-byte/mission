@@ -3596,7 +3596,7 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
 .jn-grille thead th.auj span { display: inline-grid; place-items: center; min-width: 1.6rem; border-radius: 999px; background: var(--lagon-fond); color: var(--blanc); }
 .jn-grille tbody th { padding-right: 0.5rem; color: var(--encre); text-align: left; white-space: nowrap; }
 .jn-grille tbody th small { display: block; color: var(--feuille); font-size: 0.75rem; font-weight: 700; }
-.jn-grille td { color: var(--brume); font-size: 1.1rem; }
+.jn-grille td { color: var(--gris); font-size: 1.1rem; }
 .jn-grille td.ok { color: var(--feuille); }
 .jn-grille td.ok svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .jn-grille td.sabbat { color: var(--gris); }

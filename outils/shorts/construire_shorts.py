@@ -183,6 +183,7 @@ def main():
         if (sid, i) in vus:
             erreurs.append(f"ligne {n} : étude {cle} de {sid} en double")
         vus.add((sid, i))
+        t = re.sub(r"\s*[,;:]$", "", t.strip())   # un verset cité seul ne finit pas sur une virgule
         x = {"s": sid, "n": i, "f": d["f"], "r": ref, "t": t, "i": idee}
         # son image, peinte pour lui (outils/shorts/generer_images.py) ; sinon, le site prend celle de l’étude
         k = f"{sid}-{'1' if cle == '-' else cle.lstrip('#')}".lower()

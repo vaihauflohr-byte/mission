@@ -1,7 +1,7 @@
 /* Dépenses — hors ligne : l'appli s'ouvre sans réseau ; les dépenses restent sur le téléphone et partent au retour
    du réseau (app.js). Les appels à la fonction Supabase ne passent jamais par ce cache. Ce service ne touche qu'à ses
    propres caches (« depenses-… ») : ceux de Mission restent à Mission. */
-const CACHE = "depenses-v8";
+const CACHE = "depenses-v9";
 // réseau qui rame (ni coupé ni utilisable) : passé ce délai la page gardée répond, et pendant deux minutes on ne
 // refait plus attendre — la mise à jour continue derrière
 const DELAI_PAGE = 2500;
@@ -9,7 +9,7 @@ let lentJusqua = 0;
 const COQUILLE = [
   "./",
   "style.css?v=5",
-  "app.js?v=4",
+  "app.js?v=5",
   "manifest.webmanifest",
   "icones/icone-192.png",
   "icones/favicon.svg",

@@ -2434,7 +2434,7 @@ window.BIBLIO = {
     {
      "num": null,
      "titre": "Daniel 4",
-     "resume": "De l’orgueil à l’humilité : le témoignage de Nabuchodonosor lui-même.",
+     "resume": "De l’orgueil à l’humilité : le témoignage de Nebucadnetsar lui-même.",
      "docs": [
       {
        "format": "Word",
@@ -2905,9 +2905,9 @@ window.BIBLIO = {
   {
    "id": "decouvrir",
    "niveau": "grandir",
-   "titre": "Découvrir : les trois anges et la perfection par la foi",
-   "texte": "Ressources pour l’animateur sur le message des trois anges d’Apocalypse 14.",
-   "resume": "Pour l’animateur : le message des trois anges d’Apocalypse 14.",
+   "titre": "Découvrir : les trois anges et la justice par la foi",
+   "texte": "Ressources pour l’animateur : le sanctuaire, les messages des trois anges d’Apocalypse 14 et la justice par la foi, en 30 leçons.",
+   "resume": "Pour l’animateur : le sanctuaire, les trois anges, la justice par la foi.",
    "lecons": [],
    "ressources": [
     {
@@ -4208,7 +4208,7 @@ window.BIBLIO = {
     {
      "num": "2",
      "titre": "Que rechercher chez un conjoint",
-     "resume": "Dieu regarde au cœur : ce qu’il faut rechercher chez un conjoint, comme pour Rébecca.",
+     "resume": "Dieu regarde au cœur : ce qu’il faut rechercher chez un conjoint, comme pour Rebecca.",
      "docs": [
       {
        "format": "PDF",

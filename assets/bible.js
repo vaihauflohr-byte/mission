@@ -11,7 +11,7 @@
 (function (global) {
   "use strict";
 
-  const VERSION_TEXTE = "2"; // à changer quand le texte est reconstruit
+  const VERSION_TEXTE = "3"; // à changer quand le texte est reconstruit ou corrigé
 
   // noms anglais des adresses BibleGateway et noms français, dans l’ordre des livres
   const ANGLAIS = [
@@ -249,7 +249,7 @@
   const chargesKjv = new Map();
   function chargerKjv(l) {
     if (!chargesKjv.has(l)) {
-      const p = fetch(`donnees/bible-kjv/${String(l).padStart(2, "0")}.json?v=1`)
+      const p = fetch(`donnees/bible-kjv/${String(l).padStart(2, "0")}.json?v=2`)
         .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
       p.catch(() => chargesKjv.delete(l));
       chargesKjv.set(l, p);
@@ -259,9 +259,8 @@
   const kjvVoulue = () => { try { return localStorage.getItem("mission.bible.kjv") === "1"; } catch (e) { return false; } };
 
   // l’édition de 1910 colle « ; : ! ? » au mot : une espace insécable avant, comme dans tout le reste du site
-  // et elle écrit « A cause de » sans accent (sauf le verbe : « A été pris dans leurs fosses »)
-  const typo = (t) => String(t).replace(/([^\s\u00a0\u202f])([;!?])/g, "$1\u202f$2").replace(/([^\s\u00a0\u202f]):(?=\s|$)/g, "$1\u00a0:")
-    .replace(/(^|[^\wÀ-ÿ])A (?=[A-Za-zÀ-ÿ])(?!(?:signalé|écrasé|été|fait|vu|levé)(?![a-zà-ÿ]))/g, "$1À ");
+  // (les capitales sans accent, « A cause de », « O Dieu », sont corrigées dans les données : outils/bible/corriger_bible.py)
+  const typo = (t) => String(t).replace(/([^\s\u00a0\u202f])([;!?])/g, "$1\u202f$2").replace(/([^\s\u00a0\u202f]):(?=\s|$)/g, "$1\u00a0:");
   // un alinéa : le verset qui ouvre un paragraphe passe à la ligne, avec un peu d’air au-dessus
   const ALINEA = '<span class="bible-alinea"></span>';
 
@@ -435,6 +434,6 @@
   const livreDeCle = (cle) => livres[LUEUR.indexOf(String(cle || "").toLowerCase())] || null;
 
   global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, lireReference, montrer, montrerPassage, texte,
-    livres, livreDeCle, trouverLivre, livresProches, charger, chargerKjv, kjvVoulue, fichiers, typo, ALINEA };
+    livres, livreDeCle, trouverLivre, livresProches, charger, chargerKjv, kjvVoulue, fichiers, typo, ALINEA, version: VERSION_TEXTE };
   if (typeof module === "object" && module.exports) module.exports = global.Bible;
 })(typeof window !== "undefined" ? window : globalThis);

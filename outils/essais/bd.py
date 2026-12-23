@@ -52,7 +52,7 @@ try:
         verifier("le suivant s'ouvre en haut", pg.evaluate("location.hash") == "#/bd/samson/2" and pg.evaluate("window.scrollY") < 5)
         pg.go_back(); pg.wait_for_timeout(900)
         verifier("le retour ramène au bas du chapitre 1", pg.evaluate("location.hash") == "#/bd/samson/1" and pg.evaluate("window.scrollY") > 1500, str(pg.evaluate("window.scrollY")))
-        aller("#/bd"); verifier("la page dit 1 sur 15 et propose le chapitre 2", "1 sur 15" in pg.inner_text(".serie-progression") and pg.get_attribute(".bt-or", "href") == "#/bd/samson/2", pg.inner_text(".serie-progression"))
+        aller("#/bd"); verifier("la page dit 1 chapitre lu sur 15 et propose le chapitre 2", "1 chapitre lu sur 15" in pg.inner_text(".serie-progression").replace("\u00a0", " ") and pg.get_attribute(".bt-or", "href") == "#/bd/samson/2", pg.inner_text(".serie-progression"))
         aller("#/bd/samson/15"); verifier("le dernier chapitre finit par Hébreux 11", pg.locator('.bd-bande img[src*="/16-"]').count() >= 1 and pg.locator(".bd-suite").count() == 0)
         verifier("chaque tranche porte son texte", "Seigneur Éternel" in pg.evaluate("[...document.querySelectorAll('.bd-bande img')].map((i) => i.alt).join(' ')"))
         for mot, attendu in (("samson", "Samson, consacré à Dieu"), ("lion", "Le lion de Thimna"), ("delila", "Delila")):

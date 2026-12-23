@@ -94,6 +94,7 @@ from dessins import DESSINS                # noqa: E402
 
 ENGAGEMENTS = {"MA DÉCISION": "Ma décision", "MA PRIÈRE": "Ma prière", "MA RÉPONSE": "Ma réponse", "MON ENGAGEMENT": "Mon engagement"}
 SUFFIXES = re.compile(r"(?:-fiche-du|-guide-de-l)?-(participant|reponses|animateur)(-\d)?$")
+SEULS = {"decouvrir/ressources-pour-l-animateur"}      # une seule version, malgré son nom : ses cases s'écrivent, et la réponse suit
 LIVRE_SOURCE = "Comment aider votre enfant à vraiment aimer Jésus"
 LIVRES = {
     "AH": "_Le Foyer chrétien_ (The Adventist Home)", "CG": "_Child Guidance_ (« Guide de l’enfant »)", "DA": "_Jésus-Christ_ (The Desire of Ages)",
@@ -654,7 +655,7 @@ def fiche(doc):
     if not f:
         return None
     numeros = json.loads((TEXTES / "numeros.json").read_text(encoding="utf-8")) if (TEXTES / "numeros.json").exists() else {}
-    m = SUFFIXES.search(doc)
+    m = None if doc in SEULS else SUFFIXES.search(doc)
     x = Fiche(doc, numeros.get(doc, {"cles": [], "blancs": []} if f.parent.name != "quete-certitude" else []), bool(m) and m.group(1) != "participant", not m)
     h = x.construire(f.read_text(encoding="utf-8"))
     h = "\n".join(tableaux(doc, blocs(h), None))

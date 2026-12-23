@@ -21,7 +21,8 @@ def blocs(f):
     """Les paragraphes de lecture/<f>.html, en texte : références → REF, cases à remplir → BLANC,
     citations mises en avant → préfixe CITATION. Sans les étiquettes, crédits ni zones de réponse."""
     t = (RACINE / f"lecture/{f}.html").read_text(encoding="utf-8")
-    t = re.sub(r"<textarea\b.*?</textarea>|<label\b.*?</label>", " ", t, flags=re.S)
+    # les intitulés des cases à remplir ; ce qui se coche (« lec-coches ») fait partie du texte
+    t = re.sub(r'<textarea\b.*?</textarea>|<label [^>]*class="lec-(?:cache|rep)[^>]*>.*?</label>|<label class="lec-(?:cache|rep)[^>]*>.*?</label>|<label for=.*?</label>', " ", t, flags=re.S)
     t = re.sub(r'<span class="lec-q-num[^"]*"[^>]*>.*?</span>|<b class="lec-marque">.*?</b>', " ", t, flags=re.S)
     t = re.sub(r'<p class="lec-(?:etiquette|credits)"[^>]*>.*?</p>', "\n", t, flags=re.S)
     t = re.sub(r'<input class="lec-blanc"[^>]*>', BLANC, t)

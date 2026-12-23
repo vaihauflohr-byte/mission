@@ -169,7 +169,8 @@ def page(chemin, titre, description, image, adresse_site, lien_page):
 def main():
     tout = "--tout" in sys.argv
     B = lire_js(RACINE / "donnees/bibliotheque.js")
-    shorts = {x["f"]: x for x in json.loads((RACINE / "donnees/shorts.json").read_text(encoding="utf-8"))["shorts"]}
+    # comme sur le site : « Psaume 33:9 » (le livre s’appelle « Psaumes », un seul s’appelle « Psaume »)
+    shorts = {x["f"]: {**x, "r": x["r"].replace("Psaumes ", "Psaume ")} for x in json.loads((RACINE / "donnees/shorts.json").read_text(encoding="utf-8"))["shorts"]}
     niveaux = {n["id"]: n for n in B["niveaux"]}
     palettes = lire_js(RACINE / "donnees/palettes.js")
     couvertures = lire_js(RACINE / "donnees/couvertures.js")

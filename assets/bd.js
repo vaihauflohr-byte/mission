@@ -123,7 +123,7 @@
             <p class="couv-compte">Bande dessinée · ${pluriel(total, "chapitre", "chapitres")} · ${esc(b.ref)}</p>
             <div class="serie-progression">
               ${fini ? `<p class="progression-texte progression-fini">${icone.coche}Lue en entier : les ${total} chapitres</p>`
-                : faits ? `<p class="progression-texte"><strong>${faits}</strong> sur ${total} chapitres lus</p>
+                : faits ? `<p class="progression-texte"><strong>${faits}</strong> ${faits > 1 ? "chapitres lus" : "chapitre lu"} sur ${total}</p>
                   <span class="progression-barre" aria-hidden="true"><span style="width:${Math.round((faits / total) * 100)}%"></span></span>` : ""}
               <p class="progression-suite"><a class="bt-or" href="${lien(b, ouvrir)}" aria-label="${fini ? "Relire" : suite ? "Continuer" : "Commencer"} : chapitre ${ouvrir.n}, ${esc(ouvrir.t)}">${fini ? "Relire" : suite ? "Continuer" : "Commencer"}${chevronDroit}</a>
                 <span class="progression-nom" aria-hidden="true">Chapitre ${ouvrir.n} · ${fr(ouvrir.t)}</span></p>

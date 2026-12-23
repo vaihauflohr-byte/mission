@@ -54,14 +54,15 @@
   const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-  const jourCourt = (j) => { const d = dateDe(j); return `${d.getDate()} ${MOIS_C[d.getMonth()]}`; };
-  const jourMoyen = (j) => { const d = dateDe(j); return `${d.getDate()} ${MOIS[d.getMonth()]}`; };
+  const quantieme = (d) => (d.getDate() === 1 ? "1er" : d.getDate());
+  const jourCourt = (j) => { const d = dateDe(j); return `${quantieme(d)} ${MOIS_C[d.getMonth()]}`; };
+  const jourMoyen = (j) => { const d = dateDe(j); return `${quantieme(d)} ${MOIS[d.getMonth()]}`; };
   const jourLong = (j) => {
     const t = aujourdhui();
     if (j === t) return "aujourd’hui";
     if (j === plusJours(t, -1)) return "hier";
     const d = dateDe(j);
-    return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}${d.getFullYear() !== dateDe(t).getFullYear() ? ` ${d.getFullYear()}` : ""}`;
+    return `${JOURS[d.getDay()]} ${quantieme(d)} ${MOIS[d.getMonth()]}${d.getFullYear() !== dateDe(t).getFullYear() ? ` ${d.getFullYear()}` : ""}`;
   };
   const nomMois = (m) => { const [a, n] = m.split("-").map(Number); return `${MOIS[n - 1]} ${a}`; };
   const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -606,7 +607,7 @@
       $$("[data-p]", c).forEach((b) => b.addEventListener("click", () => { s.p = b.dataset.p; majP(); }));
       $$("[data-q]", c).forEach((b) => b.addEventListener("click", () => { s.q = b.dataset.q; majQ(); }));
       $$("[data-j]", c).forEach((b) => b.addEventListener("click", () => {
-        if (b.dataset.j === "autre") { s.j = s.j === aujourdhui() ? plusJours(aujourdhui(), -2) : s.j; majJ(); $("#s-date", c).focus(); return; }
+        if (b.dataset.j === "autre") { s.j = s.j >= plusJours(aujourdhui(), -1) ? plusJours(aujourdhui(), -2) : s.j; majJ(); $("#s-date", c).focus(); return; }
         s.j = plusJours(aujourdhui(), Number(b.dataset.j)); majJ();
       }));
       $("#s-date", c).addEventListener("change", (ev) => { if (ev.target.value) { s.j = ev.target.value > aujourdhui() ? aujourdhui() : ev.target.value; majJ(); } });
@@ -1388,7 +1389,7 @@
       ${creer ? `<div class="champ"><label for="f-foyer">Le nom de votre foyer</label><input type="text" id="f-foyer" maxlength="40" value="Notre foyer"></div>` : ""}
       <p class="sous" id="f-erreur" role="alert" style="color:var(--depasse-encre);margin:.6rem 0 0"></p>
       <button type="button" class="bouton large" id="f-ok" style="margin-top:.8rem">${creer ? "Créer" : "Relier ce téléphone"}</button></section>
-      ${E.moi && E.moi.seul && ops().length ? `<p class="petit">Les ${ops().length} opérations déjà notées sur ce téléphone seront ajoutées au foyer.</p>` : ""}`;
+      ${E.moi && E.moi.seul && ops().length ? `<p class="petit">${ops().length > 1 ? `Les ${ops().length} opérations déjà notées sur ce téléphone seront ajoutées` : "L’opération déjà notée sur ce téléphone sera ajoutée"} au foyer.</p>` : ""}`;
     const champCode = $("#f-code", vue);
     if (champCode) {
       champCode.value = code || "";

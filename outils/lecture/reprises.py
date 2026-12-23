@@ -1783,10 +1783,29 @@ def rangs(avant, apres):
     for i, h in Z:                                      # puis la plus proche
         if i not in trouve:
             c = cle(h)
-            notes = [(difflib.SequenceMatcher(None, c, c2).ratio(), r) for r, c2 in anciens if r not in pris]
+            # à ressemblance proche, celle qui a gardé sa place : « Messieurs, comment… » et « Mesdames, comment… » se suivent
+            notes = [(difflib.SequenceMatcher(None, c, c2).ratio() + 0.2 * (r == i + 1), r) for r, c2 in anciens if r not in pris]
             if notes and max(notes)[0] > 0.75:
                 trouve[i] = max(notes)[1]
                 pris.add(trouve[i])
+    # une question réécrite : restée seule entre les deux mêmes voisines, elle garde le numéro de l'ancienne
+    restes = lambda bas, haut: [r for r, _ in anciens if r not in pris and bas < r < haut]
+    k = 0
+    while k < len(Z):
+        if Z[k][0] in trouve:
+            k += 1
+            continue
+        fin = k
+        while fin < len(Z) and Z[fin][0] not in trouve:
+            fin += 1
+        bas = trouve[Z[k - 1][0]] if k else 0
+        haut = trouve[Z[fin][0]] if fin < len(Z) else float("inf")
+        libres_ = restes(bas, haut)
+        if len(libres_) == fin - k:
+            for (i, _), r in zip(Z[k:fin], libres_):
+                trouve[i] = r
+                pris.add(r)
+        k = fin
     avant_de = {}
     for r, _c in anciens:                               # un cadre fondu dans un autre : l'ancienne case se montre sous celui qui le précède
         if r not in pris and [x for x in trouve.values() if x < r]:

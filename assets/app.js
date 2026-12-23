@@ -25,6 +25,8 @@
     .replace(/\b(\d{1,2})(re|e) partie\b/g, '$1<sup class="ord">$2</sup>\u00a0partie');
   const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ").toLowerCase();
   const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+  // « vendredi 1er janvier » : le navigateur écrit « 1 janvier »
+  const premier = (t) => String(t).replace(/\b1(?=\s[a-zéû])/, "1er");
   const taille = (o) =>
     o >= 1e6
       ? `${(o / 1e6).toLocaleString("fr-FR", { maximumFractionDigits: o >= 1e7 ? 0 : 1 })} Mo`
@@ -575,7 +577,7 @@
     const nom = prochaine ? (prochaine.num ? `Étude ${prochaine.num} · ` : "") + prochaine.titre : "";
     const etat = n === total
       ? `<p class="progression-texte progression-fini">${icone.coche}Série terminée : les ${total} études</p>`
-      : n ? `<p class="progression-texte"><strong>${n}</strong> sur ${total} études terminées</p>
+      : n ? `<p class="progression-texte"><strong>${n}</strong> ${n > 1 ? "études terminées" : "étude terminée"} sur ${total}</p>
           <span class="progression-barre" aria-hidden="true"><span style="width:${Math.round((n / total) * 100)}%"></span></span>` : "";
     return `${etat}${d ? `<p class="progression-suite"><a class="bt-or" ${cible(d)} aria-label="${n ? "Continuer" : "Commencer"} : ${esc(nom)}">${n ? "Continuer" : "Commencer"}${chevronDroit}</a>
         <span class="progression-nom" aria-hidden="true">${fr(nom)}</span></p>` : ""}`;
@@ -586,7 +588,7 @@
     if (!n) return "";
     const total = s.lecons.length;
     return `<span class="serie-avance"><span class="progression-barre" aria-hidden="true"><span style="width:${Math.round((n / total) * 100)}%"></span></span>
-      ${n === total ? "Série terminée" : `${n} sur ${total} terminées`}</span>`;
+      ${n === total ? "Série terminée" : `${n} sur ${total} terminée${n > 1 ? "s" : ""}`}</span>`;
   }
 
   // liens vers les deux sortes de petits groupes (accueil, étapes, « Par où commencer ? », #/groupe)
@@ -755,7 +757,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "18";
+  const VERSION_RECHERCHE = "19";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1140,7 +1142,7 @@
         <p class="resultat-extrait"></p></li>`;
     }).join(""));
     if (depuis + PAR < r.res.length) {
-      liste.insertAdjacentHTML("afterend", `<button type="button" class="plus-resultats" data-plus="${depuis + PAR}">Voir ${Math.min(PAR, r.res.length - depuis - PAR)} documents de plus</button>`);
+      liste.insertAdjacentHTML("afterend", `<button type="button" class="plus-resultats" data-plus="${depuis + PAR}">Voir ${pluriel(Math.min(PAR, r.res.length - depuis - PAR), "document", "documents")} de plus</button>`);
     }
     if (observateur) observateur.disconnect();
     observateur = new IntersectionObserver((entrees) => entrees.forEach((en) => {
@@ -1181,6 +1183,8 @@
         return { lib, vue: globalThis.pdfjsViewer };
       })();
       pdfjs.catch(() => { pdfjs = null; css.remove(); });
+      // une page encore en train d'être dessinée quand on quitte le PDF : pdf.js le signale comme une erreur, sans conséquence
+      window.addEventListener("unhandledrejection", (ev) => { if (/Worker was (terminated|destroyed)/.test(String(ev.reason && ev.reason.message))) ev.preventDefault(); });
     }
     return pdfjs;
   }
@@ -1192,7 +1196,7 @@
     lecture.ac.abort();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     try { lecture.viewer && lecture.viewer.setDocument(null); } catch (e) { /* déjà fermé */ }
-    if (lecture.tache) lecture.tache.destroy();
+    if (lecture.tache) lecture.tache.destroy().catch(() => {});
     lecture = null;
   }
 
@@ -1490,7 +1494,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "28";
+  const VERSION_LECTURE = "29";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -1940,7 +1944,7 @@
         zone.id = "impression";
         const echelle = pdf.numPages > 40 ? 1.25 : pdf.numPages > 12 ? 1.6 : 2;
         for (let n = 1; n <= pdf.numPages; n++) {
-          if (signal.aborted || impression !== tache) { chargement.destroy(); return; }
+          if (signal.aborted || impression !== tache) { chargement.destroy().catch(() => {}); return; }
           montrer(`Préparation de l’impression : page ${n} sur ${pdf.numPages}…`);
           const page = await pdf.getPage(n);
           const vue = page.getViewport({ scale: echelle });
@@ -2615,7 +2619,13 @@
     enfants.forEach((el, i) => {
       const coupe = parties[parties.length - 1].length && reste > 350
         && ((n >= MOTS_PARTIE * 0.6 && titre(el) && !titre(enfants[i - 1])) || (n >= MOTS_PARTIE * 1.3 && !titre(enfants[i - 1])) || (chapitre(el) && n >= MOTS_PARTIE * 0.15));
-      if (coupe) { parties.push([]); n = 0; }
+      if (coupe) {
+        // le titre d'une série, juste au-dessus d'un chapitre, passe avec lui dans la partie suivante
+        const avant = parties[parties.length - 1];
+        const tete = [];
+        while (avant.length > 1 && titre(avant[avant.length - 1])) tete.unshift(avant.pop());
+        parties.push(tete); n = 0;
+      }
       parties[parties.length - 1].push(el);
       n += comptes[i];
       reste -= comptes[i];
@@ -3145,7 +3155,7 @@
   }
 
   // ---------- shorts des études : une idée clé et un verset clé par étude (donnees/shorts.json, outils/shorts/) ----------
-  const VERSION_SHORTS = "15";
+  const VERSION_SHORTS = "17";
   let shortsCharges = null;
   let shortsPrets = null;   // la liste, une fois lue : l’accueil se dessine alors d’un seul coup
   function chargerShorts() {
@@ -3272,7 +3282,7 @@
   // en tête de l’accueil : l’étude du jour, par sa phrase la plus forte ; toute la photo mène à l’étude
   function carteDuJour(x) {
     const { serie: s, lecon: l } = x;
-    const jour = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const jour = premier(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
     const taille = x.i.length <= 64 ? " courte" : x.i.length > 118 ? " longue" : "";
     return `${x.img ? photoCouv({ photo: x.img, large: l.image, x: 50, y: 22, gy: 40 }) : ""}
       <div class="couv-dedans"><div class="couv-texte">
@@ -3602,7 +3612,8 @@
     i.onerror = ko;
     i.src = src;
   });
-  const insecables = (t) => t.replace(/ ([:?!;»])/g, " $1").replace(/« /g, "« ");
+  const insecables = (t) => t.replace(/ ([:?!;»])/g, " $1").replace(/« /g, "« ")
+    .replace(/\bPsaumes (?=\d+:\d)/g, "Psaume ");
   function couper(g, texte, largeur) {
     const lignes = [];
     for (const para of insecables(texte).split("\n")) {
@@ -3739,7 +3750,7 @@
   };
   async function partagerShort(x, format, bouton) {
     const lien = lienPartage(x.f);
-    const texte = `${x.i}\n${x.r}`;
+    const texte = `${x.i}\n${insecables(x.r)}`;
     bouton.setAttribute("aria-busy", "true");
     try {
       if (format === "lien") {
@@ -3956,7 +3967,7 @@
   const dateLongue = (iso) => {
     const [a, m, j] = String(iso).split("-").map(Number);
     if (!a || !m || !j) return "";
-    const t = new Date(a, m - 1, j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const t = premier(new Date(a, m - 1, j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
     return t.charAt(0).toUpperCase() + t.slice(1);
   };
   const heureFr = (t) => { const d = new Date(t); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`; };
@@ -5143,7 +5154,7 @@
               <summary><span>${fr(s.titre)}</span><span class="compte">${pluriel(v.size, "verset", "versets")}</span></summary>
               <ul>${[...v.values()].map((x) => `<li><span class="vs-cle"><strong>${fr(x.r)}</strong> ${fr(x.t)}</span>
                 ${o.appris[x.r] ? `<span class="vs-deja">${icone.coche}Appris</span>` : `<button type="button" class="serie-outil" data-vs-apprendre="${esc(x.r)}">Apprendre</button>`}</li>`).join("")}</ul>
-              <p><button type="button" class="doc" data-vs-tout="${s.id}">Apprendre les ${v.size} versets</button></p>
+              <p><button type="button" class="doc" data-vs-tout="${s.id}">Apprendre ${v.size > 1 ? `les ${v.size} versets` : "le verset"}</button></p>
             </details>`).join("") || '<p class="grp-note">Chargement…</p>'}
         </section>` : `<section class="vs-section" aria-labelledby="vs-miens">
           <h2 id="vs-miens" class="section-titre">Ma liste</h2>
@@ -5369,7 +5380,7 @@
       const ap = t.closest("[data-vs-apprendre]");
       if (ap) {
         const x = SH.find((y) => y.r === ap.dataset.vsApprendre);
-        if (x) { apprendre(x.r, x.t, x.serie.id); ap.outerHTML = `<span class="vs-deja">${icone.coche}Appris</span>`; bulle(`${x.r} : à revoir dès aujourd’hui`); }
+        if (x) { apprendre(x.r, x.t, x.serie.id); ap.outerHTML = `<span class="vs-deja">${icone.coche}Appris</span>`; bulle(`${insecables(x.r)} : à revoir dès aujourd’hui`); }
         return;
       }
       const tout = t.closest("[data-vs-tout]");
@@ -5424,8 +5435,31 @@
         carte();
       }
     });
+    // le texte de la Bible du site est parfois corrigé (une coquille, une majuscule) : un verset déjà appris reprend sa version
+    // corrigée ; celui qu’on a appris dans une autre traduction garde la sienne. Une fois par version du texte.
+    const corrigerTextes = async () => {
+      if (!Bible.version || memoire.lire("mission.versets.texte", "") === Bible.version) return;
+      const lettres = (x) => sansAccents(x).toLowerCase().match(/[a-z]+/g) || [];
+      const neufs = new Map();
+      for (const x of Object.values(versets.lire().appris)) {
+        const brut = Bible.lireReference(x.r);
+        let y = null;
+        try { y = brut && (await Bible.texte(brut)); } catch (e) { return; }   // pas de réseau, et la Bible pas encore gardée : une autre fois
+        if (!y) continue;
+        const [a, b] = [lettres(x.t), lettres(y.texte)];
+        if (a.length !== b.length || a.filter((m, i) => m !== b[i]).length > 1) continue;
+        // les vers gardent leurs retours à la ligne : seuls les mots changent
+        const mots = y.texte.split(/\s+/);
+        const t = x.t.trim().split(/\s+/).length === mots.length ? x.t.trim().replace(/\S+/g, () => mots.shift()) : y.texte;
+        if (t !== x.t) neufs.set(x.r, t);
+      }
+      if (neufs.size) versets.maj((o) => neufs.forEach((t, r) => { if (o.appris[r]) o.appris[r].t = t; }));
+      memoire.ecrire("mission.versets.texte", Bible.version);
+      if (neufs.size && !revue && zone.isConnected) liste();
+    };
     liste();
     chargerShorts().then((tous) => { SH = tous; if (!revue) liste(); }).catch(() => {});
+    setTimeout(() => { corrigerTextes().catch(() => {}); }, 1500);
     return true;
   }
 
@@ -5469,8 +5503,8 @@
   const dateCourte = (iso) => {
     const d = jourDe(iso);
     if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("fr-FR", d.getFullYear() === new Date().getFullYear()
-      ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ");
+    return premier(d.toLocaleDateString("fr-FR", d.getFullYear() === new Date().getFullYear()
+      ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" }));
   };
   const ilYa = (iso) => {
     const n = joursEntre(iso, aujourdhui());
@@ -6825,7 +6859,7 @@
         ${ligneNuit(iso)}
         ${dues !== null ? `<p class="jn-revisions">${dues ? `<strong>${pluriel(dues, "question", "questions")}</strong> à réviser aujourd’hui` : "Aucune révision en retard"} ·
           <a href="${AGREG}#seance" target="_blank" rel="noopener">Séance du jour</a></p>` : ""}
-        <div class="jn-barre" role="img" aria-label="${a.min} minutes sur ${obj}"><span style="width:${Math.min(100, Math.round((a.min / obj) * 100))}%"></span></div>
+        <div class="jn-barre" role="img" aria-label="${pluriel(a.min, "minute", "minutes")} sur ${obj}"><span style="width:${Math.min(100, Math.round((a.min / obj) * 100))}%"></span></div>
         <p class="jn-info">Aujourd’hui : ${a.min} min sur ${obj} ·
           <label>objectif <select data-jn-objectif aria-label="Objectif d’entraînement par jour">${OBJECTIFS_AGREG.map((n) => `<option value="${n}"${n === obj ? " selected" : ""}>${n}</option>`).join("")}</select> min par jour</label></p>
       </div>`;
@@ -7003,7 +7037,7 @@
             <p class="jn-date">${dateLongue(iso)}</p>
             <h1 class="titre-page" tabindex="-1">Ma journée</h1>
           </div>
-          <div class="jn-anneau${n === habs.length ? " complet" : ""}" role="img" aria-label="${n} sur ${habs.length} faits aujourd’hui">
+          <div class="jn-anneau${n === habs.length ? " complet" : ""}" role="img" aria-label="${n} sur ${habs.length} fait${n > 1 ? "s" : ""} aujourd’hui">
             <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="jn-anneau-plein" cx="22" cy="22" r="19"
               style="stroke-dasharray:${(part * 119.38).toFixed(2)} 119.38"/></svg>
             <span><strong>${n}</strong>/${habs.length}</span>
@@ -7184,7 +7218,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "16";
+  const VERSION_VERSETS = "17";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {
@@ -7357,7 +7391,7 @@
     if (cours) return bouton("arreter", icone.horsLigne, esc(cours.texte), ' aria-busy="true"');
     const e = etatHorsLigne(s), lourde = serieLourde(s);
     const dOffice = garde.etat.fini && !lourde;      // tout ce que la série contient est déjà gardé d’office
-    if (e.garde && e.partiel) return bouton("garder", icone.horsLigne, `Reprendre (${e.fait || 0} sur ${e.sur || pdfs.length} gardés)`);
+    if (e.garde && e.partiel) return bouton("garder", icone.horsLigne, `Reprendre (${e.fait || 0} sur ${e.sur || pdfs.length} gardé${e.fait > 1 ? "s" : ""})`);
     if (e.garde && (e.aJour || dOffice)) return bouton("retirer", icone.coche, `Hors ligne · ${taille(e.o)} · Retirer`, ' aria-pressed="true"');
     if (e.garde) return bouton("garder", icone.horsLigne, "Mettre à jour (hors ligne)");
     if (dOffice) return `<span class="serie-outil serie-gardee">${icone.coche}<span>Lisible sans réseau</span></span>`;

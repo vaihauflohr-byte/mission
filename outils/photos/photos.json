@@ -194,7 +194,9 @@
    "noms": [
     "convoitise-5",
     "fast-tactiques-d-equipe-5",
-    "shorts/fast-tactiques-d-equipe-5"
+    "prendre-vie-3",
+    "shorts/fast-tactiques-d-equipe-5",
+    "shorts/prendre-vie-3"
    ],
    "titre": "File:Open bible isaiah.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Open_bible_isaiah.jpg",
@@ -275,7 +277,7 @@
    ],
    "titre": "File:Alexander the Great mosaic.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Alexander_the_Great_mosaic.jpg",
-   "auteur": "Unknown authorUnknown author",
+   "auteur": "",
    "licence": "Public domain",
    "licenceUrl": ""
   },
@@ -362,7 +364,7 @@
    ],
    "titre": "File:Processional Way, Babylon - Google Art Project.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Processional_Way,_Babylon_-_Google_Art_Project.jpg",
-   "auteur": "unknown artist Details on Google Art Project",
+   "auteur": "artiste inconnu (Google Art Project)",
    "licence": "Public domain",
    "licenceUrl": ""
   },
@@ -446,14 +448,13 @@
   {
    "noms": [
     "disciple-incroyable-3",
-    "shorts/trinite-2",
     "shorts/disciple-incroyable-3"
    ],
-   "titre": "File:Sunrise with crepuscular rays through mountains (Oct 1, 2006).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Sunrise_with_crepuscular_rays_through_mountains_(Oct_1,_2006).jpg",
-   "auteur": "ClockFace",
-   "licence": "Public domain",
-   "licenceUrl": ""
+   "titre": "File:Wschód słońca na Lubaniu w Gorcach, 20230715 0449 7042.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Wsch%C3%B3d_s%C5%82o%C5%84ca_na_Lubaniu_w_Gorcach,_20230715_0449_7042.jpg",
+   "auteur": "Jakub Hałun",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   {
    "noms": [
@@ -471,17 +472,6 @@
     "disciple-incroyable-5",
     "shorts/disciple-incroyable-5"
    ],
-   "titre": "File:Coffee Love (177230717).jpeg",
-   "page": "https://commons.wikimedia.org/wiki/File:Coffee_Love_(177230717).jpeg",
-   "auteur": "Hans Vivek",
-   "licence": "CC0",
-   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-  },
-  {
-   "noms": [
-    "disciple-incroyable-5",
-    "shorts/disciple-incroyable-5"
-   ],
    "titre": "File:Autumn leaves in Linn Park, Glasgow.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Autumn_leaves_in_Linn_Park,_Glasgow.jpg",
    "auteur": "Compo",
@@ -493,20 +483,9 @@
     "disciple-incroyable-6",
     "shorts/disciple-incroyable-6"
    ],
-   "titre": "File:Two small tasting cups of Laoshan green tea.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Two_small_tasting_cups_of_Laoshan_green_tea.jpg",
-   "auteur": "Difference engine",
-   "licence": "CC BY-SA 4.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-   "noms": [
-    "disciple-incroyable-6",
-    "shorts/disciple-incroyable-6"
-   ],
    "titre": "File:Grand Parade Front Doors, West Hoe, Plymouth.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Grand_Parade_Front_Doors,_West_Hoe,_Plymouth.jpg",
-   "auteur": ".mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progr",
+   "auteur": "© Y.ssk / Wikimedia Commons",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -681,11 +660,11 @@
     "excellence-2",
     "shorts/excellence-2"
    ],
-   "titre": "File:Iron Key (FindID 51677).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Iron_Key_(FindID_51677).jpg",
-   "auteur": "The Portable Antiquities Scheme, Adam Daubney, 2003-08-21 14:58:23",
-   "licence": "CC BY-SA 2.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+   "titre": "File:Old key in door lock.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_key_in_door_lock.jpg",
+   "auteur": "Santeri Viinamäki",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   {
    "noms": [
@@ -736,17 +715,6 @@
     "excellence-7",
     "shorts/excellence-7"
    ],
-   "titre": "File:Friends talking over tea (Unsplash).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Friends_talking_over_tea_(Unsplash).jpg",
-   "auteur": "Matthew Henry matthewhenry",
-   "licence": "CC0",
-   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-  },
-  {
-   "noms": [
-    "excellence-7",
-    "shorts/excellence-7"
-   ],
    "titre": "File:Kids walking on park path (Unsplash).jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Kids_walking_on_park_path_(Unsplash).jpg",
    "auteur": "Jamie Taylor jamiehowardtaylor",
@@ -755,7 +723,8 @@
   },
   {
    "noms": [
-    "explorateur-1"
+    "explorateur-1",
+    "shorts/explorateur-1"
    ],
    "titre": "File:A Bible book view at Orleton Church - geograph.org.uk - 5792269.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:A_Bible_book_view_at_Orleton_Church_-_geograph.org.uk_-_5792269.jpg",
@@ -919,7 +888,8 @@
   },
   {
    "noms": [
-    "explorateur-7"
+    "explorateur-7",
+    "shorts/explorateur-7"
    ],
    "titre": "File:Port and lighthouse overnight storm with lightning in Port-la-Nouvelle.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
@@ -1072,12 +1042,11 @@
   },
   {
    "noms": [
-    "fast-formation-de-base-3",
-    "shorts/fast-formation-de-base-3"
+    "fast-formation-de-base-3"
    ],
-   "titre": "File:Ring-billed gull and a rainbow (52910).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Ring-billed_gull_and_a_rainbow_(52910).jpg",
-   "auteur": "Rhododendrites",
+   "titre": "File:Sundische Wiesen, Zingst (P1090156).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Sundische_Wiesen,_Zingst_(P1090156).jpg",
+   "auteur": "Matti Blume",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -1163,11 +1132,11 @@
     "fast-kit-de-survie-2",
     "shorts/fast-kit-de-survie-2"
    ],
-   "titre": "File:Lonely Woman Watching Sea Waves on Beach.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Lonely_Woman_Watching_Sea_Waves_on_Beach.jpg",
-   "auteur": "epSos .de",
-   "licence": "CC BY 2.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
+   "titre": "File:One against the elements.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:One_against_the_elements.jpg",
+   "auteur": "Yuriy Stolypin",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
   },
   {
    "noms": [
@@ -1305,6 +1274,7 @@
   {
    "noms": [
     "fast-tactiques-d-equipe-9",
+    "shorts/explorateur-5",
     "shorts/fast-tactiques-d-equipe-9"
    ],
    "titre": "File:The Earth seen from Apollo 17.jpg",
@@ -1681,20 +1651,9 @@
     "quete-certitude-22",
     "shorts/quete-certitude-22"
    ],
-   "titre": "File:PikiWiki Israel 28412 Vadi Qumran and Qumran caves.JPG",
-   "page": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_28412_Vadi_Qumran_and_Qumran_caves.JPG",
-   "auteur": "Dr. Avishai Teicher",
-   "licence": "CC BY 2.5",
-   "licenceUrl": "https://creativecommons.org/licenses/by/2.5"
-  },
-  {
-   "noms": [
-    "quete-certitude-22",
-    "shorts/quete-certitude-22"
-   ],
    "titre": "File:Hebrew Bible- Pentateuch with Haftarot and the Five Scrolls, England- 15 Tammuz 4949=2 July 1189.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Hebrew_Bible-_Pentateuch_with_Haftarot_and_the_Five_Scrolls,_England-_15_Tammuz_4949%3D2_July_1189.jpg",
-   "auteur": "AnonymousUnknown author",
+   "auteur": "anonyme",
    "licence": "Public domain",
    "licenceUrl": ""
   },
@@ -1782,7 +1741,7 @@
    ],
    "titre": "File:Satellite image of Hurricane Michael. (44316110765).jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Satellite_image_of_Hurricane_Michael._(44316110765).jpg",
-   "auteur": "Official U.S. Navy Page from United States of America U.S. Navy photo/U.S. Navy",
+   "auteur": "U.S. Navy",
    "licence": "Public domain",
    "licenceUrl": ""
   },
@@ -2090,7 +2049,7 @@
    ],
    "titre": "File:Hoard of ancient gold coins.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Hoard_of_ancient_gold_coins.jpg",
-   "auteur": "",
+   "auteur": "Swiss Banker (Wikipédia en anglais)",
    "licence": "Public domain",
    "licenceUrl": ""
   },
@@ -2123,7 +2082,7 @@
    ],
    "titre": "File:Glass perfume bottle MET DP204550.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Glass_perfume_bottle_MET_DP204550.jpg",
-   "auteur": "",
+   "auteur": "The Metropolitan Museum of Art",
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   },
@@ -2154,9 +2113,9 @@
     "rencontre-avec-jesus-28",
     "shorts/rencontre-avec-jesus-28"
    ],
-   "titre": "File:Hochries, Alpes del Chiemgau, Alemania, 2024-10-19, DD 28-30 HDR.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Hochries,_Alpes_del_Chiemgau,_Alemania,_2024-10-19,_DD_28-30_HDR.jpg",
-   "auteur": "Diego Delso",
+   "titre": "File:Croix Alpe de Venosc.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Croix_Alpe_de_Venosc.jpg",
+   "auteur": "Rémih",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -2306,6 +2265,28 @@
   },
   {
    "noms": [
+    "sanctuaire-2",
+    "shorts/sanctuaire-2"
+   ],
+   "titre": "File:Timna-park-tabernacle-b-vorhof.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Timna-park-tabernacle-b-vorhof.jpg",
+   "auteur": "Mboesch",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "noms": [
+    "sanctuaire-3",
+    "shorts/sanctuaire-3"
+   ],
+   "titre": "File:Timna-park-tabernacle-c-vorhof.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Timna-park-tabernacle-c-vorhof.jpg",
+   "auteur": "Mboesch",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "noms": [
     "sanctuaire-4",
     "shorts/sanctuaire-4"
    ],
@@ -2323,6 +2304,18 @@
    "titre": "File:Timna-park-tabernacle-schaubrote-tisch.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Timna-park-tabernacle-schaubrote-tisch.jpg",
    "auteur": "Mboesch",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "noms": [
+    "sanctuaire-6",
+    "secrets-prophetie-10",
+    "shorts/sanctuaire-6"
+   ],
+   "titre": "File:Ark of covenant replica.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Ark_of_covenant_replica.jpg",
+   "auteur": "Graph+sas",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -2368,16 +2361,6 @@
    "auteur": "Ken and Nyetta",
    "licence": "CC BY 2.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.0"
-  },
-  {
-   "noms": [
-    "secrets-prophetie-10"
-   ],
-   "titre": "File:Ark of covenant replica.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Ark_of_covenant_replica.jpg",
-   "auteur": "Graph+sas",
-   "licence": "CC BY-SA 4.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   {
    "noms": [
@@ -2561,6 +2544,16 @@
   },
   {
    "noms": [
+    "secrets-prophetie-7"
+   ],
+   "titre": "File:Bieszczady - sunrise from Chatka Puchatka (1).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bieszczady_-_sunrise_from_Chatka_Puchatka_(1).jpg",
+   "auteur": "Pudelek",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "noms": [
     "secrets-prophetie-8"
    ],
    "titre": "File:2013-Aerial-Mount of Olives.jpg",
@@ -2732,7 +2725,7 @@
    ],
    "titre": "File:The Temple Scroll (11Q20) - Google Art Project.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:The_Temple_Scroll_(11Q20)_-_Google_Art_Project.jpg",
-   "auteur": "Unknown authorUnknown author",
+   "auteur": "",
    "licence": "Public domain",
    "licenceUrl": ""
   },
@@ -2869,6 +2862,16 @@
   },
   {
    "noms": [
+    "shorts/fast-formation-de-base-3"
+   ],
+   "titre": "File:Rainbow, Sundische Wiesen, Zingst (P1090153).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rainbow,_Sundische_Wiesen,_Zingst_(P1090153).jpg",
+   "auteur": "Matti Blume",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "noms": [
     "shorts/trinite-13",
     "shorts/trinite-4",
     "trinite-13",
@@ -2882,7 +2885,19 @@
   },
   {
    "noms": [
-    "shorts/trinite-3"
+    "shorts/trinite-2",
+    "trinite-2"
+   ],
+   "titre": "File:Three Sisters trees on Box Hill Surrey.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Three_Sisters_trees_on_Box_Hill_Surrey.jpg",
+   "auteur": "mendhak",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+   "noms": [
+    "shorts/trinite-3",
+    "trinite-3"
    ],
    "titre": "File:Night Sky - Boney Mountain & Milky Way (11074300594).jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Night_Sky_-_Boney_Mountain_%26_Milky_Way_(11074300594).jpg",
@@ -2978,26 +2993,6 @@
   },
   {
    "noms": [
-    "trinite-2"
-   ],
-   "titre": "File:Three Sisters trees on Box Hill Surrey.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Three_Sisters_trees_on_Box_Hill_Surrey.jpg",
-   "auteur": "mendhak",
-   "licence": "CC BY-SA 2.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0"
-  },
-  {
-   "noms": [
-    "trinite-3"
-   ],
-   "titre": "File:C188a703 01.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:C188a703_01.jpg",
-   "auteur": "Southwold1966",
-   "licence": "CC0",
-   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-  },
-  {
-   "noms": [
     "trinite-5",
     "shorts/trinite-5"
    ],
@@ -3078,20 +3073,9 @@
     "vivre-avec-jesus-11",
     "shorts/vivre-avec-jesus-11"
    ],
-   "titre": "File:Sundial Garden in Singapore Botanic Gardens.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Sundial_Garden_in_Singapore_Botanic_Gardens.jpg",
-   "auteur": "Basile Morin",
-   "licence": "CC BY-SA 4.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
-  {
-   "noms": [
-    "vivre-avec-jesus-11",
-    "shorts/vivre-avec-jesus-11"
-   ],
-   "titre": "File:Sundial at St Mary's, Walton 1.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Sundial_at_St_Mary%27s,_Walton_1.jpg",
-   "auteur": "Rodhullandemu",
+   "titre": "File:Canberra (AU), Albert Hall, Sundial -- 2019 -- 1740.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Canberra_(AU),_Albert_Hall,_Sundial_--_2019_--_1740.jpg",
+   "auteur": "Dietmar Rabich",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -3146,7 +3130,7 @@
    ],
    "titre": "File:Sunset sky water.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Sunset_sky_water.jpg",
-   "auteur": "Unknown authorUnknown author",
+   "auteur": "",
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   },
