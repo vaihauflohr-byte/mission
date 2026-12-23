@@ -1302,6 +1302,10 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 /* colonne « Code » à remplir ; sur téléphone, un tableau de textes (classe « empile ») passe en cartes, une par rangée */
 .lec-code { width: 3.2em; text-align: center; }
 .lec-code-saisie { width: 2.6em; text-align: center; text-transform: uppercase; font-weight: 700; }
+/* des versets à classer : le numéro des questions, la référence, le verset */
+.lec-classer .lec-code { width: 6.2em; vertical-align: top; }
+.lec-classer .lec-code-saisie { width: 5.2em; }
+.lec-classer-ref { width: 1%; white-space: nowrap; }
 @media (max-width: 40rem) {
   .lec-table.empile { overflow: visible; }
   .lec-table.empile table, .lec-table.empile tbody, .lec-table.empile tr, .lec-table.empile td { display: block; width: auto; }
@@ -1320,6 +1324,8 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
   .lec-table.empile td.lec-code::before { margin: 0; }
   .lec-table.empile td.lec-code + td { padding-right: 6.5rem; }
   .lec-table.empile td.lec-code + td::before { margin-top: 0.1rem; }
+  .lec-table.empile.lec-classer .lec-code { width: auto; }
+  .lec-table.empile td.lec-classer-ref { width: auto; min-height: 2.5rem; padding-right: 9.5rem; white-space: normal; }
 }
 @media (max-width: 30rem) {
   .lec-table td { padding: 0.42rem 0.42rem; }
@@ -1702,6 +1708,10 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
   .livret-etude .lec-volets { margin: 1mm 0 0; padding: 0; list-style: none; }
   .livret-etude .lec-volets > li { margin: 0 0 2.5mm; }
   .livret-etude .lec-source { color: #555; font-size: 0.84em; }
+  /* un tableau se coupe entre deux rangées, jamais juste sous ses titres */
+  .lecture-texte tr, .livret-etude tr { break-inside: avoid; }
+  .lecture-texte tr:first-child, .livret-etude tr:first-child { break-after: avoid; }
+  .lec-table.empile td.lec-classer-ref { min-height: 0; }
   @page { size: A4 portrait; margin: 1.4cm 1.3cm; }
 }
 .reponse-imprimee { display: none; }
@@ -3164,13 +3174,32 @@ body.en-projection { overflow: hidden; }
 .proj-diapo p { margin: 0 0 0.6em; }
 .proj-diapo ul, .proj-diapo ol { margin: 0 0 0.6em; }
 .proj-diapo a.ref { color: var(--pua); font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.proj-diapo a.ref:not(.long) { white-space: nowrap; }
 .proj-section { color: var(--l-accent) !important; font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .proj-diapo .lec-q { display: flex; gap: 0.6em; margin: 0; padding: 0; border: 0; background: none; }
 .proj-diapo .lec-q-num { flex: none; display: grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--pua); color: #1b2a28; font-weight: 700; font-size: 0.9em; }
 .proj-diapo .lec-q-corps > p { font-weight: 700; }
 .proj-diapo .lec-q-corps > .lec-phrase { margin-top: 0.5em; font-weight: 400; }
 .proj-question { font-size: calc(var(--k, 1) * clamp(22px, 3.2vw, 60px)); }
+/* un quiz projeté : la question, puis ses choix, chacun dans son cadre ; toutes les mesures suivent la taille du texte */
+.proj-diapo .lec-quiz { margin: 0; padding: 0; border: 0; background: none; }
+.proj-diapo .lec-quiz-q { display: flex; gap: 0.6em; margin: 0 0 0.6em; font-weight: 700; }
+.proj-diapo .lec-quiz-nb { font-size: 0.72em; }
+.proj-diapo .lec-quiz .lec-coches { gap: 0.34em; }
+.proj-diapo .lec-quiz .lec-coches li:has(> label) { display: block; padding: 0; border: 0; background: none; }
+.proj-diapo .lec-quiz .lec-coches label, .proj-diapo .lec-quiz .lec-coches li:not(:has(> label)) { gap: 0.6em; padding: 0.26em 0.7em 0.26em 0.35em; border: 1px solid var(--l-ligne); border-radius: 0.55em; background: var(--l-carte); font-size: 0.92em; line-height: 1.35; }
+/* de courtes réponses à trouver : l'intitulé, puis le trait à remplir */
+.proj-diapo .lec-lignes { grid-template-columns: fit-content(62%) minmax(0, 1fr); gap: 0.4em 0.7em; margin: 0.6em 0 0; }
+.proj-diapo .lec-lignes > li::after { content: ""; align-self: end; height: 1.2em; margin-bottom: 0.18em; border-bottom: 2px solid var(--l-accent); }
+.proj-diapo .lec-lignes > li > label { padding: 0; }
+.proj-diapo .lec-series { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: 0.3em 1.6em; }
+.proj-diapo .lec-mots { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.7em 0 0; }
+.proj-diapo .lec-coches.serrees { grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 0 1.4em; }
+.proj-diapo .lec-decision li { font-weight: 700; }
 .proj-blanc { display: inline-block; min-width: 3.5em; border-bottom: 2px solid var(--l-accent); }
+.proj-diapo > * { flex: none; }                       /* ce qui dépasse se voit (et se coupe en deux) au lieu de défiler dans sa boîte */
+.proj-diapo .lec-table { overflow: visible; margin: 0; }
+.proj-diapo .lec-table .ref { font-size: 1em; }
 .proj-image { align-items: center; }
 .proj-image img { max-height: 70vh; width: auto; max-width: 100%; border-radius: 12px; }
 .proj-image .lec-galerie { width: 100%; }
@@ -3269,7 +3298,8 @@ body.en-projection { overflow: hidden; }
   .livret-etude .lec-decision { padding: 3mm 4mm; border: 0.6pt solid #8FC9B6; background: none; }
   .livret-etude .lec-coches input { width: 4.4mm; height: 4.4mm; border: 0.8pt solid #2F6B5E; border-radius: 1mm; }
   .livret-blanc { display: inline-block; height: 1em; border-bottom: 0.6pt solid #444; vertical-align: -0.15em; }
-  .livret-etude .ref { font-weight: 700; color: #2F6B5E; }
+  .livret-etude .ref { font-weight: 700; color: #2F6B5E; white-space: nowrap; }   /* « 1 Corinthiens 7:37 » ne se coupe pas en fin de ligne */
+  .livret-etude td .ref { white-space: normal; }
   .livret-etude blockquote { margin: 0 0 3mm; padding-left: 3mm; border-left: 1pt solid #ccc; font-style: italic; }
   /* en A4 (le format par défaut) : tout un peu plus grand */
   body.impression-livret #impression-livret.livret-a4 { font-size: 12pt; line-height: 1.5; }

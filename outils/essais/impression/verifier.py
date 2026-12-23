@@ -1,4 +1,4 @@
-# Contrôle d'un PDF maison : mots qui se chevauchent sur une même ligne, mots hors de la page ou dans les marges.
+# Contrôle d'un PDF maison : mots qui se chevauchent sur une même ligne, mots hors de la page ou dans les marges, page vide.
 import re, zlib, sys
 # largeurs vraies : les polices Liberation ont les mêmes chasses que Helvetica, Times et Courier ; lettre à lettre, sans crénage
 from PIL import ImageFont
@@ -32,6 +32,7 @@ def controler(chemin, verbeux=False):
             x, y, txt = float(op.group(3)), float(op.group(4)), decode(op.group(5)); nmots += 1
             if x < 8 or x > L - 8 or y < 8 or y > H - 8: soucis.append((page, 'hors page', txt, round(x), round(y)))
             lignes.setdefault(round(y * 2) / 2, []).append((x, x + largeur(txt, taille, police), txt, taille))
+        if sum(len(l) for l in lignes.values()) <= 1 and not re.search(r'/I\d+ Do', t): soucis.append((page, 'page vide', '', 0, 0))
         for y, mots in lignes.items():
             mots.sort()
             for a, b in zip(mots, mots[1:]):

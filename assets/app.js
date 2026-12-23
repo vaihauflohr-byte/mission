@@ -312,7 +312,7 @@
   let pdfMaison = null;
   const chargerPdfMaison = () => pdfMaison || (pdfMaison = new Promise((ok, non) => {
     const sc = document.createElement("script");
-    sc.src = "assets/pdf.js?v=3";
+    sc.src = "assets/pdf.js?v=4";
     sc.onload = () => (window.MissionPdf ? ok(window.MissionPdf) : non(new Error("pdf")));
     sc.onerror = () => { pdfMaison = null; sc.remove(); non(new Error("pdf")); };
     document.head.append(sc);
@@ -746,7 +746,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "4";
+  const VERSION_RECHERCHE = "5";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1480,7 +1480,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "14";
+  const VERSION_LECTURE = "15";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -2686,10 +2686,11 @@
   // téléphone, un peu d’air entre deux phrases, tous les 350 signes environ (.lec-souffle, sans effet sur grand écran).
   function finirMiseEnPage(article) {
     article.querySelectorAll("a.ref").forEach((a) => {
+      if (a.textContent.length > 26) a.classList.add("long");
       if (a.parentElement.closest(".insecable")) return;
       const av = a.previousSibling, ap = a.nextSibling;
       const g = av && av.nodeType === 3 && /(?:[\wÀ-ÿ]{1,2}[’'])?[(«“’'][\u00a0\u202f]?$/.exec(av.data);
-      const d = ap && ap.nodeType === 3 && /^[\u00a0\u202f]?[).,;:»”*]+/.exec(ap.data);
+      const d = ap && ap.nodeType === 3 && /^[\u00a0\u202f]?[).,;:?!…»”*]+/.exec(ap.data);
       if (!g && !d) return;
       const s = document.createElement("span");
       s.className = "insecable";
@@ -7113,7 +7114,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "5";
+  const VERSION_VERSETS = "6";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {
@@ -7596,6 +7597,7 @@
   function diaposDe(article, e) {
     const { s, l, j, d } = e;
     const c = article.cloneNode(true);
+    c.querySelectorAll(".lec-surtitre .lec-cache").forEach((x) => x.replaceWith(x.textContent));      // « Illustration : Table de multiplication »
     c.querySelectorAll("textarea, .lec-cache, .lec-credits, .lec-source, .reponse-imprimee, label.lec-rep-titre, .lec-lignes.lettres, .lec-coches input").forEach((x) => x.remove());
     c.querySelectorAll(".lec-souffle").forEach((x) => x.remove());
     c.querySelectorAll(".insecable").forEach((x) => x.replaceWith(...x.childNodes));
@@ -7639,7 +7641,7 @@
         courante = { type: "texte", html: entete() + h, taille: 0 };
       }
       if (el.matches(".lec-q, .lec-quiz, .lec-frise")) { fermer(); liste.push({ type: "question", html: entete() + el.outerHTML }); return; }
-      if (el.matches("figure, .lec-galerie, .lec-table")) { fermer(); liste.push({ type: "image", html: entete() + el.outerHTML }); return; }
+      if (el.matches("figure, .lec-galerie, .lec-table")) { fermer(); liste.push({ type: el.matches(".lec-table") ? "tableau" : "image", html: entete() + el.outerHTML }); return; }
       if (!el.textContent.replace(/\s+/g, " ").trim() && !el.querySelector("img")) return;
       morceaux(el).forEach((h) => {
         const t = h.replace(/<[^>]+>/g, "").length;
@@ -7667,8 +7669,76 @@
     if (p.retour && p.retour.isConnected) p.retour.focus({ preventScroll: true });
   }
   function projeter(article, e, retour) { projeterDiapos(diaposDe(article, e), titreDoc(e), retour); }
-  // diapos : [{ type: "titre" | "texte" | "question" | "image" | "fin", html }] ; nom : ce qui est projeté
-  function projeterDiapos(diapos, nom, retour) {
+  // Une diapositive trop pleine en devient deux ou trois : la coupe passe entre deux blocs, deux points d’une liste ou deux rangées
+  // d’un tableau, à défaut entre deux phrases ; l’intertitre, le numéro de la question et les titres du tableau sont redits.
+  // `zone` : la diapositive à l’écran, où l’on mesure. En dessous de `SEUIL`, le texte serait trop petit pour être lu de loin.
+  const SEUIL = { question: 0.62, texte: 0.72, tableau: 0.8 };
+  function partagerDiapo(dp, zone) {
+    const seuil = SEUIL[dp.type];
+    const bas = zone.clientHeight < 520;                   // téléphone couché : une diapositive est vite pleine
+    if (!seuil || (dp.html.replace(/<[^>]+>/g, "").length < (bas ? 170 : 420) && (dp.html.match(/<(?:li|tr|p)\b/g) || []).length < (bas ? 4 : 7))) return [dp];
+    zone.className = `proj-diapo proj-${dp.type}`;
+    zone.style.setProperty("--k", String(seuil));
+    const cs = getComputedStyle(zone);
+    const place = zone.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const haut = (x) => x.getBoundingClientRect().top;
+    const parts = [];
+    zone.innerHTML = dp.html;
+    for (let tour = 0; tour < 40; tour += 1) {
+      const y0 = haut(zone.firstElementChild), total = zone.lastElementChild.getBoundingClientRect().bottom - y0;
+      if (total <= place + 1) break;
+      const coupes = [];                                   // [hauteur, nœud, rang dans le texte]
+      const phrases = (el) => {
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) {
+          const re = /[.!?…][»”")\u00a0\u202f]*\s+(?=[«“"(\u00a0]*[A-ZÀ-ÖØ-Þ0-9])/g;
+          let m;
+          while ((m = re.exec(w.currentNode.data))) {
+            const r = document.createRange(), k = m.index + m[0].length;
+            if (k >= w.currentNode.data.length) continue;
+            r.setStart(w.currentNode, k); r.setEnd(w.currentNode, k + 1);
+            coupes.push([r.getBoundingClientRect().top - y0, w.currentNode, k]);
+          }
+        }
+      };
+      const voir = (el) => {
+        [...el.children].forEach((x, i, tous) => {
+          const av = tous[i - 1];
+          if (av && !av.matches(".proj-section, .lec-etiquette, .lec-q-num, h3, h4, dt") && !(x.tagName === "TR" && i === 1) && !x.matches("br, span, strong, em, a, b, i, img, td, th, sup, .lec-q-corps")) coupes.push([haut(x) - y0, x]);
+          if (x.matches("div, section, ul, ol, dl, table, tbody, blockquote") || (x.tagName === "LI" && x.querySelector("p, ul, ol"))) voir(x);
+          else if (x.matches("p, li, dd") && x.textContent.length > 260) phrases(x);
+        });
+      };
+      voir(zone);
+      // des parts à peu près égales, plutôt qu’une diapositive pleine et trois mots sur la suivante
+      const visee = total / Math.ceil(total / place);
+      const bonnes = coupes.filter(([y]) => y > 8 && y <= place + 1);
+      if (!bonnes.length) break;
+      const ecart = ([y, , k]) => Math.abs(y - visee) + (k === undefined ? 0 : place * 0.18);
+      const [, noeud, k] = bonnes.reduce((a, b) => (ecart(b) < ecart(a) ? b : a));
+      const r = document.createRange();
+      if (k === undefined) r.setStartBefore(noeud); else r.setStart(noeud, k);
+      r.setEndAfter(zone.lastChild);
+      const section = zone.querySelector(":scope > .proj-section"), num = zone.querySelector(":scope > .lec-q > .lec-q-num");
+      const table = zone.querySelector(":scope > .lec-table:not(.sans-tete) > table"), titres = table && table.rows[0];
+      const etiquette = zone.querySelector(".lec-reponse > .lec-etiquette");
+      const suite = document.createElement("div");
+      suite.append(r.extractContents());
+      if (section) suite.prepend(section.cloneNode(true));
+      const q = suite.querySelector(":scope > .lec-q");
+      if (q && num && !q.querySelector(":scope > .lec-q-num")) q.prepend(num.cloneNode(true));
+      const rep = suite.querySelector(".lec-reponse");
+      if (rep && etiquette && !rep.querySelector(".lec-etiquette")) rep.prepend(etiquette.cloneNode(true));
+      const t2 = suite.querySelector(":scope > .lec-table > table");
+      if (t2 && titres && titres.isConnected) (t2.tBodies[0] || t2).prepend(titres.cloneNode(true));
+      parts.push({ type: dp.type, html: zone.innerHTML });
+      zone.innerHTML = suite.innerHTML;
+    }
+    parts.push({ type: dp.type, html: zone.innerHTML });
+    return parts;
+  }
+  // diapos : [{ type: "titre" | "texte" | "question" | "tableau" | "image" | "fin", html }] ; nom : ce qui est projeté
+  function projeterDiapos(entieres, nom, retour) {
     fermerProjection();
     const boite = document.createElement("div");
     boite.className = "projection";
@@ -7699,7 +7769,12 @@
     if (document.fullscreenEnabled) boite.requestFullscreen().catch(() => {});
     const zone = boite.querySelector(".proj-diapo");
     const verset = boite.querySelector(".proj-verset");
-    let i = 0;
+    let i = 0, diapos = [], taille = [0, 0];
+    // les diapositives trop pleines sont coupées pour cet écran ; `de` : leur rang avant la coupe
+    const couper = () => {
+      taille = [zone.clientWidth, zone.clientHeight];
+      diapos = entieres.flatMap((d, de) => partagerDiapo(d, zone).map((x) => ({ ...x, de })));
+    };
     // le texte rapetisse tant qu’il dépasse de l’écran
     const ajuster = () => {
       let k = 1;
@@ -7759,7 +7834,20 @@
       const sens = { ArrowRight: 1, PageDown: 1, " ": 1, Enter: 1, ArrowDown: 1, ArrowLeft: -1, PageUp: -1, ArrowUp: -1, Backspace: -1 }[ev.key];
       if (sens) { ev.preventDefault(); montrer(i + sens); } else if (ev.key === "Home") montrer(0); else if (ev.key === "End") montrer(diapos.length - 1);
     }, { signal });
-    window.addEventListener("resize", ajuster, { signal });
+    let attente = 0;
+    window.addEventListener("resize", () => {
+      ajuster();
+      clearTimeout(attente);
+      // plein écran, téléphone tourné : la coupe est refaite, et l’on reste au même endroit
+      attente = setTimeout(() => {
+        if (signal.aborted || (Math.abs(zone.clientWidth - taille[0]) < 40 && Math.abs(zone.clientHeight - taille[1]) < 40)) return;
+        const la = diapos[i] ? diapos[i].de : 0, part = i - diapos.findIndex((x) => x.de === la), avant = diapos.filter((x) => x.de === la).length;
+        couper();
+        const debut = diapos.findIndex((x) => x.de === la), apres = diapos.filter((x) => x.de === la).length;
+        montrer(debut + Math.min(apres - 1, Math.floor((part / avant) * apres)));
+      }, 180);
+    }, { signal });
+    couper();
     montrer(0);
     zone.focus({ preventScroll: true });
   }

@@ -394,7 +394,7 @@
             const f = k === 0 ? { x: q.left, y: q.top, w: q.width, h: b.l } : k === 2 ? { x: q.left, y: q.bottom - b.l, w: q.width, h: b.l }
               : k === 3 ? { x: q.left, y: q.top, w: b.l, h: q.height } : { x: q.right - b.l, y: q.top, w: b.l, h: q.height };
             formes.push({ ...f, c: b.c });
-            if (k === 0 || k === 2) durs.push([f.y - 0.5, f.y + f.h + 0.5]); // un trait horizontal ne se coupe pas dans l’épaisseur
+            if (k === 0 || k === 2) durs.push([f.y + 0.1, f.y + f.h - 0.1]); // un trait horizontal ne se coupe pas dans l’épaisseur (sans mordre sur celui de la rangée voisine)
           });
         });
         return teinte;
@@ -433,6 +433,11 @@
             while (suivant && vue.getComputedStyle(suivant).display === "none") suivant = suivant.nextElementSibling;
             const fin = suivant ? Math.min(suivant.getBoundingClientRect().bottom, suivant.getBoundingClientRect().top + 3 * (parseFloat(cs.fontSize) || 16)) : r.bottom;
             souples.push([r.top + 0.5, Math.max(r.bottom, fin) - 0.5]);
+          }
+          // la rangée de titres d’un tableau ne reste pas seule non plus : elle tient à la première rangée
+          if (nom === "TR" && r.height > 0) {
+            const t = el.closest("table"), deuxieme = t && t.rows[0] === el && t.rows[1];
+            if (deuxieme) souples.push([r.top + 0.5, deuxieme.getBoundingClientRect().bottom - 0.5]);
           }
           if (croise(r, cadre)) dessous = lireBoite(el, cs, r, dessous);
         }
@@ -522,16 +527,23 @@
         return y;
       };
       const sauts = [...new Set(forces.map((v) => Math.round(v)))].sort((a, b) => a - b);
+      // un bloc « insécable » plus haut que la page sera coupé de toute façon : il ne repousse pas son début à la page suivante
+      const tenables = souples.filter(([a, b]) => b - a < hauteur);
+      // entre deux hauteurs, reste-t-il un mot, une image, ou un trait qui dépasse de plus de quelques millimètres ?
+      const vide = (a, b) => !mots.some((m) => m.y + m.h > a + 1 && m.y < b - 0.5) && !images.some((i) => i.y + i.h > a + 1 && i.y < b - 0.5)
+        && !formes.some((f) => f.y < b - 0.5 && Math.min(b, f.y + f.h) > a + 14);
       const pages = [];
       let debut = 0;
       while (debut < bas - 1 && pages.length < 400) {
         const limite = debut + hauteur;
         const force = sauts.find((v) => v > debut + 2 && v <= limite + 0.5);
+        const butee = Math.min(bas, sauts.find((v) => v > debut + 2) ?? bas);
         let fin;
         if (force !== undefined) fin = force;
         else if (bas <= limite + 0.5) fin = bas;
+        else if (vide(limite, butee)) fin = butee;   // seul le bas d’un cadre dépasse : pas de page blanche pour lui
         else {
-          fin = reculer(limite, debut, [durs, souples]);
+          fin = reculer(limite, debut, [durs, tenables]);
           if (fin - debut < hauteur * 0.4) fin = reculer(limite, debut, [durs]); // un bloc « insécable » plus haut que la page : coupé entre deux lignes
           if (fin - debut < 24) fin = limite;                                    // une image plus haute que la page : coupe franche
         }

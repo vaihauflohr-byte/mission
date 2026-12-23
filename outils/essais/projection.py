@@ -43,4 +43,20 @@ with sync_playwright() as p:
     print("  → :", pg.evaluate("document.querySelector('.lecteur-num').textContent"))
     pg.evaluate("document.exitFullscreen()"); pg.wait_for_timeout(600)
     print("  sorti :", pg.evaluate("[document.querySelector('.lecteur-zone').className, document.body.className].join(' | ')"), "| erreurs :", errs or "aucune")
+    ctx.close()
+    # 4. aucune diapositive ne déborde ni n'écrit trop petit : longue liste, tableau de 21 versets, questions et longues réponses, quiz
+    MESURE = """() => { const z = document.querySelector('.proj-diapo'), n = Number(document.querySelector('.proj-num').textContent.split(' / ')[1]); let trop = 0, petit = 0, texte = '';
+      for (let k = 1; k <= n; k += 1) { const q = Number(z.style.getPropertyValue('--k') || 1);
+        if (z.scrollHeight - z.clientHeight > 4) trop += 1; if (q < (z.classList.contains('proj-question') ? 0.6 : 0.7)) petit += 1;
+        const c = z.cloneNode(true); c.querySelectorAll('.proj-section, .proj-qr, .lec-q-num, .lec-reponse > .lec-etiquette').forEach((x) => x.remove());
+        texte += c.textContent; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); }
+      return { n, trop, petit, signes: texte.replace(/\\s+/g, '').length }; }"""
+    for larg, haut in ((1280, 720), (844, 390), (390, 844)):
+        ctx = ctx_de(nav, True, larg, haut); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200])); signes = []
+        for f in ("frequentations/02-que-rechercher-chez-un-conjoint-notes", "convoitise/06-la-maitrise-de-soi-fruit-de-l-esprit-animateur", "enfants/03-les-premiers-pas-amour-et-confiance-reponses", "disciple-incroyable/07-quiz-de-la-semaine"):
+            pg.goto(B + "#/lire/" + f); pg.wait_for_function("(f) => location.hash.includes(f) && document.querySelectorAll('.lecture-texte > *').length > 1", arg=f, timeout=15000); pg.wait_for_timeout(400)
+            pg.click(".lecteur-actions [data-projeter]"); pg.wait_for_timeout(500); m = pg.evaluate(MESURE); signes.append(m["signes"])
+            print(f"  {'bon ' if not m['trop'] and not m['petit'] else 'SOUCI'} {larg} × {haut} {f[:44]} : {m['n']} diapositives, {m['trop']} débordent, {m['petit']} trop petites, {m['signes']} signes")
+            pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+        print("  erreurs :", errs or "aucune"); ctx.close()
     nav.close()

@@ -41,6 +41,7 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
     =animateur Une remarque            paragraphe réservé à l'animateur
     ### Un titre                       petit intertitre ;  1. 2. 3. : liste numérotée
     =styles                            le tableau des quatre styles parentaux
+    =classer                           puis « - Tite 2:6 | « … » => 3, 7 » : des versets à classer sous les questions de l'étude
     =source chap. 1, p. 7              d'où le texte est adapté (LIVRE_SOURCE, ou « titre | précision »)
     =abreviations AH CG                les livres cités en abrégé
 
@@ -277,7 +278,8 @@ class Fiche:
             return texte(t)
         k = t.index("— ", k)
         ou = texte("—\u00a0" + t[k + 2:])
-        un = " lec-un" if re.fullmatch(r'—\u00a0<a class="ref"[^>]*>[^<]{1,34}</a>\.?', ou) else ""      # le tiret ne quitte pas sa référence
+        court = len(re.sub(r"<[^>]+>", "", ou)) <= 26
+        un = " lec-un" if court or re.fullmatch(r'—\u00a0<a class="ref"[^>]*>[^<]{1,34}</a>\.?', ou) else ""      # une source courte tient sur une ligne
         return f'{texte(t[:k])} <span class="lec-prov{un}">{ou}</span>'
 
     def titre(self, t, niveau=3):
@@ -374,6 +376,19 @@ class Fiche:
                 egw = ", ".join(f"<strong>{n}</strong> : {texte(LIVRES[n])}" for n in noms if n in LIVRES)
                 autres = "".join(f" <strong>{n}</strong> : {texte(LIVRES_AUTRES[n])}." for n in noms if n in LIVRES_AUTRES)
                 S.append(f'<p class="lec-source">{egw}, d’Ellen G. White. « {[n for n in noms if n in LIVRES][0]}\u00a0160.2 » : page 160, 2<sup>e</sup> paragraphe de l’édition anglaise.{autres}</p>')
+            elif x == "=classer":
+                S.append('<div class="lec-table empile lec-classer"><table><tr><td>Questions</td><td>Référence</td><td>Verset</td></tr>')
+                while i < len(L) and L[i].startswith("- "):
+                    ref, _, reste = L[i][2:].partition("|")
+                    verset, _, questions = reste.partition("=>")
+                    i += 1
+                    if self.animateur:
+                        case = f'<strong class="lec-rempli">{questions.strip()}</strong>'
+                    else:
+                        case = (f'<input class="lec-blanc lec-code-saisie" type="text" data-b="{self.blanc()}" size="5" maxlength="14" inputmode="decimal" '
+                                f'aria-label="Questions : {html.escape(ref.strip(), quote=True)}" autocomplete="off" spellcheck="false">')
+                    S[-1] += f'<tr><td class="lec-code" data-titre="Questions">{case}</td><td class="lec-classer-ref">{texte(ref)}</td><td>{texte(verset)}</td></tr>'
+                S[-1] += "</table></div>"
             elif x == "=styles":
                 S.append('<div class="lec-table lec-matrice"><table><tr><td></td><td>Soutien élevé</td><td>Soutien faible</td></tr>' + "".join(
                     f"<tr><td>{nom}</td>" + "".join(f"<td><strong>{c[0]}</strong><ul>" + "".join(f"<li>{t}</li>" for t in c[1:]) + "</ul></td>" for c in (a, b)) + "</tr>"

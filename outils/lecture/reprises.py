@@ -1430,7 +1430,8 @@ def typo(h):
         t = re.sub(r"\u202f(?=[?!;])(?<=[?!]\u202f)", "", t)                      # « ?! » reste d'un seul tenant
         t = re.sub(r"(?<=[\wà-ÿ»”)\]])[ \u202f]*:(?=[\s\u00a0]|$)", "\u00a0:", t)
         t = re.sub(r"«[ \u00a0\u202f]*", "«\u00a0", t)
-        t = re.sub(r"(?<=\bp\.) (?=\d)|(?<=\bpp\.) (?=\d)", "\u00a0", t)
+        t = re.sub(r"(?<=\bp\.) (?=\d)|(?<=\bpp\.) (?=\d)|(?<=\bvol\.) (?=\d)|(?<=\bchap\.) (?=\d)", "\u00a0", t)
+        t = re.sub(r"\b([Vv]ersets?|[Cc]hapitres?|[Pp]ages?|[Ll]eçons?|[Vv]olumes?|[Tt]omes?|[Éé]tudes?) (?=\d)", "\\1\u00a0", t)      # « verset 6 »
         t = re.sub(r"[ \u00a0\u202f]*»", "\u00a0»", t)
         t = re.sub(r"(?<![\d:,.–-])(\d{1,3})((?:[ \u202f]\d{3})+)(?![\d:])", lambda m: m.group(1) + m.group(2).replace(" ", "\u202f"), t)       # 2 300 ne se coupe pas
         return html.escape(t, quote=False)
