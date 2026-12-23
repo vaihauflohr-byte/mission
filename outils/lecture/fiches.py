@@ -28,11 +28,13 @@ il remplace la conversion du PDF (convertir.py l'appelle).
     une autre étude.
 
 Une série a parfois deux versions de chaque leçon, « participant » et « réponses » : un seul texte, sans ce suffixe, donne
-les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). Ce qui suit « => » n'est que pour l'animateur :
+les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). Ce qui suit « => » n'est que pour l'animateur
+(dans une étude en une seule version, la réponse « => … » est montrée à tous, sous la case) :
     =coches Objectifs de la semaine    intertitre, puis ses cases à cocher (☐ …)
     =verset Jean 3:16 | « … »          le verset à mémoriser, puis l'intertitre « La leçon »
     ? | La question ?                  question sans numéro
     | « Faisons l'homme [[à notre image]] »   dans le cadre de la question : le blanc à remplir, ou la réponse écrite
+    | • Genèse 1:29                    dans le cadre de la question : une liste
     =mots action | expérience          les mots proposés pour ces blancs
     - Genèse 1:29 => La réponse        une ligne à remplir ; l'animateur lit la réponse à la place
     + Tenez vos promesses… => La réponse      un volet : son texte est montré aux deux, avec sa case ou sa réponse
@@ -122,8 +124,8 @@ def texte(t):
 
 
 class Fiche:
-    def __init__(self, doc, numeros, animateur=False):
-        self.doc, self.animateur = doc, animateur
+    def __init__(self, doc, numeros, animateur=False, seul=False):
+        self.doc, self.animateur, self.seul = doc, animateur, seul
         self.sortie, self.rang, self.titres, self.coches, self.blancs = [], -1, 0, 0, 0
         self.cles = self.anciens_blancs = None
         self.avant = numeros.get("avant", {}) if isinstance(numeros, dict) else {}
@@ -215,7 +217,13 @@ class Fiche:
         couper = lambda x: tuple(p.strip() for p in (x.split("=>", 1) if "=>" in x else (x, "")))
         pose, reponse, blancs = False, [], False
         while i < len(L):
-            if pris("|"):
+            if pris("|") and L[i].startswith("| • "):     # une liste, dans le cadre
+                items = []
+                while i < len(L) and L[i].startswith("| • "):
+                    items.append(f"<li>{texte(L[i][4:])}</li>")
+                    i += 1
+                corps.append('<ul class="lec-liste">' + "".join(items) + "</ul>")
+            elif pris("|"):
                 phrase = f'<p class="lec-phrase">{self.a_completer(L[i][2:])}</p>'
                 if self.animateur and reponse:            # elle suivait les lignes à remplir : elle suit leurs réponses
                     reponse.append((phrase,))
@@ -262,8 +270,11 @@ class Fiche:
             cle = ' data-cle=""' if blancs or any("lec-volets" in c for c in corps) else f' data-cle="{self.numero()}"'
             if reponse:
                 corps.append(self.reponse(reponse))
-        elif not pose and not blancs:
-            corps.append(self.case())
+        else:
+            if not pose and not blancs:
+                corps.append(self.case())
+            if self.seul and reponse:                     # une étude en une seule version : la réponse suit la case
+                corps.append(self.reponse(reponse))
         if str(self.rang) in self.avant:                  # anciennes cases sans suite : montrées si on y avait écrit
             cle += f' data-avant="{" ".join(map(str, self.avant[str(self.rang)]))}"'
         puce = f'<span class="lec-q-num" aria-hidden="true">{num}</span>' if num else '<span class="lec-q-num lec-q-puce" aria-hidden="true"></span>'
@@ -477,7 +488,7 @@ def fiche(doc):
         return None
     numeros = json.loads((TEXTES / "numeros.json").read_text(encoding="utf-8")) if (TEXTES / "numeros.json").exists() else {}
     m = SUFFIXES.search(doc)
-    x = Fiche(doc, numeros.get(doc, {"cles": [], "blancs": []} if f.parent.name != "quete-certitude" else []), bool(m) and m.group(1) != "participant")
+    x = Fiche(doc, numeros.get(doc, {"cles": [], "blancs": []} if f.parent.name != "quete-certitude" else []), bool(m) and m.group(1) != "participant", not m)
     h = x.construire(f.read_text(encoding="utf-8"))
     h = "\n".join(tableaux(doc, blocs(h), None))
     return {"html": typo(h), "q": x.rang + 1, "s": x.titres}

@@ -1274,7 +1274,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 /* les extraits cités d'un livre : en retrait, dans le fil du texte, la source plus discrète */
 .lec-extrait { margin: 0 0 0.95em; padding-left: 0.95rem; border-left: 2px solid var(--l-ligne); }
 .lec-extrait p { margin: 0; }
-.lec-prov { color: var(--l-doux); font-size: 0.9em; }
+.lec-prov { color: var(--l-doux); font-size: 0.9em; hyphens: none; -webkit-hyphens: none; }
 .lec-un { white-space: nowrap; }
 .lec-img { margin: 0 0 1.1em; }
 .lec-img img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 10px; }
@@ -1328,9 +1328,10 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
   .lec-table.empile td.lec-classer-ref { width: auto; min-height: 2.5rem; padding-right: 9.5rem; white-space: normal; }
 }
 @media (max-width: 30rem) {
-  .lec-table td { padding: 0.42rem 0.42rem; }
-  .lec-table .ref { padding-inline: 0.32em; font-size: 0.94em; }
+  .lec-table td { padding: 0.42rem 0.42rem; hyphens: auto; -webkit-hyphens: auto; }
+  .lec-table .ref { padding-inline: 0.32em; font-size: 0.94em; hyphens: none; -webkit-hyphens: none; }
 }
+@media (max-width: 23.5rem) { .lec-table:not(.empile) table { font-size: 0.84em; } }
 /* petites cartes illustrées, côte à côte (les fêtes du sanctuaire) */
 .lec-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.6rem, 1fr)); gap: 0.8rem; margin: 0 0 1.3em; }
 .lec-carte { overflow: hidden; border: 1px solid var(--l-ligne); border-radius: 14px; background: var(--l-carte); break-inside: avoid; }
@@ -1680,6 +1681,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
   body.impression-lecture .lecture-tete.avec-image img { position: static; height: 5.5cm; border-radius: 3mm; -webkit-mask-image: none; mask-image: none; }
   body.impression-lecture .lecture-tete.avec-image .lecture-tete-texte { padding: 3mm 0 0; text-shadow: none; }
   body.impression-lecture textarea { display: none; }
+  body.impression-lecture .lec-img img { width: auto; max-height: 12cm; }      /* une couverture entière laissait la première page vide */
   body.impression-lecture .reponse-imprimee {
     display: block;
     min-height: 2.2em;
@@ -3301,6 +3303,7 @@ body.en-projection { overflow: hidden; }
   .livret-etude .ref { font-weight: 700; color: #2F6B5E; white-space: nowrap; }   /* « 1 Corinthiens 7:37 » ne se coupe pas en fin de ligne */
   .livret-etude td .ref { white-space: normal; }
   .livret-etude blockquote { margin: 0 0 3mm; padding-left: 3mm; border-left: 1pt solid #ccc; font-style: italic; }
+  .livret-etude .lec-extrait { font-style: normal; }
   /* en A4 (le format par défaut) : tout un peu plus grand */
   body.impression-livret #impression-livret.livret-a4 { font-size: 12pt; line-height: 1.5; }
   .livret-a4 .livret-couverture { height: 297mm; }

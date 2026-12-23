@@ -1302,6 +1302,8 @@ EXPOSANTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 
 def appels(f, B, n):
     """« … du Père.7 » : le numéro d'une note, collé à la phrase, se met en exposant"""
+    # collé à un guillemet fermant (« … pour ses amis »12. »), un nombre est toujours un appel de note
+    B = [re.sub(r">([^<]*»\d[^<]*)", lambda m: ">" + re.sub(r"(?<=»)(\d{1,3})(?=[\s\u00a0.,;:()]|$)", r"<sup>\1</sup>", m.group(1)), b) if "»" in b else b for b in B]
     if not re.match(r"(?:trinite/(?:04|13)-|historacles/)", f):
         return B
     notes = {int(x) for b in B if "lec-notes" in b[:60] or genre(b)[0] == "p" for x in re.findall(r"(?:^<p[^>]*>|<br>)<sup>(\d+)</sup>", b)}
@@ -1456,7 +1458,8 @@ def typo(h):
 #   {"dans": …, "suite": 2, "sans": 1}       les blocs suivants vont dans le cadre de la question (dont la case devient inutile)
 #   {"joindre": …}                           ce bloc et le suivant font un seul paragraphe
 #   {"fondre": …}                            ce bloc finit le dernier point de la liste qui précède
-#   {"titre": …}                             ce bloc est un intertitre
+#   {"titre": …, "niveau": 4}                ce bloc est un intertitre (de niveau 3, sauf mention)
+#   {"extrait": …}                           ce bloc est une citation, en retrait
 #   {"detacher": …, "en": …}                 ces mots, dans un paragraphe, sont un intertitre (écrit comme dans « en »)
 #   {"remplacer": …, "a": …, "par": …}       les blocs de … à … sont remis en page à la main
 #   {"recoller": …, "marque": "F."}          ce bloc continue la phrase du précédent (avec la marque que la liste avait mangée)
@@ -1498,7 +1501,7 @@ def retoucher(f, h, depuis=0):
     for o in ops:
         if "bloc" in o:
             continue
-        quoi = next(x for x in ("points", "cadre", "dans", "joindre", "fondre", "titre", "retirer", "detacher", "remplacer", "recoller") if x in o)
+        quoi = next(x for x in ("points", "cadre", "dans", "joindre", "fondre", "titre", "retirer", "detacher", "remplacer", "recoller", "extrait") if x in o)
         i = place(o["de"] if quoi == "points" else o[quoi])
         if i is None:
             print("  retouche sans effet :", f, "|", quoi, "|", str(o)[:90])
@@ -1522,7 +1525,9 @@ def retoucher(f, h, depuis=0):
             ouvre = re.match(r"<[^>]+>", B[i]).group(0)
             B[i:i + 1] = ([ouvre + avant_ + "</p>"] if avant_ else []) + [n.titre(o.get("en", html.escape(dit, quote=False)), o.get("niveau", 3))] + ([ouvre + reste + "</p>"] if reste else [])
         elif quoi == "titre":
-            B[i] = n.titre(re.sub(r"</?(?:strong|em)>", "", interieur(B[i])).strip())
+            B[i] = n.titre(re.sub(r"</?(?:strong|em)>", "", interieur(B[i])).strip(), o.get("niveau", 3))
+        elif quoi == "extrait":
+            B[i] = f'<blockquote class="lec-extrait"><p>{interieur(B[i])}</p></blockquote>'
         elif quoi == "joindre":
             B[i] = re.sub(r"</p>$", "", B[i]).rstrip() + " " + interieur(B[i + 1]) + "</p>"
             del B[i + 1]
