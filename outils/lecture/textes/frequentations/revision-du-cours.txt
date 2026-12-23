@@ -53,8 +53,7 @@ Voici la leçon de révision, sous la forme d’un quiz : répéter, c’est mie
 =vf 24 | Notre nature charnelle est toujours là, mais nous pouvons « l’affamer » en ne la nourrissant pas de mauvaises influences. => Vrai
 =vf 25 | La Parole de Dieu, mémorisée et méditée, est une force face à la tentation. => Vrai
 ## Mon score
-? | Combien de bonnes réponses ? Comptez un point pour chacune.
-| Mon score : [[…]] / 25
+=score 25
 • **De 0 à 5** : vous avez manqué trop de cours !
 • **De 5 à 10** : il serait bon de revoir certaines études.
 • **De 10 à 15** : étudiez avec un ami pour combler vos lacunes.

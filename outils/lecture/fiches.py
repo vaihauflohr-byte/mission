@@ -44,10 +44,16 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
     ### Un titre                       petit intertitre ;  1. 2. 3. : liste numérotée
     =styles                            le tableau des quatre styles parentaux
     =vf 7 | Une affirmation => Faux    vrai ou faux : deux choix ; l'animateur voit le bon
+    =ouinon 7 | Une question           « Oui » ou « Non », de même (le numéro est facultatif)
+    =quiz 7 | Une question             puis ses choix (☐ …) : une seule réponse
+    =notes                             une case libre, « Mes notes »
+    =score 25                          « Mon score : … / 25 », à écrire (rien pour l'animateur)
     =poeme … =fin                      un poème : une strophe par ligne, « / » entre deux vers
     =classer                           puis « - Tite 2:6 | « … » => 3, 7 » : des versets à classer sous les questions de l'étude
     =source chap. 1, p. 7              d'où le texte est adapté (LIVRE_SOURCE, ou « titre | précision »)
     =abreviations AH CG                les livres cités en abrégé
+
+    =partie Un titre                   grand titre (« Questions », « Pour aller plus loin ») au-dessus des intertitres
 
 Un livre entier (textes/trinite/16-….txt) :
     =chapitre 3 | Un titre             un chapitre : l'étude est lue chapitre par chapitre (app.js, enParties)
@@ -132,6 +138,7 @@ class Fiche:
         self.cles = self.anciens_blancs = None
         self.avant = numeros.get("avant", {}) if isinstance(numeros, dict) else {}
         self.vf = numeros.get("vf", {}) if isinstance(numeros, dict) else {}
+        self.jugees = 0                                   # affirmations « vrai ou faux »
         if isinstance(numeros, dict):
             self.cles, self.anciens_blancs, self.numeros = list(numeros["cles"]), list(numeros["blancs"]), []
             chiffres = [int(re.sub(r"\D", "", str(n))) for n in self.cles if n is not None and not str(n).startswith("b")]
@@ -178,18 +185,24 @@ class Fiche:
             l.append(f'<li><label><input type="checkbox" data-c="{self.coches}"><span>{texte(t)}</span></label></li>')
         return f'<ul class="lec-coches{classe}">' + "".join(l) + "</ul>"
 
-    def vrai_faux(self, num, q, juste):
+    def choix(self, num, q, l, classe=""):
+        """le cadre d'une question à choix"""
+        self.jugees += 1
+        puce = f'<span class="lec-q-num" aria-hidden="true">{num}</span>' if num else '<span class="lec-q-num lec-q-puce" aria-hidden="true"></span>'
+        return (f'<div class="lec-quiz{classe}"><p class="lec-quiz-q">{puce}<span>{texte(q)}</span></p>'
+                f'<ul class="lec-coches">{"".join(l)}</ul></div>')
+
+    def vrai_faux(self, num, q, juste, mots=("Vrai", "Faux")):
         """une affirmation à juger ; « vf » garde les blancs qu'avaient « Vrai » et « Faux » avant la remise en page"""
         l = []
-        for k, mot in enumerate(("Vrai", "Faux")):
+        for k, mot in enumerate(mots):
             if self.animateur:
                 l.append(f'<li class="lec-juste"><span class="lec-cache">Bonne réponse : </span>{mot}</li>' if mot == juste else f"<li>{mot}</li>")
                 continue
             self.coches += 1
             avant = f' data-avant="b{self.vf[num][k]}"' if num in self.vf else ""
             l.append(f'<li><label><input type="checkbox" data-c="{self.coches}"{avant}><span>{mot}</span></label></li>')
-        return (f'<div class="lec-quiz lec-vf"><p class="lec-quiz-q"><span class="lec-q-num" aria-hidden="true">{num}</span><span>{texte(q)}</span></p>'
-                f'<ul class="lec-coches">{"".join(l)}</ul></div>')
+        return self.choix(num, q, l, " lec-vf")
 
     def lignes(self, items):
         l = []
@@ -420,6 +433,27 @@ class Fiche:
                 num, _, q = x[4:].partition("|")
                 q, _, juste = q.partition("=>")
                 S.append(self.vrai_faux(num.strip(), q, juste.strip()))
+            elif x.startswith("=ouinon"):
+                num, _, q = x[7:].partition("|")
+                S.append(self.vrai_faux(num.strip(), q, "", ("Oui", "Non")))
+            elif x.startswith("=quiz "):
+                num, _, q = x[6:].partition("|")
+                l = []
+                while i < len(L) and L[i].startswith("☐ "):
+                    self.coches += 1
+                    l.append(f'<li><label><input type="checkbox" data-c="{self.coches}"><b class="lec-lettre">{"abcdefgh"[len(l)]}</b><span>{texte(L[i][2:])}</span></label></li>')
+                    i += 1
+                S.append(self.choix(num.strip(), q, l))
+            elif x == "=notes":
+                n = self.numero()
+                S.append(self.titre("Mes notes"))
+                S.append(f'<div class="lec-q lec-q-libre"><div class="lec-q-corps"><label class="lec-cache" for="q{n}">Mes notes</label><textarea id="q{n}" data-q="{n}" rows="5" placeholder="Mes notes"></textarea></div></div>')
+            elif x.startswith("=partie "):
+                S.append(self.titre(x[8:], 2))
+            elif x.startswith("=score "):
+                sur = x[7:].strip()
+                S.append(f"<p>Comptez un point par bonne réponse, sur {sur}.</p>" if self.animateur else
+                         f'<p class="lec-phrase">Comptez un point par bonne réponse. Mon score : {self.a_completer("[[……]]")} / {sur}</p>')
             elif x == "=poeme":
                 strophes = []
                 while L[i] != "=fin":
@@ -518,7 +552,7 @@ def fiche(doc):
     x = Fiche(doc, numeros.get(doc, {"cles": [], "blancs": []} if f.parent.name != "quete-certitude" else []), bool(m) and m.group(1) != "participant", not m)
     h = x.construire(f.read_text(encoding="utf-8"))
     h = "\n".join(tableaux(doc, blocs(h), None))
-    return {"html": typo(h), "q": x.rang + 1, "s": x.titres}
+    return {"html": typo(h), "q": x.rang + 1 + x.jugees, "s": x.titres}
 
 
 def main():

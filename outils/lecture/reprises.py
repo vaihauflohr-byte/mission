@@ -1439,6 +1439,7 @@ def typo(h):
         return html.escape(t, quote=False)
     h = re.sub(r">([^<]+)", lambda m: ">" + f(m.group(1)), h)
     h = re.sub(r'(?<!lec-un">)\bJ\.-C\.', '<span class="lec-un">J.-C.</span>', h)           # ne se coupe pas en fin de ligne
+    h = re.sub(r"(?<![\w-])([IVX]{1,6})(er|e)(?![\wà-ÿ])(?=[^<>]*(?:<|$))", r"\1<sup>\2</sup>", h)      # XVIe siècle, Ptolémée Ier
     # un mot à compléter ne se sépare ni de son article élidé ni de la ponctuation qui le suit
     h = re.sub(r'<span class="lec-un">([^<]*<input [^>]*>[^<]*)</span>', r"\1", h)
     h = re.sub(r"""((?:\b(?:[ldnsjmtcLDNSJMTC]|[Qq]u|[Jj]usqu|[Ll]orsqu|[Pp]uisqu)’)|[«(]\u00a0?)?(<input class="lec-blanc" [^>]*>)((?:\u00a0»)?[.,)…]|\u00a0»|\u202f[;?!]|\u00a0:)?""",

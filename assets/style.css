@@ -1221,7 +1221,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-frise li:first-child::before, .lec-frise li:last-child::before { left: 0.22em; top: 0.25em; border: 3px solid var(--l-accent); background: var(--l-fond); }
 .lec-frise li:not(:last-child)::after { content: ""; position: absolute; left: 0.66em; top: 1.4em; bottom: -0.1em; border-left: 2px solid var(--l-ligne); }
 .lec-frise strong { display: block; }
-.lec-frise span { color: var(--l-doux); font-size: 0.94em; }
+.lec-frise li > span { color: var(--l-doux); font-size: 0.94em; }
 .lecture-texte .lec-frise-titre { margin: 0.2em 0 0.7em !important; }
 .lecture-texte .lec-soustitre { margin: 0 0 1em; color: var(--l-accent); font-family: var(--serif); font-size: 1.32em; line-height: 1.3; }
 .lecture-texte .lec-rep-consigne { margin: 0.35rem 0 0; font-weight: 400; }
@@ -1341,7 +1341,10 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
   .lec-table td { padding: 0.42rem 0.42rem; hyphens: auto; -webkit-hyphens: auto; }
   .lec-table .ref { padding-inline: 0.32em; font-size: 0.94em; hyphens: none; -webkit-hyphens: none; }
 }
+/* première colonne d'un tableau : un nom d'Église, une date restent entiers (sauf sur les plus petits écrans) */
+@media (min-width: 340px) { .lec-table tr > td:first-child:not(:last-child) { hyphens: manual; -webkit-hyphens: manual; } }
 @media (max-width: 23.5rem) { .lec-table:not(.empile) table { font-size: 0.84em; } }
+@media (max-width: 339px) { .lecture-texte .insecable { white-space: normal; } }
 /* petites cartes illustrées, côte à côte (les fêtes du sanctuaire) */
 .lec-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.6rem, 1fr)); gap: 0.8rem; margin: 0 0 1.3em; }
 .lec-carte { overflow: hidden; border: 1px solid var(--l-ligne); border-radius: 14px; background: var(--l-carte); break-inside: avoid; }
@@ -3289,6 +3292,7 @@ body.en-projection { overflow: hidden; }
   .livret-ou { margin: 0 0 1mm; color: #2F6B5E; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
   .livret-etude h3 { margin: 5mm 0 2mm; font-size: 12pt; color: #1E3D3A; break-after: avoid; }
   .livret-etude h4 { margin: 4mm 0 1mm; font-family: var(--serif); font-size: 1.08em; font-weight: 600; break-after: avoid; }
+  .livret-etude :is(h2, h3, h4) + .lec-source, .lecture-texte :is(h2, h3, h4) + .lec-source { break-after: avoid; }      /* la référence sous un titre suit ce titre */
   .livret-etude p { margin: 0 0 2.5mm; }
   .livret-etude .lec-q { display: flex; gap: 2.5mm; margin: 0 0 4.5mm; padding: 0 0 0.5mm 3mm; border: 0 solid #8FC9B6; border-left-width: 1.5pt; border-radius: 0; background: none; break-inside: avoid; }
   .livret-etude .lec-q-libre { padding: 0; border: 0; }
