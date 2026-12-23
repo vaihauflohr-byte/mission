@@ -62,7 +62,7 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
 
 Un livre entier (textes/trinite/16-….txt) :
     =chapitre 3 | Un titre             un chapitre : l'étude est lue chapitre par chapitre (app.js, enParties)
-    >> « … » — Jésus-Christ, p. 530.   un extrait cité, en retrait, avec sa source
+    >> « … » — Jésus-Christ, p. 530.   un extrait cité, en retrait, avec sa source ; « >>> … » : son paragraphe suivant
     =note Un mot de service            en petit, comme les sources
     **À noter** — Une remarque         une remarque de l'auteur, tenue à part par un trait (de même dans les textes convertis)
 
@@ -219,7 +219,8 @@ class Fiche:
             return texte(reponse)
         a = texte(intitule)
         seule = not re.sub(r'<a class="ref".*?</a>|[\s;,]', "", a)
-        return f"{a} {texte(reponse[2:])}" if seule else f"<strong>{a}</strong><br>{texte(reponse[2:])}"
+        court = len(reponse) <= 45 and ":" not in reponse
+        return f"{a} {texte(reponse[2:])}" if seule else f"<strong>{a}</strong>{' : ' if court else '<br>'}{texte(reponse[2:])}"
 
     def reponse(self, lignes, etiquette="Réponse"):
         """le cadre de la réponse attendue ; « • » : une liste"""
@@ -485,7 +486,11 @@ class Fiche:
                 num, _, t = x[10:].partition("|")
                 S.append(self.titre(f"{num.strip()}. {t.strip()}", 2).replace("<h2 ", '<h2 class="lec-chapitre" ', 1))
             elif x.startswith(">> "):
-                S.append(f'<blockquote class="lec-extrait"><p>{self.extrait(x[3:])}</p></blockquote>')
+                paras = [x[3:]]
+                while i < len(L) and L[i].startswith(">>> "):
+                    paras.append(L[i][4:])
+                    i += 1
+                S.append('<blockquote class="lec-extrait">' + "".join(f"<p>{self.extrait(p)}</p>" for p in paras) + "</blockquote>")
             elif x.startswith("> "):
                 S.append(f'<blockquote class="lec-citation"><p>{texte(x[2:])}</p></blockquote>')
             elif x.startswith("## "):

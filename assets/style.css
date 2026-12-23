@@ -767,7 +767,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   .lecteur-actions .lecteur-bouton { min-width: 40px; padding: 0; border-color: transparent; }
   .lecteur-actions .lecteur-bouton:active { background: rgba(255, 255, 255, 0.14); }
   .lecteur-titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 0.875rem; line-height: 1.2; white-space: normal; text-wrap: balance; }
-  .lecteur-titres:has(.lecteur-detail) .lecteur-titre { -webkit-line-clamp: 1; }
+  .lecteur-titres:has(.lecteur-detail):not(.long) .lecteur-titre { -webkit-line-clamp: 1; }
+  .lecteur-titres.long .lecteur-detail { display: none; }      /* un long titre prend les deux lignes ; la version est écrite en tête de l'étude */
   .lecteur-detail { font-size: 0.75rem; }
   /* en haut de l'étude, son titre est déjà en grand sur la photo : celui de la barre arrive quand on descend */
   .lecteur-titres { transition: opacity 0.2s; }
@@ -1301,6 +1302,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 /* les extraits cités d'un livre : en retrait, dans le fil du texte, la source plus discrète */
 .lec-extrait { margin: 0 0 0.95em; padding-left: 0.95rem; border-left: 2px solid var(--l-ligne); }
 .lec-extrait p { margin: 0; }
+.lecture-texte .lec-extrait p + p { margin-top: 0.75em; }
 .lec-prov { color: var(--l-doux); font-size: 0.9em; hyphens: none; -webkit-hyphens: none; }
 .lec-un { white-space: nowrap; }
 .lec-img { margin: 0 0 1.1em; }
@@ -1364,6 +1366,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 @media (max-width: 339px) { .lecture-texte .insecable { white-space: normal; } }
 /* petites cartes illustrées, côte à côte (les fêtes du sanctuaire) */
 .lec-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.6rem, 1fr)); gap: 0.8rem; margin: 0 0 1.3em; }
+.lecture-texte .lec-cartes:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; }        /* quatre : deux par deux, sans couper les références */
 .lec-carte { overflow: hidden; border: 1px solid var(--l-ligne); border-radius: 14px; background: var(--l-carte); break-inside: avoid; }
 .lec-carte img, .lec-carte-dessin { display: block; width: 100%; height: 7.2rem; margin: 0; border-radius: 0; object-fit: cover; }
 .lec-carte p { margin: 0 0.75rem 0.6rem !important; font-size: 0.88em; line-height: 1.55; hyphens: manual; }
@@ -3350,6 +3353,7 @@ body.en-projection { overflow: hidden; }
   .livret-etude td .ref { white-space: normal; }
   .livret-etude blockquote { margin: 0 0 3mm; padding-left: 3mm; border-left: 1pt solid #ccc; font-style: italic; }
   .livret-etude .lec-extrait { font-style: normal; }
+  .livret-etude .lec-extrait p + p { margin-top: 2mm; }
   /* en A4 (le format par défaut) : tout un peu plus grand */
   body.impression-livret #impression-livret.livret-a4 { font-size: 12pt; line-height: 1.5; }
   .livret-a4 .livret-couverture { height: 297mm; }
