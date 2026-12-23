@@ -86,7 +86,7 @@ with sync_playwright() as p:
                 if x: mauvais.append((L, f, x))
         else:
             ids = pg.evaluate("(window.BIBLIO || {series: []}).series.map((s) => s.id)")
-            routes = ["#/", "#/niveau/connaitre", "#/niveau/grandir", "#/niveau/murir", "#/niveau/disciple", "#/priere", "#/versets", "#/carnet", "#/bible", "#/bible/jean", "#/groupe", "#/groupe/care",
+            routes = ["#/", "#/niveau/connaitre", "#/niveau/grandir", "#/niveau/murir", "#/niveau/disciple", "#/priere", "#/versets", "#/carnet", "#/bible", "#/bible/jean", "#/bd", "#/groupe", "#/groupe/care",
                       "#/groupe/fast", "#/inviter", "#/application", "#/commencer", "#/chercher", "#/pour"] + ["#/pour/" + x for x in ("decouvrir", "ami", "bapteme", "jeunes", "couple", "parents", "hommes", "victoire", "propheties", "approfondir", "servir", "animer")] + ["#/serie/" + i for i in ids]
             for r in routes:
                 pg.goto("about:blank"); pg.goto(B + r); pg.wait_for_timeout(800)

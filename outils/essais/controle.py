@@ -11,6 +11,7 @@ ROUTES = ["#/", "#/niveau/connaitre", "#/niveau/grandir", "#/niveau/murir", "#/n
           "#/shorts", "#/chercher", "#/chercher/grâce", "#/chercher/Jean%203%3A16", "#/priere", "#/priere/exaucees", "#/versets", "#/versets/liste",
           "#/versets/etudes", "#/carnet", "#/inviter", "#/groupe", "#/groupe/care", "#/groupe/fast", "#/groupe/care/membres", "#/groupe/care/bilan",
           "#/commencer", "#/pour", "#/pour/ami", "#/pour/bapteme", "#/application", "#/bible", "#/bible/psaumes", "#/bible/jean/3/16", "#/bible/psaumes/119",
+          "#/bd", "#/bd/samson/4", "#/bd/samson/15", "#/chercher/samson", "#/bible/juges/14",
           "#/lire/vivre-avec-jesus/01-il-revient", "#/lire/historacles/13-s-incliner-devant-babylone", "#/lire/quete-certitude/17-l-amour-de-dieu-dans-les-feux-de-l-enfer",
           "#/lire/cep-sarment/01-demeurer-en-christ-et-dependre-de-lui-animateur", "#/page-inconnue", "?todo#/journee", "?todo#/etudes"]
 LARGEURS = (390, 1280) if "--vite" in sys.argv else (320, 390, 768, 1280)

@@ -6,6 +6,8 @@ document reçoit donc une petite page fixe, avec ses balises og: et son image, q
     p/<série>.html          ->  /#/serie/<série>       image p/img/<série>.jpg
     p/<série>/<doc>.html    ->  /#/lire/<série>/<doc>  image p/img/<série>/<doc>.jpg (celle du short de l’étude),
                                                        sinon celle de la série
+    p/bd/<bd>.html          ->  /#/bd/<bd>             image p/img/bd/<bd>.jpg (la Bible en BD, donnees/bd.js)
+    p/bd/<bd>/<n>.html      ->  /#/bd/<bd>/<n>         image p/img/bd/<bd>/<n>.jpg (la vignette du chapitre)
     p/inviter.html          ->  /                      image p/img/inviter.jpg
 
 La page renvoie au site par un script (sans « meta refresh » : l’aperçu de Facebook le suivrait jusqu’à
@@ -226,6 +228,21 @@ def main():
                     image_d = image_s
                     description = s["texte"]
                 page(SORTIE / f"{f}.html", f"{titre} — {s['titre']}", description, image_d, f"/#/lire/{f}", f"{SITE}/p/{f}.html")
+                pages += 1
+
+        # la Bible en BD : une page par bande dessinée, une par chapitre
+        t = (RACINE / "donnees/bd.js").read_text(encoding="utf-8")
+        for b in json.loads(t[t.index("["):t.rindex("]") + 1]):
+            dessins = RACINE / "assets/images/bd" / b["id"]
+            nom, terre = f"{b['titre']}, {b['sous']}", (52, 80)
+            image_b = img(f"bd/{b['id']}.jpg", dessins / "tete.webp", "La Bible en BD", nom, f"{b['ref']}, en {len(b['chapitres'])} chapitres", teinte=terre, cadre=(50, 33))
+            page(SORTIE / "bd" / f"{b['id']}.html", f"{nom} — La Bible en BD", f"{b['texte']} À lire sur son téléphone, avec le texte de la Bible.", image_b,
+                 f"/#/bd/{b['id']}", f"{SITE}/p/bd/{b['id']}.html")
+            pages += 1
+            for c in b["chapitres"]:
+                image_c = img(f"bd/{b['id']}/{c['n']}.jpg", dessins / f"v{c['n']:02d}.webp", f"{b['titre']} en BD · chapitre {c['n']}", c["t"], c["r"], teinte=terre, cadre=(50, 12))
+                page(SORTIE / "bd" / b["id"] / f"{c['n']}.html", f"{c['t']} — {b['titre']} en BD, chapitre {c['n']}", f"{c['s']} {c['r']}", image_c,
+                     f"/#/bd/{b['id']}/{c['n']}", f"{SITE}/p/bd/{b['id']}/{c['n']}.html")
                 pages += 1
 
         # la page « Inviter un ami » : le site entier

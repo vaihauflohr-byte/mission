@@ -1,0 +1,28 @@
+{
+ "id": "samson",
+ "titre": "Samson",
+ "sous": "consacré à Dieu",
+ "ref": "Juges 13 à 16",
+ "texte": "L’histoire de Samson, de la promesse de l’ange aux colonnes de Gaza.",
+ "mots": "samson manoach delila dalila philistins juges nazir nazireat gaza lion renards machoire bd bande dessinee illustree enfants",
+ "auteur": "Olivier FLOHR",
+ "livre": "juges/13",
+ "chapitres": [
+  {"n": 1, "t": "Une promesse inattendue", "r": "Juges 13:1-7", "l": "juges/13/1-7", "s": "Un ange de l’Éternel annonce la naissance d’un fils."},
+  {"n": 2, "t": "Un nom merveilleux", "r": "Juges 13:8-23", "l": "juges/13/8-23", "s": "Manoach prie, et l’ange revient."},
+  {"n": 3, "t": "Consacré à Dieu", "r": "Juges 13:24-25", "l": "juges/13/24-25", "s": "La naissance de Samson, et ce que demande sa consécration."},
+  {"n": 4, "t": "Le lion de Thimna", "r": "Juges 14:1-6", "l": "juges/14/1-6", "s": "Sur la route des vignes, un jeune lion rugissant."},
+  {"n": 5, "t": "L’énigme", "r": "Juges 14:7-14", "l": "juges/14/7-14", "s": "Du miel dans le corps du lion, et une énigme au festin."},
+  {"n": 6, "t": "Le secret trahi", "r": "Juges 14:15-20", "l": "juges/14/15-20", "s": "Sept jours de larmes, et l’énigme est livrée."},
+  {"n": 7, "t": "Les renards et le feu", "r": "Juges 15:1-8", "l": "juges/15/1-8", "s": "Trois cents renards dans les blés des Philistins."},
+  {"n": 8, "t": "Livré par les siens", "r": "Juges 15:9-13", "l": "juges/15/9-13", "s": "Trois mille hommes de Juda viennent lier Samson."},
+  {"n": 9, "t": "La mâchoire et la source", "r": "Juges 15:14-20", "l": "juges/15/14-20", "s": "Une mâchoire d’âne, puis la soif, et l’eau du rocher."},
+  {"n": 10, "t": "Les portes de Gaza", "r": "Juges 16:1-3", "l": "juges/16/1-3", "s": "À minuit, Samson arrache les portes de la ville."},
+  {"n": 11, "t": "Delila", "r": "Juges 16:4-9", "l": "juges/16/4-9", "s": "Les princes des Philistins promettent de l’argent."},
+  {"n": 12, "t": "Trois fois", "r": "Juges 16:10-14", "l": "juges/16/10-14", "s": "Des cordes neuves, puis les sept tresses : Delila insiste."},
+  {"n": 13, "t": "Le secret", "r": "Juges 16:15-20", "l": "juges/16/15-20", "s": "Samson ouvre tout son cœur, et perd sa force."},
+  {"n": 14, "t": "Dans la prison de Gaza", "r": "Juges 16:21-25", "l": "juges/16/21-25", "s": "Il tourne la meule, et ses cheveux repoussent."},
+  {"n": 15, "t": "Souviens-toi de moi", "r": "Juges 16:26-31", "l": "juges/16/26-31", "s": "Entre les deux colonnes, Samson invoque l’Éternel."}
+ ],
+ "fin": {"n": 16, "r": "Hébreux 11:32-33", "l": "hebreux/11/32-33"}
+}

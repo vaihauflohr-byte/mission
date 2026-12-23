@@ -459,6 +459,7 @@
         ${reprise()}
         ${rangeePourQui()}
         <div class="dedans etapes" id="etudes">${etapes}</div>
+        ${bd.etagere()}
         ${etagereShorts()}
         ${outilsAccueil()}
         ${aideAccueil()}
@@ -932,6 +933,7 @@
         <ul class="pour-liste">
           <li class="pour-chercher"><a class="pour-lien outil-rond" href="#/chercher"><span class="pour-rond">${loupe}</span>Chercher</a></li>
           <li><a class="pour-lien guide" href="#/commencer"><span class="pour-rond">${icone.boussole}</span>Par où commencer ?</a></li>
+          ${bd.rond()}
           ${POUR_QUI.map((p) => `<li><a class="pour-lien" href="#/pour/${p.id}"><span class="pour-rond"><img src="${photoPour(p)}" alt="" width="288" height="216" loading="lazy" decoding="async"
             style="object-position:${p.x ?? 50}% ${p.y ?? 50}%" onerror="reessayer(this)"></span>${fr(p.court)}</a></li>`).join("")}
         </ul>
@@ -1086,7 +1088,7 @@
           <div class="bible-corps"><div class="bible-texte" aria-live="polite"></div><div class="bible-plus" hidden></div></div>
         </section>`
       : "";
-    return `${verset}${titres}<section class="recherche-texte" data-titres="${trouves.length}" aria-live="polite"></section>`;
+    return `${verset}${titres}${bd.chercher(q)}<section class="recherche-texte" data-titres="${trouves.length}" aria-live="polite"></section>`;
   }
 
   // documents dont le texte contient les mots cherchés, avec un extrait chargé quand il devient visible
@@ -7475,7 +7477,7 @@
   // L’application et sur chaque série (majGarde).
   const garde = (() => {
     const CLE = "mission.lecture.gardee";
-    const FORME = "3";      // ce que la garde contient ; à avancer si elle s’élargit, pour qu’elle repasse sur chaque appareil
+    const FORME = "4";      // ce que la garde contient ; à avancer si elle s’élargit, pour qu’elle repasse sur chaque appareil
     const MARQUE = `${FORME}.${VERSION_LECTURE}`;
     const textes = Object.keys(TEXTES).map(adresseLecture);
     const pris = "caches" in window && "serviceWorker" in navigator && textes.length > 0;
@@ -7501,6 +7503,7 @@
         ...[...noms].map(imgPetit),
         // les couvertures des séries, et la grande photo en tête de chaque série et de chaque étape
         ...B.series.map((s) => `assets/images/livrets/${s.id}.webp`),
+        ...bd.vignettes(),
         ...[...new Set([...B.series.map((s) => couvSerie(s).g), ...Object.values(PHOTO_ETAPE).map((x) => x.photo)])].map((n) => `assets/images/${n}.webp`),
         ...FICHIERS_LECTEUR,
       ];
@@ -8176,13 +8179,13 @@
   // gardés sur l’appareil puis envoyés par paquets. Le bas de page permet de refuser.
   const statsRefusees = () => memoire.lire("mission.stats.non", "") === "1" || navigator.globalPrivacyControl === true;
   const TITRES_STATS = { "": "Accueil", chercher: "Recherche", shorts: "Shorts", application: "L’application", bible: "La Bible",
-    commencer: "Par où commencer ?", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami", priere: "Journal de prière" };
+    commencer: "Par où commencer ?", bd: "La Bible en BD", carnet: "Mon carnet", versets: "Mémoriser les versets", inviter: "Inviter un ami", priere: "Journal de prière" };
   function compterPage(page, arg) {
     if (MODE_TODO) return; // la Todolist est personnelle : pas même les pages vues
     if (!SCRIPT_MISSION || statsRefusees()) return;
-    const p = ["niveau", "serie", "lire", "original"].includes(page) && arg ? `${page === "original" ? "lire" : page}/${arg}`
+    const p = ["niveau", "serie", "lire", "original", "bd"].includes(page) && arg ? `${page === "original" ? "lire" : page}/${arg}`
       : page === "groupe" && arg ? `groupe/${P.id}` : page || "accueil";
-    const t = TITRES_STATS[page] !== undefined && !(page === "inviter" && arg) ? TITRES_STATS[page] : document.title.replace(/ — Mission$/, "");
+    const t = TITRES_STATS[page] !== undefined && !((page === "inviter" || page === "bd") && arg) ? TITRES_STATS[page] : document.title.replace(/ — Mission$/, "");
     const o = lireJson("mission.stats", {}, (v) => typeof v === "object" && !Array.isArray(v));
     const cle = `${dateIso(new Date())}|${p}`;
     o[cle] = { t: t.slice(0, 200), n: ((o[cle] && o[cle].n) || 0) + 1 };
@@ -8601,6 +8604,7 @@
         <article class="bible-chapitre" aria-label="${esc(titre)}"><p class="bible-info">Ouverture du texte…</p></article>
         <p class="bible-astuce" hidden>Touchez un verset pour le copier, le partager, l’apprendre par cœur ou le projeter.</p>
         <nav class="bible-barre bible-barre-bas" aria-label="Changer de chapitre">${lienVoisin(-1)}<a class="doc bible-choisir" href="#/bible">Tous les livres</a>${lienVoisin(1)}</nav>
+        ${bd.pourChapitre(l.cle, c)}
         <section class="bible-plus bible-plus-page" hidden></section>
         <div class="bible-choix" role="region" aria-label="Versets choisis" hidden>
           <p class="bible-choix-ref" aria-live="polite"></p>
@@ -8770,6 +8774,10 @@
   let visites = 0;
   window.addEventListener("scroll", () => { if (visite) places.set(visite, window.scrollY); }, { passive: true });
 
+  // la Bible en BD (assets/bd.js) : ses pages, et ce qu’elle ajoute à l’accueil, à la recherche et à la Bible
+  const bd = window.MissionBD({ app, corps, esc, fr, norm, icone, chevron, chevronDroit, tete, styleCouv, pluriel, taille, bulle, memoire, lireJson,
+    partagerLien, lienPartage, introuvable, demander });
+
   function route() {
     nettoyerLivret();
     redessiner = null;
@@ -8794,6 +8802,7 @@
     poserPalettePage(null);
     if (page !== "shorts") fermerShorts();
     if (page !== "groupe") fermerGroupe();
+    bd.fermer();
     if (page === "lire" || page === "original") retourShorts = precedente.startsWith("shorts") || retourShorts === arg ? arg : null;
     corps.classList.toggle("en-lecture", page === "lire" || page === "original");
     corps.classList.toggle("en-shorts", page === "shorts");
@@ -8816,6 +8825,7 @@
     else if (page === "versets") versetsPage(arg);
     else if (page === "priere") prierePage(arg);
     else if (page === "bible") biblePage(arg);
+    else if (page === "bd") bd.page(arg);
     else if (page === "lire") { fermerLecteur(); fermerTexte(); if (aTexte(arg)) lireTexte(arg); else lire(arg); }
     else if (page === "original") { fermerLecteur(); fermerTexte(); lire(arg); }
     else introuvable();
@@ -8836,7 +8846,7 @@
       if (r.top < 0 || r.bottom > window.innerHeight) lienDoc.scrollIntoView({ block: "center" });
       lienDoc.focus({ preventScroll: true });
     } else {
-      window.scrollTo(0, placeRendue || 0);
+      window.scrollTo(0, placeRendue || (page === "bd" ? bd.place() : 0));
       if (!premiere) {
         if (champ && !arg) champ.focus();
         else (app.querySelector("h1[tabindex]") || app).focus({ preventScroll: true });
