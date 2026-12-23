@@ -1828,6 +1828,135 @@ ETAPES = [fast, en_tete, titres_courants, coupures, puces, intertitres, question
           enumerations, plans, phrases, titres, tableaux, trous, remarques, textes_bibliques, attendues, disciple]
 
 
+# --- un énoncé trop long pour être tout en gras : ce qui le prépare et ce qui le suit passent en maigre (.lec-prepare, .lec-suite)
+ENONCE_LONG = 190                                        # signes
+_ABREV = re.compile(r"(?:^|[\s(«])(?:[A-Z]|[Cc]f|[Vv]oir|pp?|vs?|ch|chap|vol|éd|apr|av|ap|M|MM|Mme|Dr|St|J\.-C|etc|n°|no|Gn|Ex|Mt|Mc|Lc|Jn|Ac|Rm)\.$")
+_CONSIGNE = re.compile(r"(?:Notez|Écrivez|Faites|Lisez|Relisez|Discutez|Décrivez|Expliquez|Comparez|Dites|Citez|Donnez|Énumérez|Méditez|Réfléchissez|Partagez)\b")
+
+
+def decouper_phrases(t):
+    """les phrases d'un texte [(début, fin)], sans couper dans les guillemets ni les parenthèses"""
+    sortie, debut, prof, i = [], 0, 0, 0
+    while i < len(t):
+        c = t[i]
+        if c in "«“(":
+            prof += 1
+        elif c in "»”)":
+            prof = max(0, prof - 1)
+        if c in ".!?…»)" and prof == 0:
+            m = re.match(r"[ \u00a0\u202f]+(?=[A-ZÀ-Ý«“\d(])", t[i + 1:])
+            fin = (c in "!?…" or (c == "." and not _ABREV.search(t[max(0, i - 8):i + 1]))
+                   or (c in "»)" and re.search(r"[.!?…][\s\u00a0\u202f]*[»)]$", t[max(0, i - 4):i + 1])))
+            if m and fin:
+                sortie.append((debut, i + 1))
+                debut = i = i + 1 + m.end()
+                continue
+        i += 1
+    if debut < len(t):
+        sortie.append((debut, len(t)))
+    return sortie
+
+
+def couper_enonce(h):
+    """L'énoncé d'une question, trop long pour être tout en gras → [(rôle, html)…] : « prepare » (la mise en route), « question »,
+    « suite » (la réponse, dans un guide de l'animateur ; un conseil) ; None s'il reste entier."""
+    h = h.strip()
+    if re.search(r"<(?:input|br|textarea)", h):
+        return None
+    tout = re.fullmatch(r"<(strong|em)>(.*)</\1>", h, re.S)
+    if tout and "<" + tout[1] not in tout[2]:            # tout en gras (fiches.py) ou tout en italique
+        r = couper_enonce(tout[2])
+        return r and [(k, f"<strong>{x}</strong>" if k == "question" and tout[1] == "strong" else x) for k, x in r]
+    tete = re.fullmatch(r"(<strong>(?:(?!</?strong).)*</strong>)(\s*[^<\s].*)", h, re.S)
+    if tete and "<strong" not in tete[2] and len(nu(tete[2])) > 60:
+        if re.match(r"\s*[.,:;—–-]", tete[2]):           # « Projets. Commencez par… » : un titre et son texte
+            return [("suite", h)]
+        return [("question", tete[1]), ("suite", tete[2].strip(" \u00a0\u202f\n"))]
+    t, pos = "", []                                       # le texte, et la place de chaque signe dans le code
+    for m in re.finditer(r"<[^>]+>|([^<]+)", h):
+        if m[1]:
+            t += m[1]
+            pos.extend(range(m.start(), m.end()))
+    if len(t) < ENONCE_LONG:
+        return None
+    ph = decouper_phrases(t)
+    n = len(ph)
+    long = lambda a, b: ph[b][1] - ph[a][0]
+    q = [t[a:b].rstrip(" \u00a0\u202f").endswith("?") for a, b in ph]
+    if True in q:
+        z = n - 1 - q[::-1].index(True)
+        court = len(t) - ph[z][1] <= 95                   # après la dernière question : une référence, un mot de conclusion
+        if all(q[:z + 1]) and court:                      # rien que des questions : la première porte les autres
+            if n < 2 or ph[0][1] < 90:
+                return None
+            g, fin = 0, 1
+        elif q[0] and not court:                          # la question d'abord, puis sa réponse
+            g, fin = 0, 1
+            while fin < n and q[fin] and ph[fin][1] < ENONCE_LONG:
+                fin += 1
+        else:                                             # une mise en route, puis la ou les questions
+            g, fin = z, n if court else z + 1
+            while g and q[g - 1] and long(g - 1, z) < ENONCE_LONG:
+                g -= 1
+            if g and (q[g - 1] or ph[g][0] < 100 or long(g, z) > 330):
+                g = 0
+    else:                                                 # pas de question : la phrase qui dit quoi faire
+        ordres = [i for i, (a, b) in enumerate(ph) if _CONSIGNE.match(t[a:b])]
+        if n < 2 or not ordres:
+            return None
+        g, fin = (0, 1) if ordres[0] == 0 else (ordres[-1], n)
+        if (g and ph[g][0] < 60) or long(g, g) > 200:
+            return None
+
+    def ou(i):                                            # où couper avant la phrase i : devant la balise qui l'ouvre, s'il y en a une
+        if i == n:
+            return len(h)
+        k = pos[ph[i][0]]
+        m = re.search(r"(?:<(?!/)[^>]+>)+$", h[:k])
+        return m.start() if m else k
+    if fin < n and len(re.sub(r'<a class="ref".*?</a>|<[^>]+>|[\W\d_]', "", h[ou(fin):])) < 12:
+        fin = n                                           # rien que des références : elles restent avec la question
+    if g == 0 and fin == n:
+        return None
+    morceaux = [("prepare", 0, ou(g))] * (g > 0) + [("question", ou(g), ou(fin))] + [("suite", ou(fin), len(h))] * (fin < n)
+    r = [(k, h[a:b].strip(" \u00a0\u202f\n")) for k, a, b in morceaux]
+    return None if any(len(re.findall(r"<(?!/)", x)) != len(re.findall(r"</", x)) for _, x in r) else r
+
+
+def enonces(f, h):
+    """« Une longue mise en route. La question ? » : seule la question reste en gras. Relancer ne change rien."""
+    if f in SANS_ENONCES:
+        return h
+
+    def f_(m):
+        r = couper_enonce(m[2])
+        if not r:
+            return m[0]
+        return m[1] + "\n".join(f"<p>{x}</p>" if k == "question" else f'<p class="lec-{k}">{x}</p>' for k, x in r)
+    if f.startswith("fast-"):                             # le « Mémo » est une lettre : ses questions n'attendent pas de réponse
+        h = re.sub(r"(<h2[^>]*>(?:<strong>)?Mémo(?:</strong>)?</h2>)(.*?)(?=<h2|\Z)", lambda m: m[1] + re.sub(
+            r'<div class="lec-q"[^>]*>.*?<div class="lec-q-corps">\s*(<p.*?</p>)\s*(?:<label.*?</label>)?\s*(?:<textarea.*?</textarea>)?\s*</div>\s*</div>',
+            lambda q: re.sub(r"</p>\s*<p[^>]*>", " ", re.sub(r"</?strong>", "", q[1])).replace('<p class="lec-prepare">', "<p>"), m[2], flags=re.S), h, count=1, flags=re.S)
+    # des références seules, juste sous la question : elles la rejoignent
+    seules = re.compile(r'<p>((?:<a class="ref"(?:(?!</a>).)*</a>[\s\u00a0\u202f;,.]*)+)</p>', re.S)
+    B = blocs(h)
+    i = 1
+    while i < len(B):
+        m = seules.fullmatch(B[i].strip())
+        q = m and est(B[i - 1], "div", "lec-q") and re.search(r"\?[^<?]{0,3}(?:<a class=\"ref\"(?:(?!</a>).)*</a>[^<]{0,3})+((?:</strong>)?</p>)", B[i - 1], re.S)
+        if q:
+            k = q.start(1)
+            B[i - 1:i + 1] = [B[i - 1][:k].rstrip(" .;") + "\u202f; " + m[1].strip(" .;\u00a0\u202f\n") + B[i - 1][k:]]
+        else:
+            i += 1
+    h = re.sub(r'(<div class="lec-q-corps">\s*)<p>((?:(?!</?p[ >]).)*)</p>', f_, "\n".join(B), flags=re.S)
+    # pas de point après la référence qui termine une question
+    return re.sub(r'(\?[^<?]{0,3}(?:<a class="ref"(?:(?!</a>).)*</a>[\s\u00a0\u202f;,]*)+)\.((?:</strong>)?</p>)', r"\1\2", h, flags=re.S)
+
+
+SANS_ENONCES = {"decouvrir/ressources-pour-l-animateur"}
+
+
 def compter(h):
     """le nombre de questions annoncé en tête de l'étude : les cadres où l'on écrit (dans un guide de l'animateur, la case
     n'est posée qu'à l'écran) et les quiz ; -1 pour une feuille qui n'a que des cases « Vos notes »"""
@@ -1843,7 +1972,7 @@ def compter(h):
 def reprendre(f, h):
     """Rend (page reprise, nombre de questions, étapes qui ont changé quelque chose)."""
     if f.split("/")[0] in SANS:
-        h2 = pastilles(typo("\n".join(trous(f, tableaux(f, titres(f, blocs(h), None), None), None))))
+        h2 = enonces(f, pastilles(typo("\n".join(trous(f, tableaux(f, titres(f, blocs(h), None), None), None)))))
         return h2, compter(h2), ["titres"] if h2 != h else []
     fait = REPRIS.match(h)
     publie = REPRIS.sub("", h)
@@ -1861,6 +1990,10 @@ def reprendre(f, h):
     h2 = pastilles(typo("\n".join(B)))
     if h2 != "\n".join(B):
         dits.append("typo")
+    avant = h2
+    h2 = enonces(f, h2)
+    if h2 != avant:
+        dits.append("énoncés")
     h2 = rangs(publie, h2)
     if RETOUCHES.get(f):
         h2 = f"<!-- repris {len(RETOUCHES[f])} -->\n{h2}"

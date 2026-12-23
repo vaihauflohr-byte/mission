@@ -31,7 +31,7 @@ LIVRES = {
 # abréviations courantes : reconnues seulement suivies de « chapitre:verset »
 ABREGES = {
     "Gn": "Genesis", "Gen": "Genesis", "Ex": "Exodus", "Lv": "Leviticus", "Nb": "Numbers", "Dt": "Deuteronomy",
-    "Jos": "Joshua", "Jg": "Judges", "Rt": "Ruth", "1 S": "1 Samuel", "2 S": "2 Samuel", "1 R": "1 Kings",
+    "Jos": "Joshua", "Jg": "Judges", "Rt": "Ruth", "1 S": "1 Samuel", "2 S": "2 Samuel", "1 Sam": "1 Samuel", "2 Sam": "2 Samuel", "1 R": "1 Kings",
     "2 R": "2 Kings", "1 Ch": "1 Chronicles", "2 Ch": "2 Chronicles", "Esd": "Ezra", "Né": "Nehemiah",
     "Est": "Esther", "Ps": "Psalms", "Pr": "Proverbs", "Prov": "Proverbs", "Ec": "Ecclesiastes", "Ecc": "Ecclesiastes",
     "Ct": "Song of Songs", "Es": "Isaiah", "És": "Isaiah", "Esa": "Isaiah", "És.": "Isaiah", "Is": "Isaiah", "Jr": "Jeremiah",

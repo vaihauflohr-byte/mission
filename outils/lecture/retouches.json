@@ -589,5 +589,29 @@
    ],
    "par": "<ul class=\"lec-liste\"><li>Commencez par une question de discussion en lien avec le sujet qui sera étudié. Elle fera démarrer la discussion, et stimulera la réflexion des participants. Veillez à ce qu’elle soit simple tout en étant intéressante, et à ce que chacun ait l’occasion d’y répondre. La question doit, bien sûr, être pertinente.</li><li>Ensuite, préparez des questions portant sur le contenu du passage étudié. Faites-leur lire ensemble le texte, puis posez quelques questions concernant les détails du passage pour vérifier s’ils l’ont bien compris.</li><li>Une fois qu’ils sont familiers avec le passage, commencez à en tirer des principes. Préparez quelques questions soulignant comment Dieu travaille et pourquoi. Identifiez sa volonté à notre égard aujourd’hui. Accordez suffisamment de temps au groupe pour en discuter.</li><li>Enfin, préparez des questions supplémentaires pour les guider dans l’application des principes identifiés. Il sera probablement nécessaire, à l’occasion, de réviser ce à quoi ressemble une bonne application. Il faut aussi que les leaders du groupe donnent l’exemple en présentant leurs projets respectifs pour la semaine.</li></ul>"
   }
+ ],
+ "fast-kit-de-survie/03-tacler-la-tentation": [
+  {
+   "avant": "\"Le royaume des cieux, dit-il, est semblable",
+   "apres": "« Le royaume des cieux, dit-il, est semblable"
+  },
+  {
+   "avant": "et a caché (grec \"encrypté\") dans",
+   "apres": "et a caché (en grec : “encrypté”) dans"
+  },
+  {
+   "avant": "toute la pâte soit levée.\"",
+   "apres": "toute la pâte soit levée. »"
+  }
+ ],
+ "fast-tactiques-d-equipe/06-oeuvrer-pour-les-ames-perdues": [
+  {
+   "avant": "\"Voilà une bonne question",
+   "apres": "« Voilà une bonne question"
+  },
+  {
+   "avant": "pour en discuter ? En d’autres termes",
+   "apres": "pour en discuter ? » En d’autres termes"
+  }
  ]
 }

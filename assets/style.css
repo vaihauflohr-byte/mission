@@ -1267,6 +1267,9 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-rep-titre { display: block; margin: 0.55em 0 0.3em; color: var(--l-accent); font-family: var(--capitales); font-size: 1.02em; font-weight: 700; letter-spacing: 0.03em; text-transform: lowercase; }
 .lec-etiquette { margin: -0.3em 0 0.45em !important; color: var(--l-accent); font-family: var(--capitales); font-size: 1.08em; font-weight: 700; letter-spacing: 0.03em; line-height: 1.3; text-transform: lowercase; }
 /* une phrase à compléter, un récit : dans le cadre de la question, sans le gras de l'énoncé */
+/* un énoncé long : ce qui prépare la question, puis ce qui la suit, en maigre ; elle seule en gras */
+.lec-q-corps > .lec-prepare { margin-bottom: 0.6em; font-weight: 400; }
+.lec-q-corps > .lec-suite { margin-top: 0.5em; font-weight: 400; }
 .lec-q-corps > .lec-phrase { margin: 0.6rem 0 0; font-weight: 400; }
 .lec-q-corps > .lec-etiquette + .lec-phrase { margin-top: 0; }
 .lec-q-corps > .lec-phrase + p:not([class]) { margin-top: 0.75rem; }
@@ -3258,8 +3261,10 @@ body.en-projection { overflow: hidden; }
 .proj-section { color: var(--l-accent) !important; font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .proj-diapo .lec-q { display: flex; gap: 0.6em; margin: 0; padding: 0; border: 0; background: none; }
 .proj-diapo .lec-q-num { flex: none; display: grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--pua); color: #1b2a28; font-weight: 700; font-size: 0.9em; }
+.proj-diapo .lec-q-puce { min-width: 0; width: 0.5em; height: 0.5em; margin-top: 0.52em; }        /* une question sans numéro : un point, pas un rond vide */
 .proj-diapo .lec-q-corps > p { font-weight: 700; }
 .proj-diapo .lec-q-corps > .lec-phrase { margin-top: 0.5em; font-weight: 400; }
+.proj-diapo .lec-q-corps > .lec-prepare, .proj-diapo .lec-q-corps > .lec-suite { font-weight: 400; }
 .proj-diapo > .lec-lire { margin: 0 0 0.9em; padding: 0; border: 0; }
 .proj-diapo .lec-parole .lec-prov { margin-top: 0.4em; font-size: 0.72em; }
 .proj-question { font-size: calc(var(--k, 1) * clamp(22px, 3.2vw, 60px)); }
