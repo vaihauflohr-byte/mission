@@ -100,162 +100,6 @@
    "a": "Ne pas s'inquiéter"
   }
  ],
- "sanctuaire/12-jesus-notre-souverain-sacrificateur-participant": [
-  {
-   "avant": "? (viii) ",
-   "apres": "?</em></p>\n<p><em>(viii) "
-  },
-  {
-   "avant": "? (vii) ",
-   "apres": "?</em></p>\n<p><em>(vii) "
-  },
-  {
-   "avant": "? (vi) ",
-   "apres": "?</em></p>\n<p><em>(vi) "
-  },
-  {
-   "avant": "? (v) ",
-   "apres": "?</em></p>\n<p><em>(v) "
-  },
-  {
-   "avant": "? (iv) ",
-   "apres": "?</em></p>\n<p><em>(iv) "
-  },
-  {
-   "cadre": "Jésus remplissait-il ou dépassait-il",
-   "n": 2
-  },
-  {
-   "points": "a",
-   "de": "Jésus remplissait-il ou dépassait-il",
-   "a": "Jésus remplissait-il ou dépassait-il"
-  },
-  {
-   "cadre": "Ayant approfondi notre compréhension",
-   "n": 5
-  },
-  {
-   "cadre": "Si le jugement a lieu maintenant",
-   "case": 1
-  },
-  {
-   "cadre": "Est-il prudent de conserver",
-   "case": 1
-  },
-  {
-   "cadre": "On peut concevoir le jugement",
-   "case": 1
-  },
-  {
-   "cadre": "Sachant que Dieu jugera toute chose",
-   "case": 1
-  },
-  {
-   "cadre": "Comprenez-vous que les Dix",
-   "case": 1
-  }
- ],
- "sanctuaire/12-jesus-notre-souverain-sacrificateur-animateur": [
-  {
-   "avant": "? (viii) ",
-   "apres": "?</em></p>\n<p><em>(viii) "
-  },
-  {
-   "avant": "? (vii) ",
-   "apres": "?</em></p>\n<p><em>(vii) "
-  },
-  {
-   "avant": "? (vi) ",
-   "apres": "?</em></p>\n<p><em>(vi) "
-  },
-  {
-   "avant": "? (v) ",
-   "apres": "?</em></p>\n<p><em>(v) "
-  },
-  {
-   "avant": "? (iv) ",
-   "apres": "?</em></p>\n<p><em>(iv) "
-  },
-  {
-   "points": "a",
-   "de": "Jésus remplissait-il ou dépassait-il",
-   "a": "Jésus remplissait-il ou dépassait-il"
-  },
-  {
-   "cadre": "Si le jugement a lieu maintenant"
-  },
-  {
-   "cadre": "Est-il prudent de conserver"
-  },
-  {
-   "cadre": "On peut concevoir le jugement"
-  },
-  {
-   "cadre": "Sachant que Dieu jugera toute chose"
-  },
-  {
-   "cadre": "Comprenez-vous que les Dix"
-  }
- ],
- "sanctuaire/07-le-service-quotidien-du-sanctuaire-participant": [
-  {
-   "avant": "<h2 id=\"s1\"><strong>Dans le Tabernacle :</strong></h2>",
-   "apres": "<p><strong>Dans le Tabernacle :</strong></p>"
-  },
-  {
-   "cadre": "11. Dans l'Ancien Testament, le processus",
-   "n": 11
-  },
-  {
-   "fondre": "sur le voile"
-  },
-  {
-   "dans": "Dans l'Ancien Testament, le processus",
-   "suite": 4
-  },
-  {
-   "cadre": "15. Quel effet cela vous a-t-il fait",
-   "n": 15,
-   "case": 1
-  }
- ],
- "sanctuaire/06-le-lieu-tres-saint-participant": [
-  {
-   "avant": "En considérant l’agencement du sanctuaire,</strong></p>",
-   "apres": "En considérant l’agencement du sanctuaire, où en êtes-vous dans votre cheminement vers la ressemblance avec Dieu ? À quoi Dieu vous appelle-t-il à vous soumettre et à changer dans votre caractère ?</strong></p>"
-  },
-  {
-   "retirer": "Où en êtes-vous dans votre cheminement"
-  }
- ],
- "sanctuaire/11-les-fetes-et-le-ministere-de-jesus-animateur": [
-  {
-   "bloc": [
-    7,
-    19
-   ],
-   "par": "<div class=\"lec-cartes\"><div class=\"lec-carte\"><img src=\"lecture/sanctuaire/11-les-fetes-et-le-ministere-de-jesus-animateur/img-2.webp\" alt=\"\" width=\"122\" height=\"101\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\">Pâque</p><p>15 nisan, premier mois<br>[Lévitique 23:5] ; [Exode 12]</p></div><div class=\"lec-carte\"><img src=\"lecture/sanctuaire/11-les-fetes-et-le-ministere-de-jesus-animateur/img-3.webp\" alt=\"\" width=\"127\" height=\"103\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\">Fête des pains sans levain</p><p>15-21 nisan, premier mois<br>[Lévitique 23:6-8]</p></div><div class=\"lec-carte\"><img src=\"assets/images/sanctuaire-11.webp\" alt=\"\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\">Fête des prémices</p><p>16 nisan, premier mois<br>[Lévitique 23:9-14]</p></div><div class=\"lec-carte\"><img src=\"lecture/sanctuaire/11-les-fetes-et-le-ministere-de-jesus-animateur/img-5.webp\" alt=\"\" width=\"170\" height=\"137\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\">Fête des semaines</p><p>6 sivan, troisième mois<br>[Lévitique 23:15-21]</p></div></div>"
-  },
-  {
-   "bloc": [
-    21,
-    30
-   ],
-   "par": "<div class=\"lec-cartes\"><div class=\"lec-carte\"><img src=\"assets/images/sanctuaire-8.webp\" alt=\"\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\">Fête des trompettes</p><p>1<sup>er</sup> tishri, septième mois<br>[Lévitique 23:23-26]</p></div><div class=\"lec-carte\"><img src=\"assets/images/sanctuaire-6.webp\" alt=\"\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\">Jour des Expiations</p><p>10 tishri, septième mois<br>[Lévitique 23:27-32]</p></div><div class=\"lec-carte\"><svg class=\"lec-carte-dessin\" viewBox=\"0 0 200 118\" role=\"img\" aria-label=\"Une hutte de branches\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"200\" height=\"118\" fill=\"var(--l-accent-pale)\"/><circle cx=\"160\" cy=\"27\" r=\"11\" fill=\"var(--l-carte)\"/><path d=\"M0 103c40-9 78-11 118-8 30 2 56 4 82 1v22H0z\" fill=\"var(--l-accent)\" opacity=\".22\"/><g stroke=\"var(--l-accent)\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M58 101V46M142 101V46M78 95V47M122 95V47\" stroke-width=\"4\"/><path d=\"M50 47h100\" stroke-width=\"4.5\"/></g><path d=\"M60 50h16v47c-5 2-11 3-16 4zM124 50h16v51c-5-1-11-2-16-4z\" fill=\"var(--l-accent)\" opacity=\".3\"/><g fill=\"var(--l-accent)\"><path d=\"M42 47c10-16 26-23 40-22-8 6-13 14-15 22z\"/><path d=\"M66 46c6-18 20-27 36-28-6 8-9 18-9 28z\"/><path d=\"M96 46c0-12 4-22 12-29 13 4 24 13 28 28z\"/><path d=\"M130 47c-1-9-5-16-12-21 16 0 30 8 40 21z\"/></g><g fill=\"var(--l-accent)\"><circle cx=\"90\" cy=\"54\" r=\"3.6\"/><circle cx=\"96\" cy=\"59\" r=\"3.6\"/><circle cx=\"84\" cy=\"59\" r=\"3.6\"/><circle cx=\"90\" cy=\"64\" r=\"3.6\"/><path d=\"M110 50c-5 5-5 11 0 15 5-4 5-10 0-15z\"/></g></svg><p class=\"lec-carte-titre\">Fête des Tabernacles</p><p>15 tishri, septième mois<br>[Lévitique 23:33-36]</p></div></div>"
-  },
-  {
-   "remplacer": "PâqueFête des pains sans levain",
-   "par": "<div class=\"lec-table\"><table><tr><td>La fête</td><td>Accomplie par le Christ</td></tr><tr><td>Pâque<br>[1 Corinthiens 5:7]</td><td>Crucifixion</td></tr><tr><td>Fête des pains sans levain<br>[Jean 6:51] ; [Jean 12:24]</td><td>Le Christ au tombeau</td></tr><tr><td>Fête des prémices<br>[1 Corinthiens 15:20]</td><td>Résurrection</td></tr><tr><td>Fête des semaines<br>[Actes 2:1-4]</td><td>Pentecôte</td></tr></table></div>"
-  },
-  {
-   "remplacer": "Fête des trompettesJour des Expiations",
-   "par": "<div class=\"lec-table\"><table><tr><td>La fête</td><td>Accomplie par le Christ</td></tr><tr><td>Fête des trompettes<br>[Apocalypse 14:6-7]</td><td>Jésus suscite le mouvement du second avènement.</td></tr><tr><td>Jour des Expiations<br>[Daniel 7:9-10] ; [Apocalypse 11:19] ; [Apocalypse 14:7]</td><td>Jésus intercède lors du jugement qui précède son retour.</td></tr><tr><td>Fête des Tabernacles<br>[Apocalypse 14:14-16]</td><td>Jésus revient comme Roi pour ramener les siens auprès de lui.</td></tr></table></div>"
-  },
-  {
-   "avant": "ces sabbats cérémoniels, car ils</p>\n<p>Ils ont été cloués",
-   "apres": "ces sabbats cérémoniels, car ils ont été cloués"
-  }
- ],
  "historacles/06-la-loi-du-roi": [
   {
    "remplacer": "DIEU EST:",
@@ -593,18 +437,6 @@
    "marque": "3)"
   }
  ],
- "sanctuaire/04-le-lieu-saint-1re-partie-animateur": [
-  {
-   "avant": "ce sont : l'adultère,</p>\n<p>Fornication, impureté",
-   "apres": "ce sont : l'adultère, fornication, impureté"
-  }
- ],
- "sanctuaire/06-le-lieu-tres-saint-animateur": [
-  {
-   "avant": "En considérant l’agencement du sanctuaire,</strong></p></div></div>\n<p>Où en êtes-vous dans votre cheminement vers la ressemblance avec Dieu ? À quoi Dieu vous appelle-t-il à vous soumettre et à changer dans votre caractère ?</p>",
-   "apres": "En considérant l’agencement du sanctuaire, où en êtes-vous dans votre cheminement vers la ressemblance avec Dieu ? À quoi Dieu vous appelle-t-il à vous soumettre et à changer dans votre caractère ?</strong></p></div></div>"
-  }
- ],
  "convoitise/02-l-agneau-meurt-et-le-pretre-vit-animateur": [
   {
    "avant": ": Dans la cour :</strong></em></li></ol>",
@@ -616,16 +448,6 @@
   }
  ],
  "convoitise/02-l-agneau-meurt-et-le-pretre-vit-participant": [
-  {
-   "avant": ": Dans la cour :</strong></em></li></ol>",
-   "apres": " :</strong></em></li></ol>\n<h3 id=\"i91\">Dans la cour</h3>"
-  },
-  {
-   "cadre": "11. Dans l'Ancien Testament",
-   "n": 11
-  }
- ],
- "sanctuaire/07-le-service-quotidien-du-sanctuaire-animateur": [
   {
    "avant": ": Dans la cour :</strong></em></li></ol>",
    "apres": " :</strong></em></li></ol>\n<h3 id=\"i91\">Dans la cour</h3>"
@@ -653,13 +475,6 @@
    "remplacer": "« Par chaque péché, Jésus est blessé de nouveau. » – Jésus-Christ (éd. anglaise), p. 300",
    "a": "Prochaine leçon : Si je tombe",
    "par": "<blockquote class=\"lec-citation\"><p>« Par chaque péché, Jésus est blessé de nouveau. » – Jésus-Christ (éd. anglaise), p. 300.</p></blockquote>"
-  }
- ],
- "sanctuaire/09-le-jour-des-expiations-le-remede-au-peche-participant": [
-  {
-   "remplacer": "Remarque : Avant d'effacer nos péchés",
-   "a": "Ma réponse : 11.",
-   "par": "<p><em>Remarque : Avant d'effacer nos péchés, Dieu doit d'abord les pardonner et les couvrir. La première étape consiste à introduire les péchés dans le sanctuaire. La seconde, à les en faire sortir. Alors que notre Souverain Prêtre accomplit son ultime œuvre de médiation, pouvons-nous lui faire savoir que nous partageons son désir ardent de mettre fin au péché ?</em></p>\n<div class=\"lec-q\"><span class=\"lec-q-num\" aria-hidden=\"true\">8</span><div class=\"lec-q-corps\"><p><strong>Quel est le but ultime du Christ pour ses enfants ? <a class=\"ref\" href=\"https://www.biblegateway.com/passage/?search=Hebrews%2010%3A14&amp;version=LSG\" target=\"_blank\" rel=\"noopener\">Hébreux 10.14</a></strong></p><label class=\"lec-cache\" for=\"q7\">Votre réponse</label><textarea id=\"q7\" data-q=\"7\" rows=\"3\" placeholder=\"Votre réponse\"></textarea></div></div>\n<p>« Dès que le fruit est mûr, il y met la faucille, car la moisson est arrivée. » Le Christ attend avec un ardent désir de se manifester dans son Église. Lorsque le caractère du Christ sera parfaitement reproduit en son peuple, alors il viendra le réclamer comme sien. – Christ’s Object Lessons (édition anglaise), p. 69</p>\n<div class=\"lec-q\"><span class=\"lec-q-num\" aria-hidden=\"true\">9</span><div class=\"lec-q-corps\"><p><strong>Ce que le sang des animaux n'a jamais pu faire, le sang de Jésus l'accomplira pour tous ceux qui s'abandonnent à lui. Comment cela se produit-il concrètement ? <a class=\"ref\" href=\"https://www.biblegateway.com/passage/?search=Hebrews%2012%3A1&amp;version=LSG\" target=\"_blank\" rel=\"noopener\">Hébreux 12:1</a></strong></p><label class=\"lec-cache\" for=\"q8\">Votre réponse</label><textarea id=\"q8\" data-q=\"8\" rows=\"3\" placeholder=\"Votre réponse\"></textarea></div></div>\n<div class=\"lec-q\"><span class=\"lec-q-num\" aria-hidden=\"true\">10</span><div class=\"lec-q-corps\"><p>Lisez <a class=\"ref\" href=\"https://www.biblegateway.com/passage/?search=2%20Corinthians%203%3A18&amp;version=LSG\" target=\"_blank\" rel=\"noopener\">2 Corinthiens 3:18</a> et soulignez les mots clés de ce passage : « Il serait bon que nous consacrions chaque jour une heure de réflexion à la contemplation de la vie du Christ. Nous devrions l’examiner point par point, en laissant notre imagination saisir chaque scène, surtout la fin. En méditant ainsi sur son grand sacrifice pour nous, notre confiance en lui sera plus constante, notre amour sera ravivé et nous serons plus profondément imprégnés de son Esprit. Si nous voulons être sauvés, nous devons apprendre la leçon de la pénitence et de l’humiliation au pied de la croix. » – The Desire of Ages, p. 83.</p><label class=\"lec-cache\" for=\"q12\">Votre réponse</label><textarea id=\"q12\" data-q=\"12\" rows=\"3\" placeholder=\"Votre réponse\"></textarea></div></div>\n<div class=\"lec-q\"><span class=\"lec-q-num\" aria-hidden=\"true\">11</span><div class=\"lec-q-corps\"><p>« Par chaque péché, Jésus est blessé de nouveau. » – The Desire of Ages, p. 300. Si le péché est synonyme de plaisir ou s’il est un moyen de s’amuser, que devons-nous faire ? <a class=\"ref\" href=\"https://www.biblegateway.com/passage/?search=John%203%3A3&amp;version=LSG\" target=\"_blank\" rel=\"noopener\">Jean 3:3</a> ; <a class=\"ref\" href=\"https://www.biblegateway.com/passage/?search=Galatians%202%3A20&amp;version=LSG\" target=\"_blank\" rel=\"noopener\">Galates 2:20</a></p><label class=\"lec-cache\" for=\"q9\">Votre réponse</label><textarea id=\"q9\" data-q=\"9\" rows=\"3\" placeholder=\"Votre réponse\"></textarea></div></div>"
   }
  ],
  "fast-tactiques-d-equipe/09-vision-du-monde": [
@@ -972,30 +787,6 @@
  "trinite/12-le-parler-en-langues-amazing-facts": [
   {
    "retirer": "12 - Amazing Facts"
-  }
- ],
- "sanctuaire/11-les-fetes-et-le-ministere-de-jesus-participant": [
-  {
-   "bloc": [
-    7,
-    16
-   ],
-   "par": "<div class=\"lec-cartes\"><div class=\"lec-carte\"><img src=\"lecture/sanctuaire/11-les-fetes-et-le-ministere-de-jesus-participant/img-2.webp\" alt=\"\" width=\"122\" height=\"101\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\"><input class=\"lec-blanc\" type=\"text\" data-b=\"1\" size=\"12\" aria-label=\"Mot à compléter\" autocomplete=\"off\" spellcheck=\"false\"></p><p>15 nisan, premier mois<br>[Lévitique 23:5] ; [Exode 12]</p></div><div class=\"lec-carte\"><img src=\"lecture/sanctuaire/11-les-fetes-et-le-ministere-de-jesus-participant/img-3.webp\" alt=\"\" width=\"127\" height=\"103\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\"><input class=\"lec-blanc\" type=\"text\" data-b=\"2\" size=\"12\" aria-label=\"Mot à compléter\" autocomplete=\"off\" spellcheck=\"false\"></p><p>15-21 nisan, premier mois<br>[Lévitique 23:6-8]</p></div><div class=\"lec-carte\"><img src=\"assets/images/sanctuaire-11.webp\" alt=\"\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\"><input class=\"lec-blanc\" type=\"text\" data-b=\"3\" size=\"12\" aria-label=\"Mot à compléter\" autocomplete=\"off\" spellcheck=\"false\"></p><p>16 nisan, premier mois<br>[Lévitique 23:9-14]</p></div><div class=\"lec-carte\"><img src=\"lecture/sanctuaire/11-les-fetes-et-le-ministere-de-jesus-participant/img-5.webp\" alt=\"\" width=\"170\" height=\"137\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\"><input class=\"lec-blanc\" type=\"text\" data-b=\"4\" size=\"12\" aria-label=\"Mot à compléter\" autocomplete=\"off\" spellcheck=\"false\"></p><p>6 sivan, troisième mois<br>[Lévitique 23:15-21]</p></div></div>"
-  },
-  {
-   "bloc": [
-    18,
-    25
-   ],
-   "par": "<div class=\"lec-cartes\"><div class=\"lec-carte\"><img src=\"assets/images/sanctuaire-8.webp\" alt=\"\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\"><input class=\"lec-blanc\" type=\"text\" data-b=\"5\" size=\"12\" aria-label=\"Mot à compléter\" autocomplete=\"off\" spellcheck=\"false\"></p><p>1<sup>er</sup> tishri, septième mois<br>[Lévitique 23:23-26]</p></div><div class=\"lec-carte\"><img src=\"assets/images/sanctuaire-6.webp\" alt=\"\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\"><p class=\"lec-carte-titre\"><input class=\"lec-blanc\" type=\"text\" data-b=\"6\" size=\"12\" aria-label=\"Mot à compléter\" autocomplete=\"off\" spellcheck=\"false\"></p><p>10 tishri, septième mois<br>[Lévitique 23:27-32]</p></div><div class=\"lec-carte\"><svg class=\"lec-carte-dessin\" viewBox=\"0 0 200 118\" role=\"img\" aria-label=\"Une hutte de branches\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"200\" height=\"118\" fill=\"var(--l-accent-pale)\"/><circle cx=\"160\" cy=\"27\" r=\"11\" fill=\"var(--l-carte)\"/><path d=\"M0 103c40-9 78-11 118-8 30 2 56 4 82 1v22H0z\" fill=\"var(--l-accent)\" opacity=\".22\"/><g stroke=\"var(--l-accent)\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M58 101V46M142 101V46M78 95V47M122 95V47\" stroke-width=\"4\"/><path d=\"M50 47h100\" stroke-width=\"4.5\"/></g><path d=\"M60 50h16v47c-5 2-11 3-16 4zM124 50h16v51c-5-1-11-2-16-4z\" fill=\"var(--l-accent)\" opacity=\".3\"/><g fill=\"var(--l-accent)\"><path d=\"M42 47c10-16 26-23 40-22-8 6-13 14-15 22z\"/><path d=\"M66 46c6-18 20-27 36-28-6 8-9 18-9 28z\"/><path d=\"M96 46c0-12 4-22 12-29 13 4 24 13 28 28z\"/><path d=\"M130 47c-1-9-5-16-12-21 16 0 30 8 40 21z\"/></g><g fill=\"var(--l-accent)\"><circle cx=\"90\" cy=\"54\" r=\"3.6\"/><circle cx=\"96\" cy=\"59\" r=\"3.6\"/><circle cx=\"84\" cy=\"59\" r=\"3.6\"/><circle cx=\"90\" cy=\"64\" r=\"3.6\"/><path d=\"M110 50c-5 5-5 11 0 15 5-4 5-10 0-15z\"/></g></svg><p class=\"lec-carte-titre\"><input class=\"lec-blanc\" type=\"text\" data-b=\"7\" size=\"12\" aria-label=\"Mot à compléter\" autocomplete=\"off\" spellcheck=\"false\"></p><p>15 tishri, septième mois<br>[Lévitique 23:33-36]</p></div></div>"
-  },
-  {
-   "remplacer": "PâqueFête des pains sans levain",
-   "par": "<div class=\"lec-table\"><table><tr><td>La fête</td><td>Accomplie par le Christ</td></tr><tr><td>Pâque<br>[1 Corinthiens 5:7]</td><td>________________</td></tr><tr><td>Fête des pains sans levain<br>[Jean 6:51] ; [Jean 12:24]</td><td>________________</td></tr><tr><td>Fête des prémices<br>[1 Corinthiens 15:20]</td><td>________________</td></tr><tr><td>Fête des semaines<br>[Actes 2:1-4]</td><td>________________</td></tr></table></div>"
-  },
-  {
-   "remplacer": "Fête des trompettesJour des Expiations",
-   "par": "<div class=\"lec-table\"><table><tr><td>La fête</td><td>Accomplie par le Christ</td></tr><tr><td>Fête des trompettes<br>[Apocalypse 14:6-7]</td><td>________________</td></tr><tr><td>Jour des Expiations<br>[Daniel 7:9-10] ; [Apocalypse 11:19] ; [Apocalypse 14:7]</td><td>________________</td></tr><tr><td>Fête des Tabernacles<br>[Apocalypse 14:14-16]</td><td>________________</td></tr></table></div>"
   }
  ],
  "trinite/02-tableau-de-l-egalite-parfaite-des-membres-de-la-divinite": [

@@ -8,7 +8,7 @@ il remplace la conversion du PDF (convertir.py l'appelle).
     =soustitre Des repères…            le sous-titre de l'étude
     ? 3 | La question ? Jean 17:5      question numérotée (ce qui suit, jusqu'à la prochaine ligne ordinaire, lui appartient) ;
                                        le numéro peut être une lettre (? a | …)
-    # 9 | Une question à plusieurs volets   sans case : ce sont ses volets a, b, c qui en ont une
+    # 9 | Une question à plusieurs volets   sans case : ce sont ses volets a, b, c, ou ses cartes, qui en ont
     La Bible répond :                  intitulé de la case de réponse (toute ligne finissant par « : » juste après la question)
     - Jean 4:6                         une ligne à remplir, avec son intitulé (« - » seul : a, b, c…)
     ☐ Oui                              une case à cocher (après une question ou « MA DÉCISION »)
@@ -23,6 +23,10 @@ il remplace la conversion du PDF (convertir.py l'appelle).
     =equation Être vivant              … + … = Être vivant, à compléter
     =dessin abime | escalier           schéma redessiné (SVG, aux couleurs de l'étude)
     =numeros a | b | c                 liste numérotée courte
+    =cartes … =fin                     des vignettes : « dessin:porte | [[Pâque]] | 15 nisan / Lévitique 23:5 » (ou une image du
+                                       document, ou « assets:sanctuaire-8.webp »)
+    =matrice Urgent | Non urgent … =fin   deux lignes « Important | un ; deux | trois ; quatre » : les quadrants I à IV
+    =mode I IV | Un titre … =fin       un de ces quadrants (ou deux) et ce qu'il donne : du texte, puis « • … »
     =mentions © …                      pied de l'étude
     **gras** et _italique_ dans une ligne ; les références bibliques deviennent des liens ; [un titre](serie/etude) mène à
     une autre étude.
@@ -36,7 +40,8 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
     | « Faisons l'homme [[à notre image]] »   dans le cadre de la question : le blanc à remplir, ou la réponse écrite
     | • Genèse 1:29                    dans le cadre de la question : une liste
     =mots action | expérience          les mots proposés pour ces blancs
-    - Genèse 1:29 => La réponse        une ligne à remplir ; l'animateur lit la réponse à la place
+    - Genèse 1:29 => La réponse        une ligne à remplir ; l'animateur lit la réponse à la place (« => + La réponse » :
+                                       il lit aussi l'intitulé)
     + Tenez vos promesses… => La réponse      un volet : son texte est montré aux deux, avec sa case ou sa réponse
     ☐ Une affirmation => Erreur        à cocher ; l'animateur lit le corrigé
     => La réponse attendue             un paragraphe de la réponse (=> • … : une liste)
@@ -80,28 +85,9 @@ TEXTES = ICI / "textes"
 sys.path.insert(0, str(ICI))
 from reprises import blocs, tableaux, typo  # noqa: E402
 from versets import lier as _lier          # noqa: E402
+from dessins import DESSINS                # noqa: E402
 
 ENGAGEMENTS = {"MA DÉCISION": "Ma décision", "MA PRIÈRE": "Ma prière", "MA RÉPONSE": "Ma réponse", "MON ENGAGEMENT": "Mon engagement"}
-DESSINS = {
-    # l'homme d'un côté, Dieu de l'autre, le péché entre les deux
-    "abime": ("L’homme pécheur et Dieu saint, séparés par le péché", """<svg viewBox="0 0 360 190" role="img" aria-label="{titre}">
-<path d="M0 74h128c7 0 9 6 7 12l-6 18c-2 7 5 12 6 20l4 22c1 9-6 14-4 23l5 21H0z" fill="var(--l-accent)"/>
-<path d="M360 74H236c-7 0-10 5-8 12l5 16c2 8-6 13-7 21l-3 24c-1 9 5 13 4 22l-4 21h137z" fill="var(--l-accent)" opacity=".32"/>
-<g fill="var(--l-accent)"><circle cx="92" cy="19" r="8"/><path d="M83 30h18c4 0 6 3 6 7v14c0 3-5 3-5 0v-9h-1v32h-7V55h-4v19h-7V42h-1v9c0 3-5 3-5 0V37c0-4 2-7 6-7z"/></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" text-anchor="middle"><g fill="var(--l-fond)"><text x="62" y="126" font-size="21">Homme</text><text x="62" y="149" font-size="15">pécheur</text></g>
-<g fill="var(--l-texte)"><text x="296" y="126" font-size="21">Dieu</text><text x="296" y="149" font-size="15">saint</text><text x="182" y="60" font-size="16">péché</text></g></g>
-<path d="M182 70v84" stroke="var(--l-accent)" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/></svg>"""),
-    # d'Éden au ciel : la chute, la croix, le rétablissement
-    "escalier": ("D’Éden au ciel : la chute, puis le rétablissement par la croix", """<svg viewBox="0 0 360 190" role="img" aria-label="{titre}">
-<path d="M8 62h28v22h24v22h24v22h24v22h144v-22h24v-22h24v-22h24V62h28" fill="none" stroke="var(--l-accent)" stroke-width="3" stroke-linejoin="round"/>
-<path d="M36 62h288" stroke="var(--l-accent)" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
-<path d="M180 24v38M166 36h28" stroke="var(--l-accent)" stroke-width="5" stroke-linecap="round"/><path d="M146 62c8-12 60-12 68 0" fill="none" stroke="var(--l-accent)" stroke-width="2.5"/>
-<g fill="none" stroke="var(--l-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M96 82l30 30M126 100v12h-12"/><path d="M234 112l30-30M252 82h12v12"/></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="17" fill="var(--l-texte)" text-anchor="middle"><text x="24" y="48">Éden</text><text x="336" y="48">Ciel</text>
-<g font-size="15"><text x="136" y="134">la chute</text><text x="222" y="134">rétablir</text></g></g></svg>"""),
-}
-
-
 SUFFIXES = re.compile(r"(?:-fiche-du|-guide-de-l)?-(participant|reponses|animateur)(-\d)?$")
 LIVRE_SOURCE = "Comment aider votre enfant à vraiment aimer Jésus"
 LIVRES = {
@@ -119,6 +105,9 @@ STYLES = [("Contrôle élevé", ("Démocratique", "Bienveillant et affectueux", 
 
 SIGLES = "|".join(sorted(list(LIVRES) + list(LIVRES_AUTRES), key=len, reverse=True))
 RENVOI = re.compile(rf"\b({SIGLES}) (chap\. |p\. )?(\d[\d.]*(?:-\d[\d.]*)?(?:, (?:p\. )?\d[\d.]*(?:-\d[\d.]*)?)*)")
+
+
+QUADRANTS = ("I", "II", "III", "IV")
 
 
 def texte(t):
@@ -224,6 +213,14 @@ class Fiche:
                     ' autocomplete="off" spellcheck="false">')
         return re.sub(r"\[\[(.+?)\]\]", trou, texte(t))
 
+    def avec_intitule(self, intitule, reponse):
+        """« => + … » : l'animateur lit aussi l'intitulé de la ligne (une référence, devant ; un mot, au-dessus)"""
+        if not reponse.startswith("+ "):
+            return texte(reponse)
+        a = texte(intitule)
+        seule = not re.sub(r'<a class="ref".*?</a>|[\s;,]', "", a)
+        return f"{a} {texte(reponse[2:])}" if seule else f"<strong>{a}</strong><br>{texte(reponse[2:])}"
+
     def reponse(self, lignes, etiquette="Réponse"):
         """le cadre de la réponse attendue ; « • » : une liste"""
         l, puces = [f'<p class="lec-etiquette">{etiquette}</p>'], []
@@ -276,9 +273,12 @@ class Fiche:
                     corps.append(self.cocher([a for a, _ in items]))
                 elif signe == "☐":
                     reponse.append(('<ul class="lec-liste">' + "".join(f"<li>{texte(a)} {texte(b)}</li>" for a, b in items) + "</ul>",))
+                elif signe == "-" and self.animateur and not any(b for _, b in items):      # rien à lui dire de plus : les intitulés
+                    if nommes:
+                        corps.append('<ul class="lec-liste">' + "".join(f"<li>{texte(a)}</li>" for a in nommes) + "</ul>")
                 elif signe == "-" and self.animateur:
                     genre = "ul" if nommes else "ol"
-                    reponse.append((f'<{genre} class="lec-liste">' + "".join(f"<li>{texte(b)}</li>" for _, b in items if b) + f"</{genre}>",))
+                    reponse.append((f'<{genre} class="lec-liste">' + "".join(f"<li>{self.avec_intitule(a, b)}</li>" for a, b in items if b) + f"</{genre}>",))
                 elif signe == "-":
                     corps.append(self.lignes([a or ("Autre exemple" if nommes else "") for a, _ in items]))
                 elif self.animateur:
@@ -335,7 +335,9 @@ class Fiche:
             i += 1
             if x.startswith("# "):
                 num, _, q = x[2:].partition("|")
-                S.append(f'<div class="lec-q lec-q-volets"><span class="lec-q-num" aria-hidden="true">{num.strip()}</span><div class="lec-q-corps"><p><strong>{texte(q)}</strong></p></div></div>')
+                num = num.strip()
+                anciennes = f' data-avant="{" ".join(map(str, self.avant["#" + num]))}"' if "#" + num in self.avant else ""
+                S.append(f'<div class="lec-q lec-q-volets"{anciennes}><span class="lec-q-num" aria-hidden="true">{num}</span><div class="lec-q-corps"><p><strong>{texte(q)}</strong></p></div></div>')
             elif x.startswith("? ") and self.cles is not None:
                 num, _, q = x[2:].partition("|")
                 self.rang += 1
@@ -402,6 +404,9 @@ class Fiche:
                 ref, _, verset = x[8:].partition("|")
                 S.append(self.titre("Versets à mémoriser" if re.search(r":\d+-", ref) else "Verset à mémoriser"))
                 S.append(f'<blockquote class="lec-citation"><p>{texte(verset)} {texte(ref)}</p></blockquote>')
+                if i < len(L) and L[i].startswith("=note "):          # une note sur le verset reste avec lui
+                    S.append(f'<p class="lec-source">{texte(L[i][6:])}</p>')
+                    i += 1
                 if i < len(L) and not L[i].startswith("#"):
                     S.append(self.titre("La leçon"))
             elif x.startswith("=animateur "):
@@ -511,6 +516,23 @@ class Fiche:
             elif x.startswith("=dessin "):
                 titre, svg = DESSINS[x[8:].strip()]
                 S.append(f'<figure class="lec-schema">{re.sub(chr(10), "", svg.format(titre=titre))}</figure>')
+            elif x == "=cartes":
+                cartes = []
+                while L[i] != "=fin":
+                    ou, titre, t = (c.strip() for c in L[i].split("|"))
+                    i += 1
+                    if ou.startswith("dessin:"):
+                        nom, svg = DESSINS[ou[7:]]
+                        vue = re.sub(r"\n", "", svg.format(titre=nom))
+                    else:
+                        from PIL import Image
+                        chemin = f"assets/images/{ou[7:]}" if ou.startswith("assets:") else f"lecture/{self.doc}/{ou}"
+                        l, h = Image.open(RACINE / chemin).size
+                        vue = f'<img src="{chemin}" alt="" width="{l}" height="{h}" loading="lazy" decoding="async">'
+                    titre = self.a_completer(titre).replace(' class="lec-rempli"', "")
+                    cartes.append(f'<div class="lec-carte">{vue}<p class="lec-carte-titre">{titre}</p><p>' + "<br>".join(texte(y) for y in t.split(" / ")) + "</p></div>")
+                i += 1
+                S.append('<div class="lec-cartes">' + "".join(cartes) + "</div>")
             elif x.startswith("=numeros "):
                 S.append('<ol class="lec-liste lec-courte">' + "".join(f"<li>{texte(t)}</li>" for t in x[9:].split("|")) + "</ol>")
             elif x == "=tableau" or x.startswith("=frise"):
@@ -525,6 +547,29 @@ class Fiche:
                              + "".join(f"<li><strong>{r[0]}</strong>" + (f" <span>{r[1]}</span>" if len(r) > 1 and r[1].strip() else "") + "</li>" for r in rangs) + "</ol>")
                 else:
                     S.append('<div class="lec-table"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rangs) + "</table></div>")
+            elif x.startswith("=matrice "):
+                corps, k = "<tr><td></td>" + "".join(f"<td>{texte(c)}</td>" for c in x[9:].split("|")) + "</tr>", 0
+                while L[i] != "=fin":
+                    cote, *cases = L[i].split("|")
+                    corps += f"<tr><td>{texte(cote)}</td>"
+                    for c in cases:
+                        corps += f"<td><strong>{QUADRANTS[k]}</strong><ul>" + "".join(f"<li>{texte(p)}</li>" for p in c.split(";")) + "</ul></td>"
+                        k += 1
+                    corps += "</tr>"
+                    i += 1
+                i += 1
+                S.append(f'<div class="lec-table lec-matrice"><table>{corps}</table></div>')
+            elif x.startswith("=mode "):
+                ici, _, titre = x[6:].partition("|")
+                dits, points = [], []
+                while L[i] != "=fin":
+                    (points if L[i].startswith("• ") else dits).append(L[i])
+                    i += 1
+                i += 1
+                S.append('<div class="lec-mode"><div class="lec-grille" aria-hidden="true">'
+                         + "".join(f'<b class="ici">{q}</b>' if q in ici.split() else f"<b>{q}</b>" for q in QUADRANTS)
+                         + f'</div><div class="lec-mode-texte"><h4>{texte(titre)}</h4>' + "".join(f"<p>{texte(d)}</p>" for d in dits)
+                         + '<ul class="lec-liste">' + "".join(f"<li>{texte(p[2:])}</li>" for p in points) + "</ul></div></div>")
             elif x.startswith("=mentions "):
                 S.append('<p class="lec-credits">' + "<br>".join(html.escape(t, quote=False) for t in x[10:].split("\\n")) + "</p>")
             elif x.startswith("="):
@@ -556,7 +601,9 @@ def fiche(doc):
     x = Fiche(doc, numeros.get(doc, {"cles": [], "blancs": []} if f.parent.name != "quete-certitude" else []), bool(m) and m.group(1) != "participant", not m)
     h = x.construire(f.read_text(encoding="utf-8"))
     h = "\n".join(tableaux(doc, blocs(h), None))
-    return {"html": typo(h), "q": x.rang + 1 + x.jugees, "s": x.titres}
+    B = blocs(h)
+    en_cartes = sum(1 for a, b in zip(B, B[1:]) if "lec-q-volets" in a[:60] and b.startswith('<div class="lec-cartes"'))      # une question dont les cartes sont la réponse
+    return {"html": typo(h), "q": x.rang + 1 + x.jugees + en_cartes, "s": x.titres}
 
 
 def main():

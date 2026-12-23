@@ -1045,6 +1045,8 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
   font-weight: 700;
 }
 .lec-q-puce { min-width: 0.55em; width: 0.55em; height: 0.55em; margin-top: 0.55em; padding: 0; }
+/* une question faite de plusieurs questions a, b, c : elle les présente, sans cadre à elle */
+.lec-q-volets { margin: 1.5em 0 0.7em; padding-block: 0; border-color: transparent; background: none; break-after: avoid; }
 .lec-q-corps { flex: 1; min-width: 0; }
 .lec-q-corps > p { margin: 0; font-weight: 700; }
 .lec-q-corps > .lec-liste { margin: 0.6em 0 0.2em; }
@@ -1075,6 +1077,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-table.sans-tete tr:first-child td:first-child { font-weight: 700; }
 .lec-nombres td { text-align: right; font-variant-numeric: tabular-nums; }
 /* une matrice (urgent, important) : les intitulés sur les côtés, une liste dans chaque case */
+.lec-matrice { break-inside: avoid; }
 .lec-matrice table { table-layout: fixed; }
 .lec-matrice td:first-child { width: 2.5rem; padding: 0.5rem 0; background: var(--l-accent-pale); font-weight: 700; text-align: center; vertical-align: middle; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
 .lec-matrice td { hyphens: auto; overflow-wrap: anywhere; }
@@ -1089,9 +1092,11 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 .lec-lexique dd > span { display: block; margin-top: 0.25em; color: var(--l-doux); font-size: 0.9em; line-height: 1.8; }
 .lec-notes { line-height: 1.75; }
 .lecture-texte sup, .livret-etude sup { font-size: 0.68em; line-height: 0; color: var(--l-accent); font-weight: 700; }
+.lecture-texte sup.lec-ord, .livret-etude sup.lec-ord { color: inherit; font-weight: inherit; }        /* 1er, XVIe : la fin d'un nombre, pas un appel de note */
 .lec-mode { break-inside: avoid; display: flex; gap: 1.1rem; align-items: flex-start; margin: 0 0 1.3em; }
 .lec-mode-texte { flex: 1; min-width: 0; }
-.lec-mode h3 { margin-top: 0; }
+.lec-mode :is(h3, h4) { margin-top: 0; }
+.lec-mode h4 { color: var(--l-accent); }
 .lec-grille { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 4.6rem; margin-top: 0.25rem; }
 .lec-grille b { display: grid; place-items: center; height: 2.1rem; border: 1px solid var(--l-ligne); border-radius: 5px; color: var(--l-doux); font-family: var(--serif); font-size: 0.9rem; font-weight: 600; }
 .lec-grille b.ici { border-color: var(--l-accent); background: var(--l-accent); color: var(--l-carte); }
@@ -3340,6 +3345,7 @@ body.en-projection { overflow: hidden; }
   .livret-etude .lec-decision { padding: 3mm 4mm; border: 0.6pt solid #8FC9B6; background: none; }
   .livret-etude .lec-coches input { width: 4.4mm; height: 4.4mm; border: 0.8pt solid #2F6B5E; border-radius: 1mm; }
   .livret-blanc { display: inline-block; height: 1em; border-bottom: 0.6pt solid #444; vertical-align: -0.15em; }
+  .livret-etude .lec-carte .livret-blanc { width: 100%; min-width: 0 !important; height: 1.5em; }
   .livret-etude .ref { font-weight: 700; color: #2F6B5E; white-space: nowrap; }   /* « 1 Corinthiens 7:37 » ne se coupe pas en fin de ligne */
   .livret-etude td .ref { white-space: normal; }
   .livret-etude blockquote { margin: 0 0 3mm; padding-left: 3mm; border-left: 1pt solid #ccc; font-style: italic; }

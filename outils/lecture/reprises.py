@@ -1069,7 +1069,8 @@ def tableaux(f, B, n):
         rangs = [re.findall(r"<td[^>]*>(.*?)</td>", l, re.S) for l in re.findall(r"<tr>(.*?)</tr>", m.group(1), re.S)]
         if len(rangs) < 3 or len({len(r) for r in rangs}) > 1 or not 3 <= len(rangs[0]) <= 6 or any(not nu(r[0]).strip() for r in rangs[1:]):
             continue
-        if any('class="ref"' in c for c in rangs[0]) or sum(max(largeur(r[j]) for r in rangs) + 19 for j in range(len(rangs[0]))) <= 340:
+        long_ = max(len(nu(c)) for r in rangs[1:] for c in r) >= 70           # des phrases, en colonnes de trois mots
+        if any('class="ref"' in c for c in rangs[0]) or not long_ and sum(max(largeur(r[j]) for r in rangs) + 19 for j in range(len(rangs[0]))) <= 340:
             continue
         titres_ = [html.escape(plat(c), quote=True) for c in rangs[0]]
         corps = "".join(f"<tr><td>{r[0]}</td>" + "".join(f'<td data-titre="{titres_[j]}">{c}</td>' if nu(c).strip() else "<td></td>" for j, c in enumerate(r[1:], 1)) + "</tr>" for r in rangs[1:])
@@ -1411,12 +1412,25 @@ def guillemets(b):
 
 
 def typo(h):
-    """espaces insécables, guillemets, apostrophes, tirets et points de suspension, dans le texte seulement"""
+    """espaces insécables, guillemets, apostrophes, tirets et points de suspension, dans le texte seulement (un dessin reste tel quel)"""
+    dessins = []
+    h = re.sub(r"<svg\b.*?</svg>", lambda m: f"<svg>{dessins.append(m.group(0)) or len(dessins) - 1}</svg>", h, flags=re.S)
+    return re.sub(r"<svg>(\d+)</svg>", lambda m: dessins[int(m.group(1))], typographie(h))
+
+
+def romain(n):
+    r = ""
+    for v, l in ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+        r, n = r + l * (n // v), n % v
+    return r
+
+
+def typographie(h):
     h = "\n".join(guillemets(b) for b in blocs(h))
     h = re.sub(r"(?<=[\d>])\u00ad(?=\d)", "-", h)                                  # un tiret que certains PDF cachent
     h = h.replace("\u037e", ";").replace("\uf0e3", "©\u00a0")                         # point d'interrogation grec, © de la police Symbol
-    h = re.sub(r"(?<=</a>) (?=[;?!](?:\s|<|$))", "\u202f", h)                        # un lien suivi de « ; » : ils restent ensemble
-    h = re.sub(r"(?<=</a>) (?=:(?:\s|<|$))", "\u00a0", h)
+    h = re.sub(r"(</(?:a|strong|em|b|i|sup)>) (?=[;?!](?:\s|<|$))", "\\1\u202f", h)        # un lien, un mot en gras suivis de « ; » : ils restent ensemble
+    h = re.sub(r"(</(?:a|strong|em|b|i|sup)>) (?=:(?:\s|<|$))", "\\1\u00a0", h)
 
     def f(t):
         t = html.unescape(t)
@@ -1438,8 +1452,12 @@ def typo(h):
         t = re.sub(r"(?<![\d:,.–-])(\d{1,3})((?:[ \u202f]\d{3})+)(?![\d:])", lambda m: m.group(1) + m.group(2).replace(" ", "\u202f"), t)       # 2 300 ne se coupe pas
         return html.escape(t, quote=False)
     h = re.sub(r">([^<]+)", lambda m: ">" + f(m.group(1)), h)
-    h = re.sub(r'(?<!lec-un">)\bJ\.-C\.', '<span class="lec-un">J.-C.</span>', h)           # ne se coupe pas en fin de ligne
+    h = re.sub(r'(?<!lec-un">)\bJ\.-C\.(?=[^<>]*(?:<|$))', '<span class="lec-un">J.-C.</span>', h)           # ne se coupe pas en fin de ligne
+    h = re.sub(r"\b(\d\d?)(er|e|i?[èe]me) (siècles?)\b(?=[^<>]*(?:<|$))", lambda m: f"{romain(int(m.group(1)))}{m.group(2)[:2] if m.group(2) == 'er' else 'e'} {m.group(3)}", h)      # 20ème siècle
     h = re.sub(r"(?<![\w-])([IVX]{1,6})(er|e)(?![\wà-ÿ])(?=[^<>]*(?:<|$))", r"\1<sup>\2</sup>", h)      # XVIe siècle, Ptolémée Ier
+    h = re.sub(r"(?<![\w:.,/§-])(\d{1,3})(er|[èe]?re|i?[èe]me|e)(?![\wà-ÿ’'])(?=[^<>]*(?:<|$))",               # 1er mars, 2e partie, 6ème verset
+               lambda m: f"{m.group(1)}<sup>{ {'er': 'er'}.get(m.group(2), 're' if m.group(2).endswith('re') else 'e') }</sup>", h)
+    h = re.sub(r"(?<=[\dIVXL])<sup>(er|re|e)</sup>", r'<sup class="lec-ord">\1</sup>', h)                    # la couleur du texte, pas celle d'un appel de note
     # un mot à compléter ne se sépare ni de son article élidé ni de la ponctuation qui le suit
     h = re.sub(r'<span class="lec-un">([^<]*<input [^>]*>[^<]*)</span>', r"\1", h)
     h = re.sub(r"""((?:\b(?:[ldnsjmtcLDNSJMTC]|[Qq]u|[Jj]usqu|[Ll]orsqu|[Pp]uisqu)’)|[«(]\u00a0?)?(<input class="lec-blanc" [^>]*>)((?:\u00a0»)?[.,)…]|\u00a0»|\u202f[;?!]|\u00a0:)?""",
@@ -1807,10 +1825,12 @@ ETAPES = [fast, en_tete, titres_courants, coupures, puces, intertitres, question
 def compter(h):
     """le nombre de questions annoncé en tête de l'étude : les cadres où l'on écrit (dans un guide de l'animateur, la case
     n'est posée qu'à l'écran) et les quiz ; -1 pour une feuille qui n'a que des cases « Vos notes »"""
-    B = [b for b in blocs(h) if est(b, "div", "lec-q") and "lec-q-volets" not in genre(b)[1]]
+    T = blocs(h)
+    B = [b for b in T if est(b, "div", "lec-q") and "lec-q-volets" not in genre(b)[1]]
     libres = [b for b in B if "lec-q-libre" in genre(b)[1]]
     n = sum(1 for b in B if b not in libres and ("<textarea" in b or "lec-blanc" in b or 'type="checkbox"' in b or "?" in plat(b)))
     n += len(re.findall(r'<div class="lec-quiz[" ]', h))
+    n += sum(1 for a, b in zip(T, T[1:]) if "lec-q-volets" in genre(a)[1] and est(b, "div", "lec-cartes"))      # des cartes à compléter
     return -1 if len(libres) > 1 and n < 2 else n
 
 
