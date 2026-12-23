@@ -46,10 +46,15 @@ with sync_playwright() as p:
     ctx.close()
     # 4. aucune diapositive ne déborde ni n'écrit trop petit : longue liste, tableau de 21 versets, questions et longues réponses, quiz
     MESURE = """() => { const z = document.querySelector('.proj-diapo'), n = Number(document.querySelector('.proj-num').textContent.split(' / ')[1]); let trop = 0, petit = 0, texte = '';
-      for (let k = 1; k <= n; k += 1) { const q = Number(z.style.getPropertyValue('--k') || 1);
-        if (z.scrollHeight - z.clientHeight > 4) trop += 1; if (q < (z.classList.contains('proj-question') ? 0.6 : 0.7)) petit += 1;
-        const c = z.cloneNode(true); c.querySelectorAll('.proj-section, .proj-qr, .lec-q-num, .lec-reponse > .lec-etiquette').forEach((x) => x.remove());
-        texte += c.textContent; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); }
+      const num = () => document.querySelector('.proj-num').textContent;
+      for (let k = 1; k <= n; k += 1) { const ici = num(); let t = '', gros = false, fin = false;
+        do {                                             // « suivante » dévoile d'abord les mots à compléter et la réponse attendue
+          const q = Number(z.style.getPropertyValue('--k') || 1);
+          if (z.scrollHeight - z.clientHeight > 4) gros = true; if (q < (z.classList.contains('proj-question') ? 0.6 : 0.7)) fin = true;
+          const c = z.cloneNode(true); c.querySelectorAll('.proj-section, .proj-qr, .lec-q-num, .lec-reponse > .lec-etiquette').forEach((x) => x.remove());
+          t = c.textContent; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        } while (k < n && num() === ici);
+        trop += gros; petit += fin; texte += t; }
       return { n, trop, petit, signes: texte.replace(/\\s+/g, '').length }; }"""
     for larg, haut in ((1280, 720), (844, 390), (390, 844)):
         ctx = ctx_de(nav, True, larg, haut); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200])); signes = []

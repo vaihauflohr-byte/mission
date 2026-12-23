@@ -754,7 +754,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "14";
+  const VERSION_RECHERCHE = "15";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1488,7 +1488,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "24";
+  const VERSION_LECTURE = "25";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -2339,8 +2339,8 @@
     let ecoute = null; // { blocs, i, morceaux, j, vitesse, pause, u }
     const texteADire = (el) => {
       const c = el.cloneNode(true);
-      c.querySelectorAll(".lec-cache, textarea, .lec-credits").forEach((x) => x.remove());
-      c.querySelectorAll("input.lec-blanc").forEach((x) => x.replaceWith("…"));
+      c.querySelectorAll(".lec-cache, textarea, .lec-credits, sup:not(.lec-ord, .ord)").forEach((x) => x.remove());
+      c.querySelectorAll("input.lec-blanc").forEach((x) => x.replaceWith(x.value.trim() || "…"));
       c.querySelectorAll("a.ref").forEach((a) => {
         const seg = Bible.analyser(Bible.passageDuLien(a.getAttribute("href")));
         a.replaceWith(seg && seg.length ? pourOreille(Bible.titre(seg)) : a.textContent);
@@ -2694,8 +2694,8 @@
     };
   }
 
-  // un nombre ne quitte pas son unité au bout d’une ligne : « 8 ans », « 10 minutes », « 4 volumes »
-  const RE_UNITE = /(\d) (?=(?:ans?|jours?|semaines?|mois|années?|siècles?|heures?|minutes?|min|secondes?|fois|versets?|chapitres?|personnes?|volumes?|pages?|étapes?|leçons?|études?|points?|kg|km|cm|m|%|€)(?![\wÀ-ÿ]))/g;
+  // un nombre ne quitte pas son unité au bout d’une ligne : « 8 ans », « 10 minutes », « 457 av. J.-C. »
+  const RE_UNITE = /(\d) (?=(?:ans?|jours?|semaines?|mois|années?|siècles?|heures?|minutes?|min|secondes?|fois|versets?|chapitres?|personnes?|volumes?|pages?|étapes?|leçons?|études?|points?|kg|km|cm|m|%|€|a[vp]\.|apr\.)(?![\wÀ-ÿ]))/g;
 
   // Trois retouches d’affichage, qui n’ajoutent ni n’enlèvent un seul signe (surlignages et recherche gardent leurs repères) :
   // « ( » et « ) » restent collés à la référence qu’ils entourent ; un paragraphe de plus de 700 signes reçoit, sur
@@ -2718,7 +2718,8 @@
     const mots = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
     while (mots.nextNode()) {
       const t = mots.currentNode;
-      if (/\d /.test(t.data)) { const x = t.data.replace(RE_UNITE, "$1\u00a0"); if (x !== t.data) t.data = x; }
+      // (pas dans un tableau : ses colonnes sont étroites, mieux vaut y couper)
+      if (/\d/.test(t.data) && !t.parentElement.closest("td, th")) { const x = t.data.replace(RE_UNITE, "$1\u00a0").replace(/\b(av|ap|apr)\. (?=J\.)/g, "$1.\u00a0").replace(/(^|[\s(«])(n°|pp?\.|vol\.|chap\.|v\.) (?=\d)/g, "$1$2\u00a0"); if (x !== t.data) t.data = x; }
     }
     article.querySelectorAll("p, li").forEach((bloc) => {
       if (bloc.textContent.length < 700 || bloc.querySelector("p, li, input, textarea") || bloc.closest(".lec-credits, .lec-q")) return;
@@ -2807,6 +2808,15 @@
       });
     }
   }
+  // le mot attendu dans un blanc (« data-r », écrit par outils/lecture/fiches.py), sans regarder les accents, l’article ni le pluriel,
+  // en lettres ou en chiffres
+  const NOMBRES = { un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, quarantedeux: 42 };
+  const motNu = (t) => {
+    const m = String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .replace(/[^a-z0-9]+/g, " ").trim().replace(/^(?:l|les?|la|d|du|des?|un|une|aux?) (?=.)/, "").replace(/ /g, "");
+    return String(NOMBRES[m] || m.replace(/(..)[sx]$/, "$1"));
+  };
+  const motJuste = (saisi, attendu) => !!attendu && !!motNu(saisi) && motNu(saisi) === motNu(attendu);
   function reponses(article, f, signal) {
     const cle = (k) => `mission.rep.${f}.${k}`;
     ajouterZonesReponse(article, f);
@@ -2823,15 +2833,51 @@
       t.addEventListener("focus", () => { if (t.value) grandir(t); }, { signal });
       t.addEventListener("input", () => { memoire.ecrire(cle(`q${t.dataset.q}`), t.value); grandir(t); }, { signal });
     });
-    // un mot à compléter s’élargit à mesure qu’on écrit : la réponse reste lisible en entier
-    const elargir = (t) => { t.size = Math.min(30, Math.max(Number(t.dataset.taille), t.value.length + 1)); };
-    article.querySelectorAll("input.lec-blanc[data-b]").forEach((t) => {
+    // un mot à compléter s’élargit à mesure qu’on écrit : la réponse reste lisible en entier ; trouvé, il reçoit un ✓
+    // (un autre mot n’est jamais marqué faux : une autre traduction peut le dire autrement)
+    const elargir = (t) => {
+      const juste = motJuste(t.value, t.dataset.r);
+      if (juste !== t.classList.contains("juste")) {
+        t.classList.toggle("juste", juste);
+        t.setAttribute("aria-label", juste ? "Mot à compléter : trouvé" : "Mot à compléter");
+      }
+      t.size = Math.min(30, Math.max(Number(t.dataset.taille), t.value.length + (juste ? 3 : 1)));
+    };
+    // tant qu’on est dans une case dont le mot manque : « Voir le mot », juste au-dessous
+    let aide = null;
+    const retirerAide = () => { if (aide) { aide.remove(); aide = null; } };
+    const proposer = (t) => {
+      retirerAide();
+      if (!t.dataset.r || t.classList.contains("juste")) return;
+      aide = document.createElement("button");
+      aide.type = "button";
+      aide.className = "lec-voir-mot";
+      aide.tabIndex = -1;
+      aide.textContent = "Voir le mot";
+      aide.addEventListener("pointerdown", (ev) => ev.preventDefault(), { signal });      // la case garde la main, et le clavier reste ouvert
+      aide.addEventListener("click", () => { t.value = t.dataset.r; t.dispatchEvent(new Event("input", { bubbles: true })); }, { signal });
+      article.append(aide);
+      const c = t.getBoundingClientRect(), a = article.getBoundingClientRect();
+      aide.style.top = `${c.bottom - a.top + 5}px`;
+      aide.style.left = `${Math.max(0, Math.min(c.left - a.left, a.width - aide.offsetWidth))}px`;
+    };
+    const blancs = [...article.querySelectorAll("input.lec-blanc[data-b]")];
+    blancs.forEach((t) => {
       t.dataset.taille = t.size;
       t.value = memoire.lire(cle(`b${t.dataset.b}`), "");
       elargir(t);
+      t.enterKeyHint = "next";
       t.addEventListener("input", () => {
         if (t.classList.contains("lec-code-saisie")) t.value = /^(v|ok|✔)$/i.test(t.value.trim()) ? "✓" : t.value.toUpperCase();
-        memoire.ecrire(cle(`b${t.dataset.b}`), t.value); elargir(t);
+        memoire.ecrire(cle(`b${t.dataset.b}`), t.value); elargir(t); proposer(t);
+      }, { signal });
+      t.addEventListener("focus", () => proposer(t), { signal });
+      t.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== t && (!aide || !blancs.includes(document.activeElement))) retirerAide(); }, 180), { signal });
+      t.addEventListener("keydown", (ev) => {                       // Entrée (« Suivant » au clavier du téléphone) : le blanc suivant
+        if (ev.key !== "Enter") return;
+        ev.preventDefault();
+        const l = blancs.filter((x) => x.offsetParent), n = l[l.indexOf(t) + 1];
+        if (n) n.focus(); else t.blur();
       }, { signal });
     });
     article.querySelectorAll('input[type="checkbox"][data-c]').forEach((t) => {
@@ -7136,7 +7182,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "14";
+  const VERSION_VERSETS = "15";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {
@@ -7615,17 +7661,23 @@
   });
 
   // ---------- projeter une étude sur un écran (mode lecture) : une diapositive par idée, une par question ----------
-  // touche → ou toucher la droite : suivante ; ← ou la gauche : précédente ; Échap : quitter ; une référence s’affiche en grand
+  // touche → ou toucher la droite : suivante (elle dévoile d’abord les mots à compléter et la réponse) ; ← ou la gauche : précédente ;
+  // Échap : quitter ; une référence s’affiche en grand
   function diaposDe(article, e) {
     const { s, l, j, d } = e;
     const c = article.cloneNode(true);
     c.querySelectorAll(".lec-surtitre .lec-cache").forEach((x) => x.replaceWith(x.textContent));      // « Illustration : Table de multiplication »
-    c.querySelectorAll("textarea, .lec-cache, .lec-credits, .lec-source, .reponse-imprimee, label.lec-rep-titre, .lec-lignes.lettres, .lec-coches input").forEach((x) => x.remove());
+    c.querySelectorAll("textarea, .lec-cache, .lec-credits, .lec-source, .lec-voir-mot, .reponse-imprimee, label.lec-rep-titre, .lec-lignes.lettres, .lec-coches input").forEach((x) => x.remove());
     c.querySelectorAll(".lec-souffle").forEach((x) => x.remove());
     c.querySelectorAll(".insecable").forEach((x) => x.replaceWith(...x.childNodes));
     c.normalize();
     c.querySelectorAll("mark").forEach((m) => m.replaceWith(...m.childNodes));
-    c.querySelectorAll("input.lec-blanc").forEach((x) => { const b = document.createElement("span"); b.className = "proj-blanc"; x.replaceWith(b); });
+    c.querySelectorAll("input.lec-blanc").forEach((x) => {
+      const b = document.createElement("span");
+      b.className = "proj-blanc";
+      if (x.dataset.r) b.dataset.r = x.dataset.r;
+      x.replaceWith(b);
+    });
     c.querySelectorAll("img[loading]").forEach((i) => i.removeAttribute("loading"));
     c.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
     const titre = titreDoc(e);
@@ -7812,6 +7864,8 @@
       const dp = diapos[i];
       zone.className = `proj-diapo proj-${dp.type}`;
       zone.innerHTML = dp.html;
+      // la réponse attendue se cache d’abord, quand sa question est à l’écran : au groupe de chercher
+      zone.querySelectorAll(".lec-q-corps > .lec-reponse").forEach((x) => { if (x.previousElementSibling && x.previousElementSibling.textContent.trim()) x.classList.add("cachee"); });
       boite.querySelector(".proj-num").textContent = `${i + 1} / ${diapos.length}`;
       boite.querySelector(".proj-barre span").style.width = `${((i + 1) / diapos.length) * 100}%`;
       boite.querySelector('[data-proj="-1"]').disabled = i === 0;
@@ -7819,6 +7873,18 @@
       zone.querySelectorAll("[data-qr-proj]").forEach((q) => chargerQr().then(() => { q.innerHTML = svgQr(q.dataset.qrProj); }).catch(() => q.remove()));
       ajuster();
       zone.querySelectorAll("img").forEach((im) => { if (!im.complete) im.addEventListener("load", ajuster, { once: true }); });
+    };
+    // « Suivante » dévoile d’abord les mots à compléter, puis la réponse attendue ; toucher un blanc ne dévoile que lui
+    const devoiler = (x) => {
+      if (x.matches(".cachee")) { x.classList.remove("cachee"); return; }
+      x.classList.add("vu");
+      x.textContent = x.dataset.r;
+    };
+    const suivante = () => {
+      const mots = [...zone.querySelectorAll(".proj-blanc[data-r]:not(.vu)")], reponse = zone.querySelector(".lec-reponse.cachee");
+      if (!mots.length && !reponse) { montrer(i + 1); return; }
+      (mots.length ? mots : [reponse]).forEach(devoiler);
+      ajuster();
     };
     const fermerVerset = () => { verset.hidden = true; zone.focus({ preventScroll: true }); };
     boite.addEventListener("click", (ev) => {
@@ -7837,25 +7903,27 @@
         if (q === "fin") fermerProjection();
         else if (q === "verset") fermerVerset();
         else if (q === "plein") { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else boite.requestFullscreen().catch(() => {}); }
-        else montrer(i + Number(q));
+        else if (q === "1") suivante(); else montrer(i - 1);
         return;
       }
       if (!verset.hidden || ev.target.closest("a, button, .proj-bas")) return;
+      const cache = ev.target.closest(".proj-blanc[data-r]:not(.vu), .lec-reponse.cachee");
+      if (cache) { devoiler(cache); ajuster(); return; }
       // toucher la diapositive : à droite la suivante, à gauche la précédente
-      montrer(i + (ev.clientX > window.innerWidth / 3 ? 1 : -1));
+      if (ev.clientX > window.innerWidth / 3) suivante(); else montrer(i - 1);
     }, { signal });
     let depart = null;
     boite.addEventListener("pointerdown", (ev) => { depart = { x: ev.clientX, y: ev.clientY }; }, { signal });
     boite.addEventListener("pointerup", (ev) => {
       if (!depart || !verset.hidden) return;
       const dx = ev.clientX - depart.x;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(ev.clientY - depart.y)) { montrer(i + (dx < 0 ? 1 : -1)); depart = null; }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(ev.clientY - depart.y)) { if (dx < 0) suivante(); else montrer(i - 1); depart = null; }
     }, { signal });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") { ev.preventDefault(); if (!verset.hidden) fermerVerset(); else fermerProjection(); return; }
       if (!verset.hidden) return;
       const sens = { ArrowRight: 1, PageDown: 1, " ": 1, Enter: 1, ArrowDown: 1, ArrowLeft: -1, PageUp: -1, ArrowUp: -1, Backspace: -1 }[ev.key];
-      if (sens) { ev.preventDefault(); montrer(i + sens); } else if (ev.key === "Home") montrer(0); else if (ev.key === "End") montrer(diapos.length - 1);
+      if (sens) { ev.preventDefault(); if (sens > 0) suivante(); else montrer(i - 1); } else if (ev.key === "Home") montrer(0); else if (ev.key === "End") montrer(diapos.length - 1);
     }, { signal });
     let attente = 0;
     window.addEventListener("resize", () => {

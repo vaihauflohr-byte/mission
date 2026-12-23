@@ -67,7 +67,7 @@ Un livre entier (textes/trinite/16-….txt) :
     =note Un mot de service            en petit, comme les sources
     =signature L'éditeur, | caché en Christ   une lettre signée
     =lire Genèse 22:1-19               le récit à lire avant l'étude
-    =lexique … =fin                    un glossaire : « Agneau | Jésus / sacrifice | Jean 1:29 »
+    =lexique … =fin                    un glossaire : « Agneau | Jésus / sacrifice | Jean 1:29 » (les textes sont facultatifs)
     =paires … =fin                     deux colonnes de références autour d'un mot : « Luc 18:19 | bon | Romains 7:12 »
     **À noter** — Une remarque         une remarque de l'auteur, tenue à part par un trait (de même dans les textes convertis)
 
@@ -115,12 +115,17 @@ RENVOI = re.compile(rf"\b({SIGLES}) (chap\. |p\. )?(\d[\d.]*(?:-\d[\d.]*)?(?:, (
 QUADRANTS = ("I", "II", "III", "IV")
 
 
+EXPOSANTS = str.maketrans("¹²³⁴⁵⁶⁷⁸⁹⁰", "1234567890")
+
+
 def texte(t):
     """une ligne : gras, références liées"""
     t = RENVOI.sub(lambda m: m.group(0).replace(m.group(1) + " ", m.group(1) + "\u00a0", 1).replace("chap. ", "chap.\u00a0").replace("p. ", "p.\u00a0"), t)
     h = html.escape(t.strip(), quote=False)
     h = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", h)
     h = re.sub(r"(?<![\w_])_([^_]+)_(?![\w_])", r"<em>\1</em>", h)
+    # ¹ ² ³… après un mot ou des guillemets : un appel de note (pas « m² »)
+    h = re.sub(r"(?<!\bm)(?<!\b[ckd]m)([¹²³⁴⁵⁶⁷⁸⁹⁰]+)", lambda m: f"<sup>{m.group(1).translate(EXPOSANTS)}</sup>", h)
     # [un titre](serie/etude) : lien vers une autre étude
     h = re.sub(r"\[([^\]]+)\]\(([a-z-]+/[\w-]+)\)", r'<span class="lec-renvoi"><a href="#/lire/\2">\1</a></span>', h)
     # dans le nom d'une étude (« Daniel 1 »), pas de lien vers la Bible
@@ -215,9 +220,15 @@ class Fiche:
             if self.animateur:
                 return f'<strong class="lec-rempli">{m.group(1)}</strong>'
             n = self.blanc()
-            return (f'<input class="lec-blanc" type="text" data-b="{n}" size="{max(8, min(22, len(m.group(1)) + 1))}" aria-label="Mot à compléter"'
+            # le mot attendu (« data-r ») : app.js le reconnaît quand on l'écrit (✓), le montre à qui le demande et le dévoile à la projection
+            mot = re.sub(r"<[^>]+>", "", m.group(1)).replace('"', "&quot;")
+            attendu = "" if re.fullmatch(r"[….\s_]*", mot) else f' data-r="{mot}"'
+            return (f'<input class="lec-blanc" type="text" data-b="{n}"{attendu} size="{max(8, min(22, len(m.group(1)) + 1))}" aria-label="Mot à compléter"'
                     ' autocomplete="off" spellcheck="false">')
-        return re.sub(r"\[\[(.+?)\]\]", trou, texte(t))
+        h = re.sub(r"\[\[(.+?)\]\]", trou, texte(t))
+        # « l’____ », « ____. », « ____-vous » : le blanc ne quitte ni son article, ni son point
+        return re.sub(r"((?:[\wà-ÿ]{1,2}’)?)(<input class=\"lec-blanc\"[^>]*>)((?:-[\wà-ÿ]+)?[.,…)]*)",
+                      lambda m: f'<span class="lec-un">{m.group(0)}</span>' if m.group(1) or m.group(3) else m.group(0), h)
 
     def avec_intitule(self, intitule, reponse):
         """« => + … » : l'animateur lit aussi l'intitulé de la ligne (une référence, devant ; un mot, au-dessus)"""
@@ -509,7 +520,7 @@ class Fiche:
                     i += 1
                 i += 1
                 if x == "=lexique":
-                    S.append('<dl class="lec-lexique">' + "".join(f"<div><dt>{a}</dt><dd>{b}<span>{c}</span></dd></div>" for a, b, c in rangs) + "</dl>")
+                    S.append('<dl class="lec-lexique">' + "".join(f"<div><dt>{r[0]}</dt><dd>{r[1]}{f'<span>{r[2]}</span>' if len(r) > 2 else ''}</dd></div>" for r in rangs) + "</dl>")
                 else:
                     S.append('<div class="lec-table lec-paires"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in g) + "</tr>" for g in rangs) + "</table></div>")
             elif x.startswith("=signature "):

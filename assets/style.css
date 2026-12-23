@@ -983,6 +983,7 @@ summary.lecteur-bouton::-webkit-details-marker { display: none; }
 }
 .lecture-meta { margin: 0 0 1.2rem; color: var(--l-doux); font-size: 0.8em; }
 
+.lecture-texte { position: relative; }
 .lecture-texte p { margin: 0 0 0.85em; hyphens: auto; overflow-wrap: break-word; }
 .lecture-texte h2,
 .lecture-texte h3 { text-wrap: balance; break-after: avoid; }
@@ -1115,6 +1116,15 @@ sup.ord { font-size: 0.64em; line-height: 0; }
 /* un mot laissé en blanc dans un guide : la réponse suit, il n'y a rien à écrire */
 .lec-trou { display: inline-block; width: 5.2em; max-width: 45%; height: 0.95em; border-bottom: 1.5px solid var(--l-doux); vertical-align: baseline; }
 .lec-blanc:focus { outline: 2px solid var(--l-accent); outline-offset: 0; border-color: transparent; }
+/* le mot attendu est trouvé : une coche dans la case */
+@media screen {
+  .lec-blanc.juste { border-color: #2C7A4B; padding-right: 1.5em; background: var(--l-champ) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232C7A4B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.6 6.6 12 13 4.6'/%3E%3C/svg%3E") no-repeat right 0.4em center / 0.95em; }
+  .lecture.fond-nuit .lec-blanc.juste { border-color: #7FC795; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238FD6A8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.6 6.6 12 13 4.6'/%3E%3C/svg%3E"); }
+}
+/* « Voir le mot », sous la case où l'on écrit */
+.lec-voir-mot { position: absolute; z-index: 3; min-height: 36px; padding: 0 0.85rem; border: 0; border-radius: 999px; background: var(--l-accent); color: var(--l-carte); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22); font: 700 0.86rem/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.lec-voir-mot::before { content: ""; position: absolute; left: 1.1rem; bottom: 100%; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--l-accent); }
+@media print { .lec-voir-mot { display: none; } }
 .lec-liste { margin: 0 0 1em; padding-left: 1.35em; }
 ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-liste li { margin-bottom: 0.4em; padding-left: 0.15em; }
@@ -1235,6 +1245,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-equation .lec-blanc { flex: 1 1 7rem; min-height: 2.6rem; padding: 0.35rem 0.6rem; }
 /* étapes l'une sous l'autre, reliées par un trait */
 .lec-frise { margin: 0.2em 0 1em; padding: 0; list-style: none; }
+@media print { .lec-frise:not(:has(> li:nth-child(8))) { break-inside: avoid; } }
 .lec-frise li { position: relative; padding: 0 0 0.75em 1.9em; line-height: 1.4; break-inside: avoid; }
 .lec-frise li::before { content: ""; position: absolute; left: 0.35em; top: 0.38em; width: 0.68em; height: 0.68em; border-radius: 50%; background: var(--l-accent); }
 .lec-frise li:first-child::before, .lec-frise li:last-child::before { left: 0.22em; top: 0.25em; border: 3px solid var(--l-accent); background: var(--l-fond); }
@@ -3267,7 +3278,12 @@ body.en-projection { overflow: hidden; }
 .proj-diapo .lec-mots { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.7em 0 0; }
 .proj-diapo .lec-coches.serrees { grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 0 1.4em; }
 .proj-diapo .lec-decision li { font-weight: 700; }
-.proj-blanc { display: inline-block; min-width: 3.5em; border-bottom: 2px solid var(--l-accent); }
+.proj-blanc { display: inline-block; min-width: 3.5em; border-bottom: 2px solid var(--l-accent); text-align: center; }
+.proj-blanc[data-r] { min-height: 1.15em; cursor: pointer; }
+.proj-blanc.vu { min-width: 0; color: var(--pua); font-weight: 700; cursor: auto; }
+/* la réponse attendue : son cadre se voit, son texte vient au toucher suivant */
+.proj-diapo .lec-reponse.cachee { cursor: pointer; }
+.proj-diapo .lec-reponse.cachee > :not(.lec-etiquette) { visibility: hidden; }
 .proj-diapo > * { flex: none; }                       /* ce qui dépasse se voit (et se coupe en deux) au lieu de défiler dans sa boîte */
 .proj-diapo .lec-table { overflow: visible; margin: 0; }
 .proj-diapo .lec-table .ref { font-size: 1em; }
@@ -3691,6 +3707,7 @@ details.jp-jours > p { margin: 0.3rem 0 0 1.45rem; color: var(--encre); font-wei
   html.sombre .pied-symbole { filter: invert(1) brightness(0.85); }
   html.sombre .choix .ech-clair { background: #FBFCFB; color: #1F2E2C; }
   html.sombre input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html.sombre textarea, html.sombre select { background-color: var(--surface); color: var(--encre); }
+  html.sombre .lecture-texte textarea, html.sombre .lecture-texte input.lec-blanc[type] { background-color: var(--l-champ); color: var(--l-texte); }      /* dans une étude : ses couleurs à elle */
   html.sombre .lecture input, html.sombre .lecture textarea { background-color: var(--l-champ); color: var(--l-texte); }
 }
 
