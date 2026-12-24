@@ -17,6 +17,7 @@ il remplace la conversion du PDF (convertir.py l'appelle).
     ## Un titre                        intertitre
     MA DÉCISION                        l'engagement qui suit reçoit sa case (MA PRIÈRE : une citation)
     =image img-1.webp                  image déjà rangée dans lecture/<document>/
+    =galerie img-1.webp | img-2.webp   plusieurs images sur une rangée
     =tableau … =fin                    tableau, colonnes séparées par « | » (première ligne : les titres ; une première colonne
                                        « Code » se remplit : ses rangées sont « | Cause | Effet »)
     =tableau sans titres … =fin        le même, quand la première ligne n'est pas une ligne de titres
@@ -56,6 +57,7 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
     =ouinon 7 | Une question           « Oui » ou « Non », de même (le numéro est facultatif)
     =quiz 7 | Une question             puis ses choix (☐ …) : une seule réponse
     =notes                             une case libre, « Mes notes »
+    =libre                             une case libre, sans titre (après des cases à cocher)
     =score 25                          « Mon score : … / 25 », à écrire (rien pour l'animateur)
     =poeme … =fin                      un poème : une strophe par ligne, « / » entre deux vers
     =plan … =fin                       un plan : « A. … », puis « 1. … », « i. … », « a. … », « 1) … », chaque niveau en retrait d'une espace de plus
@@ -509,6 +511,17 @@ class Fiche:
                     l.append(f'<li><label><input type="checkbox" data-c="{self.coches}"><b class="lec-lettre">{"abcdefgh"[len(l)]}</b><span>{texte(L[i][2:])}</span></label></li>')
                     i += 1
                 S.append(self.choix(num.strip(), q, l))
+            elif x.startswith("=galerie "):
+                from PIL import Image
+                vues = []
+                for nom in (n.strip() for n in x[9:].split("|")):
+                    l, h = Image.open(RACINE / "lecture" / self.doc / nom).size
+                    vues.append(f'<figure class="lec-img"><img src="lecture/{self.doc}/{nom}" alt="" width="{l}" height="{h}" loading="lazy" decoding="async"></figure>')
+                S.append('<div class="lec-galerie">' + "".join(vues) + "</div>")
+            elif x == "=libre":
+                n = self.numero()
+                avant = f' data-avant="{" ".join(map(str, self.avant["libre"]))}"' if "libre" in self.avant else ""
+                S.append(f'<div class="lec-q lec-q-libre"{avant}><div class="lec-q-corps"><label class="lec-cache" for="q{n}">Votre réponse</label><textarea id="q{n}" data-q="{n}" rows="5" placeholder="Votre réponse"></textarea></div></div>')
             elif x == "=notes":
                 n = self.numero()
                 S.append(self.titre("Mes notes"))

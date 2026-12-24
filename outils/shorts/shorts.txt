@@ -9,10 +9,10 @@
 #   python3 outils/shorts/construire_shorts.py   (puis monter VERSION_SHORTS dans assets/app.js)
 
 [prendre-vie]
-1 | 1 Jean 5:12 | La vie éternelle, un don gratuit.
-2 | Philippiens 4:13 | Un bébé ne peut pas survivre tout seul ; vous non plus.
-3 | Psaumes 119:11 | La Parole de Dieu est la nourriture du chrétien : sans nourriture, on ne grandit pas.
-4 | Jérémie 29:13 | Qu’importe si vous êtes un bébé en Christ et si vos mots ressemblent à un babillage !
+1 | 1 Jean 5:12 | La vie éternelle est un don gratuit
+2 | Philippiens 4:13 | Les bébés ne peuvent pas survivre tout seuls ; vous non plus.
+3 | Psaumes 119:11 | La Parole de Dieu est la nourriture du chrétien, et si vous ne mangez pas, vous ne grandirez pas.
+4 | Jérémie 29:13 | Qu’importe si vous êtes un bébé en Christ et si vos mots ressemblent à un babillage de bébé !
 5 | Jean 14:15 | Quand vous aimez Dieu, vous voulez lui obéir.
 6 | Marc 5:19 | Jésus a dit que ceux qui vous repoussent le repoussent en réalité, lui, et non pas vous.
 7 | Matthieu 18:20 | L’Église n’est pas un rassemblement de gens parfaits, mais un groupe de gens qui grandissent.
@@ -63,37 +63,37 @@ G | Actes 3:19 | Nous trouvons le bonheur dans une relation avec notre Créateur
 2 | Psaumes 19:1 | Quelles sont les 3 façons dont Jésus se révèle à nous ?
 3 | Matthieu 1:21 | Que signifie le nom Jésus ?
 4 | Psaumes 5:3 | La prière est l’ouverture du cœur à Jésus comme à un ami.
-5 | Psaumes 33:9 | Dieu a créé les êtres humains avec amour, et dans un but.
-6 | 1 Corinthiens 13:4 | Quelle qualité devrions-nous rechercher chez un futur compagnon de vie ?
-7 | 1 Pierre 5:8 | Si Dieu a créé Lucifer parfait, pourquoi cet ange a-t-il péché ?
+5 | Psaumes 33:9 | Les êtres humains sont créés par Dieu avec amour et dans un but.
+6 | 1 Corinthiens 13:4 | Quelle qualité devrions-nous rechercher chez nos futurs compagnons de vie ?
+7 | 1 Pierre 5:8 | Pourquoi Satan essaie-t-il de détruire la création de Dieu ?
 8 | Romains 5:8 | Comment Dieu démontre-t-il son amour pour nous ?
-9 | Luc 12:15 | Comment surmonter la convoitise ?
-10 | Apocalypse 22:20 | Comment savons-nous que Jésus va bientôt revenir ?
+9 | Luc 12:15 | Comment pouvons-nous vaincre la convoitise ?
+10 | Apocalypse 22:20 | Comment savons-nous que Jésus vient bientôt ?
 11 | Jean 14:2 | Qu’a dit Jésus sur le ciel ?
 12 | 1 Jean 5:3 | Comment pouvons-nous montrer notre amour à Jésus aujourd’hui ?
 13 | Matthieu 7:21 | Puis-je être sauvé sans obéir à la parole de Dieu dans la Bible ?
-14 | Matthieu 18:33 | Quelle est la racine du problème chez celui qui refuse de pardonner ?
+14 | Matthieu 18:33 | Quelle est la racine du problème chez celui qui a un esprit qui ne pardonne pas ?
 15 | Jean 14:26 | Comment savons-nous que le Saint-Esprit agit en nous ?
-16 | Actes 8:36 | Désirez-vous être renouvelés par les eaux de la vie ?
-17 | Matthieu 13:23 | Que signifie avoir un cœur semblable à la bonne terre ?
+16 | Actes 8:36 | Désirez-vous être renouvelé par les eaux de la vie ?
+17 | Matthieu 13:23 | Aimeriez-vous demander à Jésus une foi plus riche en lui ?
 18 | Jacques 2:20 | Qu’est-ce qui doit aller de pair avec la foi ?
 
 [vivre-avec-jesus]
-1 | Jean 14:3 | Vous vivez au temps de la fin ! Ce Jésus que vous aimez revient bientôt vous chercher.
-2 | Apocalypse 1:7 | Vous n’avez pas à craindre de manquer le retour de Jésus.
-3 | 1 Thessaloniciens 4:17 | Après vos mille premières années avec Jésus, toute l’éternité s’ouvrira devant vous !
-4 | Apocalypse 21:4 | Ni la fatigue, ni la maladie, ni la mort ne vous interrompront.
-5 | Jean 5:28 | Jésus est celui qui nous fait sortir de la tombe !
-6 | 2 Pierre 3:9 | Dieu dit qu’il ne veut la mort de personne, mais qu’il désire le salut de tous.
-7 | Jean 3:16 | Jésus est bien l’unique chemin vers le ciel.
-8 | Marc 16:16 | Votre Seigneur a le pouvoir de vous changer et de vous garder changé.
-9 | 1 Jean 2:1 | Vous pouvez choisir que vos péchés soient effacés plutôt que votre nom !
-10 | Matthieu 5:17 | Plus besoin de sacrifier un agneau : nous pouvons nous confier en Jésus.
-11 | Exode 20:8 | On ne gagne pas le ciel par ses « œuvres » : il faut se « reposer » en lui.
-12 | Matthieu 28:1 | Ni les apôtres ni Jésus n’ont changé le jour de culte.
-13 | Proverbes 3:9 | Rendre la dîme, c’est rendre à Dieu ce qui est déjà à lui.
-14 | 1 Corinthiens 6:19 | Votre corps appartient au Seigneur parce qu’il vous a créé et vous a racheté par son propre sang.
-15 | Apocalypse 12:17 | Jésus aime l’Église comme un mari aime sa femme.
+1 | Jean 14:3 | Vous vivez au temps de la fin ! Ce Jésus que vous aimez vient bientôt vous chercher.
+2 | Apocalypse 1:7 | Vous n’avez pas à craindre de manquer la seconde venue de Jésus.
+3 | 1 Thessaloniciens 4:17 | Après vos mille premières années avec Jésus s’étend une éternité avec lui !
+4 | Apocalypse 21:4 | Vous ne serez jamais interrompu par la fatigue, la maladie ou la mort.
+5 | Jean 5:28 | Jésus est le chemin pour sortir de la tombe !
+6 | 2 Pierre 3:9 | Dieu dit qu’il ne veut la mort de personne, mais qu’il veut que tous soient sauvés.
+7 | Jean 3:16 | Il est le seul chemin pour sortir du péché et entrer au ciel.
+8 | Marc 16:16 | Votre Seigneur a la puissance de vous changer et de vous garder changé.
+9 | 1 Jean 2:1 | Vous pouvez choisir que vos péchés soient effacés, plutôt que de voir votre nom effacé !
+10 | Matthieu 5:17 | Nous n’avons plus besoin de sacrifier un agneau. Nous pouvons nous confier en Jésus.
+11 | Exode 20:8 | Vous ne pouvez pas gagner le ciel par vos « œuvres ».
+12 | Matthieu 28:1 | Les apôtres n’ont pas changé le jour du culte, et Jésus non plus.
+13 | Proverbes 3:9 | Donner la dîme, c’est rendre à Dieu ce qui est déjà à lui.
+14 | 1 Corinthiens 6:19 | Votre Seigneur affirme que votre corps lui appartient parce qu’il vous a créé et qu’il vous a racheté par son propre sang.
+15 | Apocalypse 12:17 | Jésus a dit qu’il aime l’Église comme un mari aime sa femme.
 
 [historacles]
 1 | Daniel 2:44 | Rien ne se produit sans que Dieu ne l’ait su à l’avance, et ne l’ait permis.
