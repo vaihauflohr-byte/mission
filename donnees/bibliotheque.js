@@ -80,7 +80,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "prendre-vie/01-une-nouvelle-relation-avec-jesus",
-       "o": 607134,
+       "o": 624405,
        "p": 4
       }
      ],
@@ -96,7 +96,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "prendre-vie/02-la-tentation",
-       "o": 578763,
+       "o": 595296,
        "p": 4
       }
      ],
@@ -112,7 +112,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "prendre-vie/03-l-etude-de-la-bible",
-       "o": 639826,
+       "o": 655352,
        "p": 4
       }
      ],
@@ -128,7 +128,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "prendre-vie/04-la-priere",
-       "o": 600846,
+       "o": 615677,
        "p": 4
       }
      ],
@@ -144,7 +144,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "prendre-vie/05-l-obeissance",
-       "o": 653407,
+       "o": 668835,
        "p": 4
       }
      ],
@@ -160,7 +160,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "prendre-vie/06-les-fruits-de-la-vie-chretienne",
-       "o": 633425,
+       "o": 648554,
        "p": 4
       }
      ],
@@ -176,7 +176,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "prendre-vie/07-la-communion-fraternelle",
-       "o": 656707,
+       "o": 671412,
        "p": 4
       }
      ],
@@ -421,7 +421,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "quete-certitude/13-la-constitution-du-ciel-modifiee",
-       "o": 519183,
+       "o": 308168,
        "p": 8
       }
      ],
@@ -581,7 +581,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "quete-certitude/23-le-mystere-de-la-babylone-spirituelle-devoile",
-       "o": 558233,
+       "o": 346223,
        "p": 8
       }
      ],
@@ -1136,7 +1136,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/01-il-revient",
-       "o": 518476,
+       "o": 535199,
        "p": 4
       }
      ],
@@ -1152,7 +1152,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/02-quand-il-reviendra",
-       "o": 514671,
+       "o": 538655,
        "p": 4
       }
      ],
@@ -1168,7 +1168,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/03-vos-mille-premieres-annees-avec-jesus",
-       "o": 526902,
+       "o": 543700,
        "p": 4
       }
      ],
@@ -1184,7 +1184,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/04-la-nouvelle-terre-que-dieu-vous-prepare",
-       "o": 576398,
+       "o": 593330,
        "p": 4
       }
      ],
@@ -1200,7 +1200,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/05-ou-etes-vous-apres-la-mort",
-       "o": 540319,
+       "o": 556290,
        "p": 4
       }
      ],
@@ -1216,7 +1216,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/06-la-destruction-des-mechants",
-       "o": 484548,
+       "o": 508440,
        "p": 4
       }
      ],
@@ -1232,7 +1232,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/07-un-seul-chemin-vers-le-ciel",
-       "o": 478113,
+       "o": 494498,
        "p": 4
       }
      ],
@@ -1248,7 +1248,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/08-le-bapteme-est-il-necessaire",
-       "o": 576834,
+       "o": 605419,
        "p": 4
       }
      ],
@@ -1264,7 +1264,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/09-le-seigneur-sera-votre-avocat",
-       "o": 570564,
+       "o": 585737,
        "p": 4
       }
      ],
@@ -1280,7 +1280,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/10-des-instructions-pour-bien-vivre",
-       "o": 571792,
+       "o": 588603,
        "p": 4
       }
      ],
@@ -1296,7 +1296,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/11-le-seigneur-de-votre-temps",
-       "o": 534465,
+       "o": 549699,
        "p": 4
       }
      ],
@@ -1312,7 +1312,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/12-pourquoi-tant-de-chretiens-celebrent-ils-le-dimanche",
-       "o": 557918,
+       "o": 573340,
        "p": 4
       }
      ],
@@ -1328,7 +1328,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/13-le-seigneur-de-vos-biens",
-       "o": 515278,
+       "o": 531756,
        "p": 4
       }
      ],
@@ -1344,7 +1344,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/14-le-seigneur-de-votre-corps",
-       "o": 563908,
+       "o": 579391,
        "p": 4
       }
      ],
@@ -1360,7 +1360,7 @@ window.BIBLIO = {
        "libelle": "Étude",
        "role": "tous",
        "f": "vivre-avec-jesus/15-il-vous-conduira-vers-son-eglise",
-       "o": 583193,
+       "o": 600415,
        "p": 4
       }
      ],

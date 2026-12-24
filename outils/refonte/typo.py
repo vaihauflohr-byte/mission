@@ -10,7 +10,10 @@ def fr(s):
     s = re.sub(r' »', NBSP + '»', s)
     return s
 
-import pyphen
+try:
+    import pyphen
+except ImportError:                 # sans le module pyphen : les coupures ordinaires (coupures.py)
+    import coupures as pyphen
 _DIC = pyphen.Pyphen(lang='fr_FR', left=3, right=3)
 SHY = '­'
 
@@ -43,4 +46,5 @@ def refs(html):
                   lambda m: NOWRAP.format(m.group(1)), html)
     html = re.sub(r'\b(Y) (?=<span style="white-space: nowrap">a-t-il)', r'\1' + NBSP, html)
     html = re.sub(r'(?<=\d) (?=\d{3}\b)', NBSP, html)
+    html = re.sub(r'\b([Ll]eçons?|versets?|chapitres?|p\.|vol\.|n°) (?=\d)', lambda m: m.group(1) + NBSP, html)
     return html

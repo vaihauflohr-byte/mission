@@ -419,7 +419,7 @@ def decaler_unite(u, dy):
     return dict(u, lignes=lignes)
 
 
-def poser(page, cle, u, opt, U, obst_segments, obst_images, arch, pb, poses):
+def poser(page, cle, u, opt, U, obst_segments, obst_images, arch, pb, poses, mesure=False):
     L = u['lignes']
     if abs(L[0]['dir'][0] - 1) > 0.01:
         return poser_tourne(page, cle, u, opt, pb)
@@ -427,6 +427,11 @@ def poser(page, cle, u, opt, U, obst_segments, obst_images, arch, pb, poses):
     fam = opt.get('famille', famille(u))
     st = style_commun(u)
     taille = opt.get('taille', L[0]['taille'])
+    # texte courant un peu plus petit dans tout le document (le français est plus long que l'anglais), le même partout
+    if REGLAGES.get('echelle_corps') and 10.5 <= taille <= 11.5 and L[0]['taille'] <= 11.5:
+        taille = round(taille * REGLAGES['echelle_corps'], 2)
+        if 'interligne' in opt:
+            opt = dict(opt, interligne=opt['interligne'] * REGLAGES['echelle_corps'])
     il = opt.get('interligne', interligne(u) * taille / L[0]['taille'])
     couleur = '#%06x' % L[0]['couleur']
     texte_anglais = texte_unite(u)
@@ -438,6 +443,11 @@ def poser(page, cle, u, opt, U, obst_segments, obst_images, arch, pb, poses):
     titre = len(L) == 1 and L[0]['taille'] >= 14          # titre et sous-titre de la couverture
     une_ligne = opt.get('ligne', entete or titre or (len(L) == 1 and len(sans_balises(html)) < 60 and aligne is not None))
 
+    if REGLAGES.get('repartir') and titre and 'ligne' not in opt and '<br' not in html and L[0]['bbox'][1] < page.rect.height - 90 \
+            and page.number > 0:
+        colonne = [l['bbox'][2] for v in U for l in v['lignes'] if abs(l['bbox'][0] - L[0]['bbox'][0]) < 6]
+        if largeur_html(html, fam, st, taille) * 0.93 > max(colonne + [L[0]['bbox'][2]]) - L[0]['bbox'][0]:
+            une_ligne = titre = False
     x0 = opt.get('gauche', min(l['bbox'][0] for l in L))
     propre_droite = max(l['bbox'][2] for l in L)
     haut, bas_anglais = L[0]['bbox'][1], L[-1]['bbox'][3]
@@ -500,7 +510,12 @@ def poser(page, cle, u, opt, U, obst_segments, obst_images, arch, pb, poses):
     rect.y0 = L[0]['base'] - decal
     if titre and L[0]['couleur'] < 0x404040 and L[0]['bbox'][1] < 150 and re.search(r'[gjpqyQJç,;]', sans_balises(html)):
         rect.y0 -= 0.18 * taille        # jambages : le titre remonte un peu pour ne pas toucher le bandeau noir
-    rect.y1 = max(bas, rect.y0 + il + 1)
+    # « ecart_min » : espace gardé sous le paragraphe quand l'original en laisse un (le texte se réduit un peu plutôt que
+    # de venir toucher ce qui suit)
+    ecart = min(REGLAGES.get('ecart_min', 0), max(0, bas - bas_anglais - 4)) if bas - bas_anglais > 9 and not une_ligne else 0
+    if ecart and any(abs(r.y0 - 1.5 - bas) < 0.1 and r.height < 5 for r in dessous):
+        ecart = 0                       # au-dessus d'une ligne-réponse : le trait est déjà assez loin
+    rect.y1 = max(bas - ecart, rect.y0 + il + 1)
 
     css = CSS_POLICES + (f"* {{font-family: {fam}; font-size: {taille}pt; line-height: {il}pt; margin: 0; padding: 0;"
                          f" color: {couleur};}}")
@@ -519,6 +534,19 @@ def poser(page, cle, u, opt, U, obst_segments, obst_images, arch, pb, poses):
         html = f'<b>{html}</b>'
     if 'i' in st and '<i>' not in html:
         html = f'<i>{html}</i>'
+    if mesure:
+        # hauteur du texte à sa taille normale, sans rien écrire : sert à répartir les paragraphes (repartir)
+        h = html
+        if not une_ligne and len(sans_balises(html)) >= 40 and opt.get('cesure', True):
+            h = re.sub(r'[A-Za-zÀ-ÿ\u00ad]+(?=' + NBSP + r'\d)', lambda m: m.group(0).replace('\u00ad', ''), cesure(html))
+        d = pymupdf.open()
+        p = d.new_page(width=page.rect.width, height=3000)
+        grand = pymupdf.Rect(rect.x0, 10, rect.x1, 2900)
+        if not une_ligne:
+            h = boite_sans_defaut(grand, h, css, arch) if h != html else h
+        reste, _ = p.insert_htmlbox(grand, h, css=css, archive=arch, scale_low=1)
+        return {'haut': rect.y0, 'h': grand.height - reste, 'x0': rect.x0, 'x1': rect.x1, 'base': L[0]['base'],
+                'haut_en': haut, 'bas_en': bas_anglais, 'titre': L[0]['taille'] >= 12.5, 'une_ligne': une_ligne}
     if not une_ligne and len(sans_balises(html)) >= 40 and opt.get('cesure', True):
         h = cesure(html)
         h = re.sub(r'[A-Za-zÀ-ÿ\u00ad]+(?=' + NBSP + r'\d)', lambda m: m.group(0).replace('\u00ad', ''), h)
@@ -544,6 +572,81 @@ def poser(page, cle, u, opt, U, obst_segments, obst_images, arch, pb, poses):
         poses.append(occupe)
         if bas - occupe.y1 < 4 and bas - bas_anglais > 9 and not une_ligne:
             pb.append(f'serré : {cle} ({bas - occupe.y1:.0f} pt au lieu de {bas - bas_anglais:.0f})')
+
+
+def repartir(page, a_poser, U2, obst_segments, obst_images, arch):
+    """Décalages verticaux qui gardent un espace entre les paragraphes quand le français prend plus de lignes que
+    l'anglais : dans chaque colonne, les textes placés entre deux éléments fixes (lignes-réponses, images, traits) glissent
+    dans la place libre. Rend {indice dans a_poser: points}."""
+    W, H = page.rect.width, page.rect.height
+    mobiles, fixes = {}, []
+    poses_id = {id(u) for _, u, _ in a_poser}
+    gardees = [l for v in U2 if id(v) not in poses_id for l in v['lignes']]
+    for i, (cle, u, opt) in enumerate(a_poser):
+        l0 = u['lignes'][0]
+        if (abs(l0['dir'][0] - 1) > 0.01 or '/' in cle or opt.get('decaler') or 'bas' in opt
+                or l0['bbox'][1] > H - 80 or (page.number == 0 and l0['taille'] >= 14)):
+            fixes.append(pymupdf.Rect(u['lignes'][0]['bbox']) | pymupdf.Rect(u['lignes'][-1]['bbox']))
+            continue
+        m = poser(page, cle, u, opt, U2, obst_segments, obst_images, arch, [], [], mesure=True)
+        # une marque (« a) », puce) gardée sur la même ligne : le texte ne bouge pas
+        if any(abs(l['base'] - m['base']) < 2.5 and l['bbox'][2] <= m['x0'] + 2 and l['bbox'][2] > m['x0'] - 60 for l in gardees):
+            fixes.append(pymupdf.Rect(m['x0'], m['haut_en'], m['x1'], max(m['bas_en'], m['haut'] + m['h'])))
+            continue
+        mobiles[i] = m
+    fixes += [rect_obstacle(l) for l in gardees]
+    fixes += [r for r in obst_images + obst_segments if r.width < W * 0.9]
+    res = {}
+    for cote in (0, 1):
+        ids = sorted((i for i, m in mobiles.items() if (m['x0'] >= W * 0.5) == bool(cote)), key=lambda i: mobiles[i]['haut_en'])
+        if not ids:
+            continue
+        g0, g1 = min(mobiles[i]['x0'] for i in ids), max(mobiles[i]['x1'] for i in ids)
+        F = [f for f in fixes if f.x0 < g1 - 2 and f.x1 > g0 + 2 and f.height < 200]
+        # suites de textes mobiles sans élément fixe entre eux
+        suites, cour = [], [ids[0]]
+        for a, b in zip(ids, ids[1:]):
+            ya, yb = mobiles[a]['bas_en'], mobiles[b]['haut_en']
+            if any(f.y0 > ya - 3 and f.y0 < yb + 1 for f in F):
+                suites.append(cour)
+                cour = []
+            cour.append(b)
+        suites.append(cour)
+        for S in suites:
+            haut_dispo = max([f.y1 + 8 for f in F if f.y0 < mobiles[S[0]]['haut_en'] + 1], default=mobiles[S[0]]['haut_en'])
+            haut_dispo = min(haut_dispo, mobiles[S[0]]['haut_en'])
+            dessous = [f.y0 - (1.5 if f.height < 5 else 6) for f in F if f.y0 > mobiles[S[-1]]['bas_en'] - 3]
+            bas_dispo = min(dessous + [max(H - 56, mobiles[S[-1]]['bas_en'] + 2)])
+            hauts = [mobiles[i]['haut_en'] for i in S]
+            hs = [mobiles[i]['h'] - (mobiles[i]['haut_en'] - mobiles[i]['haut']) for i in S]   # depuis le haut des lettres
+            hs = [max(h, 4) for h in hs]
+            g = []
+            for a, b in zip(S, S[1:]):
+                e = mobiles[b]['haut_en'] - mobiles[a]['bas_en']
+                g.append(max(0, min(e, 13 if mobiles[b]['titre'] and not mobiles[a]['titre'] else 8)))
+            # trop haut pour la place : on serre les paragraphes de plusieurs lignes, à parts égales
+            place = bas_dispo - haut_dispo - sum(g)
+            if sum(hs) > place:
+                gros = [k for k, i in enumerate(S) if mobiles[i]['h'] > 20]
+                autres = sum(h for k, h in enumerate(hs) if k not in gros)
+                if gros and place - autres > 0:
+                    f = (place - autres) / sum(hs[k] for k in gros)
+                    hs = [h * f if k in gros else h for k, h in enumerate(hs)]
+            y = list(hauts)
+            for k in range(1, len(S)):
+                y[k] = max(y[k], y[k - 1] + hs[k - 1] + g[k - 1])
+            if y[-1] + hs[-1] > bas_dispo:
+                y[-1] = bas_dispo - hs[-1]
+                for k in range(len(S) - 2, -1, -1):
+                    y[k] = min(y[k], y[k + 1] - g[k] - hs[k])
+            y[0] = max(y[0], haut_dispo)
+            for k in range(1, len(S)):
+                y[k] = max(y[k], y[k - 1] + hs[k - 1] + g[k - 1] - 0.01)
+            for k, i in enumerate(S):
+                dy = round(y[k] - hauts[k], 2)
+                if abs(dy) > 0.4:
+                    res[i] = dy
+    return res
 
 
 def preparer_html(v):
@@ -619,6 +722,15 @@ def construire(lettre, sortie=None):
                 a_poser.append((cle, u, opt))
         page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
         U2 = [w for v in U for w in remplacer.get(id(v), [v])]
+        if REGLAGES.get('repartir'):
+            dec = repartir(page, a_poser, U2, obst_segments, obst_images, arch)
+            for i, dy in dec.items():
+                cle, u, opt = a_poser[i]
+                u2 = decaler_unite(u, dy)
+                a_poser[i] = (cle, u2, opt)
+                U2 = [u2 if w is u else w for w in U2]
+                if os.environ.get('DEBUG_REP'):
+                    print(f'   {cle} décalée de {dy}')
         poses = []
         for cle, u, opt in a_poser:
             poser(page, cle, u, opt, U2, obst_segments, obst_images, arch, pb, poses)

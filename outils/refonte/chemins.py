@@ -22,7 +22,7 @@ OCR_CACHE = Path(os.environ.get("REFONTE_OCR_CACHE", "/home/claude/mission-work/
 
 # polices libres installées par le système (paquets Debian fonts-crosextra-caladea, fonts-liberation,
 # fonts-adf-gillius, fonts-ebgaramond, fonts-dejavu)
-CALADEA = Path("/usr/share/fonts/truetype/crosextra")
+CALADEA = Path(os.environ.get("REFONTE_CALADEA", "/usr/share/fonts/truetype/crosextra"))
 LIBERATION = Path("/usr/share/fonts/truetype/liberation")
 SYSTEME = [Path(d) for d in ("/usr/share/fonts/truetype/adf", "/usr/share/fonts/opentype/ebgaramond",
                              "/usr/share/fonts/truetype/dejavu")]

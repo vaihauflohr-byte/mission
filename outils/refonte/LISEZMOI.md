@@ -31,17 +31,33 @@ telles quelles.
 - `livret.py` : livrets imposés (deux pages par feuille) remis page par page dans l’ordre de lecture.
 - `sfc.py` (+ `refaire_scan.py`, `ocr.py`, `ocr_lot.py`) : *En quête de certitude* 1 à 30, livrets numérisés.
 - `aligner.py` : premier brouillon d’un document (unités anglaises -> paragraphes français déjà publiés).
-- `series/prendre_vie.py` : textes des sept leçons de *Prendre vie avec Jésus* -> `textes/pv-0N.json`.
-- `series/vivre_avec_jesus.py` : textes des quinze leçons de *Vivre avec Jésus* -> `textes/vj-NN.json`
-  (même gabarit en bleu ; part des brouillons alignés, corrigés leçon par leçon).
+- `reprendre.py` (+ `corrections.py`) : *Prendre vie avec Jésus* (`pv-01` à `07`) et *Vivre avec Jésus* (`vj-01` à `15`) : reporte
+  dans `textes/NOM.json` le texte du mode lecture (`outils/lecture/textes/`), traduit phrase par phrase de l’original. Chaque
+  paragraphe retrouve son unité par ses mots ; les cas particuliers (paragraphe partagé entre deux pages, dernière page…) sont
+  dans `corrections.py`. L’affichage met l’anglais et le français l’un sous l’autre : bon moyen de relire une leçon.
+- `paragraphe.py` : récrit un seul paragraphe d’un PDF déjà refait, sans repasser par l’original.
+- `coupures.py` : coupures de mots ordinaires, quand le module `pyphen` manque.
 - `publier.py` : copie `sortie/` à la place des PDF du site (mêmes noms de fichiers) et met à jour
   `donnees/bibliotheque.js`, `outils/documents/resultat.json` et `liste.json` (source `refonte`).
-- `textes/` : les traductions françaises de chaque document (`textes/brouillons/` : premiers jets alignés).
+- `textes/` : les traductions françaises de chaque document.
 
 ## Refaire et publier un document
 
     cd outils/refonte
-    python3 series/prendre_vie.py 5      # textes/pv-05.json
+    python3 reprendre.py pv-05 --ecrire  # textes/pv-05.json, d’après le mode lecture
     python3 natif.py pv-05               # sortie/pv-05.pdf + liste des unités réduites ou serrées
     python3 natif.py planche pv-05       # vérification visuelle
     python3 publier.py pv 5              # sur le site (séries : sfc, pv, vj) ; puis ?v= de bibliotheque.js et CACHE de sw.js
+
+## Le français prend plus de place que l’anglais
+
+Réglages du document (champ `reglages` de `textes/NOM.json`), pour garder tout le texte sans le condenser :
+
+- `echelle_corps` (0,955) : le texte courant un peu plus petit, le même dans toute la leçon ;
+- `repartir` : dans chaque colonne, les paragraphes glissent dans la place libre entre les lignes-réponses, et un titre trop
+  long passe sur deux lignes ;
+- `ecart_min` (6) : l’espace gardé entre deux paragraphes ; un paragraphe qui déborde se réduit de quelques pour cent.
+
+`REFONTE_CALADEA` : dossier de la police Caladea (par défaut celle du système). Les PDF publiés portent une version plus étroite
+que celle du paquet Debian : `python3 polices_des_pdf.py DOSSIER` la remonte, avec Mr Dafoe (titres), en réunissant les lettres
+embarquées dans les PDF du site.
