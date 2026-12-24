@@ -39,7 +39,7 @@ with sync_playwright() as p:
     sous = lambda t: pg.evaluate("(t) => { const z = [...document.querySelectorAll('.lec-q textarea')].find((x) => x.value === t); return z ? z.closest('.lec-q').textContent.replace(/\\s+/g, ' ') : ''; }", t)
     lire(e1); verifier("deux blancs devenus des cases", "deux composantes" in sous("mentales") and "deux composantes" in sous("spirituelles"))
     verifier("la réponse a pris son nouveau numéro", pg.evaluate("(d) => localStorage.getItem(`mission.rep.${d}.qb4`) === 'mentales' && localStorage.getItem(`mission.rep.${d}.b4`) === null", e1))
-    lire(e2); verifier("la case du guide de l'animateur", "témoigner notre AMOUR" in sous("en les écoutant"))
+    lire(e2); verifier("la case du guide de l'animateur", "montrer notre AMOUR" in sous("en les écoutant"))
     sans = pg.evaluate("document.querySelectorAll('.lecture-texte [data-avant]').length"); vus = pg.evaluate("document.querySelectorAll('.lecture-texte [data-avant] textarea').length")
     verifier("les anciennes cases vides ne se montrent pas", sans == 0 or vus <= sans, f"{sans} questions, {vus} cases")
 

@@ -100,3 +100,110 @@ DESSINS = {
 <rect x="171.0" y="168" width="202.0" height="24" rx="4" fill="var(--l-accent)" opacity=".78"/><text x="272.0" y="185" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-carte)">1 290 ans <tspan font-weight="400">(Daniel 12:11)</tspan></text><text x="171.0" y="207" text-anchor="start" font-size="13.5" fill="var(--l-texte)">508</text><text x="373.0" y="207" text-anchor="end" font-size="13.5" fill="var(--l-texte)">1798</text>
 <rect x="175.7" y="222" width="197.3" height="24" rx="4" fill="var(--l-accent)" opacity=".78"/><text x="274.4" y="239" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-carte)">1 260 ans <tspan font-weight="400">(Daniel 12:7)</tspan></text><text x="175.7" y="261" text-anchor="start" font-size="13.5" fill="var(--l-texte)">538</text><text x="373.0" y="261" text-anchor="end" font-size="13.5" fill="var(--l-texte)">1798</text></g></svg>"""),
 }
+
+
+# ———— Les frises de dates et les encadrés de Daniel (9, 11 et 12), avec les mots des schémas d’origine ————
+_POLICE = '<g font-family="Atkinson Hyperlegible,sans-serif">'
+
+
+def _mots(x, y, lignes, ancre="middle", taille=13.5, gras=1, pas=16):
+    """des lignes l’une sous l’autre ; les « gras » premières en gras"""
+    return "".join(f'<text x="{x}" y="{y + k * pas}" text-anchor="{ancre}" font-size="{taille}"{" font-weight=\"700\"" if k < gras else ""}'
+                   f' fill="var(--l-texte)">{l}</text>' for k, l in enumerate(lignes))
+
+
+def _accolade(x1, x2, y, mots, ancre="middle", taille=13.5):
+    """une durée : son nom, puis une accolade de x1 à x2"""
+    x = {"start": x1, "middle": (x1 + x2) / 2, "end": x2}[ancre]
+    return (f'<text x="{x:g}" y="{y}" text-anchor="{ancre}" font-size="{taille}" font-weight="700" fill="var(--l-texte)">{mots}</text>'
+            f'<path d="M{x1} {y + 14}v-7H{x2}v7" fill="none" stroke="var(--l-accent)" stroke-width="2"/>')
+
+
+def _axe(x1, x2, y, reperes):
+    return (f'<path d="M{x1} {y}H{x2}" stroke="var(--l-accent)" stroke-width="3"/>'
+            + "".join(f'<path d="M{x} {y - 6}v12" stroke="var(--l-accent)" stroke-width="2.5"/>' for x in reperes))
+
+
+def _fil(x, y1, y2):
+    return f'<path d="M{x} {y1}V{y2}" stroke="var(--l-accent)" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>'
+
+
+def _case(x, y, l, h, lignes, gras=1, taille=13.5, pas=16):
+    d = y + (h - pas * (len(lignes) - 1)) / 2 + 5
+    return (f'<rect x="{x}" y="{y}" width="{l}" height="{h}" rx="6" fill="var(--l-accent-pale)" stroke="var(--l-accent)" stroke-width="1.5"/>'
+            + _mots(x + l / 2, d, lignes, taille=taille, gras=gras, pas=pas))
+
+
+def _svg(h, *morceaux):
+    return f'<svg viewBox="0 0 400 {h}" role="img" aria-label="{{titre}}">{_POLICE}' + "".join(morceaux) + "</g></svg>"
+
+
+DESSINS.update({
+    "daniel9-alliance": (
+        "Daniel 9:4-13, l’alliance : miséricorde envers les fidèles et jugement sur les infidèles, l’alliance est confirmée (versets 4, 12 et 13) ; "
+        "le péché est confessé, nous avons tous péché (versets 5, 6, 10 et 11) ; la loi de Dieu est expliquée, elle révèle tout péché. "
+        "Qui est notre seul espoir ? Le Seigneur : sa justice révèle le péché, sa miséricorde pardonne le péché",
+        _svg(370, _mots(200, 20, ["Daniel 9:4-13 — L’alliance"], taille=16),
+             _case(8, 36, 186, 50, ["Miséricorde", "envers les fidèles"]), _case(206, 36, 186, 50, ["Jugement", "sur les infidèles"]),
+             '<path d="M101 86l99 24 99-24" fill="none" stroke="var(--l-accent)" stroke-width="1.5"/>',
+             _case(90, 110, 220, 50, ["L’alliance confirmée", "Versets 4, 12 et 13"]),
+             _case(8, 178, 186, 68, ["Le péché confessé", "Nous avons tous péché", "Versets 5, 6, 10 et 11"]),
+             _case(206, 178, 186, 68, ["La loi de Dieu expliquée", "Elle révèle tout péché"]),
+             _mots(200, 276, ["Qui est notre seul espoir ? Le Seigneur"], taille=15),
+             _case(8, 296, 186, 58, ["Sa justice", "révèle le péché"]), _case(206, 296, 186, 58, ["Sa miséricorde", "pardonne le péché"]))),
+    "daniel9-69": (
+        "69 semaines, jusqu’au Messie, le Prince : de 457 av. J.-C., décret de reconstruction, à 27 apr. J.-C., onction du Christ",
+        _svg(130, _accolade(30, 370, 22, "69 semaines — jusqu’au Messie, le Prince", taille=15), _axe(30, 370, 62, (30, 370)),
+             _mots(20, 90, ["457 av. J.-C.", "Décret de", "reconstruction"], "start"), _mots(380, 90, ["27 apr. J.-C.", "Onction", "du Christ"], "end"))),
+    "daniel9-semaines": (
+        "69 semaines, jusqu’au Messie, le Prince : 7 semaines et 62 semaines, de 457 av. J.-C., décret de reconstruction, à 27 apr. J.-C., Christ oint ; "
+        "puis 1 semaine ; au milieu, 31 apr. J.-C., Christ crucifié",
+        _svg(226, _accolade(30, 262, 20, "69 semaines — jusqu’au Messie, le Prince", "start"), _accolade(30, 108, 58, "7 semaines"),
+             _accolade(108, 262, 58, "62 semaines"), _accolade(262, 370, 58, "1 semaine"), _axe(30, 370, 98, (30, 108, 262, 316, 370)),
+             _mots(20, 126, ["457 av. J.-C.", "Décret de", "reconstruction"], "start"), _mots(256, 126, ["27 apr. J.-C.", "Christ oint"]),
+             _fil(316, 108, 168), _mots(316, 184, ["31 apr. J.-C.", "Christ crucifié"]))),
+    "daniel9-70": (
+        "70 semaines déterminées pour ton peuple, de 457 av. J.-C., décret de reconstruction, à 34 apr. J.-C., Étienne lapidé : 7 semaines, jusqu’en 408 av. J.-C., "
+        "reconstruction achevée ; 62 semaines, jusqu’en 27 apr. J.-C., Christ oint, ce qui fait 69 semaines, jusqu’au Messie, le Prince ; "
+        "1 semaine ; au milieu, 31 apr. J.-C., Christ crucifié",
+        _svg(264, _accolade(24, 376, 20, "70 semaines déterminées pour ton peuple"), _accolade(24, 228, 58, "69 semaines — jusqu’au Messie, le Prince", "start"),
+             _accolade(24, 102, 96, "7 semaines"), _accolade(102, 228, 96, "62 semaines"), _accolade(228, 376, 96, "1 semaine"),
+             _axe(24, 376, 136, (24, 102, 228, 296, 376)), _mots(14, 164, ["457 av. J.-C.", "Décret de", "reconstruction"], "start"),
+             _mots(224, 164, ["27 apr. J.-C.", "Christ oint"]), _mots(390, 164, ["34 apr. J.-C.", "Étienne", "lapidé"], "end"),
+             _mots(124, 222, ["408 av. J.-C.", "Reconstruction", "achevée"]),
+             _fil(296, 146, 206), _mots(290, 222, ["31 apr. J.-C.", "Christ crucifié"]))),
+    "daniel9-2300": (
+        "2300 jours, purification du sanctuaire : de 457 av. J.-C., décret de reconstruction, à 1844, sanctuaire purifié. 70 semaines déterminées pour ton peuple, "
+        "jusqu’en 34 apr. J.-C., Étienne lapidé ; 69 semaines, jusqu’au Messie, le Prince : 7 semaines, jusqu’en 408 av. J.-C., reconstruction achevée, "
+        "et 62 semaines, jusqu’en 27 apr. J.-C., Christ oint ; 1 semaine ; au milieu, 31 apr. J.-C., Christ crucifié",
+        _svg(302, _accolade(24, 376, 20, "2300 jours — purification du sanctuaire"), _accolade(24, 300, 58, "70 semaines déterminées pour ton peuple"),
+             _accolade(24, 200, 96, "69 semaines — jusqu’au Messie, le Prince", "start"), _accolade(24, 100, 134, "7 semaines", taille=13),
+             _accolade(100, 200, 134, "62 semaines", taille=13), _accolade(200, 300, 134, "1 semaine", taille=13),
+             _axe(24, 376, 174, (24, 100, 200, 250, 300, 376)), _mots(14, 202, ["457 av. J.-C.", "Décret de", "reconstruction"], "start"),
+             _mots(196, 202, ["27 apr. J.-C.", "Christ oint"]), _mots(312, 202, ["34 apr. J.-C.", "Étienne", "lapidé"]),
+             _mots(120, 260, ["408 av. J.-C.", "Reconstruction", "achevée"]), _fil(250, 184, 244), _mots(244, 260, ["31 apr. J.-C.", "Christ crucifié"]),
+             _fil(376, 184, 244), _mots(388, 260, ["1844", "Sanctuaire", "purifié"], "end"))),
+    "daniel11-prince": (
+        "Daniel 11:22 : Jésus, le Prince de l’alliance, est brisé. Daniel 10:21 et 11:1 : Micaël, le Prince, s’est levé ; Israël est libéré de Babylone, "
+        "reconstruction et retour à Jérusalem. Daniel 12:1-3 : Micaël, le Prince, se lèvera ; le peuple de Dieu est délivré à la fin, entrée dans la nouvelle Jérusalem",
+        _svg(226, _case(80, 8, 240, 68, ["Daniel 11:22", "Jésus, le Prince de l’alliance,", "est brisé"]),
+             '<path d="M101 104l99-28 99 28" fill="none" stroke="var(--l-accent)" stroke-width="1.5"/>',
+             _case(6, 104, 190, 112, ["Daniel 10:21 ; 11:1", "Micaël, le Prince, s’est levé", "Israël libéré de Babylone :", "reconstruction et retour", "à Jérusalem"]),
+             _case(204, 104, 190, 112, ["Daniel 12:1-3", "Micaël, le Prince, se lèvera", "Le peuple de Dieu délivré", "à la fin : entrée dans", "la nouvelle Jérusalem"]))),
+    "daniel12-periodes": (
+        "Les périodes prophétiques de Daniel. 2300 ans, Daniel 8:14 : de 457 av. J.-C. à 1844 apr. J.-C. 490 ans, Daniel 9 : de 457 av. J.-C. à 34 ; "
+        "les 7 dernières années vont de 27 à 34. 1335 ans, 12:12 : de 508 à 1843. 1290 ans, 12:11 : de 508 à 1798. 1260 ans, 12:7 : de 538 à 1798. "
+        "27, baptême de Jésus ; 31, mort de Jésus ; 34, Évangile aux nations ; 508, armée de Clovis ; 538, pleine puissance papale ; 1798, blessure papale. "
+        "Que s’est-il passé en 1843 ?",
+        _svg(416, _mots(200, 18, ["Les périodes prophétiques de Daniel"], taille=15.5), _accolade(20, 384, 44, "2300 ans — Daniel 8:14"),
+             _accolade(20, 142, 82, "490 ans — Daniel 9", taille=13), _accolade(76, 142, 120, "7 ans"), _accolade(178, 346, 82, "1335 ans — 12:12"),
+             _accolade(178, 270, 120, "1290 ans — 12:11", "start"), _accolade(210, 270, 158, "1260 ans — 12:7", "start"),
+             _axe(20, 384, 200, (20, 76, 108, 142, 178, 210, 270, 346, 384)),
+             *(f'<text transform="translate({x + 5} 214) rotate(-90)" text-anchor="end" font-size="13.5" fill="var(--l-texte)">{m}</text>' for x, m in (
+                 (20, '<tspan font-weight="700">457 av. J.-C.</tspan>'), (76, '<tspan font-weight="700">27</tspan> — Baptême de Jésus'),
+                 (108, '<tspan font-weight="700">31</tspan> — Mort de Jésus'), (142, '<tspan font-weight="700">34</tspan> — Évangile aux nations'),
+                 (178, '<tspan font-weight="700">508</tspan> — Armée de Clovis'), (210, '<tspan font-weight="700">538</tspan> — Pleine puissance papale'),
+                 (270, '<tspan font-weight="700">1798</tspan> — Blessure papale'), (346, '<tspan font-weight="700">1843</tspan>'),
+                 (384, '<tspan font-weight="700">1844 apr. J.-C.</tspan>'))),
+             _case(290, 356, 104, 50, ["Que s’est-il passé", "en 1843 ?"], gras=0, taille=12.5))),
+})

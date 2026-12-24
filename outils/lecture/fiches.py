@@ -35,17 +35,18 @@ il remplace la conversion du PDF (convertir.py l'appelle).
 Une série a parfois deux versions de chaque leçon, « participant » et « réponses » : un seul texte, sans ce suffixe, donne
 les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). Ce qui suit « => » n'est que pour l'animateur
 (dans une étude en une seule version, la réponse « => … » est montrée à tous, sous la case) :
-    =coches Objectifs de la semaine    intertitre, puis ses cases à cocher (☐ …)
+    =coches Objectifs de la semaine    intertitre, puis ses cases à cocher (☐ … ; « ☐ {3} … » : la case n° 3, quand l'ordre a changé) ;
+                                       « =coches » seul : pas d'intertitre (des cases à part de la question qui précède)
     =verset Jean 3:16 | « … »          le verset à mémoriser, puis l'intertitre « La leçon »
     ? | La question ?                  question sans numéro
     | « Faisons l'homme [[à notre image]] »   dans le cadre de la question : le blanc à remplir, ou la réponse écrite
     | • Genèse 1:29                    dans le cadre de la question : une liste
     =mots action | expérience          les mots proposés pour ces blancs
     - Genèse 1:29 => La réponse        une ligne à remplir ; l'animateur lit la réponse à la place (« => + La réponse » :
-                                       il lit aussi l'intitulé)
+                                       il lit aussi l'intitulé ; « => Ceci => Cela => • Un point » : une réponse en plusieurs paragraphes)
     + Tenez vos promesses… => La réponse      un volet : son texte est montré aux deux, avec sa case ou sa réponse
     ☐ Une affirmation => Erreur        à cocher ; l'animateur lit le corrigé
-    => La réponse attendue             un paragraphe de la réponse (=> • … : une liste ; => 1. … => 2. … : une liste numérotée)
+    => La réponse attendue             un paragraphe de la réponse (=> • … : une liste ; => ◦ … : une liste sous ce point ; => 1. … => 2. … : une liste numérotée)
     =animateur Une remarque            réservé à l'animateur (plusieurs lignes de suite : un seul cadre ; « • … », « 1. … » : des listes)
     ### Un titre                       petit intertitre ;  1. 2. 3. : liste numérotée
     =styles                            le tableau des quatre styles parentaux
@@ -55,6 +56,7 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
     =notes                             une case libre, « Mes notes »
     =score 25                          « Mon score : … / 25 », à écrire (rien pour l'animateur)
     =poeme … =fin                      un poème : une strophe par ligne, « / » entre deux vers
+    =plan … =fin                       un plan : « A. … », puis « 1. … », « i. … », « a. … », « 1) … », chaque niveau en retrait d'une espace de plus
     =classer                           puis « - Tite 2:6 | « … » => 3, 7 » : des versets à classer sous les questions de l'étude
     =source chap. 1, p. 7              d'où le texte est adapté (LIVRE_SOURCE, ou « titre | précision »)
     =abreviations AH CG                les livres cités en abrégé
@@ -184,7 +186,8 @@ class Fiche:
         l = []
         for t in items:
             self.coches += 1
-            l.append(f'<li><label><input type="checkbox" data-c="{self.coches}"><span>{texte(t)}</span></label></li>')
+            m = re.match(r"\{(\d+)\} *", t)            # « ☐ {3} … » : la case garde le numéro qu'elle avait, si l'ordre a changé
+            l.append(f'<li><label><input type="checkbox" data-c="{m.group(1) if m else self.coches}"><span>{texte(t[m.end():] if m else t)}</span></label></li>')
         return f'<ul class="lec-coches{classe}">' + "".join(l) + "</ul>"
 
     def choix(self, num, q, l, classe=""):
@@ -240,19 +243,38 @@ class Fiche:
         court = len(reponse) <= 45 and ":" not in reponse
         return f"{a} {texte(reponse[2:])}" if seule else f"<strong>{a}</strong>{' : ' if court else '<br>'}{texte(reponse[2:])}"
 
+    def volet(self, intitule, reponse):
+        """une ligne et sa réponse ; « => Ceci => Cela => • Un point » : des paragraphes, puis une liste"""
+        p = [x.strip() for x in reponse.split("=>")]
+        h, puces = self.avec_intitule(intitule, p[0]), []
+        for x in p[1:] + [""]:
+            if x.startswith("• "):
+                puces.append(f"<li>{texte(x[2:])}</li>")
+                continue
+            if puces:
+                h, puces = h + '<ul class="lec-liste">' + "".join(puces) + "</ul>", []
+            if x:
+                h += f"<br>{texte(x)}"
+        return h
+
     def reponse(self, lignes, etiquette="Réponse"):
         """le cadre de la réponse attendue ; « • » : une liste ; « 1. », « 2. »… : une liste numérotée"""
         l, puces, rangs = [f'<p class="lec-etiquette">{etiquette}</p>'], [], []
+        sous = lambda p: texte(p[0]) + '<ul class="lec-liste">' + "".join(f"<li>{texte(x)}</li>" for x in p[1:]) + "</ul>"
         def vider():
             for genre, liste in (("ul", puces), ("ol", rangs)):
                 if liste:
-                    l.append(f'<{genre} class="lec-liste">' + "".join(f"<li>{texte(p)}</li>" for p in liste) + f"</{genre}>")
+                    l.append(f'<{genre} class="lec-liste">' + "".join(f"<li>{texte(p) if isinstance(p, str) else sous(p)}</li>" for p in liste) + f"</{genre}>")
                     liste.clear()
         for x in lignes:
             if isinstance(x, str) and x.startswith("• "):
                 if rangs:
                     vider()
                 puces.append(x[2:])
+                continue
+            if isinstance(x, str) and x.startswith("◦ ") and (puces or rangs):      # une liste dans la liste
+                liste = puces or rangs
+                liste[-1] = ([liste[-1]] if isinstance(liste[-1], str) else liste[-1]) + [x[2:]]
                 continue
             if isinstance(x, str) and x.startswith(f"{len(rangs) + 1}. ") and (rangs or f"{x[:1]}" == "1" and any(isinstance(y, str) and y.startswith("2. ") for y in lignes)):
                 if puces:
@@ -266,7 +288,7 @@ class Fiche:
 
     def cadre(self, num, q, L, i):
         """une question et tout ce qui lui appartient : phrases à compléter, lignes à remplir, volets, réponse attendue"""
-        corps = [f"<p><strong>{texte(q)}</strong></p>"]
+        corps = [f"<p><strong>{texte(q)}</strong></p>"] if q.strip() else []      # « ? 5 | » : la phrase à compléter est elle-même la question
         pris = lambda signe: i < len(L) and (L[i].startswith(signe + " ") or L[i] == signe)
         couper = lambda x: tuple(p.strip() for p in (x.split("=>", 1) if "=>" in x else (x, "")))
         pose, reponse, blancs = False, [], False
@@ -306,7 +328,7 @@ class Fiche:
                         corps.append('<ul class="lec-liste">' + "".join(f"<li>{texte(a)}</li>" for a in nommes) + "</ul>")
                 elif signe == "-" and self.animateur:
                     genre = "ul" if nommes else "ol"
-                    reponse.append((f'<{genre} class="lec-liste">' + "".join(f"<li>{self.avec_intitule(a, b)}</li>" for a, b in items if b) + f"</{genre}>",))
+                    reponse.append((f'<{genre} class="lec-liste">' + "".join(f"<li>{self.volet(a, b)}</li>" for a, b in items if b) + f"</{genre}>",))
                 elif signe == "-":
                     corps.append(self.lignes([a or ("Autre exemple" if nommes else "") for a, _ in items]))
                 elif self.animateur:
@@ -421,8 +443,9 @@ class Fiche:
                 if not pose:
                     corps.append(self.case())
                 S.append(f'<div class="lec-q"><span class="lec-q-num" aria-hidden="true">{num}</span><div class="lec-q-corps">{"".join(corps)}</div></div>')
-            elif x.startswith("=coches "):
-                S.append(self.titre(x[8:]))
+            elif x.startswith("=coches ") or x == "=coches":
+                if x[8:]:
+                    S.append(self.titre(x[8:]))
                 items = []
                 while i < len(L) and L[i].startswith("☐ "):
                     items.append(L[i][2:])
@@ -500,6 +523,14 @@ class Fiche:
                     i += 1
                 i += 1
                 S.append('<blockquote class="lec-citation lec-poeme">' + "".join(strophes) + "</blockquote>")
+            elif x == "=plan":
+                while L[i] != "=fin":
+                    m = re.match(r"( *)(?:((?:[A-Z]|[a-z]+|\d+)[.)]) +)?(.+)$", L[i])
+                    n = len(m.group(1)) + 1
+                    marque = f'<b class="lec-marque">{m.group(2)}</b> ' if m.group(2) else ""
+                    S.append(f'<p class="lec-plan n{n}">{marque}{texte(m.group(3))}</p>')
+                    i += 1
+                i += 1
             elif x == "=styles":
                 S.append('<div class="lec-table lec-matrice"><table><tr><td></td><td>Soutien élevé</td><td>Soutien faible</td></tr>' + "".join(
                     f"<tr><td>{nom}</td>" + "".join(f"<td><strong>{c[0]}</strong><ul>" + "".join(f"<li>{t}</li>" for t in c[1:]) + "</ul></td>" for c in (a, b)) + "</tr>"
@@ -634,7 +665,11 @@ class Fiche:
                 raise ValueError(f"{self.doc} : balise inconnue « {x} »")
             elif re.match(r"\*\*À noter\*\*[\s\u00a0]*[—:]?[\s\u00a0]*", x):
                 t = re.sub(r"^\*\*À noter\*\*[\s\u00a0]*[—:]?[\s\u00a0]*", "", x)
-                S.append(f'<p class="lec-remarque"><strong>À noter</strong> {texte(t)}</p>')
+                paras = [t] if t else []
+                while not t and i < len(L) and L[i].startswith(">>"):         # la remarque est elle-même une citation
+                    paras.append(L[i].lstrip(">").strip())
+                    i += 1
+                S.append('<p class="lec-remarque"><strong>À noter</strong> ' + "<br><br>".join(self.extrait(p) if not t else texte(p) for p in paras) + "</p>")
             else:
                 S.append(f"<p>{texte(x)}</p>")
         return "\n".join(S)

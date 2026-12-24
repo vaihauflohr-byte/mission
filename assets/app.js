@@ -757,7 +757,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "19";
+  const VERSION_RECHERCHE = "20";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1494,7 +1494,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "29";
+  const VERSION_LECTURE = "30";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -3155,7 +3155,7 @@
   }
 
   // ---------- shorts des études : une idée clé et un verset clé par étude (donnees/shorts.json, outils/shorts/) ----------
-  const VERSION_SHORTS = "17";
+  const VERSION_SHORTS = "18";
   let shortsCharges = null;
   let shortsPrets = null;   // la liste, une fois lue : l’accueil se dessine alors d’un seul coup
   function chargerShorts() {
@@ -7218,7 +7218,7 @@
   }
 
   // ---------- autour d’un passage biblique : l’apprendre par cœur, les études qui le citent (donnees/versets.json) ----------
-  const VERSION_VERSETS = "17";
+  const VERSION_VERSETS = "18";
   let indexVersets = null;
   function chargerIndexVersets() {
     if (!indexVersets) {

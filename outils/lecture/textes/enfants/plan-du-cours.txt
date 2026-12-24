@@ -1,22 +1,21 @@
-=soustitre Élever les enfants de Dieu : une série d’études sur l’éducation chrétienne des enfants
-Ce plan est celui du cours tel qu’il a été donné la première fois, en treize semaines. Les douze leçons de la série en reprennent les sujets ; la fiche de révision sert à la dernière rencontre.
+=soustitre Série d’études sur l’éducation chrétienne des enfants : Élever les enfants de Dieu
 =tableau
-Semaine | Sujet
-1 | Introduction
-2 | Une mission divine confiée aux parents
-3 | Premiers pas : la leçon de l’amour
-4 | Premiers pas : la leçon de la confiance
-5 | Deuxième étape : obéissance et discipline
-6 | La spiritualité dans la petite enfance
-7 | Le développement spirituel
-8 | Construire la spiritualité de la famille
-9 | Le sabbat, un jour pour les familles
-10 | L’Église et l’enfant
-11 | Face au monde
-12 | L’éducation chrétienne
-13 | Révision et témoignages
+Semaine | Sujet | Date
+1 | Introduction | 3 octobre 2015
+2 | Une mission divine confiée aux parents | 10 octobre 2015
+3 | Premiers pas : la leçon de l’amour | 17 octobre 2015
+4 | Premiers pas : la leçon de la confiance | 24 octobre 2015
+5 | Deuxièmes pas : obéissance et discipline | 31 octobre 2015
+6 | La spiritualité dans la petite enfance | 7 novembre 2015
+7 | Le développement spirituel | 14 novembre 2015
+8 | Construire la spiritualité de la famille | 21 novembre 2015
+9 | Le sabbat, un jour pour les familles | 28 novembre 2015
+10 | L’Église et l’enfant | 5 décembre 2015
+11 | Face au monde | 12 décembre 2015
+12 | L’éducation chrétienne | 19 décembre 2015
+13 | Révision et témoignage | 26 décembre 2015
 =fin
-## Les livres du cours
-• _Le Foyer chrétien_ (The Adventist Home, AH), Ellen G. White
-• _Child Guidance_ (CG, « Guide de l’enfant »), Ellen G. White
-• _Comment aider votre enfant à vraiment aimer Jésus_ (How to Help Your Child Really Love Jesus, HH), Donna J. Habenicht
+## Références
+• _Le Foyer chrétien_ (_Adventist Home_)
+• _Child Guidance_
+• _Comment aider votre enfant à vraiment aimer Jésus_ (_How to Help Your Child Really Love Jesus_, HH), Donna J. Habenicht, Ed.D.

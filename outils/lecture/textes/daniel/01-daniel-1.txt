@@ -1,63 +1,58 @@
 =soustitre Donner son cœur
-## Un livre pour notre temps
-Le livre de Daniel a fasciné bien des gens, à travers les siècles : Isaac Newton, le père de la physique moderne ; Christophe Colomb ; Anne Bradstreet, la première poétesse d’Amérique ; Timothy Dwight, président de l’université Yale. Il a touché des rois et ébranlé des sceptiques. Mais surtout, il a changé des vies, et conduit des personnes à Jésus.
-? 1 | Que recommande Jésus, au sujet du livre de Daniel ? Matthieu 24:15
-? | Quelles sont les trois choses que Jésus dit de ce livre ? Complétez.
-| Daniel est un [[prophète]].
-| Nous devons [[lire]] le livre de Daniel.
-| Celui qui lit doit [[faire attention]], et comprendre ce que dit le prophète.
+## Introduction
+Le livre de Daniel a fasciné de nombreuses personnes à travers les siècles. Des hommes d’État, des philosophes, des éducateurs et des chefs religieux célèbres ont été attirés, captivés et inspirés par son étude. Parmi eux, citons Sir Isaac Newton, le fondateur de la physique moderne ; Christophe Colomb, l’un des premiers à découvrir l’Amérique ; Anne Bradstreet, la première poétesse américaine ; et Timothy Dwight, le premier président de l’université Yale. L’étude du livre de Daniel a touché des monarques, interpellé les sceptiques de la Bible et bouleversé des continents. Mais, ce qui est peut-être le plus important, elle a changé des vies et attiré des personnes à Jésus.
+? 1 | De qui la recommandation, au sujet de Daniel, mérite-t-elle une attention particulière ? Matthieu 24:15
+? | Quelles sont les trois choses que Jésus dit à propos de ce livre ?
+| a. Daniel est un [[…]].
+| b. Nous devons [[…]] le livre de Daniel.
+| c. Le lecteur doit être capable de [[…]] ce que dit le prophète.
 ? 2 | Qui pourra vraiment comprendre le livre de Daniel ? Daniel 12:4, 10
-**À noter** — Les sages comprendront. Mais comment devient-on sage ? En demandant la sagesse à Dieu (Jacques 1:5), et en étudiant les Écritures (2 Timothée 3:15).
-? 3 | De quelle époque ce livre parle-t-il surtout ? Daniel 12:9
-**À noter** — Les six premiers chapitres sont des récits : ils montrent comment vivre dans les derniers jours. Les six derniers sont des prophéties, où l’expression « le temps de la fin » revient souvent. Ils racontent l’histoire du temps de Daniel jusqu’à nos jours, et au-delà ; et chaque prophétie ajoute des détails à la précédente.
-## Jérusalem est prise
-? 4 | Qu’arrive-t-il à Jérusalem ? Qui l’a permis ? Daniel 1:1-2
-**À noter** — Ésaïe, Jérémie et Ézéchiel l’expliquent : le peuple avait renié Dieu et lui désobéissait ; alors Dieu l’a livré aux Babyloniens. Remarquez le verbe **donner** : il est la clé de ce chapitre. Deux puissances offrent leurs dons, le vrai Dieu du ciel, et les faux dieux de Babylone.
-## Les cadeaux du roi
-? 5 | Que donne Nebucadnetsar aux captifs d’Israël, et pourquoi ?
+**À noter** — Les sages comprendront, mais comment devient-on sage ? Un auteur biblique indique que la sagesse s’acquiert en la demandant à Dieu (Jacques 1:5), et un autre indique qu’elle vient de la recherche et de l’étude des Écritures (2 Timothée 3:15).
+? 3 | Sur quelle époque de l’histoire de la terre le livre de Daniel se concentre-t-il ? Daniel 12:9
+**À noter** — Les six premiers chapitres de Daniel sont des récits qui montrent comment vivre dans les derniers jours. Dans les six derniers chapitres prophétiques, l’expression « temps de la fin » ou « derniers jours » revient fréquemment. Le livre retrace l’histoire depuis l’époque de Daniel jusqu’à nos jours et au-delà, ajoutant sans cesse de nouveaux détails à la chronologie prophétique de Dieu.
+? 4 | Qu’est-il arrivé à Jérusalem et qui a permis que cela se produise ? Daniel 1:1-2
+**À noter** — En lisant les grands prophètes Ésaïe, Jérémie et Ézéchiel, on découvre les raisons pour lesquelles Dieu a « donné » son peuple entre les mains des Babyloniens. Le reniement et la désobéissance sont les raisons pour lesquelles Dieu a permis que son peuple soit vaincu par les Babyloniens. Le mot « donna » ou « donner » est un mot très important dans ce chapitre. On y voit deux puissances promettre de « donner » des choses. L’une est le vrai Dieu du ciel, l’autre, les faux « dieux » de Babylone.
+? 5 | Qu’a donné Nebucadnetsar (qui se considérait comme un dieu) aux captifs du pays d’Israël, et pourquoi ? Daniel 1:3-7
 - Daniel 1:3-4
 - Daniel 1:5
 - Daniel 1:6-7
-**À noter** — Par ses dons, le roi veut prendre le cœur de ces jeunes gens. Il veut aussi discréditer le sanctuaire de leur Dieu, et l’idée qu’ils sont un peuple à part. Il leur promet la réussite : l’éducation de Babylone, et la nourriture de sa table (n’oublions pas que le peuple le prenait pour un dieu). Enfin, il leur donne même de nouveaux noms.
-? 6 | Comparez ces noms. Voyez-vous ce que le roi veut changer ?
+**À noter** — Par ses dons, le roi de Babylone cherchait à voler le cœur de ces jeunes gens. Il voulait aussi discréditer le sanctuaire de leur Dieu et l’idée qu’ils étaient un peuple à part. Il cherchait à leur assurer la « réussite » en leur donnant une éducation et sa propre nourriture (rappelons que le peuple le considérait comme un dieu). Enfin, il voulait même leur donner de nouveaux noms.
+? 6 | Remarquez-vous le changement, pas si subtil, des significations ?
 =tableau
-Leur nom hébreu | Leur nom babylonien
-**Daniel** : Dieu est mon juge | **Beltschatsar** : Bel protège sa vie
-**Hanania** : Dieu a fait grâce | **Schadrac** : commandement d’Aku
-**Mischaël** : qui est comme Dieu ? | **Méschac** : qui est comme Aku ?
-**Azaria** : celui que l’Éternel aide | **Abed-Nego** : serviteur de Nebo
+Nom hébreu et signification | Nom babylonien et signification
+Daniel – Dieu est mon juge | Beltschatsar – Bel, protège sa vie
+Mischaël – Qui est ce que Dieu est | Méschac – Qui est ce qu’Aku est
+Azaria – Celui que l’Éternel aide | Abed-Nego – Serviteur de Nebo
+Hanania – Dieu a fait grâce | Schadrac – Commandement d’Aku
 =fin
-## Daniel donne son cœur
-? 7 | Que fait Daniel, devant cette attaque ? Daniel 1:8
-**À noter** — « Daniel résolut… » : l’hébreu dit qu’il « mit sur son cœur » de ne pas se souiller. C’est le même verbe qu’au verset 7, pour les noms que l’on « donne ». Résoudre une chose dans son cœur, c’est s’y engager tout entier. Daniel a **donné son cœur à Dieu**.
-Tout au long du livre, nous le verrons prendre cette même décision. Daniel ne cherche jamais les disputes. Mais chaque fois que son obéissance à Dieu est mise à l’épreuve, il choisit Dieu, parce qu’il lui a donné son cœur. C’est la clé de tous ses succès : c’était un homme de **foi**.
-? 8 | Grâce à la foi de Daniel, que peut faire Dieu ? Daniel 1:9
-**À noter** — « C’est par la grâce que vous êtes sauvés, par le moyen de la foi » (Éphésiens 2:8). Nous recevons la grâce de Dieu en exerçant notre foi. Daniel avait donné son cœur à Dieu, et l’avait montré ; Dieu lui fait trouver « faveur et grâce » auprès du chef des eunuques. Nous reverrons ce principe dans toute sa vie, et dans toute vie donnée à Dieu : il nous place dans des situations où nous devons exercer notre foi, et il peut alors nous donner encore plus de grâce.
-## Dix jours d’épreuve
-? 9 | Comment ceux qui gardent les captifs sont-ils, eux aussi, mis à l’épreuve ? Daniel 1:10
-**À noter** — Quand nous exerçons notre foi, notre entourage est souvent mis à l’épreuve. Ici, Aschpenaz a peur : sans la nourriture du roi, Daniel et ses amis auront-ils bonne mine ? Il n’a pas foi dans le Dieu de Daniel.
-? 10 | Comment Daniel les aide-t-il à voir la grâce de Dieu à l’œuvre ? Que se passe-t-il au bout des dix jours ? Daniel 1:11-17
-**À noter** — Quelle sagesse ! En proposant une épreuve de dix jours, Daniel permet à ses gardiens de voir par eux-mêmes la grâce de Dieu. Il exerce encore sa foi, et cette fois, il les invite à faire de même.
-? 11 | Où la foi de Daniel l’a-t-elle mené, finalement ? Daniel 1:18-21
-**À noter** — Dieu lui donne une grâce toujours plus grande. Daniel aura de l’influence sur le roi le plus puissant du monde, et la puissance de Dieu sera connue dans tout le royaume.
+? 7 | Qu’a fait Daniel pour se protéger de cette attaque ? Daniel 1:8
+**À noter** — L’expression « Daniel résolut dans son cœur » est très importante. Que signifie résoudre quelque chose dans son cœur ? Cela signifie se donner entièrement à une tâche, une situation ou une idée. En fait, l’un des sens du mot hébreu traduit par « résoudre » est le mot « donner ». Dire que Daniel « résolut » revient à dire qu’il « donna » son cœur à Dieu. Tout au long du livre de Daniel, nous verrons cette même décision se répéter. Daniel n’a jamais recherché le conflit pour le simple plaisir de se disputer. Mais lorsqu’il était mis à l’épreuve quant à son obéissance à Dieu, il choisissait toujours Dieu parce qu’il lui avait donné son cœur. Nous verrons que ce fut la clé de tous ses succès. C’était un homme de foi.
+? 8 | Qu’est-ce que Dieu a pu faire parce que Daniel avait exercé sa foi ? Daniel 1:9
+**À noter** — Éphésiens 2:8 nous dit que nous sommes sauvés « par la grâce, par le moyen de la foi ». Autrement dit, nous recevons la grâce de Dieu en exerçant notre foi. Daniel avait donné son cœur à Dieu et l’avait montré en exerçant la foi que Dieu lui avait donnée. Dieu lui fit donc trouver faveur auprès de ce fonctionnaire babylonien (le mot « faveur » signifie aussi « grâce »). Nous retrouverons ce modèle dans toute l’histoire de Daniel et dans toute vie pieuse. Dieu nous placera dans des situations où nous devrons exercer notre foi. Il pourra alors nous accorder davantage de grâce.
+? 9 | Comment les fonctionnaires babyloniens chargés des captifs ont-ils été mis à l’épreuve ? Daniel 1:10
+**À noter** — Bien souvent, lorsque nous exerçons notre foi et expérimentons la grâce de Dieu, d’autres, autour de nous, sont mis à l’épreuve à cause de leurs liens avec nous. Dans ce cas précis, Aschpenaz craignait que Daniel et ses amis ne paraissent pas en bonne santé s’ils ne mangeaient pas la nourriture que le roi leur avait offerte. Aschpenaz manquait de foi dans le Dieu de Daniel.
+? 10 | Qu’a fait Daniel pour aider les fonctionnaires babyloniens dont il dépendait à exercer leur foi et à voir la grâce de Dieu à l’œuvre ? Que s’est-il passé à la fin des dix jours d’épreuve ? Daniel 1:11-17
+**À noter** — Voyez-vous la sagesse de la manière dont Daniel a traité ses supérieurs ? En leur permettant de le mettre à l’épreuve, lui et ses amis, pendant dix jours, Daniel leur offrait en réalité la possibilité de constater la grâce de Dieu par eux-mêmes. Daniel faisait à nouveau preuve de foi, mais cette fois, il les incitait à faire de même. Quelle expérience extraordinaire cela a dû être de connaître la grâce de Dieu, physiquement et spirituellement !
+? 11 | Qu’est-il finalement arrivé suite à la foi de Daniel ? Daniel 1:18-21
+**À noter** — Grâce à leur foi, Dieu leur accorda une grâce toujours plus grande. Daniel parvint à influencer le monarque le plus puissant du monde. Ainsi, la puissance et la force de Dieu se manifestèrent dans tout le royaume babylonien.
 ? 12 | À qui l’exemple de Daniel vous fait-il penser ? Jean 3:16
-**À noter** — À Jésus, le plus grand exemple de foi et de grâce. Le diable lui a offert bien des choses, à lui aussi, et il a tout refusé. Il a donné sa vie, et il nous a fait le plus beau des dons : la vie éternelle.
+**À noter** — Jésus est l’exemple suprême de la foi et de la grâce. Il a donné sa vie pour que nous ayons la vie éternelle et il est venu sauver le monde entier. Le diable lui a offert beaucoup de choses, mais il a résisté à tous ces dons et nous a ainsi donné le plus grand de tous les dons : la possibilité de la vie éternelle.
 ## Résumons
 =tableau
-Ce que Babylone a donné | Ce que Dieu a donné
-L’éducation du monde | Dix fois plus de sagesse que tous les autres
-Des noms, pour les changer | La grâce de vivre selon leur vrai nom
-La nourriture de ses dieux | Une nourriture qui honore Dieu
-Des promesses de réussite | La vraie réussite
+Babylone a donné | Dieu a donné
+L’éducation du monde | Des capacités dix fois supérieures à celles des autres élèves
+Des noms pour les changer | La grâce nécessaire pour vivre à la hauteur de leurs noms
+La nourriture de leurs dieux | Une nourriture qui honorerait Dieu
+« Une occasion » | La véritable réussite
 =fin
-Le diable voulait prendre leur cœur, et jeter le déshonneur sur le peuple de Dieu et sur son sanctuaire. Il a échoué. **La clé de leur succès ? Ils ont donné leur cœur à Dieu.** Alors, Dieu a pu se servir d’eux pour toucher d’autres cœurs, et pour faire connaître, dans tout le royaume, la vérité sur son sanctuaire, sur son peuple, et sur son plan pour leur vie.
+Les tentatives du diable pour voler leurs cœurs et jeter le déshonneur sur le peuple de Dieu et son sanctuaire avaient été déjouées. La clé du succès résidait dans le fait de donner leur cœur à Dieu. C’est ce qui a posé les fondements d’une réussite véritable. Cette clé a permis à Dieu de se servir d’eux pour ouvrir d’autres cœurs et influencer ainsi tout le royaume, quant à la vérité sur le sanctuaire de Dieu, sur son peuple et sur son plan pour leur vie.
 =verset Daniel 1:8 | « Daniel résolut de ne pas se souiller par les mets du roi et par le vin dont le roi buvait, et il pria le chef des eunuques de ne pas l’obliger à se souiller. »
 ## La prochaine fois
-Nous suivrons l’histoire du monde, du temps de Daniel jusqu’au retour de Jésus : Dieu a annoncé 2 500 ans d’histoire à l’avance ! Et nous verrons comment la prière de quelques fidèles a tout changé à Babylone.
-MA DÉCISION
-☐ Je donne tout mon cœur à Dieu, ou je renouvelle cet engagement.
-☐ Je veux exercer la foi que Dieu m’a donnée, et recevoir plus de sa grâce.
-☐ Je veux résister au diable, qui m’offre des choses pour mieux me tenir.
-☐ J’accepte les dons que Dieu veut me faire.
-☐ Je demande au Saint-Esprit de me guider dans l’étude des prophéties.
+Dans notre prochaine étude, nous tracerons les grandes lignes de l’histoire humaine qui touche le peuple de Dieu, de l’époque de Daniel jusqu’au second avènement de Jésus. Nous verrons comment Dieu a prédit avec précision plus de 2 500 ans d’histoire, jusqu’à la fin des temps. De plus, nous découvrirons comment les prières des fidèles ont influencé la politique babylonienne et comment cela a permis au monde entier de connaître Dieu et son amour. Vous apprendrez à intégrer efficacement la prière dans votre vie.
+=coches Désirez-vous…
+☐ Donner pleinement votre cœur à Dieu, ou renouveler cet engagement ?
+☐ Exercer la foi que Dieu vous a donnée et recevoir davantage de sa grâce ?
+☐ Résister aux tentatives du diable de vous offrir des choses pour mieux vous contrôler ?
+☐ Accepter les dons que Dieu désire vous offrir ?
+☐ Que le Saint-Esprit vous guide dans l’étude des prophéties bibliques ?
 =mentions © 2006 Don Mackintosh\nGuides d’étude « Les clés du royaume »

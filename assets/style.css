@@ -1135,7 +1135,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-plan.n3 { margin-left: 1.6em; }
 .lec-plan.n4 { margin-left: 2.4em; }
 .lec-plan.n5 { margin-left: 3.1em; }
-.lec-marque { display: inline-block; min-width: 1.7em; text-indent: 0; color: var(--l-accent); font-family: var(--sans); font-size: 0.92em; }
+.lec-marque { display: inline-block; min-width: 1.5em; text-indent: 0; color: var(--l-accent); font-family: var(--sans); font-size: 0.92em; }
 /* cases à cocher (objectifs de la semaine) : à la taille du doigt, dans la couleur de l'étude */
 .lec-coches { margin: 0 0 1.2em; padding: 0; list-style: none; }
 .lec-coches li { margin: 0; }
@@ -1271,6 +1271,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .lec-q-corps > .lec-prepare { margin-bottom: 0.6em; font-weight: 400; }
 .lec-q-corps > .lec-suite { margin-top: 0.5em; font-weight: 400; }
 .lec-q-corps > .lec-phrase { margin: 0.6rem 0 0; font-weight: 400; }
+.lec-q-corps > .lec-phrase:first-child { margin-top: 0; }
 .lec-q-corps > .lec-etiquette + .lec-phrase { margin-top: 0; }
 .lec-q-corps > .lec-phrase + p:not([class]) { margin-top: 0.75rem; }
 /* la réponse attendue (versions de l'animateur) : sous la question, après un filet */
