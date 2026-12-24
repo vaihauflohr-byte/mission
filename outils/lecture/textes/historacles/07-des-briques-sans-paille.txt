@@ -70,6 +70,7 @@ Chacun des Dix Commandements a une signification spirituelle. Certains chrétien
 =note Pour une étude plus approfondie.
 ### Le calendrier n’a-t-il pas été changé ?
 Le calendrier fut changé une fois en octobre 1582, mais cela ne changea pas le cycle hebdomadaire. Dix dates furent omises du calendrier après le 4 octobre 1582. Vendredi 5 octobre fut remplacé par vendredi 15 octobre. Le diagramme ci-dessous vous aidera à visualiser le changement. Vous verrez que ce changement n’a pas changé l’ordre des jours de la semaine.
+### Octobre 1582
 =tableau
 **Dim.** | **Lun.** | **Mar.** | **Mer.** | **Jeu.** | **Ven.** | **Sam.**
  | 1 | 2 | 3 | **4** | **15** | 16
@@ -77,5 +78,4 @@ Le calendrier fut changé une fois en octobre 1582, mais cela ne changea pas le 
 24 | 25 | 26 | 27 | 28 | 29 | 30
 31 |  |  |  |  |  | 
 =fin
-Octobre 1582 : le vendredi 15 suit le jeudi 4.
 =mentions © 1999 Amazing Facts, Inc. Tous droits réservés. Imprimé aux États-Unis. Division de l’Afrique et de l’océan Indien, 22 boîte postale 1764, Abidjan 22, Côte d’Ivoire.

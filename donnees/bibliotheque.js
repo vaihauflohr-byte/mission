@@ -73,7 +73,7 @@ window.BIBLIO = {
     {
      "num": "1",
      "titre": "Une nouvelle relation avec Jésus",
-     "resume": "Naître à une vie nouvelle : la vie éternelle, un don gratuit reçu en Jésus.",
+     "resume": "Naître de nouveau : la vie éternelle, un don gratuit de Dieu, en Jésus-Christ.",
      "docs": [
       {
        "format": "PDF",
@@ -3956,7 +3956,7 @@ window.BIBLIO = {
      ],
      "groupe": "Étude complémentaire du pasteur Jérémie Allamelou",
      "sujet": "Apocalypse 15 et 16, fléau par fléau",
-     "resume": "Apocalypse 15 et 16, fléau par fléau : la porte du salut se ferme, puis Armageddon.",
+     "resume": "Apocalypse 15 et 16, fléau par fléau : la porte du salut se ferme, puis Harmaguédon.",
      "image": "historacles-A"
     }
    ],
