@@ -169,6 +169,27 @@ def essai(serveur, textes, lourdes, petits):
         autres = [u for u in demandes if u not in page and any(x in u for x in ("/donnees/bible/", "/assets/images/", "/documents/", "/lecteur/"))]
         note(len(lus) == 1, "seul le texte manquant est redemandé", f"{len(lus)} texte(s), {len(autres)} autre(s) fichier(s)")
         note(len(autres) == 0, "ni image, ni Bible, ni document redemandés", ", ".join(u.split("/", 3)[-1] for u in autres[:4]))
+        # un PDF refait garde son adresse : c'est son poids (donnees/bibliotheque.js) qui dit que la copie gardée est ancienne
+        d = petits[-1]
+        adresse = f"documents/{d['f']}.pdf"
+        POIDS = "async (u) => { const r = await caches.match(u); return r ? (await r.arrayBuffer()).byteLength : 0; }"
+        pg.evaluate("""async (u) => {
+          const c = await caches.open('mission-contenu');
+          await c.put(u, new Response(new Blob([new Uint8Array(1234)], { type: 'application/pdf' }), { headers: { 'Content-Type': 'application/pdf', 'Content-Length': '1234' } }));
+          localStorage.setItem('mission.lecture.gardee', '2.0');
+        }""", adresse)
+        serveur.arreter()
+        pg.goto(B + "#/application")
+        pg.reload()
+        pg.wait_for_function("() => /Tout n’a pas pu/.test((document.querySelector('[data-garde-detail]') || {}).textContent || '')", timeout=120000)
+        note(pg.evaluate(POIDS, adresse) == 1234, "un document refait, serveur injoignable : l'ancienne copie reste")
+        serveur.lancer()
+        demandes.clear()
+        pg.reload()
+        pg.wait_for_function("() => /Tout est gardé/.test((document.querySelector('[data-garde-detail]') || {}).textContent || '')", timeout=120000)
+        poids = pg.evaluate(POIDS, adresse)
+        note(poids == d["o"], "avec du réseau, la nouvelle remplace l'ancienne", f"{d['f']} : {poids} octets, {d['o']} attendus")
+        note(sum("/documents/" in u for u in demandes) == 1, "et lui seul est redemandé")
 
         if lourdes:
             # avec du réseau, un document non gardé traverse le service tel quel, morceaux compris (comme chez l'hébergeur)

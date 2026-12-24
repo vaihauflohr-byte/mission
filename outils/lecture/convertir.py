@@ -73,6 +73,9 @@ EXCLUS = {
     "explorateur/feuille-des-coordonnees-des-participants",  # formulaire à remplir à la main
     "disciple-incroyable/le-livre-complet",                  # les 13 semaines ont chacune leur version lecture
 }
+# Séries dont les pages de lecture sont la référence (texte comparé à l'original anglais, PDF tirés des pages par
+# outils/refonte/disciple.py) : elles ne se convertissent plus.
+REFERENCES = ("disciple-incroyable/",)
 # Dépliants : chaque page à l'italienne porte n volets côte à côte, lus l'un après l'autre comme des pages.
 VOLETS = {"historacles": 3}
 # Séries dont seules les questions numérotées sont des questions (le récit en pose d'autres, sans réponse à écrire) ;
@@ -2306,9 +2309,11 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     plan = "--plan" in sys.argv
     index = {}
-    if INDEX.exists() and args:
+    if INDEX.exists():
         src = INDEX.read_text(encoding="utf-8")
         index = json.loads(src[src.index("{"):src.rindex("}") + 1])
+        if not args:
+            index = {f: x for f, x in index.items() if f.startswith(REFERENCES)}
     stats = collections.Counter()
     for s, l, d in catalogue():
         f = d.get("f")
@@ -2327,6 +2332,9 @@ def main():
             (SORTIE / f"{f}.html").write_text(r["html"] + "\n", encoding="utf-8")
             index[f] = {"q": r["q"], "s": r["s"]}
             stats["à la main"] += 1
+            continue
+        if f.startswith(REFERENCES):
+            stats["pages de référence"] += 1
             continue
         titres = ([s["titre"]] + ([l["titre"]] if l else []) + (l.get("autres_titres", []) if l else [])
                   + ([d.get("titre")] if d.get("titre") else [])

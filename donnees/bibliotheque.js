@@ -6007,15 +6007,15 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/01-la-commission-divine-participant",
-       "o": 113635,
-       "p": 10
+       "o": 97194,
+       "p": 11
       },
       {
        "format": "PDF",
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/01-la-commission-divine-animateur",
-       "o": 146233,
+       "o": 128781,
        "p": 14
       }
      ],
@@ -6028,7 +6028,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-introduction",
-         "o": 42533,
+         "o": 25269,
          "p": 1
         }
        ]
@@ -6042,7 +6042,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-jour-1-le-dernier-message",
-         "o": 44728,
+         "o": 25799,
          "p": 2
         }
        ]
@@ -6056,8 +6056,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-jour-2-s-attarder-sur-le-rivage",
-         "o": 43208,
-         "p": 1
+         "o": 24977,
+         "p": 2
         }
        ]
       },
@@ -6070,7 +6070,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-jour-3-trouver-l-unite",
-         "o": 45115,
+         "o": 25853,
          "p": 2
         }
        ]
@@ -6084,8 +6084,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-jour-4-sauve-pour-servir",
-         "o": 33755,
-         "p": 1
+         "o": 23060,
+         "p": 2
         }
        ]
       },
@@ -6098,8 +6098,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-jour-5-des-outils-a-votre-disposition",
-         "o": 35474,
-         "p": 2
+         "o": 24854,
+         "p": 1
         }
        ]
       },
@@ -6112,7 +6112,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-jour-6-des-paroles-pour-vivre",
-         "o": 38964,
+         "o": 21084,
          "p": 1
         }
        ]
@@ -6126,7 +6126,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-jour-7-voici-les-chretiens-1re-partie",
-         "o": 31501,
+         "o": 21637,
          "p": 1
         }
        ]
@@ -6139,7 +6139,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/01-quiz-de-la-semaine",
-         "o": 39278,
+         "o": 30493,
          "p": 2
         }
        ]
@@ -6157,7 +6157,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/02-la-methode-du-christ-seule-efficace-participant",
-       "o": 109055,
+       "o": 94481,
        "p": 10
       },
       {
@@ -6165,8 +6165,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/02-la-methode-du-christ-seule-efficace-animateur",
-       "o": 137877,
-       "p": 15
+       "o": 124708,
+       "p": 14
       }
      ],
      "jours": [
@@ -6178,7 +6178,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-introduction",
-         "o": 48238,
+         "o": 29869,
          "p": 2
         }
        ]
@@ -6192,7 +6192,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-jour-1-voir-avec-ses-yeux",
-         "o": 40110,
+         "o": 22029,
          "p": 1
         }
        ]
@@ -6206,7 +6206,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-jour-2-nourrir-la-foi",
-         "o": 39443,
+         "o": 20944,
          "p": 1
         }
        ]
@@ -6220,7 +6220,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-jour-3-la-guerison-par-le-service",
-         "o": 46308,
+         "o": 26859,
          "p": 2
         }
        ]
@@ -6234,8 +6234,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-jour-4-rendez-vous-divins",
-         "o": 32449,
-         "p": 1
+         "o": 19694,
+         "p": 2
         }
        ]
       },
@@ -6248,7 +6248,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-jour-5-des-outils-a-votre-disposition",
-         "o": 42016,
+         "o": 24649,
          "p": 1
         }
        ]
@@ -6262,7 +6262,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-jour-6-des-paroles-pour-vivre",
-         "o": 38159,
+         "o": 20462,
          "p": 1
         }
        ]
@@ -6276,8 +6276,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-jour-7-voici-les-chretiens-2e-partie",
-         "o": 33422,
-         "p": 2
+         "o": 20061,
+         "p": 1
         }
        ]
       },
@@ -6289,7 +6289,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/02-quiz-de-la-semaine",
-         "o": 38797,
+         "o": 29284,
          "p": 2
         }
        ]
@@ -6307,7 +6307,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/03-notre-plus-grand-besoin-participant",
-       "o": 122012,
+       "o": 104016,
        "p": 12
       },
       {
@@ -6315,8 +6315,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/03-notre-plus-grand-besoin-animateur",
-       "o": 154342,
-       "p": 18
+       "o": 137272,
+       "p": 16
       }
      ],
      "jours": [
@@ -6328,7 +6328,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-introduction",
-         "o": 47012,
+         "o": 27828,
          "p": 2
         }
        ]
@@ -6342,7 +6342,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-jour-1-l-abandon-absolu",
-         "o": 48571,
+         "o": 28407,
          "p": 2
         }
        ]
@@ -6356,7 +6356,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-jour-2-la-puissance-de-la-priere",
-         "o": 46289,
+         "o": 26386,
          "p": 2
         }
        ]
@@ -6370,7 +6370,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-jour-3-creuser-plus-profondement",
-         "o": 45893,
+         "o": 27269,
          "p": 2
         }
        ]
@@ -6384,7 +6384,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-jour-4-insister-avec-foi",
-         "o": 43603,
+         "o": 25512,
          "p": 2
         }
        ]
@@ -6398,7 +6398,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-jour-5-des-outils-a-votre-disposition",
-         "o": 33489,
+         "o": 21284,
          "p": 2
         }
        ]
@@ -6412,7 +6412,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-jour-6-des-paroles-pour-vivre",
-         "o": 39023,
+         "o": 21763,
          "p": 1
         }
        ]
@@ -6426,7 +6426,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-jour-7-dans-les-grottes-ou-dans-les-nuages-1re-partie",
-         "o": 40022,
+         "o": 22635,
          "p": 1
         }
        ]
@@ -6439,7 +6439,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/03-quiz-de-la-semaine",
-         "o": 37073,
+         "o": 28105,
          "p": 2
         }
        ]
@@ -6457,16 +6457,16 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/04-le-cycle-de-l-evangelisation-participant",
-       "o": 110573,
-       "p": 11
+       "o": 91204,
+       "p": 10
       },
       {
        "format": "PDF",
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/04-le-cycle-de-l-evangelisation-animateur",
-       "o": 142004,
-       "p": 16
+       "o": 123966,
+       "p": 14
       }
      ],
      "jours": [
@@ -6478,7 +6478,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-introduction",
-         "o": 44355,
+         "o": 26078,
          "p": 1
         }
        ]
@@ -6492,8 +6492,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-jour-1-phase-un-se-lier-d-amitie-avec-les-membres-de-la-communaute",
-         "o": 43245,
-         "p": 1
+         "o": 24389,
+         "p": 2
         }
        ]
       },
@@ -6506,7 +6506,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-jour-2-phase-deux-repondre-aux-besoins-gagner-la-confiance-et",
-         "o": 38061,
+         "o": 25000,
          "p": 2
         }
        ]
@@ -6520,7 +6520,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-jour-3-phase-trois-inviter-des-amis-a-assister-a-la-serie-de",
-         "o": 40515,
+         "o": 22425,
          "p": 1
         }
        ]
@@ -6534,7 +6534,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-jour-4-lancer-le-filet-au-large",
-         "o": 42139,
+         "o": 23895,
          "p": 2
         }
        ]
@@ -6548,7 +6548,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-jour-5-des-outils-a-votre-disposition",
-         "o": 29334,
+         "o": 18209,
          "p": 1
         }
        ]
@@ -6562,7 +6562,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-jour-6-des-paroles-pour-vivre",
-         "o": 42534,
+         "o": 22558,
          "p": 1
         }
        ]
@@ -6576,8 +6576,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-jour-7-dans-les-grottes-ou-dans-les-nuages-2e-partie",
-         "o": 32810,
-         "p": 2
+         "o": 19209,
+         "p": 1
         }
        ]
       },
@@ -6589,7 +6589,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/04-quiz-de-la-semaine",
-         "o": 36503,
+         "o": 27569,
          "p": 2
         }
        ]
@@ -6607,7 +6607,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/05-l-evangelisation-par-l-amitie-1re-partie-participant",
-       "o": 132193,
+       "o": 109921,
        "p": 12
       },
       {
@@ -6615,8 +6615,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/05-l-evangelisation-par-l-amitie-1re-partie-animateur",
-       "o": 165625,
-       "p": 18
+       "o": 141169,
+       "p": 15
       }
      ],
      "jours": [
@@ -6628,7 +6628,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-introduction",
-         "o": 47492,
+         "o": 29406,
          "p": 2
         }
        ]
@@ -6642,8 +6642,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-jour-1-atteindre-le-coeur",
-         "o": 40769,
-         "p": 1
+         "o": 24433,
+         "p": 2
         }
        ]
       },
@@ -6656,7 +6656,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-jour-2-le-service-desinteresse",
-         "o": 44801,
+         "o": 27240,
          "p": 2
         }
        ]
@@ -6670,7 +6670,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-jour-3-inconnu-sans-danger",
-         "o": 39490,
+         "o": 26531,
          "p": 2
         }
        ]
@@ -6684,7 +6684,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-jour-4-le-temoin-craintif",
-         "o": 35646,
+         "o": 22101,
          "p": 2
         }
        ]
@@ -6698,7 +6698,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-jour-5-des-outils-a-votre-disposition",
-         "o": 38687,
+         "o": 27471,
          "p": 2
         }
        ]
@@ -6712,7 +6712,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-jour-6-des-paroles-pour-vivre",
-         "o": 39801,
+         "o": 21444,
          "p": 1
         }
        ]
@@ -6726,8 +6726,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-jour-7-la-verite-a-tout-prix",
-         "o": 50897,
-         "p": 2
+         "o": 24048,
+         "p": 1
         }
        ]
       },
@@ -6739,7 +6739,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/05-quiz-de-la-semaine",
-         "o": 36152,
+         "o": 27918,
          "p": 2
         }
        ]
@@ -6757,7 +6757,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/06-l-evangelisation-par-l-amitie-2e-partie-participant",
-       "o": 112622,
+       "o": 97486,
        "p": 11
       },
       {
@@ -6765,8 +6765,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/06-l-evangelisation-par-l-amitie-2e-partie-animateur",
-       "o": 143190,
-       "p": 16
+       "o": 126883,
+       "p": 14
       }
      ],
      "jours": [
@@ -6778,8 +6778,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-introduction",
-         "o": 45202,
-         "p": 2
+         "o": 25598,
+         "p": 1
         }
        ]
       },
@@ -6792,7 +6792,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-jour-1-l-instrument-choisi-par-le-ciel",
-         "o": 40530,
+         "o": 24044,
          "p": 2
         }
        ]
@@ -6806,8 +6806,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-jour-2-l-occasion-en-or-de-paul",
-         "o": 32488,
-         "p": 1
+         "o": 20712,
+         "p": 2
         }
        ]
       },
@@ -6820,7 +6820,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-jour-3-rien-a-craindre",
-         "o": 44733,
+         "o": 27103,
          "p": 2
         }
        ]
@@ -6834,7 +6834,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-jour-4-rejouissez-vous-toujours",
-         "o": 34717,
+         "o": 21298,
          "p": 2
         }
        ]
@@ -6848,7 +6848,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-jour-5-des-outils-a-votre-disposition",
-         "o": 34112,
+         "o": 20248,
          "p": 1
         }
        ]
@@ -6862,7 +6862,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-jour-6-des-paroles-pour-vivre",
-         "o": 40221,
+         "o": 22440,
          "p": 1
         }
        ]
@@ -6876,7 +6876,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-jour-7-repondre-a-l-appel-1re-partie",
-         "o": 34848,
+         "o": 25353,
          "p": 2
         }
        ]
@@ -6889,7 +6889,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/06-quiz-de-la-semaine",
-         "o": 37555,
+         "o": 28792,
          "p": 2
         }
        ]
@@ -6907,7 +6907,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/07-donner-des-etudes-bibliques-1re-partie-participant",
-       "o": 142062,
+       "o": 117411,
        "p": 14
       },
       {
@@ -6915,8 +6915,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/07-donner-des-etudes-bibliques-1re-partie-animateur",
-       "o": 179090,
-       "p": 21
+       "o": 154110,
+       "p": 18
       }
      ],
      "jours": [
@@ -6928,7 +6928,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-introduction",
-         "o": 48614,
+         "o": 29036,
          "p": 2
         }
        ]
@@ -6942,7 +6942,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-jour-1-chretiens-en-toute-saison",
-         "o": 40529,
+         "o": 26635,
          "p": 2
         }
        ]
@@ -6956,7 +6956,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-jour-2-le-coeur-de-la-prophetie",
-         "o": 36052,
+         "o": 22593,
          "p": 2
         }
        ]
@@ -6970,7 +6970,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-jour-3-l-abc-des-etudes-bibliques",
-         "o": 44725,
+         "o": 28276,
          "p": 2
         }
        ]
@@ -6984,8 +6984,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-jour-4-partager-c-est-aimer",
-         "o": 61024,
-         "p": 2
+         "o": 33972,
+         "p": 3
         }
        ]
       },
@@ -6998,7 +6998,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-jour-5-des-outils-a-votre-disposition",
-         "o": 37230,
+         "o": 28932,
          "p": 2
         }
        ]
@@ -7012,7 +7012,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-jour-6-des-paroles-pour-vivre",
-         "o": 38356,
+         "o": 21009,
          "p": 1
         }
        ]
@@ -7026,7 +7026,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-jour-7-repondre-a-l-appel-2e-partie",
-         "o": 36484,
+         "o": 23908,
          "p": 2
         }
        ]
@@ -7039,7 +7039,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/07-quiz-de-la-semaine",
-         "o": 37706,
+         "o": 28260,
          "p": 2
         }
        ]
@@ -7057,16 +7057,16 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/08-donner-des-etudes-bibliques-2e-partie-participant",
-       "o": 149252,
-       "p": 16
+       "o": 137502,
+       "p": 15
       },
       {
        "format": "PDF",
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/08-donner-des-etudes-bibliques-2e-partie-animateur",
-       "o": 180214,
-       "p": 22
+       "o": 168892,
+       "p": 18
       }
      ],
      "jours": [
@@ -7078,7 +7078,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-introduction",
-         "o": 48903,
+         "o": 29964,
          "p": 2
         }
        ]
@@ -7092,7 +7092,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-jour-1-n-epuisez-pas-les-saints",
-         "o": 54423,
+         "o": 36838,
          "p": 3
         }
        ]
@@ -7106,8 +7106,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-jour-2-de-fideles-inspecteurs-de-fruits",
-         "o": 43478,
-         "p": 2
+         "o": 31398,
+         "p": 3
         }
        ]
       },
@@ -7120,7 +7120,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-jour-3-parler-sans-mots",
-         "o": 43751,
+         "o": 27486,
          "p": 2
         }
        ]
@@ -7134,7 +7134,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-jour-4-repondre-aux-besoins-ressentis",
-         "o": 37821,
+         "o": 26969,
          "p": 2
         }
        ]
@@ -7148,7 +7148,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-jour-5-des-outils-a-votre-disposition",
-         "o": 49064,
+         "o": 36641,
          "p": 3
         }
        ]
@@ -7162,7 +7162,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-jour-6-des-paroles-pour-vivre",
-         "o": 37876,
+         "o": 20685,
          "p": 1
         }
        ]
@@ -7176,7 +7176,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-jour-7-le-guerrier-de-priere-tatoue",
-         "o": 44385,
+         "o": 25961,
          "p": 2
         }
        ]
@@ -7189,7 +7189,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/08-quiz-de-la-semaine",
-         "o": 35093,
+         "o": 27280,
          "p": 2
         }
        ]
@@ -7207,7 +7207,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/09-repondre-aux-objections-participant",
-       "o": 120150,
+       "o": 99261,
        "p": 11
       },
       {
@@ -7215,8 +7215,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/09-repondre-aux-objections-animateur",
-       "o": 154325,
-       "p": 16
+       "o": 129600,
+       "p": 13
       }
      ],
      "jours": [
@@ -7228,7 +7228,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-introduction",
-         "o": 48738,
+         "o": 29607,
          "p": 2
         }
        ]
@@ -7242,7 +7242,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-jour-1-atteindre-le-coeur",
-         "o": 44397,
+         "o": 24855,
          "p": 2
         }
        ]
@@ -7256,7 +7256,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-jour-2-m-entendez-vous-maintenant",
-         "o": 40887,
+         "o": 30127,
          "p": 2
         }
        ]
@@ -7270,7 +7270,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-jour-3-une-humble-confiance",
-         "o": 36336,
+         "o": 26028,
          "p": 2
         }
        ]
@@ -7284,7 +7284,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-jour-4-les-quatre-c-de-l-adventisme",
-         "o": 48951,
+         "o": 29538,
          "p": 2
         }
        ]
@@ -7298,7 +7298,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-jour-5-des-outils-a-votre-disposition",
-         "o": 38773,
+         "o": 26793,
          "p": 2
         }
        ]
@@ -7312,7 +7312,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-jour-6-des-paroles-pour-vivre",
-         "o": 38038,
+         "o": 20626,
          "p": 1
         }
        ]
@@ -7326,7 +7326,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/09-jour-7-de-la-bouche-des-enfants",
-         "o": 46981,
+         "o": 22169,
          "p": 1
         }
        ]
@@ -7344,7 +7344,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/10-gagner-des-decisions-pour-christ-participant",
-       "o": 132984,
+       "o": 113002,
        "p": 13
       },
       {
@@ -7352,8 +7352,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/10-gagner-des-decisions-pour-christ-animateur",
-       "o": 165501,
-       "p": 19
+       "o": 144165,
+       "p": 16
       }
      ],
      "jours": [
@@ -7365,7 +7365,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-introduction",
-         "o": 47862,
+         "o": 28258,
          "p": 2
         }
        ]
@@ -7379,7 +7379,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-jour-1-captiver",
-         "o": 44163,
+         "o": 26802,
          "p": 2
         }
        ]
@@ -7393,8 +7393,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-jour-2-convaincre",
-         "o": 49151,
-         "p": 2
+         "o": 30333,
+         "p": 3
         }
        ]
       },
@@ -7407,7 +7407,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-jour-3-conduire-a-la-conviction",
-         "o": 45870,
+         "o": 27242,
          "p": 2
         }
        ]
@@ -7421,7 +7421,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-jour-4-convertir",
-         "o": 43499,
+         "o": 24591,
          "p": 2
         }
        ]
@@ -7435,7 +7435,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-jour-5-des-outils-a-votre-disposition",
-         "o": 42963,
+         "o": 28246,
          "p": 2
         }
        ]
@@ -7449,7 +7449,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-jour-6-des-paroles-pour-vivre",
-         "o": 42512,
+         "o": 23354,
          "p": 1
         }
        ]
@@ -7463,7 +7463,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-jour-7-quand-la-verite-frappe-a-la-porte",
-         "o": 41453,
+         "o": 23087,
          "p": 1
         }
        ]
@@ -7476,7 +7476,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/10-quiz-de-la-semaine",
-         "o": 38594,
+         "o": 28709,
          "p": 2
         }
        ]
@@ -7494,16 +7494,16 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/11-la-presentation-de-l-evangile-participant",
-       "o": 139389,
-       "p": 15
+       "o": 122133,
+       "p": 14
       },
       {
        "format": "PDF",
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/11-la-presentation-de-l-evangile-animateur",
-       "o": 175011,
-       "p": 21
+       "o": 155712,
+       "p": 18
       }
      ],
      "jours": [
@@ -7515,8 +7515,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-introduction",
-         "o": 45940,
-         "p": 2
+         "o": 26950,
+         "p": 1
         }
        ]
       },
@@ -7529,7 +7529,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-jour-1-l-assurance-du-salut",
-         "o": 42530,
+         "o": 24729,
          "p": 2
         }
        ]
@@ -7543,7 +7543,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-jour-2-foi-contre-sentiment",
-         "o": 43332,
+         "o": 25693,
          "p": 2
         }
        ]
@@ -7557,7 +7557,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-jour-3-est-ce-maintenant-le-moment",
-         "o": 41468,
+         "o": 29063,
          "p": 2
         }
        ]
@@ -7571,8 +7571,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-jour-4-la-presentation-de-l-evangile",
-         "o": 41035,
-         "p": 3
+         "o": 31316,
+         "p": 2
         }
        ]
       },
@@ -7585,7 +7585,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-jour-5-des-outils-a-votre-disposition",
-         "o": 38129,
+         "o": 27415,
          "p": 2
         }
        ]
@@ -7599,8 +7599,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-jour-6-des-paroles-pour-vivre",
-         "o": 43824,
-         "p": 1
+         "o": 27309,
+         "p": 2
         }
        ]
       },
@@ -7613,7 +7613,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-jour-7-le-cri-d-une-petite-fille",
-         "o": 35478,
+         "o": 23360,
          "p": 2
         }
        ]
@@ -7626,7 +7626,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/11-quiz-de-la-semaine",
-         "o": 37000,
+         "o": 28222,
          "p": 2
         }
        ]
@@ -7644,16 +7644,16 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/12-nourrir-les-nouveaux-croyants-participant",
-       "o": 107249,
-       "p": 10
+       "o": 90399,
+       "p": 11
       },
       {
        "format": "PDF",
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/12-nourrir-les-nouveaux-croyants-animateur",
-       "o": 139612,
-       "p": 15
+       "o": 120652,
+       "p": 14
       }
      ],
      "jours": [
@@ -7665,7 +7665,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-introduction",
-         "o": 42395,
+         "o": 23884,
          "p": 1
         }
        ]
@@ -7679,8 +7679,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-jour-1-notre-premier-appel",
-         "o": 33405,
-         "p": 1
+         "o": 20957,
+         "p": 2
         }
        ]
       },
@@ -7693,7 +7693,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-jour-2-un-role-irremplacable",
-         "o": 34433,
+         "o": 23885,
          "p": 2
         }
        ]
@@ -7707,7 +7707,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-jour-3-la-famille-du-christ",
-         "o": 42758,
+         "o": 25637,
          "p": 2
         }
        ]
@@ -7721,8 +7721,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-jour-4-les-dons-spirituels",
-         "o": 33745,
-         "p": 1
+         "o": 24019,
+         "p": 2
         }
        ]
       },
@@ -7735,8 +7735,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-jour-5-des-outils-a-votre-disposition",
-         "o": 34455,
-         "p": 2
+         "o": 19281,
+         "p": 1
         }
        ]
       },
@@ -7749,7 +7749,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-jour-6-des-paroles-pour-vivre",
-         "o": 36024,
+         "o": 19456,
          "p": 1
         }
        ]
@@ -7763,7 +7763,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-jour-7-la-prostituee-pardonnee-1re-partie",
-         "o": 30446,
+         "o": 22333,
          "p": 1
         }
        ]
@@ -7776,7 +7776,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/12-quiz-de-la-semaine",
-         "o": 37626,
+         "o": 28210,
          "p": 2
         }
        ]
@@ -7794,7 +7794,7 @@ window.BIBLIO = {
        "libelle": "Fiche du participant",
        "role": "participant",
        "f": "disciple-incroyable/13-ramener-les-membres-egares-participant",
-       "o": 126837,
+       "o": 106764,
        "p": 13
       },
       {
@@ -7802,8 +7802,8 @@ window.BIBLIO = {
        "libelle": "Guide de l’animateur",
        "role": "animateur",
        "f": "disciple-incroyable/13-ramener-les-membres-egares-animateur",
-       "o": 159611,
-       "p": 17
+       "o": 137483,
+       "p": 15
       }
      ],
      "jours": [
@@ -7815,7 +7815,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-introduction",
-         "o": 47327,
+         "o": 29402,
          "p": 2
         }
        ]
@@ -7829,7 +7829,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-jour-1-chercher-a-sauver",
-         "o": 42919,
+         "o": 24164,
          "p": 2
         }
        ]
@@ -7843,8 +7843,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-jour-2-un-ministere-amer-ou-meilleur",
-         "o": 41651,
-         "p": 1
+         "o": 23056,
+         "p": 2
         }
        ]
       },
@@ -7857,8 +7857,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-jour-3-prendre-soin-du-thomas-qui-doute",
-         "o": 32827,
-         "p": 1
+         "o": 21934,
+         "p": 2
         }
        ]
       },
@@ -7871,7 +7871,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-jour-4-une-chaise-vide",
-         "o": 44903,
+         "o": 25563,
          "p": 2
         }
        ]
@@ -7885,8 +7885,8 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-jour-5-des-outils-a-votre-disposition",
-         "o": 54300,
-         "p": 3
+         "o": 30237,
+         "p": 2
         }
        ]
       },
@@ -7899,7 +7899,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-jour-6-des-paroles-pour-vivre",
-         "o": 40610,
+         "o": 22352,
          "p": 1
         }
        ]
@@ -7913,7 +7913,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-jour-7-la-prostituee-pardonnee-2e-partie",
-         "o": 34857,
+         "o": 23824,
          "p": 2
         }
        ]
@@ -7926,7 +7926,7 @@ window.BIBLIO = {
          "libelle": "Leçon du jour",
          "role": "participant",
          "f": "disciple-incroyable/13-quiz-de-la-semaine",
-         "o": 37815,
+         "o": 28883,
          "p": 2
         }
        ]
@@ -7940,15 +7940,15 @@ window.BIBLIO = {
      "format": "PDF",
      "titre": "Le livre complet",
      "f": "disciple-incroyable/le-livre-complet",
-     "o": 1466203,
-     "p": 176
+     "o": 1533885,
+     "p": 218
     },
     {
      "format": "PDF",
      "titre": "Plan du cours",
      "f": "disciple-incroyable/plan-du-cours",
-     "o": 57678,
-     "p": 4
+     "o": 36559,
+     "p": 2
     }
    ],
    "image": "serie-disciple-incroyable"

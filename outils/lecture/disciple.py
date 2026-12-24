@@ -1,8 +1,10 @@
 """« Devenir un disciple incroyable » : la mise en page de la série.
 
-Treize semaines ; pour chacune, la fiche du participant, le guide de l'animateur et une page par jour. Les 143 pages viennent
-des mêmes textes : une règle, ou une correction de TEXTES, sert donc à toutes. reprises.py appelle disciple() après ses
-propres étapes ; relancer ne change plus rien.
+Treize semaines ; pour chacune, la fiche du participant, le guide de l'animateur et une page par jour. Les pages venaient des
+PDF de novembre ; leur texte a été comparé phrase par phrase, le 24 décembre 2026, avec l'original anglais (« Amazing
+Disciples », édition de l'enseignant). Depuis, lecture/disciple-incroyable/ est la référence : convertir.py n'y touche plus et
+les PDF en sont tirés (outils/refonte/disciple.py). Une correction se fait donc dans chaque page où la phrase se trouve (guide,
+fiche, jour, quiz). reprises.py appelle disciple() après ses propres étapes ; relancer ne change plus rien.
 
 - textes         les coquilles des PDF, les titres de livres en italique, les « ____ » d'une phrase à dire (ce n'est pas un exercice)
 - jours          « Semaine 4 — jour 1 », « Phase un », « Se lier d'amitié… » : trois intertitres → un seul, celui de la bibliothèque
@@ -15,6 +17,7 @@ propres étapes ; relancer ne change plus rien.
                  citations rendues à leur source (« — Titre, p. 9 », pris pour une puce, passait devant la citation suivante)
 - listes         un point, ce qui l'explique, le point suivant… → une seule liste
 - appels         « Application — », « Pratique — », « Défi de la semaine ! » → des intertitres
+- combien        « (Choisissez les 2 meilleures réponses.) » après un blanc : la page en laisse alors cocher deux
 """
 import html
 import json
@@ -33,10 +36,10 @@ TEXTES = [
     ("porte-àporte", "porte-à-porte"), ("Qu’arrivet-il", "Qu’arrive-t-il"),
     ("Service <em>Chrétien, </em>p.", "<em>Service chrétien</em>, p."), ("<em>Service Chrétien</em>", "<em>Service chrétien</em>"),
     ("Christian <em>Experience and Teachings of Ellen G. White</em>", "<em>Christian Experience and Teachings of Ellen G. White</em>"),
-    ("Élevez-le <em>haut</em>", "<em>Élevez-le haut</em>"), ("Vers <em>Jésus</em>", "<em>Vers Jésus</em>"),
+    ("Élevez-le <em>haut</em>", "<em>Lift Him Up</em>"), ("Vers <em>Jésus</em>", "<em>Vers Jésus</em>"),
     ("Sermons 2864-2915)._</em>", "Sermons 2864-2915</em>)."), ("Sermons 2864-2915).</em>", "Sermons 2864-2915</em>)."),
-    ("Réfléchissez — Quelques choses À FAIRE", "À faire pendant la visite"), ("Réfléchissez — quelques choses à ne PAS FAIRE", "À ne pas faire"),
-    ("Réfléchissez — Quelques choses à ne PAS FAIRE", "À ne pas faire"),
+    ("Réfléchissez — Quelques choses À FAIRE", "Quelques choses à faire"), ("Réfléchissez — quelques choses à ne PAS FAIRE", "Quelques choses à ne pas faire"),
+    ("Réfléchissez — Quelques choses à ne PAS FAIRE", "Quelques choses à ne pas faire"),
     ("Votre Passé", "Votre passé"), ("Comment Vous Avez Trouvé Jésus", "Comment vous avez trouvé Jésus"), ("Votre Vie Maintenant en Christ", "Votre vie maintenant en Christ"),
     ("Appel et Décision", "Appel et décision"), ("Feel (Ressentir) —", "<strong>Feel</strong> (ressentir) :"), ("Felt (Ressenti) —", "<strong>Felt</strong> (ressenti) :"),
     ("Found (Trouvé) —", "<strong>Found</strong> (trouvé) :"),
@@ -54,7 +57,7 @@ SUITES = ("Comment ce passage illustre-t-il la méthode", "Comment cela peut-il 
 # les phrases à dire, dont le blanc est à remplacer de vive voix : ce ne sont pas des cases
 A_DIRE = [("Je m’appelle", "[prénom]"), ("et voici", "[prénom]"), ("vous présenter", "[son nom]"), ("de la part de votre", "…"), ("réellement, c’est", "…"), ("seriez-vous alors prêt à", "…")]
 OUVRAGES = ["Jésus-Christ", "Les Paraboles de Jésus", "Le Ministère de la Guérison", "Le Ministère Évangélique", "Évangéliser", "Conquérants pacifiques", "Vers Jésus", "Conseils à l’Église",
-            "Messages choisis", "Élevez-le haut", "La Tragédie des siècles", "Éducation", "Témoignages pour l’Église", "Foi et Œuvres", "Service chrétien", "Child Guidance"]
+            "Messages choisis", "Lift Him Up", "La Tragédie des siècles", "Éducation", "Témoignages pour l’Église", "Foi et Œuvres", "Service chrétien", "Child Guidance"]
 OUVRAGE = "|".join(re.escape(x) for x in sorted(OUVRAGES, key=len, reverse=True))
 
 
@@ -87,7 +90,7 @@ def disciple(f, B, n):
         SEMAINES.update(bibliotheque())
     m = re.match(r"(\d\d)-", f[len(SERIE):])
     c = Page(f, int(m.group(1)) if m else 0, n)
-    for etape in (c.textes, c.jours, c.guide, c.tableau, c.questions, c.point_central, c.appels, c.listes, c.citations, c.pensees):
+    for etape in (c.textes, c.jours, c.guide, c.tableau, c.questions, c.point_central, c.appels, c.listes, c.citations, c.pensees, c.combien):
         B = etape(B)
     return B
 
@@ -117,6 +120,12 @@ class Page:
                 b = re.sub(rf'({re.escape(avant)}{E})(?:<span class="lec-un">)?<input class="lec-blanc"[^>]*>([^<]*)(?:</span>)?', rf"\1{mot}\2", b)
             out.append(b)
         return out
+
+    # ---------- le nombre de réponses demandé par un quiz ----------
+    @staticmethod
+    def combien(B):
+        """resté dans la phrase, il n'était pas vu : la page ne laissait cocher qu'une réponse là où deux ou trois sont demandées"""
+        return [re.sub(r"[\s\u00a0]*\((Choisissez les \d meilleures réponses\.)\)</span></p>", r'<span class="lec-quiz-nb">\1</span></span></p>', b) if "lec-quiz-q" in b else b for b in B]
 
     # ---------- les jours de la semaine ----------
     @staticmethod
@@ -184,14 +193,14 @@ class Page:
                     out.append(f'<p class="lec-source">{interieur(b)[4:-5].strip()}</p>')
                     continue
                 if titre and re.match(r"(?:Objectif de la leçon|Concept fondamental|Idées de discussion|Parole d’experte?|D’autres pensées à partager)", t):
-                    out.append(self.niveau(b, 2, "D’autres pensées à partager" if t.startswith("D’autres") else None))
+                    out.append(self.niveau(b, 2, "D’autres pensées à partager et à discuter avec votre classe" if t.startswith("D’autres") else None))
                     continue
                 if titre and re.match(r"Exemple de plan de leçon|Quiz de la semaine", t):
                     out.append(self.niveau(b, 2, "Exemple de plan de leçon" if t[0] == "E" else None, "lec-partie"))
                     continue
                 m = re.match(r"Discussion sur Amazing Disciples — Semaine (\d+), page (\d+)\.", t)
                 if m:
-                    out.append(f"<p>Discussion de la leçon de la semaine {m.group(1)} (page {m.group(2)} du manuel).</p>")
+                    out.append(f"<p>Discussion d’<em>Amazing Disciples</em> — semaine {m.group(1)}, page {m.group(2)}.</p>")
                     continue
                 b = self.plan(b)
             if titre and re.search(r"[(]\d+ minutes[)]$", t):

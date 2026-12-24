@@ -757,7 +757,7 @@
   }
 
   // ---------- recherche dans le texte des études (donnees/recherche.json, outils/recherche/) ----------
-  const VERSION_RECHERCHE = "24";
+  const VERSION_RECHERCHE = "25";
   // mots trop courants pour aider (les mêmes que l’index, sans accents)
   const VIDES = new Set(("les des une aux mais donc car que qui quoi dont cet cette ces son ses sur sous leur leurs mon mes "
     + "ton tes notre nos votre vos ils elles nous vous lui pas plus moins tres bien tout tous toute toutes est sont etait "
@@ -1494,7 +1494,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "35";
+  const VERSION_LECTURE = "36";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.
@@ -3155,7 +3155,7 @@
   }
 
   // ---------- shorts des études : une idée clé et un verset clé par étude (donnees/shorts.json, outils/shorts/) ----------
-  const VERSION_SHORTS = "21";
+  const VERSION_SHORTS = "22";
   let shortsCharges = null;
   let shortsPrets = null;   // la liste, une fois lue : l’accueil se dessine alors d’un seul coup
   function chargerShorts() {
@@ -7311,6 +7311,20 @@
   ];
   const delai = (ms) => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
   const absent = (e) => /^(404|410)$/.test(String((e && e.message) || ""));      // le fichier n’est pas sur le site
+  // la copie gardée d’un document est-elle celle d’aujourd’hui ? Un PDF refait garde son adresse ; sa taille, elle, change.
+  const memeDocument = (r, d) => !!r && (!d.o || !r.headers.get("content-length") || Number(r.headers.get("content-length")) === d.o);
+  // Range un document sur l’appareil. S’il a été refait, l’ancienne copie est d’abord retirée de tous les caches (sinon le
+  // service la rendrait à la place de la nouvelle) ; elle est remise si le téléchargement échoue.
+  async function rangerDocument(cache, u, telecharger) {
+    const ancienne = await caches.match(u), corps = ancienne ? await ancienne.blob() : null;
+    if (ancienne) await Promise.all((await caches.keys()).map(async (k) => (await caches.open(k)).delete(u)));
+    try {
+      await cache.put(u, await telecharger());
+    } catch (e) {
+      if (corps) await cache.put(u, new Response(corps, { status: 200, headers: ancienne.headers })).catch(() => {});
+      throw e;
+    }
+  }
   // Une demande au réseau, refaite deux fois si elle échoue (connexion refermée en route, serveur qui fait patienter) :
   // sur un millier de fichiers demandés d’affilée, il y en a toujours un ou deux. signal : pour arrêter (sinon 45 s d’attente au plus).
   async function demander(u, signal, essais = 3) {
@@ -7353,7 +7367,7 @@
     }
   }
   async function telechargerUneFois(u, signal, suivi) {
-    const r = await fetch(u, { signal });
+    const r = await fetch(u, { signal, cache: "no-cache" });      // « no-cache » : la copie du navigateur est vérifiée auprès du site
     if (!r.ok) throw new Error(String(r.status));
     const type = r.headers.get("content-type") || "application/pdf";
     let corps;
@@ -7453,8 +7467,8 @@
         for (const d of pdfs) {
           const u = fichierPdf(d), avant = recus;
           dire(avance());
-          if (!(await c.match(u))) {
-            await c.put(u, await telechargerFichier(u, signal, (n) => {
+          if (!memeDocument(await c.match(u), d)) {
+            await rangerDocument(c, u, () => telechargerFichier(u, signal, (n) => {
               recus += n;
               if (Date.now() - vu > 300) { vu = Date.now(); dire(avance()); }
             }));
@@ -7584,7 +7598,7 @@
               const c = await caches.open(CACHE_CONTENU);
               await porter(docs, async (d) => {
                 const u = fichierPdf(d);
-                if (!(await caches.match(u))) await c.put(u, await telechargerFichier(u, () => delai(180000)));
+                if (!memeDocument(await caches.match(u), d)) await rangerDocument(c, u, () => telechargerFichier(u, () => delai(180000)));
                 etat.resteFaits += 1;
                 dire();
               });

@@ -40,6 +40,11 @@ telles quelles.
 - `publier.py` : copie `sortie/` à la place des PDF du site (mêmes noms de fichiers) et met à jour
   `donnees/bibliotheque.js`, `outils/documents/resultat.json` et `liste.json` (source `refonte`).
 - `textes/` : les traductions françaises de chaque document.
+- `disciple.py` : *Devenir un disciple incroyable*. Rien à voir avec les autres : ici, pas de page anglaise à remplir. Les 144 PDF
+  (leçons du jour, fiches du participant, guides de l’animateur, plan du cours, livre complet) sont mis en page à partir de
+  `lecture/disciple-incroyable/`, dont le texte a été comparé phrase par phrase avec l’original anglais. Pour corriger une phrase :
+  la changer dans chaque page de lecture où elle se trouve (guide, fiche, jour, quiz), puis
+  `python3 disciple.py --publier` (ou `python3 disciple.py --publier 13- livre` : la semaine 13 et le livre complet).
 
 ## Refaire et publier un document
 

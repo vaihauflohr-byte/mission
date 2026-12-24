@@ -468,7 +468,7 @@ def quiz(f, B, n):
     while k < len(B):
         b = B[k]
         if CONSIGNE.search(plat(b)):
-            sortie.append('<p class="lec-consigne">Pour chaque énoncé, choisissez la réponse qui convient le mieux. Quand il en faut plusieurs, c’est indiqué.</p>')
+            sortie.append('<p class="lec-consigne">Pour chaque énoncé ci-dessous, choisissez l’expression ou les expressions qui conviennent le mieux à chaque blanc. Certains énoncés ont plusieurs réponses ; c’est indiqué après chaque énoncé.</p>')
             k += 1
             continue
         points = re.findall(r'<li(?: value="(\d+)")?>(.*?)</li>', b, re.S) if est(b, "ol", "lec-liste") else []
