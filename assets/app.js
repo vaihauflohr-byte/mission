@@ -1494,7 +1494,7 @@
   // ---------- mode lecture : le texte de l’étude adapté à l’écran ----------
   // lecture/<d.f>.html est produit par outils/lecture/convertir.py ; donnees/lecture.js liste ces documents.
   const TEXTES = window.LECTURE || {};
-  const VERSION_LECTURE = "34";
+  const VERSION_LECTURE = "35";
   const aTexte = (f) => Object.prototype.hasOwnProperty.call(TEXTES, f);
   // L’adresse d’un texte porte son empreinte (champ h de donnees/lecture.js, outils/lecture/empreintes.py) : un texte
   // inchangé garde la même adresse d’une mise en ligne à l’autre, et l’appareil qui le garde ne le retélécharge pas.

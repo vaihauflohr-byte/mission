@@ -1070,7 +1070,8 @@ def tableaux(f, B, n):
         if len(rangs) < 3 or len({len(r) for r in rangs}) > 1 or not 3 <= len(rangs[0]) <= 6 or any(not nu(r[0]).strip() for r in rangs[1:]):
             continue
         long_ = max(len(nu(c)) for r in rangs[1:] for c in r) >= 70           # des phrases, en colonnes de trois mots
-        if any('class="ref"' in c for c in rangs[0]) or not long_ and sum(max(largeur(r[j]) for r in rangs) + 19 for j in range(len(rangs[0]))) <= 340:
+        # une première rangée qui porte des références n'est pas une ligne d'intitulés (sauf si sa première case est vide)
+        if any('class="ref"' in c for c in rangs[0]) and nu(rangs[0][0]).strip() or not long_ and sum(max(largeur(r[j]) for r in rangs) + 19 for j in range(len(rangs[0]))) <= 340:
             continue
         titres_ = [html.escape(plat(c), quote=True) for c in rangs[0]]
         corps = "".join(f"<tr><td>{r[0]}</td>" + "".join(f'<td data-titre="{titres_[j]}">{c}</td>' if nu(c).strip() else "<td></td>" for j, c in enumerate(r[1:], 1)) + "</tr>" for r in rangs[1:])
