@@ -24,81 +24,6 @@ DESSINS = {
     'chofar': ('Un chofar, la corne de bélier', """<svg class="lec-carte-dessin" viewBox="0 0 200 118" role="img" aria-label="{titre}" preserveAspectRatio="xMidYMid slice"><rect width="200" height="118" fill="var(--l-accent-pale)"/><path d="M27 33c10 44 46 66 92 57 24-5 42-17 55-34l-7-6c-14 13-31 21-50 22-29 2-49-14-55-47z" fill="var(--l-accent)"/><ellipse cx="44.5" cy="29" rx="18.5" ry="8.5" transform="rotate(-14 44.5 29)" fill="var(--l-carte)" stroke="var(--l-accent)" stroke-width="3.5"/><g stroke="var(--l-carte)" stroke-width="2.6" fill="none" opacity=".55" stroke-linecap="round"><path d="M72 62c-4 3-9 6-14 8M92 73c-2 5-5 10-9 14M114 75c1 5 1 10 0 16M136 70c3 4 5 9 6 13"/></g><g stroke="var(--l-accent)" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M150 22l6-9M166 31l10-6M134 18l1-10"/></g></svg>"""),
     'arche': ('L’arche de l’alliance', """<svg class="lec-carte-dessin" viewBox="0 0 200 118" role="img" aria-label="{titre}" preserveAspectRatio="xMidYMid slice"><rect width="200" height="118" fill="var(--l-accent-pale)"/><g stroke="var(--l-accent)" stroke-width="2.6" stroke-linecap="round" opacity=".5"><path d="M100 26V10M84 28l-7-14M116 28l7-14"/></g><g fill="var(--l-accent)"><path d="M52 62h96v36H52z"/><path d="M46 53h108v9H46z"/><path d="M58 53c-3-13 1-22 10-27 3 5 5 8 9 10 7-4 14-5 21-3-9 4-14 11-15 20z"/><path d="M142 53c3-13-1-22-10-27-3 5-5 8-9 10-7-4-14-5-21-3 9 4 14 11 15 20z"/><circle cx="68" cy="24" r="5"/><circle cx="132" cy="24" r="5"/></g><path d="M60 70h80v20H60z" fill="none" stroke="var(--l-carte)" stroke-width="2" opacity=".6"/><path d="M22 90h156" stroke="var(--l-accent)" stroke-width="5" stroke-linecap="round"/></svg>"""),
     'hutte': ('Une hutte de branches', """<svg class="lec-carte-dessin" viewBox="0 0 200 118" role="img" aria-label="{titre}" preserveAspectRatio="xMidYMid slice"><rect width="200" height="118" fill="var(--l-accent-pale)"/><circle cx="160" cy="27" r="11" fill="var(--l-carte)"/><path d="M0 103c40-9 78-11 118-8 30 2 56 4 82 1v22H0z" fill="var(--l-accent)" opacity=".22"/><g stroke="var(--l-accent)" stroke-linecap="round" fill="none"><path d="M58 101V46M142 101V46M78 95V47M122 95V47" stroke-width="4"/><path d="M50 47h100" stroke-width="4.5"/></g><path d="M60 50h16v47c-5 2-11 3-16 4zM124 50h16v51c-5-1-11-2-16-4z" fill="var(--l-accent)" opacity=".3"/><g fill="var(--l-accent)"><path d="M42 47c10-16 26-23 40-22-8 6-13 14-15 22z"/><path d="M66 46c6-18 20-27 36-28-6 8-9 18-9 28z"/><path d="M96 46c0-12 4-22 12-29 13 4 24 13 28 28z"/><path d="M130 47c-1-9-5-16-12-21 16 0 30 8 40 21z"/></g><g fill="var(--l-accent)"><circle cx="90" cy="54" r="3.6"/><circle cx="96" cy="59" r="3.6"/><circle cx="84" cy="59" r="3.6"/><circle cx="90" cy="64" r="3.6"/><path d="M110 50c-5 5-5 11 0 15 5-4 5-10 0-15z"/></g></svg>"""),
-    'parvis': ('Plan du sanctuaire : la porte à l’est, l’autel des holocaustes, la cuve, puis le tabernacle avec le lieu saint et le lieu très saint', """<svg viewBox="0 0 400 252" role="img" aria-label="{titre}">
-<path d="M16 40h368v184H16z" fill="var(--l-carte)" stroke="var(--l-accent)" stroke-width="3"/>
-<path d="M16 40l184 184M16 224L200 40M200 40l184 184M200 224L384 40M200 40v184" stroke="var(--l-accent)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" opacity=".45"/>
-<path d="M384 95v74" stroke="var(--l-carte)" stroke-width="5"/><path d="M384 97v70" stroke="var(--l-accent)" stroke-width="8" stroke-dasharray="4 4"/>
-<path d="M126.4 113.6h73.6v36.8h-73.6z" fill="var(--l-accent)" opacity=".38"/><path d="M89.6 113.6h36.8v36.8H89.6z" fill="var(--l-accent)"/><path d="M101 127.5h14v9h-14z" fill="var(--l-carte)"/>
-<circle cx="240" cy="132" r="8" fill="var(--l-accent)"/><circle cx="240" cy="132" r="4" fill="var(--l-carte)"/><path d="M282 122h20v20h-20z" fill="var(--l-accent)"/><path d="M287 127h10v10h-10z" fill="var(--l-carte)" opacity=".5"/>
-<path d="M99 84l6 25M154 173l5-19" stroke="var(--l-accent)" stroke-width="1.5"/>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="var(--l-texte)" font-size="14" text-anchor="middle" paint-order="stroke" stroke="var(--l-carte)" stroke-width="5" stroke-linejoin="round"><text x="98" y="78">Lieu très saint</text><text x="152" y="188">Lieu saint</text><text x="240" y="160">Cuve</text><text x="298" y="95">Autel des</text><text x="298" y="111">holocaustes</text></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="var(--l-accent)" font-size="14"><text x="372" y="137" text-anchor="end" paint-order="stroke" stroke="var(--l-carte)" stroke-width="5" stroke-linejoin="round">Porte</text><text x="16" y="26">Parvis</text><text x="384" y="26" text-anchor="end">100 coudées sur 50 (45 m sur 23)</text></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="var(--l-doux)" font-size="13"><text x="16" y="244">Ouest</text><text x="384" y="244" text-anchor="end">Est</text></g></svg>"""),
-    'tabernacle': ('Plan du tabernacle : à l’entrée, le lieu saint avec la table des pains au nord, le chandelier au sud et l’autel des parfums ; derrière le voile, le lieu très saint avec l’arche de l’alliance', """<svg viewBox="0 0 400 212" role="img" aria-label="{titre}">
-<path d="M20 44h120v124H20z" fill="var(--l-accent-pale)"/><path d="M140 44h240v124H140z" fill="var(--l-carte)"/><path d="M380 44H20v124h360" fill="none" stroke="var(--l-accent)" stroke-width="4"/>
-<path d="M380 50v112" stroke="var(--l-accent)" stroke-width="5" stroke-dasharray="7 6"/><path d="M140 46v120" stroke="var(--l-accent)" stroke-width="6" stroke-dasharray="3 3"/>
-<path d="M58 82h44v24H58z" fill="var(--l-accent)"/><path d="M54 77h52v5H54z" fill="var(--l-accent)"/><path d="M62 77c0-9 5-14 14-14-3 4-4 9-4 14zM98 77c0-9-5-14-14-14 3 4 4 9 4 14z" fill="var(--l-accent)"/><path d="M44 102h72" stroke="var(--l-accent)" stroke-width="3" stroke-linecap="round"/>
-<path d="M156 98h18v18h-18z" fill="var(--l-accent)"/><circle cx="165" cy="107" r="4" fill="var(--l-carte)"/>
-<path d="M288 54h56v20h-56z" fill="var(--l-accent)"/><g fill="var(--l-carte)"><circle cx="303" cy="60" r="3.4"/><circle cx="316" cy="60" r="3.4"/><circle cx="329" cy="60" r="3.4"/><circle cx="303" cy="68" r="3.4"/><circle cx="316" cy="68" r="3.4"/><circle cx="329" cy="68" r="3.4"/></g>
-<g stroke="var(--l-accent)" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M316 160v-12M298 148c0 12 36 12 36 0M304 148c0 8 24 8 24 0M310 148c0 4 12 4 12 0M308 162h16"/></g><g fill="var(--l-accent)"><circle cx="298" cy="149.6" r="2.3"/><circle cx="304" cy="148.4" r="2.3"/><circle cx="310" cy="147.2" r="2.3"/><circle cx="316" cy="146" r="2.3"/><circle cx="322" cy="147.2" r="2.3"/><circle cx="328" cy="148.4" r="2.3"/><circle cx="334" cy="149.6" r="2.3"/></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="var(--l-texte)" font-size="14" text-anchor="middle"><text x="80" y="128">Arche de</text><text x="80" y="144">l’alliance</text><text x="316" y="91">Table des pains</text><text x="316" y="135">Chandelier</text></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="var(--l-texte)" font-size="14"><text x="180" y="104">Autel des</text><text x="180" y="120">parfums</text></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="var(--l-accent)" font-size="14" text-anchor="middle"><text x="80" y="32">Lieu très saint</text><text x="260" y="32">Lieu saint</text><text x="140" y="188">Voile</text></g><text x="380" y="188" text-anchor="end" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="14" fill="var(--l-accent)">Entrée</text>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" fill="var(--l-doux)" font-size="13"><text x="20" y="206">Ouest</text><text x="380" y="206" text-anchor="end">Est</text></g></svg>"""),
-    '2300': ('Les 2 300 ans, de 457 av. J.-C. à 1844 ; les 490 premières années, ou 70 semaines, vont jusqu’en 34 apr. J.-C.', """<svg viewBox="0 0 400 236" role="img" aria-label="{titre}">
-<path d="M20 42h77v26H20z" fill="var(--l-accent)"/><path d="M97 42h283v26H97z" fill="var(--l-accent-pale)" stroke="var(--l-accent)" stroke-width="1.5"/>
-<path d="M20 68v62M97 68l283 62" stroke="var(--l-accent)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
-<path d="M20 130h250v26H20z" fill="var(--l-accent)"/><path d="M270 130h110v26H270z" fill="var(--l-accent)" opacity=".62"/><path d="M270 126v34M325 126v34" stroke="var(--l-carte)" stroke-width="2.5"/>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="14" text-anchor="middle"><text x="58.5" y="60" fill="var(--l-carte)">490 ans</text><text x="238" y="60" fill="var(--l-texte)">1 810 ans</text><text x="145" y="148" fill="var(--l-carte)">69 semaines : 483 ans</text><text x="325" y="148" fill="var(--l-carte)"> </text></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="14" fill="var(--l-accent)"><text x="20" y="22">2 300 jours prophétiques = 2 300 ans</text><text x="28" y="116">70 semaines = 490 ans</text></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="13" fill="var(--l-texte)"><text x="28" y="86">457 av. J.-C.</text><text x="120" y="86">34</text><text x="380" y="86" text-anchor="end">1844</text><text x="20" y="176">457 av. J.-C.</text><text x="270" y="176" text-anchor="middle">27</text><text x="325" y="176" text-anchor="middle">31</text><text x="380" y="176" text-anchor="end">34</text></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-size="13" fill="var(--l-texte)"><text x="20" y="193">le décret</text><text x="20" y="209">d’Artaxerxès</text><text x="268" y="193" text-anchor="middle">baptême</text><text x="268" y="209" text-anchor="middle">de Jésus</text><text x="327" y="193" text-anchor="middle">la croix</text><text x="380" y="193" text-anchor="end">fin</text></g></svg>"""),
-    'cep': ('Le cep plonge ses racines dans la terre ; la sève monte jusqu’au sarment, qui porte le fruit', """<svg viewBox="0 0 400 262" role="img" aria-label="{titre}">
-<path d="M0 204c60-6 140-4 200-1s140-3 200-1v46a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12z" fill="var(--l-accent-pale)"/>
-<g stroke="var(--l-accent)" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M108 200c-8 14-24 20-44 25M114 202c-3 16-9 30-17 44M121 202c3 18 11 32 20 44M127 200c10 12 26 20 48 23"/><path d="M84 217c-8 9-15 13-25 17M105 230c-6 4-12 6-19 7M133 230c7 4 13 5 20 5M154 218c5 7 11 11 19 14" stroke-width="2.6"/></g>
-<g transform="translate(98 70) rotate(-24) scale(1.0)"><path d="M0 22C-6 14-16 18-21 10-15 8-17 2-22-4-14-5-13-9-14-16-7-13-4-16 0-23 4-16 7-13 14-16 13-9 14-5 22-4 17 2 15 8 21 10 16 18 6 14 0 22z" fill="var(--l-accent)" opacity=".5"/><path d="M0 26V-14M0 10l-12-6M0 10l12-6M0 0l-9-8M0 0l9-8" stroke="var(--l-carte)" stroke-width="1.6" stroke-linecap="round" fill="none"/></g><g transform="translate(162 56) rotate(-8) scale(1.0)"><path d="M0 22C-6 14-16 18-21 10-15 8-17 2-22-4-14-5-13-9-14-16-7-13-4-16 0-23 4-16 7-13 14-16 13-9 14-5 22-4 17 2 15 8 21 10 16 18 6 14 0 22z" fill="var(--l-accent)" opacity=".5"/><path d="M0 26V-14M0 10l-12-6M0 10l12-6M0 0l-9-8M0 0l9-8" stroke="var(--l-carte)" stroke-width="1.6" stroke-linecap="round" fill="none"/></g><g transform="translate(232 54) rotate(12) scale(1.0)"><path d="M0 22C-6 14-16 18-21 10-15 8-17 2-22-4-14-5-13-9-14-16-7-13-4-16 0-23 4-16 7-13 14-16 13-9 14-5 22-4 17 2 15 8 21 10 16 18 6 14 0 22z" fill="var(--l-accent)" opacity=".5"/><path d="M0 26V-14M0 10l-12-6M0 10l12-6M0 0l-9-8M0 0l9-8" stroke="var(--l-carte)" stroke-width="1.6" stroke-linecap="round" fill="none"/></g><g transform="translate(352 74) rotate(34) scale(1.0)"><path d="M0 22C-6 14-16 18-21 10-15 8-17 2-22-4-14-5-13-9-14-16-7-13-4-16 0-23 4-16 7-13 14-16 13-9 14-5 22-4 17 2 15 8 21 10 16 18 6 14 0 22z" fill="var(--l-accent)" opacity=".5"/><path d="M0 26V-14M0 10l-12-6M0 10l12-6M0 0l-9-8M0 0l9-8" stroke="var(--l-carte)" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>
-<path d="M103 204c-6-26 8-42 0-64-6-18 0-34 6-46 18-26 52-22 84-20 40 3 88-10 156 8-66-12-114 6-156 4-32-2-60-2-70 18-4 10-6 22 0 36 8 22-4 40 6 64z" fill="var(--l-accent)"/>
-<path d="M116 200c-5-24 5-40-1-62-5-18-3-32 4-42 16-20 46-16 74-15 40 2 92-10 138-2" stroke="var(--l-carte)" stroke-width="2.4" stroke-dasharray=".1 8" stroke-linecap="round" fill="none"/>
-<path d="M204 84v18M292 77v18" stroke="var(--l-accent)" stroke-width="3.4" stroke-linecap="round"/>
-<g fill="var(--l-accent)" stroke="var(--l-carte)" stroke-width="1.2"><circle cx="190.8" cy="108.0" r="7.4"/><circle cx="204.0" cy="108.0" r="7.4"/><circle cx="217.2" cy="108.0" r="7.4"/><circle cx="184.2" cy="119.6" r="7.4"/><circle cx="197.4" cy="119.6" r="7.4"/><circle cx="210.6" cy="119.6" r="7.4"/><circle cx="223.8" cy="119.6" r="7.4"/><circle cx="190.8" cy="131.2" r="7.4"/><circle cx="204.0" cy="131.2" r="7.4"/><circle cx="217.2" cy="131.2" r="7.4"/><circle cx="197.4" cy="142.8" r="7.4"/><circle cx="210.6" cy="142.8" r="7.4"/><circle cx="204.0" cy="154.4" r="7.4"/><circle cx="278.8" cy="101.0" r="7.4"/><circle cx="292.0" cy="101.0" r="7.4"/><circle cx="305.2" cy="101.0" r="7.4"/><circle cx="272.2" cy="112.6" r="7.4"/><circle cx="285.4" cy="112.6" r="7.4"/><circle cx="298.6" cy="112.6" r="7.4"/><circle cx="311.8" cy="112.6" r="7.4"/><circle cx="278.8" cy="124.2" r="7.4"/><circle cx="292.0" cy="124.2" r="7.4"/><circle cx="305.2" cy="124.2" r="7.4"/><circle cx="285.4" cy="135.8" r="7.4"/><circle cx="298.6" cy="135.8" r="7.4"/><circle cx="292.0" cy="147.4" r="7.4"/></g><g fill="var(--l-carte)" opacity=".6"><circle cx="188.4" cy="105.6" r="1.7"/><circle cx="201.6" cy="105.6" r="1.7"/><circle cx="214.8" cy="105.6" r="1.7"/><circle cx="181.8" cy="117.2" r="1.7"/><circle cx="195.0" cy="117.2" r="1.7"/><circle cx="208.2" cy="117.2" r="1.7"/><circle cx="221.4" cy="117.2" r="1.7"/><circle cx="188.4" cy="128.8" r="1.7"/><circle cx="201.6" cy="128.8" r="1.7"/><circle cx="214.8" cy="128.8" r="1.7"/><circle cx="195.0" cy="140.4" r="1.7"/><circle cx="208.2" cy="140.4" r="1.7"/><circle cx="201.6" cy="152.0" r="1.7"/><circle cx="276.4" cy="98.6" r="1.7"/><circle cx="289.6" cy="98.6" r="1.7"/><circle cx="302.8" cy="98.6" r="1.7"/><circle cx="269.8" cy="110.2" r="1.7"/><circle cx="283.0" cy="110.2" r="1.7"/><circle cx="296.2" cy="110.2" r="1.7"/><circle cx="309.4" cy="110.2" r="1.7"/><circle cx="276.4" cy="121.8" r="1.7"/><circle cx="289.6" cy="121.8" r="1.7"/><circle cx="302.8" cy="121.8" r="1.7"/><circle cx="283.0" cy="133.4" r="1.7"/><circle cx="296.2" cy="133.4" r="1.7"/><circle cx="289.6" cy="145.0" r="1.7"/></g>
-<g stroke="var(--l-accent)" stroke-width="1.6" fill="none"><path d="M70 126h28M70 172h34M292 40v28M326 126h-18"/></g>
-<g font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="15" fill="var(--l-texte)"><g text-anchor="end"><text x="64" y="131">Le cep</text><text x="64" y="177">La sève</text></g><text x="292" y="33" text-anchor="middle">Le sarment</text><text x="331" y="131">Le fruit</text><text x="188" y="246">Les racines</text></g></svg>"""),
-    'statue': ('La statue de Daniel 2 : tête d’or, poitrine et bras d’argent, ventre et cuisses d’airain, jambes de fer, pieds de fer et d’argile ; une pierre va la frapper', """<svg viewBox="0 0 400 396" role="img" aria-label="{titre}">
-<path d="M14 382h176" stroke="var(--l-ligne)" stroke-width="2" stroke-linecap="round"/>
-<path d="M72 30c-5 8-7 26-5 42 3 6 10 8 14 4V40zM112 30c5 8 7 26 5 42-3 6-10 8-14 4V40z" fill="#a8720e"/><path d="M71 40c0-14 8-22 21-22s21 8 21 22c0 14-8 26-21 26S71 54 71 40z" fill="#e0a526"/><path d="M71 32L68 11l12 8 12-13 12 13 12-8-3 21c-13-5-29-5-42 0z" fill="#e0a526" stroke="#a8720e" stroke-width="2" stroke-linejoin="round"/><path d="M72 48c0 20 6 37 20 40 14-3 20-20 20-40-4 6-9 8-13 6-3-2-4-2-7 0-3-2-4-2-7 0-4 2-9 0-13-6z" fill="#a8720e"/><path d="M80 42h8M96 42h8M92 42v8M84 64c0 7 1 12 3 17M92 64v20M100 64c0 7-1 12-3 17" stroke="#a8720e" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M84 64c0 7 1 12 3 17M92 62v22M100 64c0 7-1 12-3 17M87 59c3 2 7 2 10 0" stroke="#e0a526" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-<path d="M92 77c-20 0-40 4-46 15-4 8-4 26-2 40l-4 54c-1 11 13 12 15 2l6-54 1 22h60l1-22 6 54c2 10 16 9 15-2l-4-54c2-14 2-32-2-40-6-11-26-15-46-15z" fill="#c6cdd6"/><path d="M61 134l-1-28M123 134l1-28M92 92v50M68 104c8 12 18 12 24 2 6 10 16 10 24-2M74 136h36M42 176h13M129 176h13" stroke="#8a94a1" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-<path d="M62 156h60l4 32c2 18 0 38-4 60H98l-4-42h-4l-4 42H62c-4-22-6-42-4-60z" fill="#bd7a45"/><path d="M61 156h62l1.5 11h-65z" fill="#8a5226"/><path d="M74 174l-3 66M110 174l3 66M92 174v24" stroke="#8a5226" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M62 248h24l-2 52c0 18-1 36-2 52H64c-1-22-4-42-4-62zM98 248h24l2 42c0 20-3 40-4 62h-18c-1-16-2-34-2-52z" fill="#7a838f"/><path d="M66 268c5 5 11 5 15 0M103 268c4 5 10 5 15 0M73 284v56M111 284v56" stroke="#505965" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-<path d="M64 352h18l2 20c0 6-4 9-10 9H50c-5 0-5-6-1-10zM102 352h18l15 19c4 4 4 10-1 10h-24c-6 0-10-3-10-9z" fill="#7a838f"/><path d="M64 352h9l-3 11-8 1-4-4zM56 372l9-3 7 5-2 7H58zM111 352h9l7 9-9 5-8-5zM106 371l10-1 5 11h-14zM76 362l7 0 1 8-7 2z" fill="#c9774f"/>
-<path d="M146 381l-4-17 9-15 17-5 14 9 5 17-7 11z" fill="#9a8a78"/><path d="M151 349l11 13-6 19M168 344l-6 18 25 8" stroke="#6f6253" stroke-width="2" stroke-linejoin="round" fill="none"/><path d="M194 352h12M196 364h18M194 376h10" stroke="#6f6253" stroke-width="2.6" stroke-linecap="round"/>
-<path d="M120 40h52M148 118h24M131 200h41M128 286h44M129 356l24-22h19" stroke="var(--l-doux)" stroke-width="1.4" fill="none"/><g font-family="Atkinson Hyperlegible,sans-serif" fill="var(--l-texte)"><text x="180" y="38" font-weight="700" font-size="16.5">L’or</text><text x="180" y="56" font-size="14" fill="var(--l-doux)">la tête</text><text x="180" y="116" font-weight="700" font-size="16.5">L’argent</text><text x="180" y="134" font-size="14" fill="var(--l-doux)">la poitrine et les bras</text><text x="180" y="198" font-weight="700" font-size="16.5">L’airain</text><text x="180" y="216" font-size="14" fill="var(--l-doux)">le ventre et les cuisses</text><text x="180" y="284" font-weight="700" font-size="16.5">Le fer</text><text x="180" y="302" font-size="14" fill="var(--l-doux)">les jambes</text><text x="180" y="340" font-weight="700" font-size="16">Le fer et l’argile : les pieds</text><text x="222" y="366" font-weight="700" font-size="16.5">Une pierre</text><text x="222" y="384" font-size="14" fill="var(--l-doux)">elle va frapper les pieds</text></g></svg>"""),
-    'statue-royaumes': ('La statue de Daniel 2 et les royaumes : Babylone, la Médo-Perse, la Grèce, Rome, l’Europe divisée ; la pierre est le royaume de Dieu', """<svg viewBox="0 0 400 396" role="img" aria-label="{titre}">
-<path d="M14 382h176" stroke="var(--l-ligne)" stroke-width="2" stroke-linecap="round"/>
-<path d="M72 30c-5 8-7 26-5 42 3 6 10 8 14 4V40zM112 30c5 8 7 26 5 42-3 6-10 8-14 4V40z" fill="#a8720e"/><path d="M71 40c0-14 8-22 21-22s21 8 21 22c0 14-8 26-21 26S71 54 71 40z" fill="#e0a526"/><path d="M71 32L68 11l12 8 12-13 12 13 12-8-3 21c-13-5-29-5-42 0z" fill="#e0a526" stroke="#a8720e" stroke-width="2" stroke-linejoin="round"/><path d="M72 48c0 20 6 37 20 40 14-3 20-20 20-40-4 6-9 8-13 6-3-2-4-2-7 0-3-2-4-2-7 0-4 2-9 0-13-6z" fill="#a8720e"/><path d="M80 42h8M96 42h8M92 42v8M84 64c0 7 1 12 3 17M92 64v20M100 64c0 7-1 12-3 17" stroke="#a8720e" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M84 64c0 7 1 12 3 17M92 62v22M100 64c0 7-1 12-3 17M87 59c3 2 7 2 10 0" stroke="#e0a526" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-<path d="M92 77c-20 0-40 4-46 15-4 8-4 26-2 40l-4 54c-1 11 13 12 15 2l6-54 1 22h60l1-22 6 54c2 10 16 9 15-2l-4-54c2-14 2-32-2-40-6-11-26-15-46-15z" fill="#c6cdd6"/><path d="M61 134l-1-28M123 134l1-28M92 92v50M68 104c8 12 18 12 24 2 6 10 16 10 24-2M74 136h36M42 176h13M129 176h13" stroke="#8a94a1" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-<path d="M62 156h60l4 32c2 18 0 38-4 60H98l-4-42h-4l-4 42H62c-4-22-6-42-4-60z" fill="#bd7a45"/><path d="M61 156h62l1.5 11h-65z" fill="#8a5226"/><path d="M74 174l-3 66M110 174l3 66M92 174v24" stroke="#8a5226" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M62 248h24l-2 52c0 18-1 36-2 52H64c-1-22-4-42-4-62zM98 248h24l2 42c0 20-3 40-4 62h-18c-1-16-2-34-2-52z" fill="#7a838f"/><path d="M66 268c5 5 11 5 15 0M103 268c4 5 10 5 15 0M73 284v56M111 284v56" stroke="#505965" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-<path d="M64 352h18l2 20c0 6-4 9-10 9H50c-5 0-5-6-1-10zM102 352h18l15 19c4 4 4 10-1 10h-24c-6 0-10-3-10-9z" fill="#7a838f"/><path d="M64 352h9l-3 11-8 1-4-4zM56 372l9-3 7 5-2 7H58zM111 352h9l7 9-9 5-8-5zM106 371l10-1 5 11h-14zM76 362l7 0 1 8-7 2z" fill="#c9774f"/>
-<path d="M146 381l-4-17 9-15 17-5 14 9 5 17-7 11z" fill="#9a8a78"/><path d="M151 349l11 13-6 19M168 344l-6 18 25 8" stroke="#6f6253" stroke-width="2" stroke-linejoin="round" fill="none"/><path d="M194 352h12M196 364h18M194 376h10" stroke="#6f6253" stroke-width="2.6" stroke-linecap="round"/>
-<path d="M120 40h52M148 118h24M131 200h41M128 286h44M129 356l24-22h19" stroke="var(--l-doux)" stroke-width="1.4" fill="none"/><g font-family="Atkinson Hyperlegible,sans-serif" fill="var(--l-texte)"><text x="180" y="38" font-weight="700" font-size="16.5">Babylone</text><text x="180" y="56" font-size="14" fill="var(--l-doux)">605-539 av. J.-C.</text><text x="180" y="116" font-weight="700" font-size="16.5">La Médo-Perse</text><text x="180" y="134" font-size="14" fill="var(--l-doux)">539-331 av. J.-C.</text><text x="180" y="198" font-weight="700" font-size="16.5">La Grèce</text><text x="180" y="216" font-size="14" fill="var(--l-doux)">331-168 av. J.-C.</text><text x="180" y="284" font-weight="700" font-size="16.5">Rome</text><text x="180" y="302" font-size="14" fill="var(--l-doux)">168 av. J.-C.-476 apr. J.-C.</text><text x="180" y="340" font-weight="700" font-size="16">L’Europe divisée</text><text x="222" y="366" font-weight="700" font-size="16.5">Le royaume de Dieu</text><text x="222" y="384" font-size="14" fill="var(--l-doux)">il ne sera jamais détruit</text></g></svg>"""),
-    '69-semaines': ('Les 69 semaines, ou 483 ans, vont du décret d’Artaxerxès, en 457 av. J.-C., au baptême de Jésus, en 27', """<svg viewBox="0 0 400 176" role="img" aria-label="{titre}">
-<path d="M20 60h36v26H20z" fill="var(--l-accent)" opacity=".62"/><path d="M56 60h324v26H56z" fill="var(--l-accent)"/><path d="M56 56v34" stroke="var(--l-carte)" stroke-width="2.5"/>
-<path d="M20 90v36" stroke="var(--l-accent)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
-<g font-family="Atkinson Hyperlegible,sans-serif"><text x="20" y="22" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-accent)">69 semaines = 483 ans</text><text x="20" y="50" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-texte)">7 semaines</text><text x="218" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-texte)">62 semaines</text>
-<text x="56" y="104" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-texte)">408 av. J.-C.</text><text x="56" y="120" text-anchor="start" font-size="14" fill="var(--l-texte)">Jérusalem rebâtie</text><text x="20" y="142" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-texte)">457 av. J.-C.</text><text x="20" y="158" text-anchor="start" font-size="14" fill="var(--l-texte)">le décret d’Artaxerxès</text><text x="380" y="104" text-anchor="end" font-size="14" font-weight="700" fill="var(--l-texte)">27 apr. J.-C.</text><text x="380" y="120" text-anchor="end" font-size="14" fill="var(--l-texte)">le Messie : Jésus baptisé</text></g></svg>"""),
-    '70-semaines': ('Les 70 semaines, ou 490 ans, de 457 av. J.-C. à 34 ; la dernière semaine va du baptême de Jésus, en 27, à la mort d’Étienne, en 34 ; au milieu, la croix, en 31', """<svg viewBox="0 0 400 214" role="img" aria-label="{titre}">
-<path d="M20 34h336v26H20z" fill="var(--l-accent)"/><path d="M356 34h24v26h-24z" fill="var(--l-accent)" opacity=".62"/><path d="M356 30v34" stroke="var(--l-carte)" stroke-width="2.5"/>
-<path d="M356 62l-306 62M380 62v62" stroke="var(--l-accent)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
-<path d="M50 126h330v26H50z" fill="var(--l-accent)" opacity=".62"/><path d="M215 122v34" stroke="var(--l-carte)" stroke-width="2.5"/>
-<g font-family="Atkinson Hyperlegible,sans-serif"><text x="20" y="22" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-accent)">70 semaines = 490 ans</text><text x="188" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-carte)">69 semaines : 483 ans</text><text x="20" y="78" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-texte)">457 av. J.-C.</text>
-<text x="372" y="112" text-anchor="end" font-size="14" font-weight="700" fill="var(--l-accent)">La dernière semaine = 7 ans</text><text x="132" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-texte)">3 ans et demi</text><text x="298" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-texte)">3 ans et demi</text>
-<text x="50" y="172" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-texte)">27</text><text x="50" y="188" text-anchor="start" font-size="14" fill="var(--l-texte)">Jésus est baptisé</text><text x="215" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-texte)">31</text><text x="215" y="188" text-anchor="middle" font-size="14" fill="var(--l-texte)">la croix</text><text x="380" y="172" text-anchor="end" font-size="14" font-weight="700" fill="var(--l-texte)">34</text><text x="380" y="188" text-anchor="end" font-size="14" fill="var(--l-texte)">Étienne est lapidé</text></g></svg>"""),
-    'periodes': ('Les périodes de Daniel : 2 300 ans, de 457 av. J.-C. à 1844 ; 490 ans, jusqu’en 34 ; 1 335 ans, de 508 à 1843 ; 1 290 ans, de 508 à 1798 ; 1 260 ans, de 538 à 1798', """<svg viewBox="0 0 400 274" role="img" aria-label="{titre}"><g font-family="Atkinson Hyperlegible,sans-serif">
-<rect x="20.0" y="6" width="360.2" height="24" rx="4" fill="var(--l-accent)"/><text x="200.1" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-carte)">2 300 ans <tspan font-weight="400">(Daniel 8:14)</tspan></text><text x="20.0" y="45" text-anchor="start" font-size="13.5" fill="var(--l-texte)">457 av. J.-C.</text><text x="380.2" y="45" text-anchor="end" font-size="13.5" fill="var(--l-texte)">1844</text>
-<rect x="20.0" y="60" width="76.7" height="24" rx="4" fill="var(--l-accent)"/><text x="104.7" y="77" text-anchor="start" font-size="14" font-weight="700" fill="var(--l-texte)">490 ans <tspan font-weight="400">(Daniel 9:24)</tspan></text><text x="20.0" y="99" text-anchor="start" font-size="13.5" fill="var(--l-texte)">de 457 av. J.-C. à 34</text>
-<rect x="171.0" y="114" width="209.0" height="24" rx="4" fill="var(--l-accent)" opacity=".78"/><text x="275.5" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-carte)">1 335 ans <tspan font-weight="400">(Daniel 12:12)</tspan></text><text x="171.0" y="153" text-anchor="start" font-size="13.5" fill="var(--l-texte)">508</text><text x="380.0" y="153" text-anchor="end" font-size="13.5" fill="var(--l-texte)">1843</text>
-<rect x="171.0" y="168" width="202.0" height="24" rx="4" fill="var(--l-accent)" opacity=".78"/><text x="272.0" y="185" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-carte)">1 290 ans <tspan font-weight="400">(Daniel 12:11)</tspan></text><text x="171.0" y="207" text-anchor="start" font-size="13.5" fill="var(--l-texte)">508</text><text x="373.0" y="207" text-anchor="end" font-size="13.5" fill="var(--l-texte)">1798</text>
-<rect x="175.7" y="222" width="197.3" height="24" rx="4" fill="var(--l-accent)" opacity=".78"/><text x="274.4" y="239" text-anchor="middle" font-size="14" font-weight="700" fill="var(--l-carte)">1 260 ans <tspan font-weight="400">(Daniel 12:7)</tspan></text><text x="175.7" y="261" text-anchor="start" font-size="13.5" fill="var(--l-texte)">538</text><text x="373.0" y="261" text-anchor="end" font-size="13.5" fill="var(--l-texte)">1798</text></g></svg>"""),
 }
 
 
@@ -132,6 +57,16 @@ def _case(x, y, l, h, lignes, gras=1, taille=13.5, pas=16):
     d = y + (h - pas * (len(lignes) - 1)) / 2 + 5
     return (f'<rect x="{x}" y="{y}" width="{l}" height="{h}" rx="6" fill="var(--l-accent-pale)" stroke="var(--l-accent)" stroke-width="1.5"/>'
             + _mots(x + l / 2, d, lignes, taille=taille, gras=gras, pas=pas))
+
+
+def _croix(x, y):
+    return f'<path d="M{x} {y}v36M{x - 6} {y + 9}h12" stroke="var(--l-accent)" stroke-width="2.5"/>'
+
+
+def _duree(x1, x2, y, *mots):
+    """une durée sous l’axe : un trait de x1 à x2, fermé des deux côtés, et son nom dessous"""
+    return (f'<path d="M{x1} {y - 5}v10M{x2} {y - 5}v10M{x1} {y}H{x2}" stroke="var(--l-accent)" stroke-width="1.5"/>'
+            + _mots((x1 + x2) / 2, y - 8, mots[:1], taille=13) + (_mots((x1 + x2) / 2, y + 16, mots[1:], taille=13) if len(mots) > 1 else ""))
 
 
 def _svg(h, *morceaux):
@@ -206,4 +141,115 @@ DESSINS.update({
                  (270, '<tspan font-weight="700">1798</tspan> — Blessure papale'), (346, '<tspan font-weight="700">1843</tspan>'),
                  (384, '<tspan font-weight="700">1844 apr. J.-C.</tspan>'))),
              _case(290, 356, 104, 50, ["Que s’est-il passé", "en 1843 ?"], gras=0, taille=12.5))),
+})
+
+
+# ———— la prophétie des 2300 jours (le sanctuaire, leçon 10), avec les mots des deux schémas d’origine ————
+DESSINS.update({
+    "sanctuaire-70": (
+        "De 457 av. J.-C. à 27 apr. J.-C. : 69 semaines prophétiques = 483 années littérales ; de 27 à 34 : 1 semaine = 7 ans ; en 31, la croix ; "
+        "de 457 av. J.-C. à 34 apr. J.-C. : 70 semaines prophétiques = 490 années littérales",
+        _svg(176, _mots(16, 48, ["457 av. J.-C."], "start"), _mots(304, 48, ["27 apr. J.-C."], "end"), _mots(330, 18, ["31"]), _mots(376, 48, ["34"]),
+             _croix(330, 26), _axe(24, 376, 62, (24, 280, 376)), _duree(24, 280, 94, "69 semaines prophétiques", "= 483 années littérales"),
+             _duree(280, 376, 94, "1 semaine", "= 7 ans"), _duree(24, 376, 144, "70 semaines prophétiques = 490 années littérales"))),
+    "sanctuaire-2300": (
+        "De 457 av. J.-C. à 27 apr. J.-C. : 483 ans ; de 27 à 34 : 7 ans ; en 31, la croix ; de 457 av. J.-C. à 34 apr. J.-C. : 490 ans ; de 34 à 1844 : 1 810 ans ; "
+        "en tout, 2 300 jours prophétiques = 2 300 années littérales",
+        _svg(204, _mots(14, 48, ["457 av. J.-C."], "start"), _mots(134, 48, ["27"]), _mots(161, 18, ["31"]), _mots(188, 48, ["34"]), _mots(386, 48, ["1844 apr. J.-C."], "end"),
+             _croix(161, 26), _axe(24, 376, 62, (24, 134, 188, 376)), _duree(24, 134, 94, "483 ans"), _duree(134, 188, 94, "7 ans"),
+             _duree(24, 188, 134, "490 ans"), _duree(188, 376, 134, "1 810 ans"), _duree(24, 376, 174, "2 300 jours prophétiques = 2 300 années littérales"))),
+})
+
+
+# ———— la Classe Découvreur : les trois schémas de l’original (le plan, celui de la révision, la prophétie des 2300 jours), avec leurs mots ————
+def _t(x, y, *lignes, ancre="middle", taille=13, couleur="var(--l-texte)", pas=15):
+    return "".join(f'<text x="{x}" y="{y + k * pas}" text-anchor="{ancre}" font-size="{taille}" font-weight="700" fill="{couleur}">{l}</text>' for k, l in enumerate(lignes))
+
+
+_TRAIT = 'fill="none" stroke="var(--l-accent)"'
+DESSINS.update({
+    "decouvrir-plan": (
+        "Le plan du sanctuaire. Autour, le parvis, fermé par une rangée de poteaux ; à droite, l’autel des holocaustes, puis la cuve ; à gauche, le lieu saint, "
+        "avec la table des pains de proposition, le chandelier et l’autel des parfums, puis le lieu très saint, avec l’arche et son propitiatoire",
+        _svg(284, f'<rect x="8" y="8" width="384" height="268" {_TRAIT} stroke-width="1.5"/>',
+             f'<rect x="13" y="13" width="374" height="258" {_TRAIT} stroke-width="5" stroke-dasharray=".1 21.05" stroke-linecap="round"/>',
+             '<path d="M22 66h244v146H22z" fill="var(--l-accent-pale)"/>', f'<path d="M266 66H22v146h244" {_TRAIT} stroke-width="4"/>',
+             f'<path d="M118 70v138M266 70v138" {_TRAIT} stroke-width="1.5"/>', f'<path d="M118 78v124M266 78v124" {_TRAIT} stroke-width="6" stroke-dasharray=".1 30.9" stroke-linecap="round"/>',
+             _t(69, 86, "Lieu", "très saint"), '<path d="M56 112h26v48H56z" fill="var(--l-accent)"/>', _t(69, 178, "Arche avec le", "propitiatoire", taille=12.5),
+             '<path d="M232 74h26v16h-26z" fill="var(--l-accent)"/>', _t(226, 86, "Table des pains", "de proposition", ancre="end", taille=12.5),
+             '<path d="M126 128h13v13h-13z" fill="var(--l-accent)"/>', _t(144, 133, "Autel des", "parfums", ancre="start", taille=12.5),
+             _t(229, 161, "Lieu saint"), f'<circle cx="192" cy="176" r="5" {_TRAIT} stroke-width="2"/>', _t(192, 199, "Chandelier", taille=12.5),
+             '<circle cx="292" cy="139" r="13" fill="var(--l-accent)"/>', _t(292, 172, "Cuve"),
+             '<path d="M330 124h30v30h-30z" fill="var(--l-accent-pale)" stroke="var(--l-accent)" stroke-width="2"/>',
+             f'<path d="M337.500 124v30M345 124v30M352.500 124v30M330 131.500h30M330 139h30M330 146.500h30" {_TRAIT} stroke-width="1.200"/>',
+             _t(340, 100, "Autel des", "holocaustes"), _t(200, 250, "Parvis", taille=14))),
+    "decouvrir-revision": (
+        "Le plan du sanctuaire, à reconnaître. De gauche à droite : une flèche vers un carré, un cercle et le numéro 6 ; dans la première pièce, un chandelier et une table, "
+        "avec le numéro 2, puis un autel, avec les numéros 3 et 5 ; dans la seconde pièce, l’arche, avec le numéro 4",
+        _svg(204, f'<rect x="26" y="10" width="366" height="184" {_TRAIT} stroke-width="1.5"/>', f'<path d="M4 102h40M37 97l8 5-8 5" {_TRAIT} stroke-width="2" stroke-linejoin="round"/>',
+             f'<rect x="48" y="90" width="24" height="24" {_TRAIT} stroke-width="2"/>', f'<circle cx="94" cy="102" r="10" {_TRAIT} stroke-width="2"/>',
+             _t(131, 107, "(6)", taille=14), f'<path d="M119 102h-9M114 98l-5 4 5 4" {_TRAIT} stroke-width="2" stroke-linejoin="round"/>',
+             f'<path d="M152 36h230v132H152z" {_TRAIT} stroke-width="6"/>', f'<path d="M292 36v132" {_TRAIT} stroke-width="6"/>',
+             # le chandelier
+             f'<path d="M208 84V60M190 60c0 18 36 18 36 0M196 60c0 12 24 12 24 0M202 60c0 6 12 6 12 0M200 86h16" {_TRAIT} stroke-width="2.4" stroke-linecap="round"/>',
+             '<g fill="var(--l-accent)">' + "".join(f'<circle cx="{x}" cy="55" r="2.2"/>' for x in (190, 196, 202, 208, 214, 220, 226)) + "</g>", _t(208, 107, "(2)", taille=14),
+             # la table et ses pains
+             f'<path d="M186 134h44v5h-44zM190 139v16M226 139v16" {_TRAIT} stroke-width="2.4"/>', '<path d="M192 126h12v7h-12zM194 119h8v6h-8zM212 126h12v7h-12zM214 119h8v6h-8z" fill="var(--l-accent)"/>',
+             _t(240, 97, "(3)", taille=14), _t(240, 121, "(5)", taille=14),
+             # l’autel des parfums
+             f'<path d="M258 92h22v26h-22zM255 88h28v4h-28zM258 88v-5M280 88v-5" {_TRAIT} stroke-width="2.4"/>', _t(312, 107, "(4)", taille=14),
+             # l’arche
+             '<g transform="translate(1 0)"><path d="M334 98h34v20h-34z" fill="var(--l-accent)"/><path d="M331 93h40v5h-40z" fill="var(--l-accent)"/><path d="M337 93c0-8 4-12 11-12-2 3-3 7-3 12zM365 93c0-8-4-12-11-12 2 3 3 7 3 12z" fill="var(--l-accent)"/>'
+             f'<path d="M329 114h44" {_TRAIT} stroke-width="2.4" stroke-linecap="round"/></g>')),
+    "decouvrir-2300": (
+        "De 457 av. J.-C. à 1844 apr. J.-C. : 2300 ans ; les 70 semaines partent, elles aussi, de 457 av. J.-C. ; 31 apr. J.-C., la croix ; à partir de 1844, le jugement investigatif ; puis la fin",
+        _svg(178, f'<path d="M22 122C22 6 296 6 296 122" {_TRAIT} stroke-width="2.500"/>', f'<path d="M22 122C22 62 134 62 134 122" {_TRAIT} stroke-width="2.500"/>',
+             _axe(22, 384, 122, (22, 104, 134, 296, 384)), f'<path d="M118 94v28M112 101h12" {_TRAIT} stroke-width="2.500"/>',
+             _t(159, 56, "2300 ans", taille=15), _t(73, 105, "70 semaines", taille=12), _t(306, 88, "Jugement", "investigatif", ancre="start", taille=13.5),
+             _t(8, 150, "457 av. J.-C.", ancre="start"), _t(134, 150, "31 apr. J.-C."), _t(290, 150, "1844 apr. J.-C."), _t(392, 150, "Fin", ancre="end"))),
+})
+
+
+# ———— le sanctuaire, leçon 1 (« Floor Plan of the Sanctuary ») ; Historacles 15 et 16 : les schémas de l’original, avec leurs mots ————
+DESSINS.update({
+    "parvis": (
+        "Plan du sanctuaire : deux carrés côte à côte, avec leurs diagonales ; elles se croisent, à droite, à l’autel des holocaustes, et, à gauche, à l’arche de l’alliance",
+        _svg(234, _t(200, 20, "Plan du sanctuaire", taille=16, couleur="var(--l-accent)"), f'<path d="M8 34h384v192H8z" {_TRAIT} stroke-width="4"/>',
+             '<path d="M86 111h92v36H86z" fill="var(--l-accent-pale)"/>',
+             f'<path d="M10 36l188 188M10 224L198 36M202 36l188 188M202 224L390 36" {_TRAIT} stroke-width="1.200" opacity=".6"/>',
+             f'<path d="M200 38v184" {_TRAIT} stroke-width="3" stroke-dasharray="11 8"/>',
+             f'<path d="M86 111h92v36H86zM118 111v36" {_TRAIT} stroke-width="3"/>',
+             '<path d="M100 121h6v18h-6zM121 127h6v6h-6zM143 118h12v7h-12z" fill="var(--l-accent)"/>',
+             "".join(f'<circle cx="{141 + 2.8 * k:g}" cy="139" r="1.7" fill="var(--l-accent)"/>' for k in range(7)),
+             f'<circle cx="243" cy="130" r="7" {_TRAIT} stroke-width="2.500"/>', '<path d="M286 120h20v20h-20z" fill="var(--l-accent)"/>')),
+    "historacles-sanctuaire": (
+        "Le sanctuaire, son entrée tournée vers l’est. Dans le parvis : l’autel des sacrifices et la cuve d’airain. Dans le lieu saint : le chandelier à sept branches, "
+        "la table des pains de proposition et l’autel des parfums. Dans le lieu très saint : l’arche de l’alliance. 13,5 m sur 4,5 m",
+        _svg(250, f'<rect x="2" y="2" width="396" height="246" {_TRAIT} stroke-width="1"/>', _t(200, 26, "LE SANCTUAIRE", taille=15),
+             '<path d="M90 46h278v146H90z" fill="var(--l-accent-pale)"/>', f'<path d="M90 96V46h278v146H90v-50" {_TRAIT} stroke-width="5"/>',
+             f'<path d="M266 48c-7 9 7 15 0 24s7 15 0 24 7 15 0 24 7 15 0 24 7 15 0 24 4 10 0 22" {_TRAIT} stroke-width="5"/>',
+             _t(44, 62, "PARVIS"), _t(63, 88, "Cuve", "d’airain", taille=12.5, pas=14), f'<circle cx="68" cy="121" r="10" {_TRAIT} stroke-width="5"/>',
+             '<path d="M12 108h26v26H12z" fill="var(--l-accent-pale)" stroke="var(--l-accent)" stroke-width="2.500"/>', f'<path d="M18.500 108v26M25 108v26M31.500 108v26M12 114.500h26M12 121h26M12 127.500h26" {_TRAIT} stroke-width="1.200"/>',
+             _t(38, 156, "Autel des", "sacrifices", taille=12.5),
+             f'<path d="M116 92l18-10M134 82c6-8 10-14 14-20M134 82c8-7 12-12 17-18M134 82c9-6 15-11 20-16M134 82c10-4 17-8 23-13M134 82c11-2 19-6 26-10M134 82c12-1 20-3 29-6M134 82c12 1 22 1 32-2" {_TRAIT} stroke-width="1.600" stroke-linecap="round"/>'
+             '<circle cx="114" cy="93" r="5" fill="var(--l-accent)"/>',
+             _t(216, 66, "Chandelier à", "sept branches", taille=12.5), _t(146, 122, "LIEU SAINT"),
+             _t(146, 158, "Table des pains", "de proposition", taille=12.5), '<path d="M200 156h30v15h-30z" fill="var(--l-accent)"/><circle cx="209.500" cy="163.500" r="4.500" fill="var(--l-fond)"/><circle cx="220.500" cy="163.500" r="4.500" fill="var(--l-fond)"/>',
+             f'<path d="M224 101h18v16h-18z" {_TRAIT} stroke-width="3"/>', '<path d="M229 105.500h8v7h-8z" fill="var(--l-accent)"/>', _t(230, 132, "Autel des", "parfums", taille=12.5, pas=14),
+             _t(318, 68, "Arche de", "l’alliance", taille=12.5), '<path d="M300 96h15v42h-15z" fill="var(--l-accent)"/>',
+             f'<path d="M315 104c8 0 10-6 18-8 12-3 14 12 11 21 4 10 0 22-11 20-8-2-10-7-18-7" {_TRAIT} stroke-width="2"/>',
+             _t(318, 160, "LIEU", "TRÈS SAINT"), _t(384, 116, "4,5", "m", taille=12.5), _t(229, 212, "13,5 m"),
+             f'<path d="M340 230h-26M321 224l-8 6 8 6" {_TRAIT} stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>', _t(364, 235, "EST", taille=14))),
+    "historacles-70": (
+        "De 457 av. J.-C. à 27 ap. J.-C. : 69 semaines prophétiques = 483 années littérales ; de 27 à 34 ap. J.-C. : 1 semaine = 7 années ; en 31 ap. J.-C., la croix ; "
+        "de 457 av. J.-C. à 34 ap. J.-C. : 70 semaines prophétiques = 490 années littérales",
+        _svg(176, _mots(14, 48, ["457 av. J.-C."], "start"), _mots(302, 48, ["27 ap. J.-C."], "end", taille=13), _mots(330, 18, ["31 ap. J.-C."]), _mots(394, 48, ["34 ap."], "end", taille=13),
+             _croix(330, 26), _axe(24, 376, 62, (24, 280, 376)), _duree(24, 280, 94, "69 semaines prophétiques", "= 483 années littérales"),
+             _duree(280, 376, 94, "1 semaine", "= 7 années"), _duree(24, 376, 144, "70 semaines prophétiques = 490 années littérales"))),
+    "historacles-2300": (
+        "De 457 av. J.-C. à 27 ap. J.-C. : 483 années ; de 27 à 34 ap. J.-C. : 7 années ; en 31 ap. J.-C., la croix ; de 457 av. J.-C. à 34 ap. J.-C. : 490 années ; "
+        "de 34 à 1844 ap. J.-C. : 1 810 années ; en tout, 2 300 jours prophétiques = 2 300 années littérales",
+        _svg(208, _mots(14, 48, ["457 av. J.-C."], "start"), _mots(134, 48, ["27"]), _mots(161, 18, ["31 ap. J.-C."]), _mots(181, 48, ["34 ap. J.-C."], "start"), _mots(388, 48, ["1844 ap. J.-C."], "end"),
+             _croix(161, 26), _axe(24, 376, 62, (24, 134, 188, 376)), _duree(24, 134, 94, "483 années"), _duree(134, 188, 94, "7", "années"),
+             _duree(24, 188, 140, "490 années"), _duree(188, 376, 140, "1 810 années"), _duree(24, 376, 178, "2 300 jours prophétiques = 2 300 années littérales"))),
 })

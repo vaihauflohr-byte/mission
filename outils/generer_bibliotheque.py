@@ -76,8 +76,8 @@ SERIES = [
      "Les clés du royaume : le livre de Daniel, chapitre après chapitre."),
     ("grandir", "sanctuaire", "1IdaXfxs0ztdqZxNFzdeHs5Fh6oQJjm1x", "Le sanctuaire, le plan céleste",
      "12 études, de l’autel des holocaustes à Jésus, notre souverain sacrificateur."),
-    ("grandir", "decouvrir", "1eHc4kEWUbZu0rzhq-hErlVOzDWyOGodZ", "Découvrir : les trois anges et la justice par la foi",
-     "Ressources pour l’animateur : le sanctuaire, les messages des trois anges d’Apocalypse 14 et la justice par la foi, en 30 leçons."),
+    ("grandir", "decouvrir", "1eHc4kEWUbZu0rzhq-hErlVOzDWyOGodZ", "Classe Découvreur",
+     "Ressource pour l’enseignement, en trois séries : le sanctuaire, le message des trois anges et la justice par la foi."),
     ("grandir", "secrets-prophetie", "1GI-AI6hrKS-5WmSsHYYiBf8r0et7nsM8", "Les secrets de la prophétie",
      "Présentations à projeter sur les prophéties de Daniel et de l’Apocalypse."),
     ("grandir", "sept-eglises", "1QiKRIZOr90H3Zd8oym8oXHVgWoXe3sNu", "Les sept Églises de l’Apocalypse",
@@ -209,7 +209,7 @@ RESUMES = {
     "cep-sarment": "Jean 15 : demeurer en Christ et porter du fruit.",
     "daniel": "Le livre de Daniel, chapitre après chapitre.",
     "sanctuaire": "Le sanctuaire, de l’autel à Jésus, notre souverain sacrificateur.",
-    "decouvrir": "Pour l’animateur : le sanctuaire, les trois anges, la justice par la foi.",
+    "decouvrir": "Le sanctuaire, le message des trois anges et la justice par la foi.",
     "secrets-prophetie": "Les prophéties de Daniel et de l’Apocalypse, en présentations à projeter.",
     "sept-eglises": "Les lettres aux sept Églises, Apocalypse 2 et 3.",
     "historacles": "Une histoire de la Bible ouvre chaque vérité, de Daniel 2 au retour de Jésus.",
@@ -255,12 +255,15 @@ RESSOURCES = {
     "Révision - Élever ses enfants dans la foi": "Révision du cours",
     "Élever les enfants de Dieu - Plan du cours": "Plan du cours",
     "Planification selon Stephen Covey": "Tableau de planification (Stephen Covey)",
-    "Ressources pour l’animateur": "Ressources pour l’animateur",
+    "Ressources pour l’animateur": "Ressource pour l’enseignement",
     "Couverture du livret": "Couverture du livret",
     "Les illustrations": "Les illustrations du cours",
     "Les 10 clés de mémorisation": "Les 10 clés de mémorisation",
     "Livre complet": "Le livre complet",
 }
+
+# Une ressource dont le titre a changé garde le nom de son fichier (les réponses et les liens partagés en dépendent).
+NOMS = {"Ressource pour l’enseignement": "Ressources pour l’animateur"}
 
 # Titres corrigés à la main (points d’interrogation perdus dans les noms de fichiers, auteurs…).
 TITRES = {
@@ -428,7 +431,7 @@ def chemins(series):
                     d["_chemin"] = unique(f"{se['id']}/{nom}")
                     liste.append((d, titre, se))
         for d in se["ressources"]:
-            d["_chemin"] = unique(f"{se['id']}/{slug(d['titre'])}")
+            d["_chemin"] = unique(f"{se['id']}/{slug(NOMS.get(d['titre'], d['titre']))}")
             liste.append((d, d["titre"], se))
     sortie = []
     for d, titre, se in liste:

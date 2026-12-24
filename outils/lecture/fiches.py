@@ -19,6 +19,7 @@ il remplace la conversion du PDF (convertir.py l'appelle).
     =image img-1.webp                  image déjà rangée dans lecture/<document>/
     =tableau … =fin                    tableau, colonnes séparées par « | » (première ligne : les titres ; une première colonne
                                        « Code » se remplit : ses rangées sont « | Cause | Effet »)
+    =tableau sans titres … =fin        le même, quand la première ligne n'est pas une ligne de titres
     =frise Titre … =fin                étapes l'une sous l'autre : intitulé | précision
     =serie Série 1                     groupe de lignes à remplir (les groupes se placent côte à côte)
     =equation Être vivant              … + … = Être vivant, à compléter
@@ -40,6 +41,7 @@ les deux (textes/enfants/02-….txt → 02-…-participant et 02-…-reponses). 
     =verset Jean 3:16 | « … »          le verset à mémoriser, puis l'intertitre « La leçon »
     ? | La question ?                  question sans numéro
     | « Faisons l'homme [[à notre image]] »   dans le cadre de la question : le blanc à remplir, ou la réponse écrite
+                                       (« [[b…~besoin]] » : le blanc montre les premières lettres, quand l'original les donne)
     | • Genèse 1:29                    dans le cadre de la question : une liste
     =mots action | expérience          les mots proposés pour ces blancs
     - Genèse 1:29 => La réponse        une ligne à remplir ; l'animateur lit la réponse à la place (« => + La réponse » :
@@ -221,13 +223,15 @@ class Fiche:
     def a_completer(self, t):
         """« [[réponse]] » : un mot à écrire pour le participant, la réponse écrite pour l'animateur"""
         def trou(m):
+            # « [[b…~besoin]] » : l'original donne les premières lettres du mot (montrées dans la case vide)
+            debut, attendue = m.group(1).split("~", 1) if "~" in m.group(1) else ("", m.group(1))
             if self.animateur:
-                return f'<strong class="lec-rempli">{m.group(1)}</strong>'
+                return f'<strong class="lec-rempli">{attendue}</strong>'
             n = self.blanc()
             # le mot attendu (« data-r ») : app.js le reconnaît quand on l'écrit (✓), le montre à qui le demande et le dévoile à la projection
-            mot = re.sub(r"<[^>]+>", "", m.group(1)).replace('"', "&quot;")
+            mot = re.sub(r"<[^>]+>", "", attendue).replace('"', "&quot;")
             attendu = "" if re.fullmatch(r"[….\s_]*", mot) else f' data-r="{mot}"'
-            return (f'<input class="lec-blanc" type="text" data-b="{n}"{attendu} size="{max(8, min(22, len(m.group(1)) + 1))}" aria-label="Mot à compléter"'
+            return (f'<input class="lec-blanc" type="text" data-b="{n}"{attendu} size="{max(8, min(22, len(attendue) + 1))}"{f' placeholder="{debut}"' if debut else ""} aria-label="Mot à compléter"'
                     ' autocomplete="off" spellcheck="false">')
         h = re.sub(r"\[\[(.+?)\]\]", trou, texte(t))
         # « l’____ », « ____. », « ____-vous » : le blanc ne quitte ni son article, ni son point
@@ -617,7 +621,7 @@ class Fiche:
                 S.append('<div class="lec-cartes">' + "".join(cartes) + "</div>")
             elif x.startswith("=numeros "):
                 S.append('<ol class="lec-liste lec-courte">' + "".join(f"<li>{texte(t)}</li>" for t in x[9:].split("|")) + "</ol>")
-            elif x == "=tableau" or x.startswith("=frise"):
+            elif x in ("=tableau", "=tableau sans titres") or x.startswith("=frise"):
                 rangs = []
                 while L[i] != "=fin":
                     rangs.append([texte(c) for c in L[i].split("|")])
@@ -635,7 +639,8 @@ class Fiche:
                                  ' autocomplete="off" autocapitalize="characters" spellcheck="false"></td>' + "".join(f'<td data-titre="{t}">{c}</td>' for t, c in zip(rangs[0][1:], r[1:])) + "</tr>")
                     S.append('<div class="lec-table empile"><table>' + "".join(T) + "</table></div>")
                 else:
-                    S.append('<div class="lec-table"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rangs) + "</table></div>")
+                    tete = " sans-tete" if x.endswith("sans titres") else ""
+                    S.append(f'<div class="lec-table{tete}"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rangs) + "</table></div>")
             elif x.startswith("=matrice "):
                 corps, k = "<tr><td></td>" + "".join(f"<td>{texte(c)}</td>" for c in x[9:].split("|")) + "</tr>", 0
                 while L[i] != "=fin":

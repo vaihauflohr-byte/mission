@@ -2905,14 +2905,14 @@ window.BIBLIO = {
   {
    "id": "decouvrir",
    "niveau": "grandir",
-   "titre": "Découvrir : les trois anges et la justice par la foi",
-   "texte": "Ressources pour l’animateur : le sanctuaire, les messages des trois anges d’Apocalypse 14 et la justice par la foi, en 30 leçons.",
-   "resume": "Pour l’animateur : le sanctuaire, les trois anges, la justice par la foi.",
+   "titre": "Classe Découvreur",
+   "texte": "Ressource pour l’enseignement, en trois séries : le sanctuaire, le message des trois anges et la justice par la foi.",
+   "resume": "Le sanctuaire, le message des trois anges et la justice par la foi.",
    "lecons": [],
    "ressources": [
     {
      "format": "PDF",
-     "titre": "Ressources pour l’animateur",
+     "titre": "Ressource pour l’enseignement",
      "f": "decouvrir/ressources-pour-l-animateur",
      "o": 467222,
      "p": 27
