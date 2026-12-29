@@ -7,7 +7,8 @@
    comme sur BibleGateway et YouVersion, que suivent la plupart des études ; « imprimee » donne,
    pour les chapitres où la Segond imprimée numérote autrement, où commence chacun de ses versets.
    « Bible Strong » ouvre le même passage sur Lueur.org, en Segond avec les numéros Strong
-   (mots hébreux et grecs, définitions en français) : ce texte-là ne peut pas être copié ici. */
+   (mots hébreux et grecs, définitions en français), et « NKJV » la New King James sur BibleGateway :
+   ces textes-là ne peuvent pas être copiés ici. */
 (function (global) {
   "use strict";
 
@@ -217,6 +218,27 @@
     return { seg: sortie, renumerote };
   }
 
+  // La New King James (l’anglais d’aujourd’hui) est sous droits (Thomas Nelson) : son texte ne peut pas être copié dans le
+  // site. « NKJV » ouvre le même passage chez son éditeur : BibleGateway est à HarperCollins, comme Thomas Nelson.
+  // « interface=print » : le passage seul, sans publicité ni menus. Les listes (« 15:1-3,7 ») y sont lues telles quelles.
+  function adresseNkjv(seg, entier) {
+    const a = seg[0], z = seg[seg.length - 1];
+    let ref, chap = 0;
+    if (entier || !a.v1) ref = a.c1 === z.c2 ? `${a.c1}` : `${a.c1}-${z.c2}`;
+    else {
+      ref = seg.map((s) => {
+        const debut = s.c1 === chap ? `${s.v1}` : `${s.c1}:${s.v1}`;
+        const fin = s.c2 !== s.c1 ? `-${s.c2}:${s.v2}` : s.v2 !== s.v1 ? `-${s.v2}` : "";
+        chap = s.c2;
+        return debut + fin;
+      }).join(",");
+    }
+    return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${ANGLAIS[a.livre - 1]} ${ref}`)}&version=NKJV&interface=print`;
+  }
+  const FLECHE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg>';
+  const boutonNkjv = '<a class="bible-nkjv" target="_blank" rel="noopener" aria-label="NKJV : ce passage dans la New King James Version, en anglais d’aujourd’hui, sur BibleGateway"'
+    + ` title="New King James Version, sur BibleGateway"><span>NKJV</span>${FLECHE}</a>`;
+
   // le passage sur Lueur.org, en Segond avec Strong (même numérotation que nos versets).
   // Lueur ne lit pas les listes (« 16-18, 21 ») : on donne du premier au dernier verset.
   function adresseStrong(seg, entier) {
@@ -347,9 +369,12 @@
       anglais.className = "bible-kjv";
       anglais.textContent = "King James";
       anglais.setAttribute("aria-label", "Afficher aussi la King James, en anglais");
-      bouton.after(anglais);
+      strong.before(anglais);
+      anglais.insertAdjacentHTML("afterend", boutonNkjv);
     }
     if (anglais) anglais.hidden = true;
+    const nkjv = panneau.querySelector(".bible-nkjv");
+    if (nkjv) nkjv.hidden = true;
     bouton.hidden = true;
     strong.hidden = true;
     const ouvrir = panneau.querySelector(".bible-ouvrir");   // « Ouvrir dans la Bible » : le chapitre, dans la page #/bible du site
@@ -403,6 +428,7 @@
         bouton.textContent = entier ? "Revenir au passage" : "Voir tout le chapitre";
         bouton.setAttribute("aria-pressed", String(entier));
         strong.href = adresseStrong(seg, entier);
+        if (nkjv) nkjv.href = adresseNkjv(seg, entier);
       };
       bouton.onclick = () => { entier = !entier; afficher(); };
       bouton.hidden = seg.every((s) => s.v1 === 0);
@@ -414,6 +440,7 @@
         };
       }
       strong.hidden = false;
+      if (nkjv) nkjv.hidden = false;
       if (ouvrir) {
         const x = seg[0];
         ouvrir.setAttribute("href", `#/bible/${LUEUR[x.livre - 1]}/${x.c1}${x.v1 ? `/${x.v1}${x.c2 === x.c1 && x.v2 > x.v1 ? `-${x.v2}` : ""}` : ""}`);
@@ -433,7 +460,7 @@
   const livres = NOMS.map((nom, i) => ({ n: i + 1, nom, cle: LUEUR[i], chapitres: CHAPITRES[i] }));
   const livreDeCle = (cle) => livres[LUEUR.indexOf(String(cle || "").toLowerCase())] || null;
 
-  global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, lireReference, montrer, montrerPassage, texte,
+  global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, adresseNkjv, boutonNkjv, lireReference, montrer, montrerPassage, texte,
     livres, livreDeCle, trouverLivre, livresProches, charger, chargerKjv, kjvVoulue, fichiers, typo, ALINEA, version: VERSION_TEXTE };
   if (typeof module === "object" && module.exports) module.exports = global.Bible;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1631,6 +1631,7 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
 .bible-outils:not(:has(> :not([hidden]))) { display: none; }
 .bible-tout,
 .bible-ouvrir,
+.bible-nkjv,
 .bible-strong {
   min-height: 36px;
   padding: 0 0.85rem;
@@ -1643,10 +1644,10 @@ ol.lec-liste:has(> li:nth-child(10)) { padding-left: 1.95em; }
   cursor: pointer;
 }
 .bible-tout[aria-pressed="true"] { background: var(--l-accent-pale); border-color: var(--l-accent-pale); }
-.bible-strong { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; }
-.bible-strong[hidden], .bible-tout[hidden], .bible-ouvrir[hidden] { display: none; }
+.bible-nkjv, .bible-strong { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; }
+.bible-nkjv[hidden], .bible-strong[hidden], .bible-tout[hidden], .bible-ouvrir[hidden] { display: none; }
 .bible-ouvrir { display: inline-flex; align-items: center; text-decoration: none; }
-.bible-strong svg { width: 0.85em; height: 0.85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bible-nkjv svg, .bible-strong svg { width: 0.85em; height: 0.85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bible-corps {
   flex: 1 1 auto;
   min-height: 0;
@@ -3314,7 +3315,7 @@ body.en-projection { overflow: hidden; }
 .proj-bas button .chevron { width: 1.1rem; height: 1.1rem; }
 .proj-num { min-width: 4.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--l-doux); }
 .proj-verset { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 4vh 6vw; background: #08130f; }
-.proj-verset .bible-strong { display: none !important; }
+.proj-verset .bible-strong, .proj-verset .bible-nkjv { display: none !important; }
 .proj-verset .bible-outils { display: flex; }
 .proj-verset .bible-tout { min-height: 44px; padding: 0 1rem; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; background: transparent; color: var(--l-doux); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .proj-verset .bible-tout[hidden] { display: none; }

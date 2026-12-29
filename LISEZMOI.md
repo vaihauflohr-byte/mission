@@ -128,6 +128,8 @@ Texte : Louis Segond 1910 (domaine public), dans `donnees/bible/01.json` … `66
 
 **King James** : le bouton « King James » du panneau affiche, sous la Segond, le même passage en anglais (King James Version, domaine public ; `donnees/bible-kjv/01.json` … `66.json`, tirés de github.com/thiagobodruk/bible, même numérotation que notre Segond, vérifiée chapitre par chapitre). Les études sont traduites de l’anglais : comparer aide quand un verset semble sans rapport (Ecclésiaste 5:8 dans « Le besoin d’excellence » : « higher than the highest »). Le choix est retenu (`mission.bible.kjv`) ; un livre n’est téléchargé que si on le demande.
 
+**NKJV** : la New King James Version est sous droits (Thomas Nelson, groupe HarperCollins) : au plus 500 versets cités sans autorisation, donc pas de copie dans le site. Le bouton « NKJV » (panneau, carte de la recherche, page « La Bible ») ouvre le même passage sur BibleGateway, qui est au même éditeur, en page seule (`interface=print` : ni menus ni publicité) ; `Bible.adresseNkjv` sait dire les listes (« John 15:1-3,7 »), les passages d’un chapitre à l’autre et le chapitre entier. Pour l’afficher dans le panneau, sous la Segond, il faudrait une clé d’API.Bible (gratuite pour un site non commercial de moins de 5 000 lecteurs par mois), gardée dans une fonction Supabase, avec la mention « New King James Version®, Copyright © 1982, Thomas Nelson. All rights reserved. ».
+
 Pour reconstruire le texte (instructions en tête du script) :
 
 ```

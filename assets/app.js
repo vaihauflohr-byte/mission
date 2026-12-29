@@ -8642,7 +8642,7 @@
         </nav>
         <div class="bible-reglages">
           <span class="bible-taille" role="group" aria-label="Taille du texte"><button type="button" data-bible-taille="-1" aria-label="Texte plus petit">A−</button><button type="button" data-bible-taille="1" aria-label="Texte plus grand">A+</button></span>
-          <button type="button" class="bible-kjv" aria-pressed="false" aria-label="Afficher aussi la King James, en anglais">King James</button>
+          <button type="button" class="bible-kjv" aria-pressed="false" aria-label="Afficher aussi la King James, en anglais">King James</button>${Bible.boutonNkjv}
           <button type="button" class="bible-outil" data-bible-projeter aria-label="Projeter ce chapitre sur un écran">${icone.projeter}<span>Projeter</span></button>
         </div>
         ${plusieurs ? `<nav class="bible-cote" aria-label="${l.n === 19 ? "Les psaumes" : `Les chapitres : ${esc(l.nom)}`}">
@@ -8717,7 +8717,9 @@
         app.querySelector(".bible-choix-ref").textContent = Bible.titre(segDe(vs));
         app.querySelector('[data-choix-v="apprendre"]').hidden = vs.length > 8;
       }
-      majEtudes(vs.length ? segDe(vs) : [{ livre: l.n, c1: c, v1: 0, c2: c, v2: 0 }]);
+      const seg = vs.length ? segDe(vs) : [{ livre: l.n, c1: c, v1: 0, c2: c, v2: 0 }];
+      app.querySelector(".bible-reglages .bible-nkjv").href = Bible.adresseNkjv(seg);      // le chapitre, ou les versets choisis
+      majEtudes(seg);
     };
     const toutLacher = () => { article.querySelectorAll(".bible-v.choisi").forEach((x) => x.classList.remove("choisi")); majChoix(); };
     article.addEventListener("click", (ev) => {
