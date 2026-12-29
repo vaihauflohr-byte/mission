@@ -236,8 +236,62 @@
     return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${ANGLAIS[a.livre - 1]} ${ref}`)}&version=NKJV&interface=print`;
   }
   const FLECHE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg>';
-  const boutonNkjv = '<a class="bible-nkjv" target="_blank" rel="noopener" aria-label="NKJV : ce passage dans la New King James Version, en anglais d’aujourd’hui, sur BibleGateway"'
-    + ` title="New King James Version, sur BibleGateway"><span>NKJV</span>${FLECHE}</a>`;
+
+  // Avec une clé d’API.Bible, la NKJV se lit sous la Segond, comme la King James : la fonction Supabase « bible »
+  // (supabase/functions/bible/index.ts) garde la clé et rend un chapitre. Vide : « NKJV » ouvre BibleGateway.
+  const NKJV_FONCTION = "";
+  const boutonNkjv = NKJV_FONCTION
+    ? '<button type="button" class="bible-nkjv" aria-pressed="false" aria-label="Afficher aussi la New King James, en anglais d’aujourd’hui">NKJV</button>'
+    : '<a class="bible-nkjv" target="_blank" rel="noopener" aria-label="NKJV : ce passage dans la New King James Version, en anglais d’aujourd’hui, sur BibleGateway"'
+      + ` title="New King James Version, sur BibleGateway"><span>NKJV</span>${FLECHE}</a>`;
+  const nkjvVoulue = () => { try { return !!NKJV_FONCTION && localStorage.getItem("mission.bible.nkjv") === "1"; } catch (e) { return false; } };
+  const basculerNkjv = () => { try { localStorage.setItem("mission.bible.nkjv", nkjvVoulue() ? "0" : "1"); } catch (e) { /* stockage interdit */ } };
+  const USFM = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB "
+    + "ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV").split(" ");
+  const chapitresNkjv = new Map();
+  function chargerNkjv(livre, c) {
+    const cle = `${USFM[livre - 1]}.${c}`;
+    if (!chapitresNkjv.has(cle)) {
+      const p = fetch(`${NKJV_FONCTION}?c=${cle}`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+      p.catch(() => chapitresNkjv.delete(cle));
+      chapitresNkjv.set(cle, p);
+    }
+    return chapitresNkjv.get(cle);
+  }
+  // API.Bible demande de lui dire quel texte s’affiche (FUMS) : un numéro tiré au hasard, sans nom ni adresse
+  function declarerNkjv(jetons) {
+    global.fumsData = global.fumsData || [];
+    global.fums = global.fums || function () { global.fumsData.push(arguments); };
+    if (!document.querySelector("script[data-fums]")) {
+      const s = document.createElement("script");
+      s.src = "https://pkg.api.bible/fumsV3.min.js";
+      s.async = true;
+      s.dataset.fums = "";
+      document.head.append(s);
+    }
+    global.fums("trackView", jetons);
+  }
+  const DROITS_NKJV = '<p class="bible-droits">New King James Version®, Copyright © 1982, Thomas Nelson. All rights reserved. '
+    + '<span lang="fr"><a href="droits.html" target="_blank" rel="noopener">Droits des textes</a> · <a href="https://api.bible" target="_blank" rel="noopener">API.Bible</a></span></p>';
+  // un bloc avec le passage en NKJV, à la suite du texte français ; s’il ne vient pas : le lien vers BibleGateway
+  function montrerNkjv(bloc, seg) {
+    bloc.className = "bible-anglais bible-nkjv-texte";
+    bloc.lang = "en";
+    bloc.innerHTML = '<p class="bible-version bible-version-en" lang="fr">New King James Version (anglais)</p><p class="bible-info" lang="fr">Ouverture du texte…</p>';
+    const cs = [];
+    seg.forEach((s) => { for (let c = s.c1; c <= s.c2; c++) if (!cs.includes(c)) cs.push(c); });
+    const ailleurs = (t) => { if (bloc.isConnected) bloc.lastElementChild.innerHTML = `${t} <a href="${esc(adresseNkjv(seg))}" target="_blank" rel="noopener">La lire sur BibleGateway</a>`; };
+    if (cs.length > 4) { ailleurs("Ce passage est long."); return Promise.resolve(); }
+    return Promise.all(cs.map((c) => chargerNkjv(seg[0].livre, c))).then((l) => {
+      if (!bloc.isConnected) return;
+      const ch = [];
+      cs.forEach((c, i) => { ch[c - 1] = l[i].versets; });
+      bloc.lastElementChild.outerHTML = passage(ch, seg, "en").replace(/class="bible-v"/g, 'class="bible-v-en"')
+        .replace(/\u0001/g, "<i>").replace(/\u0002/g, "</i>") + DROITS_NKJV;
+      const jetons = l.map((x) => x.jeton).filter(Boolean);
+      if (jetons.length) declarerNkjv(jetons);
+    }).catch(() => ailleurs("La NKJV ne s’affiche pas ici pour le moment."));
+  }
 
   // le passage sur Lueur.org, en Segond avec Strong (même numérotation que nos versets).
   // Lueur ne lit pas les listes (« 16-18, 21 ») : on donne du premier au dernier verset.
@@ -425,10 +479,18 @@
             }).catch(() => { if (bloc.isConnected) bloc.lastElementChild.textContent = "La King James ne s’affiche pas (pas de connexion ?)."; });
           }
         }
+        if (nkjv && NKJV_FONCTION) {
+          nkjv.setAttribute("aria-pressed", String(nkjvVoulue()));
+          if (nkjvVoulue()) {
+            const bloc = document.createElement("div");
+            zone.append(bloc);
+            montrerNkjv(bloc, seg);
+          }
+        }
         bouton.textContent = entier ? "Revenir au passage" : "Voir tout le chapitre";
         bouton.setAttribute("aria-pressed", String(entier));
         strong.href = adresseStrong(seg, entier);
-        if (nkjv) nkjv.href = adresseNkjv(seg, entier);
+        if (nkjv && !NKJV_FONCTION) nkjv.href = adresseNkjv(seg, entier);
       };
       bouton.onclick = () => { entier = !entier; afficher(); };
       bouton.hidden = seg.every((s) => s.v1 === 0);
@@ -440,7 +502,10 @@
         };
       }
       strong.hidden = false;
-      if (nkjv) nkjv.hidden = false;
+      if (nkjv) {
+        nkjv.hidden = false;
+        if (NKJV_FONCTION) nkjv.onclick = () => { basculerNkjv(); afficher(); };
+      }
       if (ouvrir) {
         const x = seg[0];
         ouvrir.setAttribute("href", `#/bible/${LUEUR[x.livre - 1]}/${x.c1}${x.v1 ? `/${x.v1}${x.c2 === x.c1 && x.v2 > x.v1 ? `-${x.v2}` : ""}` : ""}`);
@@ -460,7 +525,7 @@
   const livres = NOMS.map((nom, i) => ({ n: i + 1, nom, cle: LUEUR[i], chapitres: CHAPITRES[i] }));
   const livreDeCle = (cle) => livres[LUEUR.indexOf(String(cle || "").toLowerCase())] || null;
 
-  global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, adresseNkjv, boutonNkjv, lireReference, montrer, montrerPassage, texte,
+  global.Bible = { analyser, passageDuLien, titre, resoudre, passage, adresseStrong, adresseNkjv, boutonNkjv, nkjvIci: !!NKJV_FONCTION, nkjvVoulue, basculerNkjv, montrerNkjv, lireReference, montrer, montrerPassage, texte,
     livres, livreDeCle, trouverLivre, livresProches, charger, chargerKjv, kjvVoulue, fichiers, typo, ALINEA, version: VERSION_TEXTE };
   if (typeof module === "object" && module.exports) module.exports = global.Bible;
 })(typeof window !== "undefined" ? window : globalThis);

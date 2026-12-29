@@ -8671,6 +8671,7 @@
     const barre = app.querySelector(".bible-choix");
     const plus = app.querySelector(".bible-plus-page");
     const kjv = app.querySelector(".bible-kjv");
+    const nkjv = app.querySelector(".bible-nkjv");
     let liste = [];
     const taille = () => { article.style.fontSize = `${reglages.taille}px`; };
     taille();
@@ -8718,7 +8719,7 @@
         app.querySelector('[data-choix-v="apprendre"]').hidden = vs.length > 8;
       }
       const seg = vs.length ? segDe(vs) : [{ livre: l.n, c1: c, v1: 0, c2: c, v2: 0 }];
-      app.querySelector(".bible-reglages .bible-nkjv").href = Bible.adresseNkjv(seg);      // le chapitre, ou les versets choisis
+      if (!Bible.nkjvIci) nkjv.href = Bible.adresseNkjv(seg);      // le chapitre, ou les versets choisis
       majEtudes(seg);
     };
     const toutLacher = () => { article.querySelectorAll(".bible-v.choisi").forEach((x) => x.classList.remove("choisi")); majChoix(); };
@@ -8769,7 +8770,7 @@
     const majKjv = () => {
       const oui = Bible.kjvVoulue();
       kjv.setAttribute("aria-pressed", String(oui));
-      let bloc = article.querySelector(".bible-anglais");
+      let bloc = article.querySelector(".bible-anglais:not(.bible-nkjv-texte)");
       if (bloc) bloc.remove();
       if (!oui || !liste.length) return;
       bloc = document.createElement("div");
@@ -8784,6 +8785,19 @@
       }).catch(() => { if (bloc.isConnected) bloc.lastElementChild.textContent = "La King James ne s’affiche pas (pas de connexion ?)."; });
     };
     kjv.addEventListener("click", () => { memoire.ecrire("mission.bible.kjv", Bible.kjvVoulue() ? "0" : "1"); majKjv(); }, { signal });
+    // la New King James, de même (quand la fonction « bible » a sa clé ; sinon le bouton est un lien vers BibleGateway)
+    const majNkjv = () => {
+      if (!Bible.nkjvIci) return;
+      const oui = Bible.nkjvVoulue();
+      nkjv.setAttribute("aria-pressed", String(oui));
+      const ancien = article.querySelector(".bible-nkjv-texte");
+      if (ancien) ancien.remove();
+      if (!oui || !liste.length) return;
+      const bloc = document.createElement("div");
+      article.append(bloc);
+      Bible.montrerNkjv(bloc, [{ livre: l.n, c1: c, v1: 0, c2: c, v2: 0 }]);
+    };
+    if (Bible.nkjvIci) nkjv.addEventListener("click", () => { Bible.basculerNkjv(); majNkjv(); }, { signal });
 
     // ← et → : chapitre précédent, suivant
     document.addEventListener("keydown", (ev) => {
@@ -8804,6 +8818,7 @@
       article.innerHTML = `${h}</p>`;
       app.querySelector(".bible-astuce").hidden = false;
       majKjv();
+      majNkjv();
       majChoix();
       const premier = article.querySelector(".bible-v.choisi");
       if (premier) requestAnimationFrame(() => premier.scrollIntoView({ block: "center" }));
